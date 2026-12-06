@@ -843,6 +843,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 </section>
 
 <!-- Audio assets committed beside index.html in the repository root. -->
+<audio id="heartbeatAudio" src="./Heart%20Beat%20%5BSOUND%20EFFECT%5D.mp3" preload="auto" loop></audio>
 <audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
 <audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
 <audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
@@ -857,6 +858,56 @@ const SESSION_DURATION_MS = 5 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
 let accessCountdownInterval = null;
+let heartbeatPlayPending = false;
+
+function stopAuthorizationHeartbeat() {
+  const heartbeat = $("heartbeatAudio");
+  if (heartbeat) {
+    heartbeat.pause();
+    heartbeat.currentTime = 0;
+  }
+  heartbeatPlayPending = false;
+  if (audioAwaitingGesture === heartbeat) {
+    audioAwaitingGesture = null;
+    const fallback = $("audioFallback");
+    if (fallback) fallback.hidden = true;
+  }
+}
+
+function startAuthorizationHeartbeat() {
+  if (bootStarted || Date.now() >= ACCESS_COUNTDOWN_DEADLINE) return;
+  const gate = $("gateScreen");
+  if (!gate || gate.style.display === "none") return;
+  const heartbeat = $("heartbeatAudio");
+  if (!heartbeat || !heartbeat.paused || heartbeatPlayPending) return;
+
+  heartbeat.volume = 0.48;
+  heartbeat.loop = true;
+  let playAttempt;
+  try {
+    playAttempt = heartbeat.play();
+  } catch (error) {
+    audioAwaitingGesture = heartbeat;
+    $("audioFallback").hidden = false;
+    return;
+  }
+
+  if (playAttempt && typeof playAttempt.then === "function") {
+    heartbeatPlayPending = true;
+    playAttempt.then(() => {
+      heartbeatPlayPending = false;
+      if (bootStarted || Date.now() >= ACCESS_COUNTDOWN_DEADLINE) {
+        stopAuthorizationHeartbeat();
+      }
+    }).catch(() => {
+      heartbeatPlayPending = false;
+      if (!bootStarted && Date.now() < ACCESS_COUNTDOWN_DEADLINE) {
+        audioAwaitingGesture = heartbeat;
+        $("audioFallback").hidden = false;
+      }
+    });
+  }
+}
 
 function updateAccessCountdown() {
   const display = $("accessCountdown");
@@ -871,6 +922,7 @@ function updateAccessCountdown() {
     display.textContent = "00d  00h  00m  00s";
     const caption = document.querySelector(".access-countdown-caption");
     if (caption) caption.textContent = "directive window // expired";
+    stopAuthorizationHeartbeat();
   }
 }
 
@@ -1009,6 +1061,8 @@ function startCodeStream() {
 async function runBootSequence() {
   if (bootStarted) return;
   bootStarted = true;
+  stopAuthorizationHeartbeat();
+  $("audioFallback").hidden = true;
   $("gateScreen").style.display = "none";
   $("bootScreen").style.display = "flex";
   // The outer screen and the inner boot text both need to be shown.
@@ -1291,13 +1345,23 @@ $("payloadScreen").addEventListener("click", event => {
 
 $("audioFallback").addEventListener("click", async () => {
   if (!audioAwaitingGesture) return;
+  const audioToResume = audioAwaitingGesture;
   try {
-    await audioAwaitingGesture.play();
+    await audioToResume.play();
     audioAwaitingGesture = null;
     $("audioFallback").hidden = true;
   } catch (error) {
     $("audioFallback").textContent = "AUDIO STILL BLOCKED";
   }
+});
+
+// Browsers may block audio until the visitor interacts with the page.
+// Retry while the authorization panel remains visible.
+document.addEventListener("pointerdown", () => {
+  if (!bootStarted) startAuthorizationHeartbeat();
+}, { passive: true });
+document.addEventListener("keydown", () => {
+  if (!bootStarted) startAuthorizationHeartbeat();
 });
 
 $("accessForm").addEventListener("submit", event => {
@@ -1306,6 +1370,8 @@ $("accessForm").addEventListener("submit", event => {
   const suppliedCode = $("accessInput").value.trim().toUpperCase();
   if (suppliedCode === ACCESS_CODE.toUpperCase()) {
     $("accessError").textContent = "ACCESS GRANTED";
+    stopAuthorizationHeartbeat();
+    $("audioFallback").hidden = true;
     if (accessCountdownInterval !== null) {
       window.clearInterval(accessCountdownInterval);
       accessCountdownInterval = null;
@@ -1318,6 +1384,7 @@ $("accessForm").addEventListener("submit", event => {
   }
 });
 startAccessCountdown();
+startAuthorizationHeartbeat();
 
 </script>
 </body>
