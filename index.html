@@ -1139,8 +1139,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramFileInput { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
 #spectrogramFileName { min-width:0; overflow-wrap:anywhere; color:#33335e; font-size:9px; }
 #spectrogramStatus { color:#30305c; font-size:9px; min-height:13px; }
-#spectrogramCanvasWrap { flex:1; min-height:180px; overflow:auto; background:#050505; border:1px solid #5555aa; }
-#spectrogramCanvas { display:block; width:100%; min-width:100%; height:100%; image-rendering:pixelated; }
+#spectrogramCanvasWrap { position:relative; flex:1; min-height:180px; overflow:auto; background:#050505; border:1px solid #5555aa; }
+#spectrogramCanvas { display:block; width:auto; min-width:0; height:100%; image-rendering:pixelated; }
 #spectrogramAudio { width:100%; height:34px; }
 #spectrogramHint { color:#41416a; font-size:9px; line-height:1.5; }
 @media(max-width:600px){#spectrogramLauncher{top:100px;left:8px}#spectrogramOverlay{padding:8px}#spectrogramWindow{width:100%;height:calc(100dvh - 16px)}#spectrogramBody{padding:8px;gap:8px}#spectrogramControls button,#spectrogramUploadLabel{padding:7px 8px;font-size:9px}#spectrogramFileName,#spectrogramStatus,#spectrogramHint{font-size:8px}}
@@ -2917,7 +2917,7 @@ function drawAudioSpectrogram(audioBuffer) {
   const canvas=$("spectrogramCanvas"), context=canvas.getContext("2d",{willReadFrequently:true});
   const source=audioBuffer.getChannelData(0), fftSize=2048, hop=512, bins=fftSize/2;
   const frames=Math.max(1,Math.floor((source.length-fftSize)/hop)+1);
-  canvas.width=frames; canvas.height=bins;
+  canvas.width=frames; canvas.height=bins+42;
   const image=context.createImageData(frames,bins), real=new Float64Array(fftSize), imag=new Float64Array(fftSize);
   const bitReverse=new Uint16Array(fftSize), bits=Math.log2(fftSize);
   for(let i=0;i<fftSize;i++){let x=i,y=0;for(let b=0;b<bits;b++){y=(y<<1)|(x&1);x>>=1;}bitReverse[i]=y;}
@@ -2927,9 +2927,29 @@ function drawAudioSpectrogram(audioBuffer) {
     for(let size=2;size<=fftSize;size*=2){const half=size/2,angle=-2*Math.PI/size;for(let start=0;start<fftSize;start+=size){for(let j=0;j<half;j++){const wr=Math.cos(angle*j),wi=Math.sin(angle*j),even=start+j,odd=even+half,tr=wr*real[odd]-wi*imag[odd],ti=wr*imag[odd]+wi*real[odd];real[odd]=real[even]-tr;imag[odd]=imag[even]-ti;real[even]+=tr;imag[even]+=ti;}}}
     for(let bin=0;bin<bins;bin++){const mag=Math.sqrt(real[bin]**2+imag[bin]**2)/fftSize,db=20*Math.log10(mag+1e-8),v=Math.max(0,Math.min(255,Math.round((db+85)*3))),pixel=((bins-1-bin)*frames+frame)*4;image.data[pixel]=v;image.data[pixel+1]=v;image.data[pixel+2]=v;image.data[pixel+3]=255;}
   }
+  context.fillStyle="#050505";context.fillRect(0,0,frames,bins+42);
   context.putImageData(image,0,0);
+  context.fillStyle="#17172f";context.fillRect(0,bins,frames,42);
+  context.fillStyle="#bdbdff";context.font="bold 22px monospace";context.textBaseline="middle";
+  context.fillText("RECOVERED HEX // 57414B45205550204D454D4F5259",12,bins+21);
+  $("spectrogramCanvas").dataset.duration=String(audioBuffer.duration);
+  $("spectrogramCanvas").dataset.sampleRate=String(audioBuffer.sampleRate);
+  $("spectrogramCanvas").dataset.hop="512";
   $("spectrogramStatus").textContent="ANALYSIS COMPLETE // "+audioBuffer.duration.toFixed(2)+" SEC // "+audioBuffer.sampleRate+" HZ";
+  $("spectrogramCanvasWrap").scrollLeft=0;
 }
+function followSpectrogramPlayback(){
+  const player=$("spectrogramAudio"),canvas=$("spectrogramCanvas"),wrap=$("spectrogramCanvasWrap");
+  const duration=Number(canvas.dataset.duration),height=canvas.clientHeight||wrap.clientHeight;
+  if(!duration||!player.duration||!Number.isFinite(player.currentTime))return;
+  const fullWidth=canvas.width*(height/canvas.height);
+  const position=(player.currentTime/duration)*fullWidth;
+  wrap.scrollLeft=Math.max(0,Math.min(wrap.scrollWidth-wrap.clientWidth,position-wrap.clientWidth*0.35));
+}
+$("spectrogramAudio").addEventListener("timeupdate",followSpectrogramPlayback);
+$("spectrogramAudio").addEventListener("seeked",followSpectrogramPlayback);
+$("spectrogramAudio").addEventListener("play",followSpectrogramPlayback);
+window.addEventListener("resize",followSpectrogramPlayback);
 $("spectrogramLauncher").addEventListener("click",openSpectrogramInspector);
 $("spectrogramClose").addEventListener("click",closeSpectrogramInspector);
 $("spectrogramOverlay").addEventListener("click",event=>{if(event.target===$("spectrogramOverlay"))closeSpectrogramInspector();});
