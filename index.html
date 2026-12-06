@@ -5348,7 +5348,7 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
   output.appendChild(line);
   const response = document.createElement("div");
   const normalized = command.toLowerCase();
-  const readCommand = command.match(/^read\\s*:?\\s*(.*)$/i);
+  const readCommand = command.match(/^read\s*:?\s*(.*)$/i);
   if (readCommand) {
     let requestedFile = readCommand[1].trim();
     if (requestedFile.startsWith("(") && requestedFile.endsWith(")")) {
@@ -5360,7 +5360,7 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
       response.textContent = "READ ERROR // USE READ filename";
     } else if (
       requestedFile.length > 120 ||
-      !/^[a-z0-9][a-z0-9._ -]*\\.(txt|md|reg|dat|log|json|csv|doc|bin)$/i.test(requestedFile) ||
+      !/^[a-z0-9][a-z0-9._ -]*\.(txt|md|reg|dat|log|json|csv|doc|bin)$/i.test(requestedFile) ||
       requestedFile.includes("..")
     ) {
       response.textContent = "READ ERROR // INVALID ROOT-LEVEL ARCHIVE FILE";
@@ -5378,7 +5378,7 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
           const fileContent = await fileResponse.text();
           response.textContent = fileContent.length > 50000
             ? "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT"
-            : "FILE: " + requestedFile + "\\n\\n" + (fileContent || "[EMPTY FILE]");
+            : "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
           recordLoopedLog("TERMINAL READ COMPLETE // " + requestedFile, "READ");
         }
       } catch (error) {
