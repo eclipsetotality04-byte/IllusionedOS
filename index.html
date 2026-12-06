@@ -1924,7 +1924,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <section id="spectrogramWindow" role="dialog" aria-modal="false" aria-labelledby="spectrogramTitle">
       <header id="spectrogramTitlebar"><strong id="spectrogramTitle">SPECTROGRAM INSPECTOR</strong><button id="spectrogramClose" type="button" aria-label="Close Spectrogram Inspector">×</button></header>
       <div id="spectrogramBody">
-        <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
+        <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramLoadPuzzle" type="button">LOAD PUZZLE 03 AUDIO</button><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
         <div id="spectrogramStatus" aria-live="polite">WAITING FOR AUDIO INPUT...</div>
         <div id="spectrogramCanvasWrap"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas></div>
         <audio id="spectrogramAudio" controls preload="none"></audio>
@@ -2881,6 +2881,9 @@ function focusTaskbarWindow(windowId) {
   } else if (windowId === "protocol" && $("puppetProtocolOverlay").classList.contains("active")) {
     image.classList.remove("is-minimized");
     $("puppetProtocolWindow").style.zIndex = "192";
+  } else if (windowId === "spectrogram" && $("spectrogramOverlay").classList.contains("active")) {
+    $("spectrogramOverlay").style.zIndex = "191";
+    $("spectrogramWindow").classList.remove("is-minimized");
   } else if (windowId === "secureBoard" && $("secureBoardOverlay").classList.contains("active")) {
     $("secureBoardWindow").classList.remove("is-minimized");
     $("secureBoardWindow").style.zIndex = "199";
@@ -2942,6 +2945,24 @@ $("spectrogramFileInput").addEventListener("change",async event=>{
     if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
     player.src=url;player.dataset.objectUrl=url;await audioContext.close();
   }catch(error){$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
+});
+$("spectrogramLoadPuzzle").addEventListener("click",async()=>{
+  $("spectrogramFileName").textContent="PUZZLE 03 AUDIO";
+  $("spectrogramStatus").textContent="LOADING ARCHIVED AUDIO...";
+  let audioContext;
+  try{
+    const response=await fetch("./puzzle3_corrupted_half.mp3");
+    if(!response.ok)throw new Error("PUZZLE 03 AUDIO NOT FOUND // "+response.status);
+    const bytes=await response.arrayBuffer(),AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw new Error("Web Audio is unavailable in this browser.");
+    audioContext=new AudioContextClass();
+    const buffer=await audioContext.decodeAudioData(bytes.slice(0));
+    drawAudioSpectrogram(buffer);
+    const player=$("spectrogramAudio"),blob=new Blob([bytes],{type:"audio/mpeg"}),url=URL.createObjectURL(blob);
+    if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
+    player.src=url;player.dataset.objectUrl=url;
+  }catch(error){$("spectrogramStatus").textContent="UNABLE TO LOAD ARCHIVE // "+error.message;}
+  finally{if(audioContext)await audioContext.close().catch(()=>{});}
 });
 $("spectrogramReset").addEventListener("click",()=>{
   const canvas=$("spectrogramCanvas"),ctx=canvas.getContext("2d");canvas.width=900;canvas.height=420;
