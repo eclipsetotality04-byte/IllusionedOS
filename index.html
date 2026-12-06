@@ -2131,6 +2131,104 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #loopedClock{min-width:72px;padding:0 5px;font-size:6px}
   .looped-app-window{height:min(420px,calc(100dvh - 86px))}
 }
+
+/* LOOPED ILLUSION // NOTEPAD-STYLE APPLICATION WINDOWS */
+.looped-app-window{
+  border:1px solid #454545;background:#050505;color:#c8c8c8;
+  box-shadow:7px 8px 0 rgba(0,0,0,.72),0 0 28px rgba(0,0,0,.42);
+  font-family:"Roboto Mono",monospace;
+}
+.looped-app-bar{border-bottom:1px solid #343434;background:#090909;color:#d2d2d2;font:11px "Roboto Mono",monospace}
+.looped-window-controls button{border:1px solid #555;background:#171717;color:#dedede;font:19px/1 "Roboto Mono",monospace}
+.looped-window-controls button:hover,.looped-window-controls button:focus-visible{background:#303030;outline:1px solid #aaa}
+.looped-app-body,#loopedTerminalOutput{
+  background:#050505;color:#c8c8c8;font:13px/1.8 "Roboto Mono",monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere
+}
+#loopedTerminalOutput{padding:17px 15px}
+#loopedTerminalForm{gap:8px;padding:9px 12px;border-top:1px solid #303030;background:#0b0b0b}
+#loopedTerminalForm label{color:#c8c8c8;font:13px "Roboto Mono",monospace}
+#loopedTerminalInput{
+  min-width:0;padding:7px 8px;border:0;border-radius:0;outline:0;
+  background:#050505;color:#c8c8c8;caret-color:#eeeeee;font:13px/1.8 "Roboto Mono",monospace
+}
+#loopedTerminalInput::selection{background:#444;color:#fff}
+#loopedLogsMonitor{background:#050505;color:#c8c8c8;font:13px/1.8 "Roboto Mono",monospace}
+.looped-logs-statusbar,.looped-logs-footer{
+  border-color:#303030;background:#0b0b0b;color:#bdbdbd;font:9px "Roboto Mono",monospace
+}
+.looped-record-indicator{color:#d2d2d2}
+#loopedLogsRecordDot{background:#a66a6a;box-shadow:0 0 8px rgba(166,106,106,.65)}
+#loopedLogsRecordState{color:#d2d2d2}
+#loopedLogsOutput{background:#050505;color:#c8c8c8;font:12px/1.8 "Roboto Mono",monospace}
+.looped-log-line{color:#c8c8c8}
+.looped-log-line .looped-log-time{color:#777}
+.looped-log-line .looped-log-sequence{color:#666}
+.looped-log-line.level-warn{color:#d0d0d0}
+.looped-log-line.level-error{color:#aaa}
+.looped-log-line.level-event{color:#eee}
+#loopedLogsMonitor.is-stopped #loopedLogsRecordDot{background:#555;box-shadow:none}
+#loopedLogsMonitor.is-stopped #loopedLogsRecordState{color:#777}
+#loopedTaskbarOpenWindows .taskbar-window-button{
+  border:2px outset #555;background:linear-gradient(180deg,#262626,#151515);
+  color:#c8c8c8;font:10px "Roboto Mono",monospace
+}
+#loopedTaskbarOpenWindows .taskbar-window-button.is-active{
+  border-style:inset;background:#303030;color:#eee;box-shadow:inset 1px 1px 2px rgba(0,0,0,.5)
+}
+
+/* Desktop 2 boot: original IllusionedOS POST, then corruption, then Session 02. */
+#loopedBootScreen{flex-direction:column;justify-content:center}
+.looped-boot-stage{
+  display:none;width:min(1000px,100%);margin:auto;color:#fff;
+  font-family:"Press Start 2P","Roboto Mono",monospace;font-size:clamp(7px,.78vw,10px);
+  line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere;
+  text-shadow:0 0 8px rgba(255,255,255,.16)
+}
+.looped-boot-stage.active{display:block}
+#loopedPrimaryBootText,#loopedBootText{width:100%;margin:auto;color:#fff}
+#loopedCrashStage{
+  position:absolute;inset:0;z-index:3;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;padding:24px;overflow:hidden;
+  background:#000;color:#eee;text-align:center;font-family:"Press Start 2P","Roboto Mono",monospace
+}
+#loopedCrashStage.active{display:flex;animation:loopedCrashAppear .16s steps(2,end) both}
+#loopedCrashStage:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,.85) 4px),
+    linear-gradient(90deg,transparent 0 18%,rgba(0,0,255,.16) 18% 19%,transparent 19% 72%,rgba(255,255,255,.12) 72% 73%,transparent 73%);
+  mix-blend-mode:screen;animation:loopedCrashBars .2s steps(2,end) infinite
+}
+.looped-crash-kicker{position:relative;color:#aaa;font-size:clamp(8px,1vw,11px);letter-spacing:.18em}
+.looped-crash-title{
+  position:relative;max-width:800px;color:#fff;font-size:clamp(11px,1.5vw,18px);
+  line-height:1.8;text-shadow:3px 0 #0000ff,-3px 0 #a04444
+}
+#loopedCrashText{position:relative;color:#bbb;font:clamp(8px,.9vw,11px)/2 "Roboto Mono",monospace;white-space:pre-wrap}
+.looped-crash-signal{position:relative;color:#666;font-size:clamp(7px,.75vw,9px);letter-spacing:.14em}
+#loopedBootScreen.is-corrupting #loopedPrimaryBootStage{animation:loopedBootTear .55s steps(2,end) both}
+#loopedBootScreen.is-corrupting #loopedCrashStage{animation:loopedCrashAppear .12s steps(2,end) both}
+@keyframes loopedBootTear{
+  0%{opacity:1;transform:translateX(0);filter:none}
+  18%{opacity:.85;transform:translateX(-8px) skewX(2deg);filter:contrast(2) hue-rotate(90deg)}
+  35%{opacity:.2;transform:translateX(11px) skewX(-4deg);filter:brightness(2)}
+  58%{opacity:1;transform:translateX(-4px);filter:grayscale(1) contrast(2)}
+  100%{opacity:0;transform:translateX(6px);filter:contrast(2)}
+}
+@keyframes loopedCrashAppear{
+  0%{opacity:0;transform:translateX(8px)}
+  45%{opacity:1;transform:translateX(-4px)}
+  100%{opacity:1;transform:translateX(0)}
+}
+@keyframes loopedCrashBars{
+  0%{transform:translateX(-3px);opacity:.25}
+  50%{transform:translateX(4px);opacity:.7}
+  100%{transform:translateX(0);opacity:.45}
+}
+@media(prefers-reduced-motion:reduce){
+  #loopedCrashStage.active,#loopedBootScreen.is-corrupting #loopedPrimaryBootStage{animation:none}
+  #loopedCrashStage:before{animation:none}
+}
 </style>
 </head>
 <body>
@@ -2517,8 +2615,20 @@ WHAT IS THE SEQUENCE?</div>
   </div>
   <section id="loopedDesktop" aria-label="Looped Illusion separate desktop" aria-hidden="true">
     <section id="loopedBootScreen" aria-label="Looped Illusion firmware boot" aria-hidden="true">
-      <div id="loopedBootText" role="status" aria-live="polite"></div>
-      <span class="looped-boot-cursor" aria-hidden="true"></span>
+      <div id="loopedPrimaryBootStage" class="looped-boot-stage active">
+        <div id="loopedPrimaryBootText" role="status" aria-live="polite"></div>
+        <span class="looped-boot-cursor" aria-hidden="true"></span>
+      </div>
+      <div id="loopedCrashStage" aria-hidden="true">
+        <div class="looped-crash-kicker">FATAL EXCEPTION // 0x00000191</div>
+        <div class="looped-crash-title">ILLUSIONEDOS HAS STOPPED RESPONDING</div>
+        <div id="loopedCrashText">PRIMARY ENVIRONMENT LOST\nRECOVERING SECONDARY SESSION...</div>
+        <div class="looped-crash-signal">SIGNAL RECOVERY // LOOPED_ILLUSION</div>
+      </div>
+      <div id="loopedSecondaryBootStage" class="looped-boot-stage">
+        <div id="loopedBootText" role="status" aria-live="polite"></div>
+        <span class="looped-boot-cursor" aria-hidden="true"></span>
+      </div>
     </section>
     <header id="loopedDesktopHeader">
       <span>LOOPED_ILLUSION // SECONDARY ENVIRONMENT</span>
@@ -3258,7 +3368,8 @@ function revealDesktop() {
     enterLoopedIllusion(entry === "terminal"
       ? "PERSONAL TERMINAL SHORTCUT // AUTHORIZED"
       : "BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY",
-      entry === "terminal" ? "terminal" : null);
+      entry === "terminal" ? "terminal" : null,
+      true);
   }
 }
 
@@ -4378,26 +4489,37 @@ function stopLoopedLogRecorder() {
   updateLoopedLogUptime();
   loopedLogStartedAt = null;
 }
-async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null) {
-  if (loopedBootInProgress) return;
-  loopedBootInProgress = true;
-  stopAudio($("backgroundAudio"));
-  closeLoopedAccessGate();
-  $("loopedDesktop").classList.add("active");
-  $("loopedDesktop").setAttribute("aria-hidden", "false");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
-    $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
-    $(id).style.zIndex = "";
-  });
-  $("loopedStartMenu").classList.remove("active");
-  $("loopedStartMenu").setAttribute("aria-hidden", "true");
-  $("loopedStartButton").setAttribute("aria-expanded", "false");
-  $("loopedBootText").textContent = "";
-  $("loopedBootScreen").classList.add("active");
-  $("loopedBootScreen").setAttribute("aria-hidden", "false");
-  $("loopedTaskbarActive").textContent = "FIRMWARE INITIALIZING // SESSION 02";
+async function runLoopedPrimaryBootSequence() {
+  const target = $("loopedPrimaryBootText");
+  target.textContent = "";
+  const lines = [
+    [250, "illusionedOS Firmware Revision 1.91M"],
+    [1050, "Copyright (C) ████-████, Lemniscate Directive"],
+    [400, ""],
+    [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"],
+    [850, "Memory Testing: 40,908 OK"],
+    [400, ""],
+    [550, "IDE Channel 0 Device 0: SOL Synthetic Drive 40.0GB Ultra DMA Mode-7"],
+    [400, "IDE Channel 0 Device 1: None"],
+    [400, "IDE Channel 1 Device 0: LEMNISCATE Optical Unit AX-16× 48×/16x DVD-ROM"],
+    [400, "IDE Channel 1 Device 1: None"],
+    [650, ""],
+    [450, "Verifying Disk..."],
+    [550, "Identified Personnel: █████"],
+    [500, "Access Tier: 5"],
+    [450, "Booting illusionedOS..."]
+  ];
+  for (const [delay, line] of lines) {
+    await wait(delay);
+    target.textContent += line + "\n";
+  }
+  await wait(650);
+}
 
-  const bootLines = [
+async function runLoopedSecondaryBootSequence() {
+  const target = $("loopedBootText");
+  target.textContent = "";
+  const lines = [
     [250, "Illusioned Firmware Revision 1.11 M"],
     [650, "Copyright (C)"],
     [500, ""],
@@ -4415,13 +4537,61 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     [500, ""],
     [700, "welcome, puppet"]
   ];
+  for (const [delay, line] of lines) {
+    await wait(delay);
+    target.textContent += line + "\n";
+  }
+  await wait(950);
+}
+
+async function runLoopedCrashTransition() {
+  $("loopedBootScreen").classList.add("is-corrupting");
+  $("loopedCrashStage").classList.add("active");
+  $("loopedCrashStage").setAttribute("aria-hidden", "false");
+  $("loopedPrimaryBootStage").classList.remove("active");
+  $("loopedSecondaryBootStage").classList.remove("active");
+  await wait(1750);
+  $("loopedBootScreen").classList.remove("is-corrupting");
+  $("loopedCrashStage").classList.remove("active");
+  $("loopedCrashStage").setAttribute("aria-hidden", "true");
+}
+
+async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null, primaryBootAlreadyShown = false) {
+  if (loopedBootInProgress) return;
+  loopedBootInProgress = true;
+  stopAudio($("backgroundAudio"));
+  closeLoopedAccessGate();
+  $("loopedDesktop").classList.add("active");
+  $("loopedDesktop").setAttribute("aria-hidden", "false");
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
+    $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
+    $(id).style.zIndex = "";
+  });
+  $("loopedStartMenu").classList.remove("active");
+  $("loopedStartMenu").setAttribute("aria-hidden", "true");
+  $("loopedStartButton").setAttribute("aria-expanded", "false");
+  $("loopedPrimaryBootText").textContent = "";
+  $("loopedBootText").textContent = "";
+  $("loopedCrashText").textContent = "PRIMARY ENVIRONMENT LOST\nRECOVERING SECONDARY SESSION...";
+  $("loopedPrimaryBootStage").classList.toggle("active", !primaryBootAlreadyShown);
+  $("loopedSecondaryBootStage").classList.remove("active");
+  $("loopedCrashStage").classList.remove("active");
+  $("loopedBootScreen").classList.remove("is-corrupting");
+  $("loopedBootScreen").classList.add("active");
+  $("loopedBootScreen").setAttribute("aria-hidden", "false");
+  $("loopedTaskbarActive").textContent = "FIRMWARE INITIALIZING // SESSION 02";
 
   try {
-    for (const [delay, line] of bootLines) {
-      await wait(delay);
-      $("loopedBootText").textContent += line + "\n";
-    }
-    await wait(950);
+    // When entering from the original desktop, replay its boot sequence first.
+    // Fresh-site direct credentials have already shown this exact boot screen.
+    if (!primaryBootAlreadyShown) await runLoopedPrimaryBootSequence();
+
+    // The original desktop then corrupts, fails, and hands control to Session 02.
+    await runLoopedCrashTransition();
+
+    $("loopedSecondaryBootStage").classList.add("active");
+    await runLoopedSecondaryBootSequence();
+
     $("loopedBootScreen").classList.remove("active");
     $("loopedBootScreen").setAttribute("aria-hidden", "true");
     $("loopedDesktopStatusLine").textContent = statusLine;
@@ -4433,6 +4603,11 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     startLoopedTheme();
     if (launchAppAfterBoot) openLoopedApp(launchAppAfterBoot);
   } finally {
+    $("loopedBootScreen").classList.remove("active", "is-corrupting");
+    $("loopedBootScreen").setAttribute("aria-hidden", "true");
+    $("loopedPrimaryBootStage").classList.remove("active");
+    $("loopedSecondaryBootStage").classList.remove("active");
+    $("loopedCrashStage").classList.remove("active");
     loopedBootInProgress = false;
   }
 }
