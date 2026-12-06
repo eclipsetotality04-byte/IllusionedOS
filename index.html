@@ -2569,7 +2569,8 @@ function closeDocumentsWindow() {
   $("documentsOverlay").setAttribute("aria-hidden", "true");
   $("documentsLauncher").setAttribute("aria-expanded", "false");
   activeNotepadDocument = null;
-  activeTaskbarWindow = null;
+  activeTaskbarWindow = $("nodeCredentialOverlay").classList.contains("active") ? "credentials" :
+    $("imageWrap").classList.contains("is-open") ? "image" : null;
   renderTaskbarWindowButtons();
 }
 
@@ -2601,7 +2602,9 @@ function closeNotepadDocument() {
   $("notepadOverlay").classList.remove("active");
   $("notepadOverlay").setAttribute("aria-hidden", "true");
   activeNotepadDocument = null;
-  activeTaskbarWindow = $("documentsOverlay").classList.contains("active") ? "documents" : null;
+  activeTaskbarWindow = $("documentsOverlay").classList.contains("active") ? "documents" :
+    $("nodeCredentialOverlay").classList.contains("active") ? "credentials" :
+    $("imageWrap").classList.contains("is-open") ? "image" : null;
   renderTaskbarWindowButtons();
   $("documentsWindow").querySelector("[data-document]")?.focus();
 }
@@ -2619,6 +2622,7 @@ $("notepadRenameButton").addEventListener("click", () => {
   myDocumentFiles.blank.title = safeName + ".txt";
   $("blankDocumentName").textContent = myDocumentFiles.blank.title;
   $("notepadTitle").textContent = myDocumentFiles.blank.title + " - Notepad";
+  renderTaskbarWindowButtons();
 });
 
 $("notepadDocumentText").addEventListener("input", () => {
