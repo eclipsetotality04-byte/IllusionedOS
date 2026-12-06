@@ -661,6 +661,300 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   box-shadow: 0 0 14px rgba(0,0,255,.2);
 }
 .audio-fallback[hidden] { display: none; }
+
+/* WINDOWS-STYLE DESKTOP TASKBAR */
+#taskbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 5px 8px;
+  border-top: 2px solid #4848ff;
+  background: linear-gradient(180deg, #090929 0%, #02020d 100%);
+  box-shadow: 0 -5px 20px rgba(0,0,90,.24);
+  font-family: "Press Start 2P", monospace;
+}
+#taskbarStartButton {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 104px;
+  height: 36px;
+  padding: 4px 9px;
+  border: 2px outset #6565ff;
+  border-radius: 0;
+  background: linear-gradient(180deg, #16165c, #05051b);
+  color: #fff;
+  font: 8px "Press Start 2P", monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#taskbarStartButton img {
+  display: block;
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#taskbarStartButton:hover,
+#taskbarStartButton:focus-visible,
+#taskbarStartButton[aria-expanded="true"] {
+  outline: 1px solid #8585ff;
+  outline-offset: 1px;
+  background: #20206d;
+}
+#taskbarClock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 94px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px inset #4747a8;
+  background: #030313;
+  color: #b0b0ff;
+  font: 7px "Press Start 2P", monospace;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#startMenu {
+  position: fixed;
+  left: 7px;
+  bottom: 48px;
+  z-index: 220;
+  display: none;
+  flex-direction: column;
+  width: 242px;
+  max-width: calc(100vw - 14px);
+  max-height: calc(100vh - 60px);
+  max-height: calc(100dvh - 60px);
+  padding: 5px;
+  overflow-y: auto;
+  border: 2px solid #6262ff;
+  background: linear-gradient(135deg, #08082b 0%, #01010b 100%);
+  box-shadow: 5px 5px 0 rgba(0,0,0,.75), 0 0 22px rgba(0,0,255,.28);
+  font-family: "Press Start 2P", monospace;
+}
+#startMenu.open { display: flex; }
+.start-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 7px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #d2d2ff;
+  font: 7px/1.5 "Press Start 2P", monospace;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.start-menu-item:hover,
+.start-menu-item:focus-visible {
+  outline: none;
+  border-color: #5555ff;
+  background: #15154f;
+  color: #fff;
+}
+.start-menu-glyph {
+  display: inline-flex;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  color: #7777ff;
+  font: 12px/1 "Press Start 2P", monospace;
+}
+.start-menu-separator {
+  height: 1px;
+  margin: 4px 2px;
+  border: 0;
+  background: #35358f;
+}
+#helpOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(0,0,0,.52);
+}
+#helpOverlay.active { display: flex; }
+#helpWindow {
+  width: min(430px, 100%);
+  border: 2px solid #6565ff;
+  background: #030313;
+  box-shadow: 5px 5px 0 rgba(0,0,0,.85), 0 0 28px rgba(0,0,255,.3);
+  color: #d7d7ff;
+  font-family: "Press Start 2P", monospace;
+}
+#helpWindowBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 35px;
+  padding: 6px 8px;
+  border-bottom: 2px solid #5555dd;
+  background: #11114c;
+  color: #fff;
+  font: 7px "Press Start 2P", monospace;
+}
+#helpCloseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 23px;
+  padding: 0;
+  border: 1px solid #7777ff;
+  border-radius: 0;
+  background: #06061e;
+  color: #fff;
+  font: 12px "Press Start 2P", monospace;
+  cursor: pointer;
+}
+#helpWindowContent {
+  padding: 24px 18px 22px;
+  text-align: center;
+}
+.help-kicker {
+  margin-bottom: 20px;
+  color: #7777ff;
+  font: 7px/1.8 "Press Start 2P", monospace;
+}
+#helpCipherText {
+  margin: 0 auto 20px;
+  color: #fff;
+  font: clamp(9px, 2.6vw, 12px)/2 "Press Start 2P", monospace;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 12px rgba(90,90,255,.65);
+}
+.help-footnote {
+  color: #6666d8;
+  font: 6px/1.9 "Press Start 2P", monospace;
+}
+#runScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(22px, 5vh, 42px);
+  padding: 24px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #070724 0%, #010108 68%, #000 100%);
+  color: #0000ff;
+  text-align: center;
+}
+#runScreen.active { display: flex; }
+#runMessage {
+  margin: 0;
+  color: #0000ff;
+  font: clamp(10px, 2.6vw, 16px)/1.8 "Press Start 2P", monospace;
+  text-shadow: 0 0 15px rgba(0,0,255,.72);
+}
+#runSymbol {
+  display: block;
+  width: min(54vw, 360px);
+  max-width: 80vw;
+  max-height: 52vh;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: runSymbolFlicker 3.7s steps(2,end) infinite;
+}
+#runSymbol img {
+  display: block;
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 0 13px rgba(0,0,255,.55));
+}
+#runSymbol:focus-visible { outline: 1px dashed #7777ff; outline-offset: 8px; }
+@keyframes runSymbolFlicker {
+  0%, 90%, 100% { opacity: 1; }
+  92% { opacity: .62; }
+  95% { opacity: .88; }
+}
+#crashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: #000;
+  color: #0000ff;
+  text-align: center;
+  font-family: "Press Start 2P", monospace;
+}
+#crashScreen.active { display: flex; }
+#crashScreen::before {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 3px,
+    rgba(0,0,255,.13) 4px,
+    transparent 5px
+  );
+  content: "";
+  pointer-events: none;
+}
+.crash-message {
+  position: relative;
+  z-index: 1;
+  width: min(620px, 100%);
+  font: clamp(8px, 2vw, 11px)/2.4 "Press Start 2P", monospace;
+  text-shadow: 3px 0 rgba(0,0,255,.55), -3px 0 rgba(255,0,0,.2);
+  animation: crashTextJitter 180ms steps(2,end) infinite;
+}
+.crash-message strong {
+  display: block;
+  margin-bottom: 26px;
+  color: #fff;
+  font: clamp(13px, 3.3vw, 22px)/1.8 "Press Start 2P", monospace;
+}
+@keyframes crashTextJitter {
+  0%, 100% { transform: translate(0,0); }
+  50% { transform: translate(1px,-1px); }
+}
+@media (max-width: 600px) {
+  #taskbar { height: 46px; padding: 4px 6px; }
+  #startMenu { bottom: 46px; }
+  #taskbarStartButton { min-width: 94px; height: 35px; font-size: 7px; }
+  #taskbarStartButton img { width: 20px; height: 20px; }
+  #taskbarClock { min-width: 82px; height: 33px; padding: 0 6px; font-size: 6px; }
+  #helpWindowContent { padding: 22px 12px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #runSymbol, .crash-message { animation: none !important; }
+}
+
 /* TERMINATION */
 #terminationScreen {
   display: none;
@@ -822,6 +1116,58 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     </div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
+
+  <nav id="taskbar" aria-label="Desktop taskbar">
+    <button id="taskbarStartButton" type="button" aria-expanded="false" aria-controls="startMenu">
+      <img src="./illusionaryicon.png?v=illusionary-20261206" alt="" width="21" height="21">
+      <span>Start</span>
+    </button>
+    <time id="taskbarClock" aria-label="Current time"></time>
+  </nav>
+
+  <div id="startMenu" role="menu" aria-label="Start menu" aria-hidden="true">
+    <button class="start-menu-item" type="button" role="menuitem" data-command="programs" aria-disabled="true"><span class="start-menu-glyph">▣</span><span>Programs</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="favorites" aria-disabled="true"><span class="start-menu-glyph">★</span><span>Favorites</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="documents" aria-disabled="true"><span class="start-menu-glyph">▤</span><span>documents</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="settings" aria-disabled="true"><span class="start-menu-glyph">⚙</span><span>settings</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="find" aria-disabled="true"><span class="start-menu-glyph">⌕</span><span>find</span></button>
+    <hr class="start-menu-separator">
+    <button class="start-menu-item" type="button" role="menuitem" data-command="help"><span class="start-menu-glyph">?</span><span>Help</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="run"><span class="start-menu-glyph">▶</span><span>Run...</span></button>
+    <hr class="start-menu-separator">
+    <button class="start-menu-item" type="button" role="menuitem" data-command="logoff" aria-disabled="true"><span class="start-menu-glyph">↪</span><span>Log off</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="shutdown" aria-disabled="true"><span class="start-menu-glyph">⏻</span><span>Shut down</span></button>
+  </div>
+
+  <div id="helpOverlay" aria-hidden="true">
+    <section id="helpWindow" role="dialog" aria-modal="true" aria-labelledby="helpWindowTitle">
+      <header id="helpWindowBar">
+        <span id="helpWindowTitle">HELP // VIGENERE</span>
+        <button id="helpCloseButton" type="button" aria-label="Close Help">×</button>
+      </header>
+      <div id="helpWindowContent">
+        <div class="help-kicker">MESSAGE ENCRYPTED</div>
+        <div id="helpCipherText">ELQEM AU NH LPPB</div>
+        <div class="help-footnote">VIGENÈRE CIPHER // KEY NOT FOUND</div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section id="runScreen" aria-label="Run command result">
+  <p id="runMessage">there is no escape.</p>
+  <button id="runSymbol" type="button" aria-label="Open the symbol">
+    <img src="./run.png" alt="Run symbol">
+  </button>
+</section>
+
+<section id="crashScreen" aria-live="assertive" aria-label="Simulated system crash">
+  <div class="crash-message">
+    <strong>FATAL EXCEPTION</strong>
+    ILLUSIONEDOS HAS STOPPED RESPONDING<br>
+    SYSTEM STATE: UNRECOVERABLE<br>
+    <span>[ PROCESS HALTED ]</span>
+  </div>
 </section>
 
 <section id="terminationScreen" aria-live="assertive" aria-label="System terminated">
@@ -937,6 +1283,7 @@ let sessionEnded = false;
 let rapidBurstTimer = null;
 let steadyBurstTimer = null;
 let terminationTimer = null;
+let taskbarClockInterval = null;
 let audioAwaitingGesture = null;
 
 const brainfuckMessages = [
@@ -1115,6 +1462,7 @@ function revealDesktop() {
   stopAudio($("bootAudio"));
   $("bootScreen").style.display = "none";
   $("payloadScreen").style.display = "block";
+  startTaskbarClock();
 
   // The image stays closed until the visitor presses its desktop icon.
   const background = $("backgroundAudio");
@@ -1125,6 +1473,67 @@ function revealDesktop() {
   terminationTimer = window.setTimeout(terminateSession, SESSION_DURATION_MS);
 }
 
+function updateTaskbarClock() {
+  const clock = $("taskbarClock");
+  if (!clock) return;
+  clock.textContent = new Date().toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit"
+  });
+}
+function startTaskbarClock() {
+  updateTaskbarClock();
+  if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
+  taskbarClockInterval = window.setInterval(updateTaskbarClock, 1000);
+}
+function closeStartMenu() {
+  $("startMenu").classList.remove("open");
+  $("startMenu").setAttribute("aria-hidden", "true");
+  $("taskbarStartButton").setAttribute("aria-expanded", "false");
+}
+function openHelpWindow() {
+  $("helpOverlay").classList.add("active");
+  $("helpOverlay").setAttribute("aria-hidden", "false");
+  $("helpCloseButton").focus();
+}
+function closeHelpWindow() {
+  $("helpOverlay").classList.remove("active");
+  $("helpOverlay").setAttribute("aria-hidden", "true");
+  $("taskbarStartButton").focus();
+}
+function launchRunMode() {
+  if (sessionEnded) return;
+  sessionEnded = true;
+  closeStartMenu();
+  closeHelpWindow();
+  if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
+  if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
+  if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+  if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
+  if (accessCountdownInterval !== null) window.clearInterval(accessCountdownInterval);
+  rapidBurstTimer = null;
+  steadyBurstTimer = null;
+  terminationTimer = null;
+  taskbarClockInterval = null;
+  accessCountdownInterval = null;
+  stopAuthorizationHeartbeat();
+  stopAudio($("bootAudio"));
+  stopAudio($("backgroundAudio"));
+  stopAudio($("terminationAudio"));
+  stopAudio($("openingAudio"));
+  $("gateScreen").style.display = "none";
+  $("bootScreen").style.display = "none";
+  $("payloadScreen").style.display = "none";
+  $("terminationScreen").classList.remove("active");
+  $("runScreen").classList.add("active");
+  document.title = "THERE IS NO ESCAPE — illusionedOS";
+}
+function simulateWebsiteCrash() {
+  $("runScreen").classList.remove("active");
+  $("crashScreen").classList.add("active");
+  document.title = "SYSTEM FAILURE — illusionedOS";
+}
+
 function terminateSession() {
   if (sessionEnded) return;
   sessionEnded = true;
@@ -1133,6 +1542,8 @@ function terminateSession() {
   rapidBurstTimer = null;
   steadyBurstTimer = null;
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+  if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
+  taskbarClockInterval = null;
 
   stopAudio($("bootAudio"));
   stopAudio($("openingAudio"));
@@ -1150,6 +1561,43 @@ $("imageLauncher").addEventListener("click", () => {
   imageWrap.classList.add("is-open");
   imageWrap.classList.remove("is-minimized");
   $("imageLauncher").setAttribute("aria-expanded", "true");
+});
+
+$("taskbarStartButton").addEventListener("click", event => {
+  event.stopPropagation();
+  const menu = $("startMenu");
+  const isOpen = menu.classList.toggle("open");
+  menu.setAttribute("aria-hidden", String(!isOpen));
+  $("taskbarStartButton").setAttribute("aria-expanded", String(isOpen));
+});
+$("startMenu").addEventListener("click", event => {
+  const item = event.target.closest("[data-command]");
+  if (!item) return;
+  const command = item.getAttribute("data-command");
+  if (command === "help") {
+    closeStartMenu();
+    openHelpWindow();
+  } else if (command === "run") {
+    closeStartMenu();
+    launchRunMode();
+  }
+  // All other Start-menu entries are deliberately inactive.
+});
+$("helpCloseButton").addEventListener("click", closeHelpWindow);
+$("helpOverlay").addEventListener("click", event => {
+  if (event.target === $("helpOverlay")) closeHelpWindow();
+});
+$("runSymbol").addEventListener("click", simulateWebsiteCrash);
+document.addEventListener("pointerdown", event => {
+  if (!$("startMenu").contains(event.target) && !$("taskbarStartButton").contains(event.target)) {
+    closeStartMenu();
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeStartMenu();
+    if ($("helpOverlay").classList.contains("active")) closeHelpWindow();
+  }
 });
 
 function updateImageEnhancement() {
