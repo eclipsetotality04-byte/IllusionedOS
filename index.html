@@ -1553,21 +1553,29 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       </header>
       <div class="documents-path">C:\MY DOCUMENTS</div>
       <div class="documents-toolbar">
-        <span>3 OBJECTS</span>
+        <span>5 OBJECTS</span>
         <span>SELECT A FILE TO OPEN</span>
       </div>
       <div class="documents-file-grid" role="list" aria-label="Documents">
-        <button class="document-file" type="button" role="listitem" data-document="questions">
+        <button class="document-file" type="button" role="listitem" data-document="poemDraft01">
           <img src="./notepad.png" alt="" width="48" height="48">
-          <span>questions.txt</span>
+          <span>poem_draft_01.txt</span>
         </button>
-        <button class="document-file" type="button" role="listitem" data-document="frame">
+        <button class="document-file" type="button" role="listitem" data-document="poemDraft02">
           <img src="./notepad.png" alt="" width="48" height="48">
-          <span>the_frame.txt</span>
+          <span>poem_draft_02.txt</span>
         </button>
-        <button class="document-file" type="button" role="listitem" data-document="meeting">
+        <button class="document-file" type="button" role="listitem" data-document="poemDraft03">
           <img src="./notepad.png" alt="" width="48" height="48">
-          <span>meeting_schedule.txt</span>
+          <span>poem_draft_03.txt</span>
+        </button>
+        <button class="document-file" type="button" role="listitem" data-document="longNote">
+          <img src="./notepad.png" alt="" width="48" height="48">
+          <span>long_note.txt</span>
+        </button>
+        <button class="document-file" type="button" role="listitem" data-document="blank">
+          <img src="./notepad.png" alt="" width="48" height="48">
+          <span>untitled.txt</span>
         </button>
       </div>
       <footer class="documents-status">MY DOCUMENTS // LOCAL FILE INDEX</footer>
@@ -2206,20 +2214,46 @@ $("imageLauncher").addEventListener("click", () => {
 });
 
 const myDocumentFiles = {
-  questions: {
-    title: "questions.txt",
-    content: "It floods your mind. The questions? Or the answers?\nYou don’t even know if these thoughts are even yours."
+  poemDraft01: {
+    title: "poem_draft_01.txt",
+    content: "It floods y̷o̷u̷r̷ mind. The q̸uestions? Or the a̷n̷s̷w̷e̷r̷s̷?\nY̵o̵u̵ don’t even know if these thoughts are even y̸o̸u̸r̸s̸.\n\n[FRAGMENT RECOVERED]\n[LINE 04: CORRUPTED]\nThe thought belongs to n̷o̷b̷o̷d̷y̷.\n\n[END OF BUFFER]"
   },
-  frame: {
-    title: "the_frame.txt",
-    content: "Look closely at the frame, where inside it's a flame,\nYour script, all burned to ashes you forgot to rename."
+  poemDraft02: {
+    title: "poem_draft_02.txt",
+    content: "Look closely at the fr̷a̷m̷e̷, where inside it's a fl̷a̷m̷e̷,\nYour script, [TEXT MISSING] ashes you forgot to r̸e̸n̸a̸m̸e̸.\n\n[REVISION HISTORY UNAVAILABLE]\nThe frame remembers what the writer d̷e̷l̷e̷t̷e̷d̷.\n\n[THREE WORDS UNREADABLE]"
   },
-  meeting: {
-    title: "meeting_schedule.txt",
-    content: () => {
-      const date = document.querySelector(".meeting-note-date");
-      return "MEETING SCHEDULE\n\n" + (date ? date.textContent : "december 18, 2026");
-    }
+  poemDraft03: {
+    title: "poem_draft_03.txt",
+    content: "[UNTITLED POEM // DRAFT 03]\n\nI left a space where the ending should be.\nThe ink remains, but the name is g̸o̸n̸e̸.\n\n[CORRUPTED LINE]\n[CORRUPTED LINE]\n[CORRUPTED LINE]\n\nDo not restore the missing verses.\n\n[FILE PARTIALLY RECOVERED]"
+  },
+  longNote: {
+    title: "long_note.txt",
+    content: `57567045576B636753314A43566B6861494670434945356151694249576B6C53
+54314A4E56434255576B3961524377675456524754564A4849464E5354566453
+494539615531704849467043494531615546704A576B6C6152314A4E56434249
+57694258566B6848556B316153454A4D5456516755314A4E576C4E615456704C
+4C694261545651675546705A576B4A4D4946704349456447546C7048576B394D
+545342495769424F56466F675531704E564652615456704E4945315549457453
+5346704A576977675456524754564A484946704E5643424C576C5250526C4249
+5443426151694254556B31585569424C576B6447545670434945316149453561
+5169424E576B6C6152314A4E5643424E57693467546C70434945355557694248
+576B784E5643424C556B315353314A50556B315549464E47546C704A576B7367
+53466F67576B31535455776754565167556B6861545651675346705554456367
+53466F6755317050556B736754566F675531704A576B74535453426154565167
+5231704D545651675456704957694251576B315354316F754946704E56434253
+5346704E5643426154554A4D4946704349453561576C704A556B315549465247
+546C70435769424E56434248556B3153564377675456524754564A4849464E53
+54566453494531535230776755467043576B315549464A5A576B395355434261
+5456516754456C6153437767526B316152467053545342615456516757564A55
+576B637349457767546C705557564A55576B49675456516752305A4E576B4967
+54566F6752467051576B677549466C615246704849457453516C5A4957694261
+5169424F576B496756467050576B513749464E53545664534945396155317048
+494670434945356151694258576C4E535431704E49455A4C576B315549453561
+54567048556B3953494568614945746153565A54544531554945396153557775`
+  },
+  blank: {
+    title: "untitled.txt",
+    content: ""
   }
 };
 
