@@ -3540,7 +3540,7 @@ async function runBootSequence() {
     // The secondary desktop itself immediately covers the primary interface.
     $("payloadScreen").style.display = "block";
     startSessionTimer();
-    await enterLoopedIllusion("BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY", null, true);
+    await enterLoopedIllusion("SECONDARY DESKTOP CREDENTIAL ACCEPTED // DIRECT ENTRY", null, true);
     return;
   }
 
@@ -5556,12 +5556,13 @@ $("accessForm").addEventListener("submit", event => {
   const isPrimaryEntry = suppliedCode === ACCESS_CODE.toUpperCase();
   const isLoopedEntry = suppliedCode === LOOPED_ILLUSION_CODE.toUpperCase();
   const isPersonalTerminalEntry = suppliedCode === PERSONAL_TERMINAL_PASSCODE.toUpperCase();
-  if (isPrimaryEntry || isLoopedEntry || isPersonalTerminalEntry) {
-    startupSecondaryEntry = isPersonalTerminalEntry ? "terminal" :
-      isLoopedEntry ? "desktop" : null;
-    $("accessError").textContent = isPersonalTerminalEntry
-      ? "PERSONAL TERMINAL ACCESS ACCEPTED"
-      : isLoopedEntry ? "LOOPED ILLUSION CREDENTIAL ACCEPTED" : "ACCESS GRANTED";
+  const isSecondaryDesktopEntry = isLoopedEntry || isPersonalTerminalEntry;
+  if (isPrimaryEntry || isSecondaryDesktopEntry) {
+    // The Base64 code and the backup passcode share the exact same Desktop 2 boot path.
+    startupSecondaryEntry = isSecondaryDesktopEntry ? "desktop" : null;
+    $("accessError").textContent = isSecondaryDesktopEntry
+      ? "SECONDARY DESKTOP CREDENTIAL ACCEPTED"
+      : "ACCESS GRANTED";
     stopAuthorizationHeartbeat();
     const expiredAudio = $("terminationAudio");
     stopAudio(expiredAudio);
