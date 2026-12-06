@@ -3702,7 +3702,6 @@ function launchRunMode() {
   stopAuthorizationHeartbeat();
   stopAudio($("bootAudio"));
   stopAudio($("backgroundAudio"));
-  stopLoopedTheme();
   stopAudio($("terminationAudio"));
   stopAudio($("openingAudio"));
   $("gateScreen").style.display = "none";
@@ -5348,17 +5347,13 @@ $("loopedTerminalForm").addEventListener("submit", event => {
   output.appendChild(line);
   const response = document.createElement("div");
   const normalized = command.toLowerCase();
-  if (normalized === "help") {
-    input.value = "";
-    recordLoopedLog("TERMINAL COMMAND // HELP // REDIRECTING TO THERE IS NO ESCAPE", "CMD");
-    launchRunMode();
-    return;
-  }
+  if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
   else if (normalized === "archive") { openLoopedApp("archive"); input.value = ""; return; }
   else if (normalized === "logs") { openLoopedApp("logs"); input.value = ""; return; }
+  else if (normalized === "help") { openLoopedApp("help"); input.value = ""; return; }
   else if (normalized === "exit") { returnToPrimaryDesktop(); input.value = ""; return; }
   else response.textContent = "UNKNOWN COMMAND // " + command;
   output.appendChild(response);
