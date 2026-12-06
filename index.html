@@ -2726,7 +2726,12 @@ $("payloadScreen").addEventListener("click", event => {
   event.preventDefault();
   event.stopPropagation();
   const note = removeButton.closest(".movable-sticky-note");
-  if (note) note.remove();
+  if (!note) return;
+  if (note.id === "vigenereStickyNote") {
+    window.alert("WARNING // THE VIGENERE KEY IS LOCKED. THIS NOTE CANNOT BE REMOVED.");
+    return;
+  }
+  note.remove();
 });
 
 $("payloadScreen").addEventListener("pointerdown", event => {
