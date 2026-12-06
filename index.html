@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <title>illusionedOS — Access Terminal</title>
 <style>
@@ -25,6 +25,7 @@ body {
   color: var(--blue);
   background: #000;
   font-family: "Roboto Mono", monospace;
+  font-weight: 300;
 }
 button, input { font: inherit; }
 button, input, textarea, select { font-family: "Roboto Mono", monospace; }
@@ -108,6 +109,18 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font-size: 11px;
   letter-spacing: .08em;
 }
+.redaction-group {
+  display: inline-flex;
+  align-items: center;
+  gap: .12em;
+  vertical-align: middle;
+}
+.redaction-block {
+  display: inline-block;
+  width: .72em;
+  height: .72em;
+  background: currentColor;
+}
 /* FIRMWARE BOOT */
 .boot {
   display: none;
@@ -118,13 +131,13 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: var(--white);
   font-family: "Press Start 2P", "Roboto Mono", monospace;
   font-size: clamp(7px, .78vw, 10px);
-  line-height: 2.15;
+  line-height: 1.32;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   text-shadow: 0 0 8px rgba(255,255,255,.16);
 }
-.boot-line { min-height: 0; margin: 0; line-height: 2.15; color: var(--white); }
-.boot-spacer { height: 2.15em; }
+.boot-line { min-height: 0; margin: 0; line-height: 1.32; color: var(--white); }
+.boot-spacer { height: 1.32em; }
 .boot-head { color: var(--white); }
 .boot-cursor {
   display: inline-block;
@@ -260,6 +273,22 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #imageWrap { display: none; z-index: 10; }
 #imageWrap.is-open { display: grid; }
+.audio-fallback {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 150;
+  padding: 10px 12px;
+  border: 1px solid var(--blue);
+  border-radius: 0;
+  background: #000;
+  color: var(--blue);
+  font: 10px "Roboto Mono", monospace;
+  letter-spacing: .08em;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(0,0,255,.2);
+}
+.audio-fallback[hidden] { display: none; }
 /* TERMINATION */
 #terminationScreen {
   display: none;
@@ -303,8 +332,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 @keyframes titleFlicker { 0%,85%,100% { opacity: 1; } 86%,91% { opacity: .2; } }
 @media (max-width: 600px) {
   .screen { padding: 18px; }
-  .boot { font-size: 7px; line-height: 2.15; }
-  .boot-line { line-height: 2.15; }
+  .boot { font-size: 7px; line-height: 1.32; }
+  .boot-line { line-height: 1.32; }
   #imageWrap { width: 88vw; height: 75vh; }
   .code-burst { max-width: 58vw; font-size: 9px; }
 }
@@ -320,7 +349,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <div class="access-subtitle">LEMNISCATE DIRECTIVE // RESTRICTED ACCESS</div>
     <form id="accessForm">
       <label class="access-label" for="accessInput">ENTER AUTHORIZATION CODE</label>
-      <input class="access-input" id="accessInput" type="password" autocomplete="off" spellcheck="false" autofocus>
+      <input class="access-input" id="accessInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
       <button class="access-button" type="submit">[ AUTHORIZE ]</button>
       <div class="access-error" id="accessError" aria-live="polite"></div>
     </form>
@@ -355,11 +384,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       <path d="m8 24 7-7 5 5 4-4 8 8H8v-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
       <circle cx="27" cy="13" r="2.2" stroke="currentColor" stroke-width="1.5"/>
     </svg>
-    <span>BLF.PNG</span>
+    <span>PUPPET-LINK.png</span>
   </button>
   <div id="imageWrap">
-    <img id="recoveredImage" src="blf.png" alt="Recovered image" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
-    <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
+    <img id="recoveredImage" src="PUPPET-LINK.png" alt="Recovered image" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
+    <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: PUPPET-LINK.png<br>Place it beside index.html.</div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
 </section>
@@ -382,11 +411,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   </div>
 </section>
 
-<!-- Keep these audio files beside index.html in the repository root. -->
-<audio id="bootAudio" src="boot-sfx.mp3" preload="auto"></audio>
-<audio id="openingAudio" src="opening-sfx.mp3" preload="auto"></audio>
-<audio id="backgroundAudio" src="background-music.mp3" preload="auto" loop></audio>
-<audio id="terminationAudio" src="termination-music.mp3" preload="auto" loop></audio>
+<!-- Audio assets committed beside index.html in the repository root. -->
+<audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
+<audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
+<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
+<button class="audio-fallback" id="audioFallback" type="button" hidden>ENABLE AUDIO</button>
 
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
@@ -400,6 +429,7 @@ let sessionEnded = false;
 let rapidBurstTimer = null;
 let steadyBurstTimer = null;
 let terminationTimer = null;
+let audioAwaitingGesture = null;
 
 const brainfuckMessages = [
   "YOU ARE JUST A PAWN",
@@ -429,7 +459,12 @@ function safePlay(audioElement, label) {
   audioElement.currentTime = 0;
   const promise = audioElement.play();
   if (promise && typeof promise.catch === "function") {
-    promise.catch(() => console.warn(`${label} could not play. Check the audio filename and browser permissions.`));
+    promise.catch(() => {
+      console.warn(`${label} could not play automatically. A tap may be required by the browser.`);
+      audioAwaitingGesture = audioElement;
+      const fallback = $("audioFallback");
+      if (fallback) fallback.hidden = false;
+    });
   }
 }
 function stopAudio(audioElement) {
@@ -439,6 +474,35 @@ function stopAudio(audioElement) {
 }
 function wait(ms) {
   return new Promise(resolve => window.setTimeout(resolve, ms));
+}
+
+function appendSolidBlocks(parent, count) {
+  const group = document.createElement("span");
+  group.className = "redaction-group";
+  group.setAttribute("aria-label", `${count} redacted characters`);
+  for (let i = 0; i < count; i += 1) {
+    const block = document.createElement("span");
+    block.className = "redaction-block";
+    group.appendChild(block);
+  }
+  parent.appendChild(group);
+}
+
+function renderCopyrightLine() {
+  const line = $("copyright");
+  line.replaceChildren();
+  line.append("Copyright (C) ");
+  appendSolidBlocks(line, 4);
+  line.append("-");
+  appendSolidBlocks(line, 4);
+  line.append(", Lemniscate Directive");
+}
+
+function renderPersonnelLine() {
+  const line = $("personnel");
+  line.replaceChildren();
+  line.append("Identified Personnel: ");
+  appendSolidBlocks(line, 5);
 }
 
 function spawnCodeBurst() {
@@ -506,7 +570,7 @@ async function runBootSequence() {
 
   // Firmware lines arrive more slowly, spaced across the full boot sound.
   await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.91M"; });
-  await at(1500, () => { $("copyright").textContent = "Copyright (C] -, Lemniscate Directive"; });
+  await at(1500, () => { renderCopyrightLine(); });
   await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
 
   // Count through the complete memory-test range at a slower, readable pace.
@@ -528,7 +592,7 @@ async function runBootSequence() {
   await at(11500, () => { $("ide10").textContent = "IDE Channel 1 Device 0: LEMNISCATE Optical Unit AX-16× 48×/16x DVD-ROM"; });
   await at(12500, () => { $("ide11").textContent = "IDE Channel 1 Device 1: None"; });
   await at(13700, () => { $("verifyDisk").textContent = "Verifying Disk..."; });
-  await at(14800, () => { $("personnel").textContent = "Identified Personnel: ■■■■■"; });
+  await at(14800, () => { renderPersonnelLine(); });
   await at(15800, () => { $("accessTier").textContent = "Access Tier: 5"; });
   await at(16800, () => { $("booting").textContent = "Booting illusionedOS..."; });
 
@@ -573,21 +637,27 @@ function terminateSession() {
 $("imageLauncher").addEventListener("click", () => {
   if (sessionEnded) return;
   const imageWrap = $("imageWrap");
-  const isOpening = !imageWrap.classList.contains("is-open");
-  imageWrap.classList.toggle("is-open", isOpening);
-  $("imageLauncher").setAttribute("aria-expanded", String(isOpening));
-  $("imageLauncher").setAttribute("aria-label", isOpening ? "Close recovered image" : "Open recovered image");
-  $("imageLauncher").querySelector("span").textContent = isOpening ? "CLOSE IMAGE" : "BLF.PNG";
+  if (imageWrap.classList.contains("is-open")) return;
+  imageWrap.classList.add("is-open");
+  $("imageLauncher").setAttribute("aria-expanded", "true");
+});
 
-  // Play the Windows-like opening sound only when the image is opened.
-  if (isOpening) safePlay($("openingAudio"), "Image opening sound");
+$("audioFallback").addEventListener("click", async () => {
+  if (!audioAwaitingGesture) return;
+  try {
+    await audioAwaitingGesture.play();
+    audioAwaitingGesture = null;
+    $("audioFallback").hidden = true;
+  } catch (error) {
+    $("audioFallback").textContent = "AUDIO STILL BLOCKED";
+  }
 });
 
 $("accessForm").addEventListener("submit", event => {
   event.preventDefault();
   if (sessionEnded || bootStarted) return;
-  const suppliedCode = $("accessInput").value.trim();
-  if (suppliedCode === ACCESS_CODE) {
+  const suppliedCode = $("accessInput").value.trim().toUpperCase();
+  if (suppliedCode === ACCESS_CODE.toUpperCase()) {
     $("accessError").textContent = "ACCESS GRANTED";
     runBootSequence();
   } else {
