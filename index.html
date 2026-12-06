@@ -2636,6 +2636,17 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #loopedDesktop .looped-logs-statusbar,#loopedDesktop .looped-logs-footer{border-color:#0000FF}
 #loopedDesktop #loopedLogsRecordDot{background:#0000FF;box-shadow:0 0 9px #0000FF}
 #loopedDesktop .looped-log-line .looped-log-time,#loopedDesktop .looped-log-line .looped-log-sequence{color:#0000FF}
+#loopedDesktop .looped-desktop-controls button{border-color:#0000FF}
+#loopedDesktop .looped-desktop-controls button:hover,#loopedDesktop .looped-desktop-controls button:focus-visible{outline-color:#0000FF}
+#loopedDesktop #loopedStartButton[aria-expanded="true"]{outline-color:#0000FF}
+#loopedDesktop #loopedStartMenu .start-menu-item:hover,#loopedDesktop #loopedStartMenu .start-menu-item:focus-visible{outline-color:#0000FF;border-color:#0000FF}
+#loopedDesktop #loopedStartMenu .start-menu-glyph{color:#0000FF}
+#loopedDesktop #loopedStartMenu .start-menu-separator{background:#0000FF}
+#loopedDesktop #loopedTerminalForm{border-top-color:#0000FF}
+#loopedDesktop #loopedTerminalForm label{color:#0000FF}
+#loopedDesktop .looped-record-indicator,#loopedDesktop #loopedLogsRecordState{color:#0000FF}
+#loopedDesktop .looped-event-time,#loopedDesktop .looped-event-level{color:#0000FF}
+#loopedDesktop .looped-event-row{border-bottom-color:rgba(0,0,255,.12)}
 </style>
 </head>
 <body>
@@ -5576,13 +5587,13 @@ function buildIllusionedReport(){
  const nav=navigator, ua=nav.userAgent||"";
  const brands=nav.userAgentData&&Array.isArray(nav.userAgentData.brands)?nav.userAgentData.brands.filter(x=>!/not.?a.?brand/i.test(x.brand)).map(x=>x.brand+(x.version?" "+x.version:"")):[];
  let browser=brands[0]||"UNIDENTIFIED";
- if(!brands.length){if(/Edg\\//i.test(ua))browser="Microsoft Edge";else if(/Firefox\\//i.test(ua))browser="Mozilla Firefox";else if(/CriOS\\//i.test(ua))browser="Chrome (iOS)";else if(/Chrome\\//i.test(ua))browser="Google Chrome";else if(/Safari\\//i.test(ua))browser="Safari";}
+ if(!brands.length){if(ua.includes("Edg/"))browser="Microsoft Edge";else if(ua.includes("Firefox/"))browser="Mozilla Firefox";else if(ua.includes("CriOS/"))browser="Chrome (iOS)";else if(ua.includes("Chrome/"))browser="Google Chrome";else if(ua.includes("Safari/"))browser="Safari";}
  const platform=(nav.userAgentData&&nav.userAgentData.platform)||nav.platform||"NOT EXPOSED";
  const orientation=screen.orientation&&screen.orientation.type?screen.orientation.type:(window.matchMedia&&window.matchMedia("(orientation: portrait)").matches?"portrait":"landscape");
  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||"NOT AVAILABLE";
  const memory=typeof nav.deviceMemory==="number"?nav.deviceMemory+" GB (APPROX.)":"NOT EXPOSED";
  const cores=Number.isFinite(nav.hardwareConcurrency)?String(nav.hardwareConcurrency):"NOT EXPOSED";
- return ["ILLUSIONED_REPORT","========================================","PLATFORM: "+platform,"BROWSER: "+browser,"LANGUAGE: "+(nav.language||"NOT AVAILABLE"),"SCREEN: "+screen.width+" x "+screen.height,"ORIENTATION: "+orientation,"TIMEZONE: "+timezone,"CPU CORES: "+cores,"DEVICE MEMORY: "+memory,"DEVICE NAME: NOT EXPOSED BY BROWSER","========================================","STATUS: PARTIALLY RECOGNIZED","","Some values may be unavailable or approximate.","No serial number, private files, or unique device ID is accessed."].join("\\n");
+ return ["ILLUSIONED_REPORT","========================================","PLATFORM: "+platform,"BROWSER: "+browser,"LANGUAGE: "+(nav.language||"NOT AVAILABLE"),"SCREEN: "+screen.width+" x "+screen.height,"ORIENTATION: "+orientation,"TIMEZONE: "+timezone,"CPU CORES: "+cores,"DEVICE MEMORY: "+memory,"DEVICE NAME: NOT EXPOSED BY BROWSER","========================================","STATUS: PARTIALLY RECOGNIZED","","Some values may be unavailable or approximate.","No serial number, private files, or unique device ID is accessed."].join("\n");
 }
 function openIllusionedReport(){ $("illusionedReportContent").textContent=buildIllusionedReport();$("illusionedReportOverlay").classList.add("active");$("illusionedReportOverlay").setAttribute("aria-hidden","false");if($("loopedDesktop").classList.contains("active"))recordLoopedLog("ILLUSIONED_REPORT OPENED // DEVICE SUMMARY","SYSTEM"); }
 function closeIllusionedReport(){ $("illusionedReportOverlay").classList.remove("active");$("illusionedReportOverlay").setAttribute("aria-hidden","true"); }
