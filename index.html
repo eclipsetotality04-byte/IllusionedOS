@@ -1124,6 +1124,27 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 .audio-fallback[hidden] { display: none; }
 
+
+/* SPECTROGRAM INSPECTOR */
+#spectrogramLauncher { top: 250px; left: 22px; }
+#spectrogramOverlay { position:fixed; inset:0; z-index:186; display:none; align-items:center; justify-content:center; padding:16px; pointer-events:none; background:transparent; }
+#spectrogramOverlay.active { display:flex; }
+#spectrogramWindow { pointer-events:auto; display:flex; flex-direction:column; width:min(900px,100%); height:min(650px,calc(100dvh - 32px)); overflow:hidden; border:2px solid #5555cc; background:#c4c4d0; color:#121225; box-shadow:7px 8px 0 rgba(0,0,0,.6),0 0 28px rgba(0,0,255,.22); font-family:"Roboto Mono",monospace; }
+#spectrogramTitlebar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:0 0 38px; min-height:38px; padding:4px 6px 4px 10px; background:linear-gradient(90deg,#15156a,#3434a0); color:#fff; cursor:move; touch-action:none; user-select:none; }
+#spectrogramTitlebar strong { font-size:11px; letter-spacing:.04em; }
+#spectrogramClose { border:1px solid #aaa; background:#bdbdce; color:#111; width:28px; height:26px; cursor:pointer; }
+#spectrogramBody { display:flex; flex-direction:column; gap:10px; min-height:0; flex:1; padding:12px; }
+#spectrogramControls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#spectrogramControls button,#spectrogramUploadLabel { border:1px solid #5555aa; background:#e7e7f0; color:#161644; padding:7px 10px; font:10px "Roboto Mono",monospace; cursor:pointer; }
+#spectrogramFileInput { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+#spectrogramFileName { min-width:0; overflow-wrap:anywhere; color:#33335e; font-size:9px; }
+#spectrogramStatus { color:#30305c; font-size:9px; min-height:13px; }
+#spectrogramCanvasWrap { flex:1; min-height:180px; overflow:auto; background:#050505; border:1px solid #5555aa; }
+#spectrogramCanvas { display:block; width:100%; min-width:100%; height:100%; image-rendering:pixelated; }
+#spectrogramAudio { width:100%; height:34px; }
+#spectrogramHint { color:#41416a; font-size:9px; line-height:1.5; }
+@media(max-width:600px){#spectrogramLauncher{top:100px;left:8px}#spectrogramOverlay{padding:8px}#spectrogramWindow{width:100%;height:calc(100dvh - 16px)}#spectrogramBody{padding:8px;gap:8px}#spectrogramControls button,#spectrogramUploadLabel{padding:7px 8px;font-size:9px}#spectrogramFileName,#spectrogramStatus,#spectrogramHint{font-size:8px}}
+
 /* WINDOWS-STYLE DESKTOP TASKBAR */
 #taskbar {
   position: fixed;
@@ -1860,6 +1881,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <img src="./Reg-Folder.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
   </button>
+  <button id="spectrogramLauncher" class="desktop-icon" type="button" aria-label="Open Spectrogram Inspector" aria-controls="spectrogramOverlay" aria-expanded="false">
+    <img src="./Spectogram%20Inspector.png" alt="" width="64" height="64" decoding="sync">
+    <span class="desktop-icon-label">Spectrogram Inspector</span>
+  </button>
   <div class="sticky-note-stack" aria-label="Desktop sticky notes">
     <aside id="vigenereStickyNote" class="movable-sticky-note" aria-label="Current Vigenere cipher key">
       <div class="sticky-note-controls">
@@ -1895,6 +1920,18 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     </aside>
   </div>
 
+  <div id="spectrogramOverlay" aria-hidden="true">
+    <section id="spectrogramWindow" role="dialog" aria-modal="false" aria-labelledby="spectrogramTitle">
+      <header id="spectrogramTitlebar"><strong id="spectrogramTitle">SPECTROGRAM INSPECTOR</strong><button id="spectrogramClose" type="button" aria-label="Close Spectrogram Inspector">×</button></header>
+      <div id="spectrogramBody">
+        <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
+        <div id="spectrogramStatus" aria-live="polite">WAITING FOR AUDIO INPUT...</div>
+        <div id="spectrogramCanvasWrap"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas></div>
+        <audio id="spectrogramAudio" controls preload="none"></audio>
+        <div id="spectrogramHint">LOAD AN AUDIO FILE TO INSPECT ITS FREQUENCY CONTENT. BRIGHTER PIXELS INDICATE STRONGER FREQUENCY ENERGY.</div>
+      </div>
+    </section>
+  </div>
   <div id="documentsOverlay" class="documents-overlay" aria-hidden="true">
     <section id="documentsWindow" class="documents-window" role="dialog" aria-modal="true" aria-labelledby="documentsTitle">
       <header class="documents-titlebar" id="documentsTitlebar">
@@ -2792,6 +2829,7 @@ function renderTaskbarWindowButtons() {
   const rail = $("taskbarOpenWindows");
   rail.replaceChildren();
   const openWindows = [];
+  if ($("spectrogramOverlay").classList.contains("active")) openWindows.push({ id: "spectrogram", label: "SPECTROGRAM INSPECTOR" });
   if ($("documentsOverlay").classList.contains("active")) {
     openWindows.push({ id: "documents", label: "My Documents" });
   }
@@ -2858,6 +2896,61 @@ $("taskbarOpenWindows").addEventListener("click", event => {
   const button = event.target.closest("[data-window]");
   if (button) focusTaskbarWindow(button.dataset.window);
 });
+
+
+function openSpectrogramInspector() {
+  const overlay = $("spectrogramOverlay");
+  overlay.classList.add("active"); overlay.setAttribute("aria-hidden","false");
+  $("spectrogramWindow").classList.remove("is-minimized");
+  $("spectrogramLauncher").setAttribute("aria-expanded","true");
+  activeTaskbarWindow = "spectrogram"; renderTaskbarWindowButtons();
+}
+function closeSpectrogramInspector() {
+  $("spectrogramOverlay").classList.remove("active"); $("spectrogramOverlay").setAttribute("aria-hidden","true");
+  $("spectrogramLauncher").setAttribute("aria-expanded","false");
+  activeTaskbarWindow = null; renderTaskbarWindowButtons();
+}
+function drawAudioSpectrogram(audioBuffer) {
+  const canvas=$("spectrogramCanvas"), context=canvas.getContext("2d",{willReadFrequently:true});
+  const source=audioBuffer.getChannelData(0), fftSize=2048, hop=512, bins=fftSize/2;
+  const frames=Math.max(1,Math.floor((source.length-fftSize)/hop)+1);
+  canvas.width=frames; canvas.height=bins;
+  const image=context.createImageData(frames,bins), real=new Float64Array(fftSize), imag=new Float64Array(fftSize);
+  const bitReverse=new Uint16Array(fftSize), bits=Math.log2(fftSize);
+  for(let i=0;i<fftSize;i++){let x=i,y=0;for(let b=0;b<bits;b++){y=(y<<1)|(x&1);x>>=1;}bitReverse[i]=y;}
+  for(let frame=0;frame<frames;frame++){
+    const offset=frame*hop;
+    for(let i=0;i<fftSize;i++){real[bitReverse[i]]=(source[offset+i]||0)*(0.5-0.5*Math.cos(2*Math.PI*i/(fftSize-1)));imag[bitReverse[i]]=0;}
+    for(let size=2;size<=fftSize;size*=2){const half=size/2,angle=-2*Math.PI/size;for(let start=0;start<fftSize;start+=size){for(let j=0;j<half;j++){const wr=Math.cos(angle*j),wi=Math.sin(angle*j),even=start+j,odd=even+half,tr=wr*real[odd]-wi*imag[odd],ti=wr*imag[odd]+wi*real[odd];real[odd]=real[even]-tr;imag[odd]=imag[even]-ti;real[even]+=tr;imag[even]+=ti;}}}
+    for(let bin=0;bin<bins;bin++){const mag=Math.sqrt(real[bin]**2+imag[bin]**2)/fftSize,db=20*Math.log10(mag+1e-8),v=Math.max(0,Math.min(255,Math.round((db+85)*3))),pixel=((bins-1-bin)*frames+frame)*4;image.data[pixel]=v;image.data[pixel+1]=v;image.data[pixel+2]=v;image.data[pixel+3]=255;}
+  }
+  context.putImageData(image,0,0);
+  $("spectrogramStatus").textContent="ANALYSIS COMPLETE // "+audioBuffer.duration.toFixed(2)+" SEC // "+audioBuffer.sampleRate+" HZ";
+}
+$("spectrogramLauncher").addEventListener("click",openSpectrogramInspector);
+$("spectrogramClose").addEventListener("click",closeSpectrogramInspector);
+$("spectrogramOverlay").addEventListener("click",event=>{if(event.target===$("spectrogramOverlay"))closeSpectrogramInspector();});
+$("spectrogramFileInput").addEventListener("change",async event=>{
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  $("spectrogramFileName").textContent=file.name;$("spectrogramStatus").textContent="DECODING AUDIO...";
+  try{
+    const bytes=await file.arrayBuffer(),AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)throw new Error("Web Audio is unavailable in this browser.");
+    const audioContext=new AudioContextClass(),buffer=await audioContext.decodeAudioData(bytes.slice(0));
+    drawAudioSpectrogram(buffer);
+    const url=URL.createObjectURL(file),player=$("spectrogramAudio");
+    if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
+    player.src=url;player.dataset.objectUrl=url;await audioContext.close();
+  }catch(error){$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
+});
+$("spectrogramReset").addEventListener("click",()=>{
+  const canvas=$("spectrogramCanvas"),ctx=canvas.getContext("2d");canvas.width=900;canvas.height=420;
+  ctx.fillStyle="#050505";ctx.fillRect(0,0,900,420);
+  $("spectrogramFileInput").value="";$("spectrogramFileName").textContent="NO FILE LOADED";$("spectrogramStatus").textContent="WAITING FOR AUDIO INPUT...";
+  const player=$("spectrogramAudio");player.pause();player.removeAttribute("src");player.load();
+  if(player.dataset.objectUrl){URL.revokeObjectURL(player.dataset.objectUrl);delete player.dataset.objectUrl;}
+});
+makePanelDraggable($("spectrogramWindow"),$("spectrogramTitlebar"));
 
 function openDocumentsWindow() {
   if (sessionEnded) return;
