@@ -2229,6 +2229,20 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #loopedCrashStage.active,#loopedBootScreen.is-corrupting #loopedPrimaryBootStage{animation:none}
   #loopedCrashStage:before{animation:none}
 }
+
+/* LOOPED ILLUSION // DRAGGABLE, STACKABLE APP WINDOWS */
+.looped-app-window{
+  transform:translate(calc(-50% + var(--drag-x,0px)),calc(-50% + var(--drag-y,0px)));
+  touch-action:auto;
+}
+.looped-app-window.is-front{z-index:19}
+.looped-app-bar{
+  cursor:move;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.looped-app-bar .looped-window-controls{cursor:default}
 </style>
 </head>
 <body>
@@ -4655,6 +4669,85 @@ function returnToPrimaryDesktop() {
     safePlay(background, "Background music");
   }
 }
+const LOOPED_APP_WINDOW_IDS = [
+  "loopedTerminalWindow",
+  "loopedArchiveWindow",
+  "loopedLogsWindow",
+  "loopedHelpWindow"
+];
+
+function focusLoopedAppWindow(panel) {
+  if (!panel || !panel.classList.contains("active")) return;
+  LOOPED_APP_WINDOW_IDS.forEach(id => {
+    $(id).classList.toggle("is-front", id === panel.id);
+  });
+  renderLoopedTaskbarWindows();
+}
+
+function makeLoopedAppWindowDraggable(panelId) {
+  const panel = $(panelId);
+  const handle = panel && panel.querySelector(".looped-app-bar");
+  if (!panel || !handle) return;
+
+  // Clicking anywhere in a window raises it above the other open windows.
+  panel.addEventListener("pointerdown", () => focusLoopedAppWindow(panel));
+
+  let drag = null;
+  handle.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    if (event.target.closest("button, input, textarea, select, a")) return;
+    if (panel.classList.contains("is-maximized")) return;
+
+    const rect = panel.getBoundingClientRect();
+    const taskbar = $("loopedTaskbar");
+    const taskbarHeight = taskbar ? taskbar.getBoundingClientRect().height : 0;
+    const baseX = Number.parseFloat(panel.style.getPropertyValue("--drag-x")) || 0;
+    const baseY = Number.parseFloat(panel.style.getPropertyValue("--drag-y")) || 0;
+
+    drag = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      baseX,
+      baseY,
+      minX: 6 - rect.left,
+      maxX: window.innerWidth - 6 - rect.right,
+      minY: 6 - rect.top,
+      maxY: window.innerHeight - taskbarHeight - 6 - rect.bottom
+    };
+
+    focusLoopedAppWindow(panel);
+    handle.setPointerCapture(event.pointerId);
+    handle.style.cursor = "grabbing";
+    event.preventDefault();
+  });
+
+  handle.addEventListener("pointermove", event => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = Math.min(drag.maxX, Math.max(drag.minX, event.clientX - drag.startX));
+    const dy = Math.min(drag.maxY, Math.max(drag.minY, event.clientY - drag.startY));
+    panel.style.setProperty("--drag-x", (drag.baseX + dx) + "px");
+    panel.style.setProperty("--drag-y", (drag.baseY + dy) + "px");
+  });
+
+  const finishDrag = event => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+    drag = null;
+    handle.style.cursor = "";
+    recordLoopedLog("WINDOW POSITION UPDATED // " + panelId.toUpperCase(), "UI");
+  };
+  handle.addEventListener("pointerup", finishDrag);
+  handle.addEventListener("pointercancel", finishDrag);
+  handle.addEventListener("lostpointercapture", event => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    drag = null;
+    handle.style.cursor = "";
+  });
+}
+
+LOOPED_APP_WINDOW_IDS.forEach(makeLoopedAppWindowDraggable);
+
 function openLoopedApp(name) {
   const aliases = { programs: "terminal", favorites: "archive", documents: "archive", settings: "logs", find: "terminal", run: "terminal" };
   const resolved = aliases[name] || name;
