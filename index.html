@@ -163,47 +163,82 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  display: grid;
-  grid-template-rows: 30px minmax(0, 1fr);
-  place-items: center;
-  width: 75vw;
+  display: flex;
+  flex-direction: column;
+  width: min(75vw, 1400px);
   height: 75vh;
-  max-width: 1400px;
-  padding: 10px;
-  border: 1px solid rgba(0,0,255,.55);
-  background: rgba(0,0,0,.58);
-  box-shadow: 0 0 42px rgba(0,0,255,.2), 0 0 0 1px rgba(0,0,0,.9);
+  min-width: 260px;
+  min-height: 190px;
+  padding: 8px;
+  border: 1px solid rgba(0,0,255,.8);
+  background: #000;
+  box-shadow: 0 0 42px rgba(0,0,255,.3), 0 0 0 1px rgba(0,0,0,.9);
   animation: imagePop .58s steps(5,end) both, imageFlicker 4s .7s infinite;
 }
 #imageWindowBar {
+  position: relative;
+  z-index: 5;
   display: flex;
+  flex: 0 0 38px;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  grid-row: 1;
-  padding: 2px 3px;
-  border-bottom: 1px solid rgba(0,0,255,.4);
+  min-height: 38px;
+  padding: 3px 4px 6px;
+  border-bottom: 1px solid rgba(0,0,255,.7);
+  background: #000;
+}
+#imageWindowTitle {
+  min-width: 0;
+  color: var(--blue);
+  font: 10px var(--mono);
+  letter-spacing: .1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#imageWindowControls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
 }
 #imageWindowBar button {
-  min-width: 26px;
-  height: 24px;
-  padding: 0 7px;
-  border: 1px solid rgba(0,0,255,.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  min-width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #0000ff;
   border-radius: 0;
-  background: #000;
-  color: var(--blue);
-  font: 14px var(--mono);
-  line-height: 1;
+  background: #05051b;
+  color: #4d4dff;
+  font: 20px/1 "Roboto Mono", monospace;
   cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 #imageWindowBar button:hover,
 #imageWindowBar button:focus-visible {
-  outline: none;
-  background: rgba(0,0,255,.24);
-  box-shadow: 0 0 10px rgba(0,0,255,.35);
+  outline: 1px solid #7777ff;
+  outline-offset: 1px;
+  background: #17175b;
+  color: #fff;
+}
+#imageContent {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  place-items: center;
+  overflow: hidden;
 }
 #recoveredImage {
-  grid-row: 2;
   display: block;
   width: 100%;
   height: 100%;
@@ -212,7 +247,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   object-fit: contain;
 }
 #imageError {
-  grid-row: 2;
   display: none;
   padding: 18px;
   color: var(--blue);
@@ -429,12 +463,17 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   </button>
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
-      <button id="minimizeImageButton" type="button" aria-label="Minimize image" title="Minimize">—</button>
-      <button id="fullscreenImageButton" type="button" aria-label="Toggle fullscreen" title="Fullscreen">□</button>
-      <button id="closeImageButton" type="button" aria-label="Close blf.png image" title="Close image">×</button>
+      <span id="imageWindowTitle">BLF.PNG // RECOVERED IMAGE</span>
+      <div id="imageWindowControls">
+        <button id="minimizeImageButton" type="button" aria-label="Minimize image" title="Minimize">−</button>
+        <button id="fullscreenImageButton" type="button" aria-label="Toggle fullscreen" title="Fullscreen">□</button>
+        <button id="closeImageButton" type="button" aria-label="Close blf.png image" title="Close">×</button>
+      </div>
     </div>
-    <img id="recoveredImage" src="blf.png" alt="blf.png" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
-    <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
+    <div id="imageContent">
+      <img id="recoveredImage" src="./blf.png" alt="blf.png">
+      <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
+    </div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
 </section>
@@ -697,10 +736,16 @@ function closeImageViewer() {
   $("imageLauncher").focus();
 }
 
-$("minimizeImageButton").addEventListener("click", event => {
+$("minimizeImageButton").addEventListener("click", async event => {
   event.preventDefault();
   event.stopPropagation();
-  $("imageWrap").classList.add("is-minimized");
+  const viewer = $("imageWrap");
+  // Leave native fullscreen before hiding the window.
+  if (document.fullscreenElement && document.exitFullscreen) {
+    try { await document.exitFullscreen(); } catch (error) { /* CSS fallback below */ }
+  }
+  viewer.classList.remove("is-fullscreen");
+  viewer.classList.add("is-minimized");
   $("imageLauncher").setAttribute("aria-expanded", "false");
   $("imageLauncher").focus();
 });
@@ -709,15 +754,22 @@ $("fullscreenImageButton").addEventListener("click", async event => {
   event.preventDefault();
   event.stopPropagation();
   const viewer = $("imageWrap");
+  if (viewer.classList.contains("is-fullscreen") && !document.fullscreenElement) {
+    viewer.classList.remove("is-fullscreen");
+    return;
+  }
   try {
-    if (!document.fullscreenElement && viewer.requestFullscreen) {
-      await viewer.requestFullscreen();
-    } else if (document.fullscreenElement) {
+    if (document.fullscreenElement === viewer && document.exitFullscreen) {
       await document.exitFullscreen();
+      viewer.classList.remove("is-fullscreen");
+    } else if (!document.fullscreenElement && viewer.requestFullscreen) {
+      await viewer.requestFullscreen();
+      viewer.classList.add("is-fullscreen");
     } else {
       viewer.classList.toggle("is-fullscreen");
     }
   } catch (error) {
+    // CSS fullscreen remains available on browsers without element fullscreen support.
     viewer.classList.toggle("is-fullscreen");
   }
 });
