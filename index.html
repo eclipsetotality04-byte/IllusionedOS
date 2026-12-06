@@ -1694,6 +1694,9 @@ $("helpOverlay").addEventListener("click", event => {
   if (event.target === $("helpOverlay")) closeHelpWindow();
 });
 $("runSymbol").addEventListener("click", simulateWebsiteCrash);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && $("payloadScreen").style.display === "block") updateVigenereKey();
+});
 document.addEventListener("pointerdown", event => {
   if (!$("startMenu").contains(event.target) && !$("taskbarStartButton").contains(event.target)) {
     closeStartMenu();
