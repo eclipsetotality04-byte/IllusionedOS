@@ -495,6 +495,82 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #puppetMessageSubmit{min-height:38px;margin-top:12px;padding:6px 16px;border:2px outset #ddd;border-radius:0;background:#c0c0c0;color:#111;font:600 13px "Roboto Mono",monospace}
 #puppetMessageStatus{min-height:22px;margin-top:10px;color:#aaa;overflow-wrap:anywhere}
 #puppetMessageStatus.success{color:#fff}
+/* SECURE BOARD // PUZZLE RELEASE */
+.secure-board-file{display:none}
+#payloadScreen.secure-files-released .secure-board-file{display:flex;animation:secureFileRelease .58s cubic-bezier(.16,.8,.28,1) both;animation-delay:var(--release-delay,0ms)}
+#securePuzzleFile01{top:28px;left:154px;--release-delay:0ms}
+#securePuzzleFile02{top:168px;left:282px;--release-delay:140ms}
+#securePuzzleFile03{top:308px;left:154px;--release-delay:280ms}
+.secure-desktop-emblem{position:relative;display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:64px;height:64px}
+.secure-desktop-emblem:before{content:"";position:absolute;width:48px;height:48px;transform:rotate(45deg);border:2px solid #c5c5c5;background:#9b9b9b;box-shadow:inset 0 0 0 2px #555}
+.secure-desktop-lock{position:relative;z-index:1;display:block;width:18px;height:17px;margin-top:7px;border:2px solid #111;background:#aaa}
+.secure-desktop-lock:before{content:"";position:absolute;left:2px;top:-10px;width:10px;height:9px;border:2px solid #111;border-bottom:0;border-radius:8px 8px 0 0}
+.secure-desktop-lock:after{content:"";position:absolute;left:6px;top:4px;width:3px;height:5px;background:#111}
+.secure-board-file .desktop-icon-label{max-width:100%;font-size:8px;letter-spacing:.02em;overflow-wrap:anywhere}
+@keyframes secureFileRelease{0%{opacity:0;transform:translateY(-20px) scale(.7);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
+#secureBoardOverlay{position:absolute;inset:0 0 48px;z-index:198;display:none;align-items:center;justify-content:center;padding:0;background:transparent;pointer-events:none}
+#secureBoardOverlay.active{display:flex}
+#secureBoardWindow{position:relative;display:flex;flex-direction:column;pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px));width:min(1120px,calc(100vw - 24px));height:min(850px,calc(100dvh - 72px));max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#ededed;box-shadow:8px 9px 30px rgba(0,0,0,.9);font:13px/1.5 "Roboto Mono",monospace}
+#secureBoardWindow.is-maximized{width:100%;height:100%;max-height:none;border:2px ridge #bdbdbd}
+#secureBoardWindow.is-minimized{position:absolute;left:7px;bottom:6px;width:min(270px,calc(100vw - 14px));height:36px;max-height:36px;transform:none}
+#secureBoardTitlebar{display:flex;flex:0 0 29px;min-height:29px;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 7px;background:#000080;color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+#secureBoardTitle{min-width:0;overflow:hidden;white-space:nowrap;font:700 14px/1 "Roboto Mono",monospace;letter-spacing:-.04em}
+.secure-board-controls{display:flex;flex:0 0 auto;gap:3px}
+.secure-board-controls button{display:flex;align-items:center;justify-content:center;width:24px;height:22px;padding:0;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:bold 14px/1 Arial,sans-serif;cursor:pointer}
+.secure-board-controls button:active{border-style:inset}
+#secureBoardBody{flex:1 1 auto;min-height:0;overflow:auto;padding:18px 24px 28px;background:#000;color:#eee}
+#secureBoardPrompt{margin:0 0 8px;font-size:14px;font-weight:500}
+#secureBoardHeading{margin:0 0 10px;color:#bdbdbd;font-size:18px;font-weight:500;letter-spacing:.12em}
+#securePuzzleGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(690px,100%);margin:0 auto 28px}
+.secure-puzzle-tile{display:flex;min-width:0;height:178px;flex-direction:column;align-items:center;justify-content:center;gap:18px;border:2px solid #505050;border-radius:0;background:#000;color:#aaa;font:600 13px "Roboto Mono",monospace;cursor:pointer}
+.secure-puzzle-tile:hover,.secure-puzzle-tile:focus-visible{outline:none;border-color:#bdbdbd;background:#080808;color:#eee;box-shadow:0 0 10px rgba(255,255,255,.12)}
+.secure-puzzle-diamond{position:relative;display:flex;align-items:center;justify-content:center;width:68px;height:68px;transform:rotate(45deg);border:2px solid #c4c4c4;background:#999;box-shadow:inset 0 0 0 2px #555}
+.secure-puzzle-lock{position:relative;display:block;width:19px;height:18px;transform:rotate(-45deg);border:2px solid #111;background:#aaa}
+.secure-puzzle-lock:before{content:"";position:absolute;left:2px;top:-11px;width:11px;height:9px;border:2px solid #111;border-bottom:0;border-radius:8px 8px 0 0}
+.secure-puzzle-lock:after{content:"";position:absolute;left:7px;top:4px;width:3px;height:6px;background:#111}
+.secure-puzzle-lock i{position:absolute;left:6px;top:5px;width:3px;height:3px;border-radius:50%;background:#111}
+#secureBoardForm{width:min(680px,100%);margin:0 auto}
+.secure-answer-row{margin:0 0 16px}
+.secure-answer-row label{display:block;margin:0 0 7px;color:#e5e5e5;font-size:14px}
+.secure-answer-row input{display:block;width:100%;height:31px;padding:4px 9px;border:2px inset #aaa;border-radius:0;outline:none;background:#000;color:#ededed;font:13px "Roboto Mono",monospace}
+.secure-answer-row input:focus{border-color:#fff}
+#secureBoardConfirm{min-width:120px;min-height:33px;margin-top:3px;padding:4px 18px;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:13px "Roboto Mono",monospace;cursor:pointer}
+#secureBoardConfirm:active{border-style:inset}
+#secureBoardStatus{min-height:20px;margin-top:10px;color:#aaa;font-size:11px;overflow-wrap:anywhere}
+#secureBoardWindow.is-minimized #secureBoardBody{display:none}
+@media(max-width:600px){
+  #secureBoardOverlay{padding:0}
+  #secureBoardWindow.is-maximized{width:100%;height:100%;border-width:2px}
+  #secureBoardTitlebar{flex-basis:29px;min-height:29px}
+  #secureBoardTitle{font-size:12px}
+  #secureBoardBody{padding:13px 11px 18px;font-size:10px}
+  #secureBoardPrompt{font-size:11px}
+  #secureBoardHeading{font-size:15px;margin-bottom:8px}
+  #securePuzzleGrid{gap:6px;margin-bottom:19px}
+  .secure-puzzle-tile{height:116px;gap:12px;font-size:10px}
+  .secure-puzzle-diamond{width:43px;height:43px}
+  .secure-puzzle-lock{transform:scale(.78) rotate(-45deg)}
+  .secure-answer-row{margin-bottom:12px}
+  .secure-answer-row label{font-size:11px;margin-bottom:5px}
+  .secure-answer-row input{height:32px;font-size:16px}
+  #secureBoardConfirm{min-height:34px;font-size:12px}
+  .secure-board-file{width:72px;min-height:74px;gap:3px;padding:3px}
+  .secure-desktop-emblem{width:42px;height:42px}
+  .secure-desktop-emblem:before{width:31px;height:31px}
+  .secure-desktop-lock{transform:scale(.75);margin-top:5px}
+  .secure-board-file .desktop-icon-label{font-size:7px}
+  #securePuzzleFile01{top:auto;bottom:57px;left:5px}
+  #securePuzzleFile02{top:auto;bottom:57px;left:83px}
+  #securePuzzleFile03{top:auto;bottom:57px;left:161px}
+}
+@media(max-height:520px) and (min-width:601px){
+  #secureBoardBody{padding-top:9px;padding-bottom:12px}
+  #securePuzzleGrid{margin-bottom:10px}
+  .secure-puzzle-tile{height:110px;gap:8px}
+  .secure-puzzle-diamond{width:44px;height:44px}
+  .secure-answer-row{margin-bottom:8px}
+}
+
 #puppetProtocolWindow.is-maximized{width:100%;height:100%;max-height:none}
 #puppetProtocolWindow.is-maximized #puppetProtocolBody{flex:1 1 auto}
 @media(max-width:600px){#puppetProtocolOverlay{padding:7px}#puppetProtocolWindow{border-width:2px;width:100%;max-height:100%}#puppetProtocolTitlebar{min-height:36px;flex-basis:36px;font-size:11px}#puppetProtocolBody{padding:13px 11px;font-size:11px}#puppetMessageInput{min-height:145px;font-size:11px}}
@@ -1765,6 +1841,18 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <img src="./My%20Documents.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">My Documents</span>
   </button>
+  <button id="securePuzzleFile01" class="desktop-icon secure-board-file" type="button" data-secure-puzzle="1" aria-label="Open Secure Board, puzzle 01">
+    <span class="secure-desktop-emblem" aria-hidden="true"><span class="secure-desktop-lock"></span></span>
+    <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
+  </button>
+  <button id="securePuzzleFile02" class="desktop-icon secure-board-file" type="button" data-secure-puzzle="2" aria-label="Open Secure Board, puzzle 02">
+    <span class="secure-desktop-emblem" aria-hidden="true"><span class="secure-desktop-lock"></span></span>
+    <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
+  </button>
+  <button id="securePuzzleFile03" class="desktop-icon secure-board-file" type="button" data-secure-puzzle="3" aria-label="Open Secure Board, puzzle 03">
+    <span class="secure-desktop-emblem" aria-hidden="true"><span class="secure-desktop-lock"></span></span>
+    <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
+  </button>
   <div class="sticky-note-stack" aria-label="Desktop sticky notes">
     <aside id="vigenereStickyNote" class="movable-sticky-note" aria-label="Current Vigenere cipher key">
       <div class="sticky-note-controls">
@@ -1926,6 +2014,52 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
         </div>
       </section>
     </div>
+  </div>
+  <div id="secureBoardOverlay" aria-hidden="true">
+    <section id="secureBoardWindow" class="is-maximized" role="dialog" aria-modal="true" aria-labelledby="secureBoardTitle">
+      <header id="secureBoardTitlebar">
+        <strong id="secureBoardTitle" class="secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</strong>
+        <div class="secure-board-controls">
+          <button id="secureBoardMinimize" type="button" aria-label="Minimize Secure Board" title="Minimize">_</button>
+          <button id="secureBoardMaximize" type="button" aria-label="Restore or maximize Secure Board" title="Maximize">□</button>
+          <button id="secureBoardClose" type="button" aria-label="Close Secure Board" title="Close">×</button>
+        </div>
+      </header>
+      <div id="secureBoardBody">
+        <p id="secureBoardPrompt">ENTER CLEARANCE CODE</p>
+        <h2 id="secureBoardHeading">PUZZLE BOARD</h2>
+        <div id="securePuzzleGrid" aria-label="Puzzle board">
+          <button class="secure-puzzle-tile" type="button" data-board-puzzle="1" aria-label="Select Puzzle 01">
+            <span class="secure-puzzle-diamond" aria-hidden="true"><span class="secure-puzzle-lock"><i></i></span></span>
+            <span>PUZZLE 01</span>
+          </button>
+          <button class="secure-puzzle-tile" type="button" data-board-puzzle="2" aria-label="Select Puzzle 02">
+            <span class="secure-puzzle-diamond" aria-hidden="true"><span class="secure-puzzle-lock"><i></i></span></span>
+            <span>PUZZLE 02</span>
+          </button>
+          <button class="secure-puzzle-tile" type="button" data-board-puzzle="3" aria-label="Select Puzzle 03">
+            <span class="secure-puzzle-diamond" aria-hidden="true"><span class="secure-puzzle-lock"><i></i></span></span>
+            <span>PUZZLE 03</span>
+          </button>
+        </div>
+        <form id="secureBoardForm" autocomplete="off">
+          <div class="secure-answer-row">
+            <label for="securePuzzleAnswer1">PUZZLE 01 ANSWER :</label>
+            <input id="securePuzzleAnswer1" name="puzzle01" type="text" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="secure-answer-row">
+            <label for="securePuzzleAnswer2">PUZZLE 02 ANSWER :</label>
+            <input id="securePuzzleAnswer2" name="puzzle02" type="text" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="secure-answer-row">
+            <label for="securePuzzleAnswer3">PUZZLE 03 ANSWER :</label>
+            <input id="securePuzzleAnswer3" name="puzzle03" type="text" autocomplete="off" spellcheck="false">
+          </div>
+          <button id="secureBoardConfirm" type="submit">CONFIRM</button>
+          <div id="secureBoardStatus" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
 
@@ -2547,6 +2681,29 @@ const myDocumentFiles = {
 };
 
 let activeTaskbarWindow = null;
+let secureFilesReleased = false;
+let secureBoardGlitchInterval = null;
+
+function scrambleSecureBoardLabels() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+  document.querySelectorAll(".secure-glitch").forEach(element => {
+    const original = element.dataset.glitch || "SECURE BOARD";
+    element.textContent = [...original].map(character => {
+      if (character === " ") return " ";
+      return Math.random() < 0.52 ? alphabet[Math.floor(Math.random() * alphabet.length)] : character;
+    }).join("");
+  });
+}
+function releaseSecureBoardFiles() {
+  if (!secureFilesReleased) {
+    secureFilesReleased = true;
+    $("payloadScreen").classList.add("secure-files-released");
+  }
+  if (secureBoardGlitchInterval === null) {
+    scrambleSecureBoardLabels();
+    secureBoardGlitchInterval = window.setInterval(scrambleSecureBoardLabels, 65);
+  }
+}
 
 function renderTaskbarWindowButtons() {
   const rail = $("taskbarOpenWindows");
@@ -2563,6 +2720,7 @@ function renderTaskbarWindowButtons() {
   }
   if ($("nodeCredentialOverlay").classList.contains("active")) openWindows.push({ id: "credentials", label: "PUPPET-LINK" });
   if ($("puppetProtocolOverlay").classList.contains("active")) openWindows.push({ id: "protocol", label: "PUPPET-LINK PROTOCOL" });
+  if ($("secureBoardOverlay").classList.contains("active")) openWindows.push({ id: "secureBoard", label: "SECURE BOARD" });
   for (const item of openWindows) {
     const button = document.createElement("button");
     button.type = "button";
@@ -2601,6 +2759,9 @@ function focusTaskbarWindow(windowId) {
   } else if (windowId === "protocol" && $("puppetProtocolOverlay").classList.contains("active")) {
     image.classList.remove("is-minimized");
     $("puppetProtocolWindow").style.zIndex = "192";
+  } else if (windowId === "secureBoard" && $("secureBoardOverlay").classList.contains("active")) {
+    $("secureBoardWindow").classList.remove("is-minimized");
+    $("secureBoardWindow").style.zIndex = "199";
   }
   activeTaskbarWindow = windowId;
   renderTaskbarWindowButtons();
@@ -2754,6 +2915,7 @@ makePanelDraggable($("notepadWindow"), $("notepadTitlebar"));
 makePanelDraggable($("imageWrap"), $("imageWindowBar"));
 makePanelDraggable($("nodeCredentialWindow"), $("nodeCredentialTitlebar"));
 makePanelDraggable($("puppetProtocolWindow"), $("puppetProtocolTitlebar"));
+makePanelDraggable($("secureBoardWindow"), $("secureBoardTitlebar"));
 
 let activeStickyNoteDrag = null;
 
@@ -2931,7 +3093,38 @@ function closePuppetProtocolWindow() {
   $("puppetProtocolOverlay").setAttribute("aria-hidden", "true");
   activeTaskbarWindow = $("imageWrap").classList.contains("is-open") ? "image" : null;
   renderTaskbarWindowButtons();
-  resumeSessionTimer();
+  if (!$("secureBoardOverlay").classList.contains("active")) resumeSessionTimer();
+}
+function openSecureBoardWindow(puzzleIndex) {
+  pauseSessionTimer();
+  releaseSecureBoardFiles();
+  const protocolOverlay = $("puppetProtocolOverlay");
+  if (protocolOverlay.classList.contains("active")) {
+    protocolOverlay.classList.remove("active");
+    protocolOverlay.setAttribute("aria-hidden", "true");
+  }
+  const overlay = $("secureBoardOverlay");
+  overlay.classList.add("active");
+  overlay.setAttribute("aria-hidden", "false");
+  $("secureBoardWindow").classList.remove("is-minimized");
+  activeTaskbarWindow = "secureBoard";
+  renderTaskbarWindowButtons();
+  if (puzzleIndex) {
+    const answer = $("securePuzzleAnswer" + puzzleIndex);
+    if (answer) window.setTimeout(() => answer.focus(), 0);
+  }
+}
+function closeSecureBoardWindow() {
+  const overlay = $("secureBoardOverlay");
+  if (!overlay.classList.contains("active")) return;
+  overlay.classList.remove("active");
+  overlay.setAttribute("aria-hidden", "true");
+  $("secureBoardWindow").classList.remove("is-minimized");
+  activeTaskbarWindow = $("imageWrap").classList.contains("is-open") ? "image" : null;
+  renderTaskbarWindowButtons();
+  if (!$("puppetProtocolOverlay").classList.contains("active") && !$("nodeCredentialOverlay").classList.contains("active")) {
+    resumeSessionTimer();
+  }
 }
 function closeNodeCredentialWindow() {
   const overlay = $("nodeCredentialOverlay");
@@ -3013,6 +3206,43 @@ $("nodeCredentialForm").addEventListener("submit", event => {
 
 $("nodeCredentialClose").addEventListener("click", closeNodeCredentialWindow);
 $("puppetProtocolClose").addEventListener("click", closePuppetProtocolWindow);
+document.querySelectorAll("[data-secure-puzzle]").forEach(file => {
+  file.addEventListener("click", () => openSecureBoardWindow(Number(file.dataset.securePuzzle)));
+});
+document.querySelectorAll("[data-board-puzzle]").forEach(tile => {
+  tile.addEventListener("click", () => {
+    const answer = $("securePuzzleAnswer" + tile.dataset.boardPuzzle);
+    if (answer) answer.focus();
+  });
+});
+$("secureBoardMinimize").addEventListener("click", () => {
+  $("secureBoardWindow").classList.add("is-minimized");
+  activeTaskbarWindow = "secureBoard";
+  renderTaskbarWindowButtons();
+});
+$("secureBoardMaximize").addEventListener("click", () => {
+  const panel = $("secureBoardWindow");
+  const maximize = !panel.classList.contains("is-maximized");
+  panel.classList.toggle("is-maximized", maximize);
+  panel.classList.remove("is-minimized");
+  if (maximize) {
+    panel.style.setProperty("--drag-x", "0px");
+    panel.style.setProperty("--drag-y", "0px");
+  }
+  activeTaskbarWindow = "secureBoard";
+  renderTaskbarWindowButtons();
+});
+$("secureBoardClose").addEventListener("click", closeSecureBoardWindow);
+$("secureBoardForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const answers = [1, 2, 3].map(number => $("securePuzzleAnswer" + number).value.trim());
+  const status = $("secureBoardStatus");
+  if (answers.some(answer => !answer)) {
+    status.textContent = "INCOMPLETE CLEARANCE // THREE ANSWERS REQUIRED";
+  } else {
+    status.textContent = "ANSWERS RECEIVED // VALIDATION PENDING";
+  }
+});
 $("puppetMessageSubmit").addEventListener("click", () => {
   const expected = "BAWAT PIYESA AY MAY SARILING GALAW, NGUNIT HINDI LAHAT AY NAKARARATING SA DESTINASYONG HINAHANAP. ANG KABAYO AY TUMATALON SA MGA HANGGANAN NG PISARA, NGUNIT ANG PAGLUKSO AY HINDI PATUNAY NA MAY NARATING NA. MAY MGA TAONG PINIPILING HUMARAP SA ANINO NG ISANG SAGOT SA HALIP NA HARAPIN ANG TAONG NASA KANILA. ANG ISANG ANYO AY MAAARING GUMAYA NG TINIG, NGUNIT HINDI NITO KAYANG IBALIK ANG ORAS, UNAWAIN ANG BIGAT, O MAGBIGAY NG TUNAY NA WAKAS. BAWAT PIYESA AY MAY GALAW; HINDI LAHAT AY MAY DAHILAN UPANG MANATILI SA PAREHONG LARO.";
   const normalize = value => value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "");
@@ -3022,6 +3252,7 @@ $("puppetMessageSubmit").addEventListener("click", () => {
   if (accepted) {
     status.textContent = "MESSAGE DATA ACCEPTED // RETRIEVAL COMPLETE";
     status.className = "success";
+    openSecureBoardWindow();
   } else {
     status.textContent = "MESSAGE NOT RECOGNIZED // VERIFY DATA";
     status.className = "";
@@ -3138,6 +3369,10 @@ $("closeImageButton").addEventListener("click", event => {
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     if ($("documentsOverlay").classList.contains("active") || $("notepadOverlay").classList.contains("active")) return;
+    if ($("secureBoardOverlay").classList.contains("active")) {
+      closeSecureBoardWindow();
+      return;
+    }
     if ($("nodeCredentialOverlay").classList.contains("active")) {
       closeNodeCredentialWindow();
     } else {
