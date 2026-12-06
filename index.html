@@ -2230,6 +2230,106 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #loopedCrashStage:before{animation:none}
 }
 
+/* LOOPED ILLUSION // MEMORY CUBE ACCESS CHECKPOINT */
+#loopedMemoryGame{
+  position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;
+  overflow:auto;padding:clamp(14px,3vw,30px);
+  background:radial-gradient(ellipse at 50% 34%,rgba(16,16,82,.24),rgba(0,0,0,.985) 72%);
+  color:#c8c8c8;font-family:"Roboto Mono",monospace;
+}
+#loopedMemoryGame.active{display:flex}
+#loopedMemoryGame:before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,.8) 4px);
+}
+.looped-memory-panel{
+  position:relative;width:min(590px,100%);margin:auto;padding:clamp(17px,3vw,28px);
+  border:1px solid #44447d;background:linear-gradient(180deg,rgba(9,9,25,.98),rgba(2,2,8,.99));
+  box-shadow:0 0 0 3px rgba(0,0,255,.06),0 0 34px rgba(0,0,255,.12),inset 0 0 25px rgba(50,50,140,.05);
+}
+.looped-memory-panel:before{
+  content:"";position:absolute;inset:5px;border:1px solid rgba(115,115,185,.12);pointer-events:none;
+}
+.looped-memory-topline,.looped-memory-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  color:#7777c9;font:7px/1.7 "Press Start 2P","Roboto Mono",monospace;letter-spacing:.04em;
+}
+.looped-memory-topline{padding-bottom:12px;border-bottom:1px solid #252544}
+.looped-memory-title{
+  margin:23px 0 10px;color:#dedeea;font:clamp(12px,1.55vw,16px)/1.7 "Press Start 2P","Roboto Mono",monospace;
+  letter-spacing:.05em;text-shadow:0 0 12px rgba(100,100,255,.25);
+}
+.looped-memory-instructions{
+  max-width:470px;margin:0 auto 21px;color:#9292a8;font:11px/1.8 "Roboto Mono",monospace;
+}
+.looped-memory-meta{padding:10px 0;border-top:1px solid #20203c;border-bottom:1px solid #20203c}
+#loopedMemoryRound{color:#c2c2e8}
+.looped-memory-progress{display:flex;gap:5px;margin:13px 0 20px}
+.looped-memory-progress i{height:3px;flex:1;background:#20203a;border:1px solid #29294b}
+.looped-memory-progress i.is-complete{background:#6464ff;border-color:#9a9aff;box-shadow:0 0 8px rgba(80,80,255,.48)}
+#loopedMemoryCubeGrid{
+  display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:clamp(11px,3vw,22px);
+  width:min(310px,100%);margin:0 auto 17px;padding:20px 22px;
+  border:1px solid #242443;background:rgba(0,0,0,.48);
+  box-shadow:inset 0 0 20px rgba(20,20,80,.12);
+}
+.looped-memory-cube{
+  position:relative;width:clamp(42px,8vw,62px);height:clamp(43px,8vw,62px);margin:auto;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));
+}
+.looped-memory-cube i{position:absolute;display:block;transition:background .08s,filter .08s}
+.looped-memory-cube .cube-top{
+  inset:0 0 auto;height:40%;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:#28283f;border:0;
+}
+.looped-memory-cube .cube-left{
+  left:0;top:20%;width:50%;height:80%;
+  clip-path:polygon(0 0,100% 25%,100% 100%,0 75%);background:#17172a;
+}
+.looped-memory-cube .cube-right{
+  right:0;top:20%;width:50%;height:80%;
+  clip-path:polygon(0 25%,100% 0,100% 75%,0 100%);background:#101020;
+}
+.looped-memory-cube.is-lit{filter:drop-shadow(0 0 8px rgba(92,92,255,.95)) drop-shadow(0 0 18px rgba(25,25,255,.6))}
+.looped-memory-cube.is-lit .cube-top{background:#d0d0ff}
+.looped-memory-cube.is-lit .cube-left{background:#7474ff}
+.looped-memory-cube.is-lit .cube-right{background:#3636dc}
+.looped-memory-cube.is-lit i{animation:loopedCubePulse .7s steps(2,end) infinite alternate}
+@keyframes loopedCubePulse{from{opacity:.82}to{opacity:1}}
+#loopedMemoryStatus{
+  min-height:34px;margin:0 0 10px;color:#8585bc;text-align:center;
+  font:8px/1.8 "Press Start 2P","Roboto Mono",monospace;
+}
+#loopedMemoryForm{display:flex;align-items:stretch;justify-content:center;gap:8px;margin:0 auto}
+#loopedMemoryAnswer{
+  width:92px;min-width:0;padding:10px 9px;border:1px solid #45457b;outline:none;
+  background:#020207;color:#e0e0eb;text-align:center;font:15px "Roboto Mono",monospace;
+  -moz-appearance:textfield;
+}
+#loopedMemoryAnswer::-webkit-inner-spin-button,#loopedMemoryAnswer::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#loopedMemoryAnswer:focus{border-color:#aaaaff;box-shadow:0 0 11px rgba(90,90,255,.25)}
+#loopedMemorySubmit{
+  min-width:142px;padding:9px 12px;border:1px solid #5656a0;background:#09091c;color:#c8c8df;
+  font:8px "Press Start 2P","Roboto Mono",monospace;cursor:pointer;
+}
+#loopedMemorySubmit:hover:not(:disabled),#loopedMemorySubmit:focus-visible{
+  outline:1px solid #b0b0ff;background:#171744;color:#fff
+}
+#loopedMemoryAnswer:disabled,#loopedMemorySubmit:disabled{opacity:.38;cursor:default}
+.looped-memory-footer{
+  margin-top:18px;padding-top:11px;border-top:1px solid #20203c;color:#52526d;
+  font:7px/1.8 "Press Start 2P","Roboto Mono",monospace;text-align:center;letter-spacing:.04em;
+}
+@media(max-width:460px){
+  .looped-memory-panel{padding:16px 12px}
+  .looped-memory-topline,.looped-memory-meta{font-size:6px}
+  #loopedMemoryCubeGrid{gap:9px;padding:16px}
+  #loopedMemoryForm{gap:6px}
+  #loopedMemorySubmit{min-width:118px;padding:8px 7px;font-size:7px}
+  .looped-memory-instructions{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.looped-memory-cube i{transition:none}.looped-memory-cube.is-lit i{animation:none}}
+
 /* LOOPED ILLUSION // DRAGGABLE, STACKABLE APP WINDOWS */
 .looped-app-window{
   transform:translate(calc(-50% + var(--drag-x,0px)),calc(-50% + var(--drag-y,0px)));
@@ -2642,6 +2742,40 @@ WHAT IS THE SEQUENCE?</div>
       <div id="loopedSecondaryBootStage" class="looped-boot-stage">
         <div id="loopedBootText" role="status" aria-live="polite"></div>
         <span class="looped-boot-cursor" aria-hidden="true"></span>
+      </div>
+      <div id="loopedMemoryGame" aria-hidden="true">
+        <section class="looped-memory-panel" aria-labelledby="loopedMemoryTitle">
+          <div class="looped-memory-topline">
+            <span>SESSION 02 // ACCESS CHECK</span>
+            <span>MEMORY SYNC: REQUIRED</span>
+          </div>
+          <h2 id="loopedMemoryTitle" class="looped-memory-title">MEMORY CUBE TEST</h2>
+          <p class="looped-memory-instructions">COUNT THE CUBES THAT LIGHT UP. WHEN THE SIGNAL ENDS, ENTER THE TOTAL NUMBER OF ILLUMINATED CUBES.</p>
+          <div class="looped-memory-meta">
+            <span id="loopedMemoryRound">ROUND 01 / 05</span>
+            <span>INPUT REQUIRED // COUNT</span>
+          </div>
+          <div id="loopedMemoryProgress" class="looped-memory-progress" aria-label="Five-round progress">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div id="loopedMemoryCubeGrid" role="img" aria-label="Nine memory cubes">
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+            <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
+          </div>
+          <div id="loopedMemoryStatus" role="status" aria-live="polite">INITIALIZING MEMORY BUFFER...</div>
+          <form id="loopedMemoryForm">
+            <input id="loopedMemoryAnswer" type="number" min="1" max="9" step="1" inputmode="numeric" autocomplete="off" aria-label="Number of cubes that lit up" placeholder="0" disabled>
+            <button id="loopedMemorySubmit" type="submit" disabled>SUBMIT COUNT</button>
+          </form>
+          <div class="looped-memory-footer">FIVE ROUNDS // CORRECT COUNT REQUIRED TO CONTINUE</div>
+        </section>
       </div>
     </section>
     <header id="loopedDesktopHeader">
@@ -4558,6 +4692,112 @@ async function runLoopedSecondaryBootSequence() {
   await wait(950);
 }
 
+function runLoopedMemoryCubeChallenge() {
+  const panel = $("loopedMemoryGame");
+  const form = $("loopedMemoryForm");
+  const input = $("loopedMemoryAnswer");
+  const submit = $("loopedMemorySubmit");
+  const status = $("loopedMemoryStatus");
+  const roundLabel = $("loopedMemoryRound");
+  const progress = Array.from($("loopedMemoryProgress").children);
+  const cubes = Array.from($("loopedMemoryCubeGrid").querySelectorAll(".looped-memory-cube"));
+
+  return new Promise(resolve => {
+    let round = 1;
+    let expectedCount = 0;
+    let litPositions = [];
+    let awaitingAnswer = false;
+    let finished = false;
+    let revealTimer = null;
+    let transitionTimer = null;
+
+    const clearLights = () => cubes.forEach(cube => cube.classList.remove("is-lit"));
+    const setInputEnabled = enabled => {
+      input.disabled = !enabled;
+      submit.disabled = !enabled;
+      awaitingAnswer = enabled;
+    };
+
+    const finishChallenge = () => {
+      if (finished) return;
+      finished = true;
+      awaitingAnswer = false;
+      if (revealTimer !== null) window.clearTimeout(revealTimer);
+      if (transitionTimer !== null) window.clearTimeout(transitionTimer);
+      clearLights();
+      setInputEnabled(false);
+      progress.forEach(segment => segment.classList.add("is-complete"));
+      roundLabel.textContent = "COMPLETE";
+      status.textContent = "MEMORY SYNC ACCEPTED // SESSION ACCESS GRANTED";
+      form.removeEventListener("submit", onSubmit);
+      transitionTimer = window.setTimeout(() => resolve(true), 1000);
+    };
+
+    const showRound = (replay = false) => {
+      if (finished) return;
+      if (revealTimer !== null) window.clearTimeout(revealTimer);
+      setInputEnabled(false);
+      input.value = "";
+      clearLights();
+
+      if (!replay) {
+        expectedCount = round + 1;
+        const shuffled = cubes.map((cube, index) => index);
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const swapIndex = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+        }
+        litPositions = shuffled.slice(0, expectedCount);
+      }
+
+      roundLabel.textContent = "ROUND " + String(round).padStart(2, "0") + " / 05";
+      progress.forEach((segment, index) => segment.classList.toggle("is-complete", index < round - 1));
+      status.textContent = replay
+        ? "SIGNAL REPEAT // COUNT THE ILLUMINATED CUBES"
+        : "OBSERVE THE SIGNAL // COUNT THE ILLUMINATED CUBES";
+      litPositions.forEach(index => cubes[index].classList.add("is-lit"));
+
+      const revealDuration = Math.max(1050, 1750 - ((round - 1) * 150));
+      revealTimer = window.setTimeout(() => {
+        clearLights();
+        status.textContent = "SIGNAL ENDED // ENTER THE TOTAL COUNT";
+        setInputEnabled(true);
+        input.focus();
+      }, revealDuration);
+    };
+
+    const onSubmit = event => {
+      event.preventDefault();
+      if (!awaitingAnswer || finished) return;
+
+      const raw = input.value.trim();
+      const answer = Number(raw);
+      if (!raw || !Number.isInteger(answer) || answer < 1 || answer > 9) {
+        status.textContent = "INVALID INPUT // ENTER A NUMBER FROM 1 TO 9";
+        input.focus();
+        return;
+      }
+
+      setInputEnabled(false);
+      if (answer === expectedCount) {
+        status.textContent = "COUNT VERIFIED // MEMORY INDEX ACCEPTED";
+        if (round >= 5) {
+          finishChallenge();
+          return;
+        }
+        round += 1;
+        transitionTimer = window.setTimeout(() => showRound(false), 850);
+      } else {
+        status.textContent = "COUNT MISMATCH // REPLAYING THE SAME SIGNAL";
+        transitionTimer = window.setTimeout(() => showRound(true), 850);
+      }
+    };
+
+    form.addEventListener("submit", onSubmit);
+    showRound(false);
+  });
+}
+
 async function runLoopedCrashTransition() {
   $("loopedBootScreen").classList.add("is-corrupting");
   $("loopedCrashStage").classList.add("active");
@@ -4606,6 +4846,13 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     $("loopedSecondaryBootStage").classList.add("active");
     await runLoopedSecondaryBootSequence();
 
+    // The memory checkpoint must be cleared before Session 02 becomes accessible.
+    $("loopedMemoryGame").classList.add("active");
+    $("loopedMemoryGame").setAttribute("aria-hidden", "false");
+    await runLoopedMemoryCubeChallenge();
+    $("loopedMemoryGame").classList.remove("active");
+    $("loopedMemoryGame").setAttribute("aria-hidden", "true");
+
     $("loopedBootScreen").classList.remove("active");
     $("loopedBootScreen").setAttribute("aria-hidden", "true");
     $("loopedDesktopStatusLine").textContent = statusLine;
@@ -4619,6 +4866,8 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   } finally {
     $("loopedBootScreen").classList.remove("active", "is-corrupting");
     $("loopedBootScreen").setAttribute("aria-hidden", "true");
+    $("loopedMemoryGame").classList.remove("active");
+    $("loopedMemoryGame").setAttribute("aria-hidden", "true");
     $("loopedPrimaryBootStage").classList.remove("active");
     $("loopedSecondaryBootStage").classList.remove("active");
     $("loopedCrashStage").classList.remove("active");
