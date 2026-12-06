@@ -481,6 +481,23 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #nodeCredentialWindow.is-maximized #nodeCredentialForm {
   flex: 1 1 auto;
 }
+#puppetProtocolOverlay{position:absolute;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:12px;background:transparent;pointer-events:none}
+#puppetProtocolOverlay.active{display:flex}
+#puppetProtocolWindow{display:flex;flex-direction:column;pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px));width:min(760px,100%);max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#050505;color:#e5e5e5;box-shadow:0 8px 30px rgba(0,0,0,.85);font:13px/1.65 "Roboto Mono",monospace}
+#puppetProtocolTitlebar{display:flex;flex:0 0 38px;min-height:38px;align-items:center;justify-content:space-between;gap:10px;padding:4px 7px 4px 12px;background:#000080;color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+#puppetProtocolTitlebar button{width:30px;height:27px;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:bold 18px/1 Arial,sans-serif}
+#puppetProtocolBody{min-height:0;overflow:auto;padding:20px}
+#puppetProtocolBody .protocol-status{color:#f1f1f1;letter-spacing:.04em}
+#puppetProtocolBody .protocol-rule{color:#888;white-space:pre-wrap;margin:10px 0}
+#puppetProtocolBody .protocol-active{color:#bdbdff;font-weight:700}
+#puppetMessageInput{display:block;width:100%;min-height:170px;resize:vertical;margin-top:14px;padding:12px;border:1px solid #777;border-radius:0;outline:none;background:#000;color:#ededed;font:12px/1.6 "Roboto Mono",monospace}
+#puppetMessageInput:focus{border-color:#bdbdff}
+#puppetMessageSubmit{min-height:38px;margin-top:12px;padding:6px 16px;border:2px outset #ddd;border-radius:0;background:#c0c0c0;color:#111;font:600 13px "Roboto Mono",monospace}
+#puppetMessageStatus{min-height:22px;margin-top:10px;color:#aaa;overflow-wrap:anywhere}
+#puppetMessageStatus.success{color:#fff}
+#puppetProtocolWindow.is-maximized{width:100%;height:100%;max-height:none}
+#puppetProtocolWindow.is-maximized #puppetProtocolBody{flex:1 1 auto}
+@media(max-width:600px){#puppetProtocolOverlay{padding:7px}#puppetProtocolWindow{border-width:2px;width:100%;max-height:100%}#puppetProtocolTitlebar{min-height:36px;flex-basis:36px;font-size:11px}#puppetProtocolBody{padding:13px 11px;font-size:11px}#puppetMessageInput{min-height:145px;font-size:11px}}
 @media (max-width: 600px) {
   #illusionaryTrigger { width: 14%; min-width: 27px; max-width: 82px; }
   #nodeCredentialOverlay { padding: 7px; }
@@ -1892,6 +1909,23 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
         </form>
       </section>
     </div>
+    <div id="puppetProtocolOverlay" aria-hidden="true">
+      <section id="puppetProtocolWindow" role="dialog" aria-modal="false" aria-labelledby="puppetProtocolTitle">
+        <header id="puppetProtocolTitlebar"><strong id="puppetProtocolTitle">PUPPET-LINK // MESSAGE RETRIEVAL</strong><button id="puppetProtocolClose" type="button" aria-label="Close protocol window">×</button></header>
+        <div id="puppetProtocolBody">
+          <div class="protocol-status">ACCESS GRANTED<br>SESSION INITIALIZED</div>
+          <div class="protocol-rule">________________________________________</div>
+          <div class="protocol-active">PUPPET-LINK PROTOCOL v16.1 : : ACTIVE</div>
+          <div>USER: UNKNOWN</div>
+          <div class="protocol-rule">________________________________________</div>
+          <p>awaiting message retrieval</p>
+          <label for="puppetMessageInput">PASTE MESSAGE DATA HERE...</label>
+          <textarea id="puppetMessageInput" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Paste or type message data here..."></textarea>
+          <button id="puppetMessageSubmit" type="button">RETRIEVE MESSAGE</button>
+          <div id="puppetMessageStatus" aria-live="polite"></div>
+        </div>
+      </section>
+    </div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
 
@@ -2527,9 +2561,8 @@ function renderTaskbarWindowButtons() {
   if ($("imageWrap").classList.contains("is-open")) {
     openWindows.push({ id: "image", label: "BLF.PNG" });
   }
-  if ($("nodeCredentialOverlay").classList.contains("active")) {
-    openWindows.push({ id: "credentials", label: "PUPPET-LINK" });
-  }
+  if ($("nodeCredentialOverlay").classList.contains("active")) openWindows.push({ id: "credentials", label: "PUPPET-LINK" });
+  if ($("puppetProtocolOverlay").classList.contains("active")) openWindows.push({ id: "protocol", label: "PUPPET-LINK PROTOCOL" });
   for (const item of openWindows) {
     const button = document.createElement("button");
     button.type = "button";
@@ -2565,6 +2598,9 @@ function focusTaskbarWindow(windowId) {
     image.style.zIndex = "190";
     docs.style.zIndex = "184";
     note.style.zIndex = "185";
+  } else if (windowId === "protocol" && $("puppetProtocolOverlay").classList.contains("active")) {
+    image.classList.remove("is-minimized");
+    $("puppetProtocolWindow").style.zIndex = "192";
   }
   activeTaskbarWindow = windowId;
   renderTaskbarWindowButtons();
@@ -2717,6 +2753,7 @@ makePanelDraggable($("documentsWindow"), $("documentsTitlebar"));
 makePanelDraggable($("notepadWindow"), $("notepadTitlebar"));
 makePanelDraggable($("imageWrap"), $("imageWindowBar"));
 makePanelDraggable($("nodeCredentialWindow"), $("nodeCredentialTitlebar"));
+makePanelDraggable($("puppetProtocolWindow"), $("puppetProtocolTitlebar"));
 
 let activeStickyNoteDrag = null;
 
@@ -2861,6 +2898,7 @@ $("recoveredImage").addEventListener("error", () => {
 const NODE_CREDENTIAL = "eW91IGhhdmUgcmVhY2hlZCB0aGUgZW5kLiB0aGVyZSBpcyBubyBlc2NhcGUgeW91IGZvb2wu";
 
 function openNodeCredentialWindow() {
+  if (nodeCredentialsAccepted) { openPuppetProtocolWindow(); return; }
   const overlay = $("nodeCredentialOverlay");
   const windowPanel = $("nodeCredentialWindow");
   pauseSessionTimer();
@@ -2875,6 +2913,23 @@ function openNodeCredentialWindow() {
   $("nodeCredentialStatus").textContent = "";
   $("nodeCredentialStatus").className = "";
   $("nodeCredentialInput").focus();
+}
+function openPuppetProtocolWindow() {
+  const overlay = $("puppetProtocolOverlay");
+  overlay.classList.add("active");
+  overlay.setAttribute("aria-hidden", "false");
+  $("puppetProtocolWindow").style.setProperty("--drag-x", "0px");
+  $("puppetProtocolWindow").style.setProperty("--drag-y", "0px");
+  $("puppetMessageStatus").textContent = "";
+  activeTaskbarWindow = "protocol";
+  renderTaskbarWindowButtons();
+  $("puppetMessageInput").focus();
+}
+function closePuppetProtocolWindow() {
+  $("puppetProtocolOverlay").classList.remove("active");
+  $("puppetProtocolOverlay").setAttribute("aria-hidden", "true");
+  activeTaskbarWindow = $("imageWrap").classList.contains("is-open") ? "image" : null;
+  renderTaskbarWindowButtons();
 }
 function closeNodeCredentialWindow() {
   const overlay = $("nodeCredentialOverlay");
@@ -2943,8 +2998,9 @@ $("nodeCredentialForm").addEventListener("submit", event => {
     nodeCredentialsAccepted = true;
     status.textContent = "NODE CREDENTIAL ACCEPTED // LINK ESTABLISHED";
     status.className = "success";
-    resumeSessionTimer();
     $("nodeCredentialInput").blur();
+    closeNodeCredentialWindow();
+    openPuppetProtocolWindow();
   } else {
     status.textContent = "INVALID NODE CREDENTIAL // ACCESS DENIED";
     status.className = "error";
@@ -2954,6 +3010,19 @@ $("nodeCredentialForm").addEventListener("submit", event => {
 });
 
 $("nodeCredentialClose").addEventListener("click", closeNodeCredentialWindow);
+$("puppetProtocolClose").addEventListener("click", closePuppetProtocolWindow);
+$("puppetMessageSubmit").addEventListener("click", () => {
+  const expected = "BAWAT PIYESA AY MAY SARILING GALAW, NGUNIT HINDI LAHAT AY NAKARARATING SA DESTINASYONG HINAHANAP. ANG KABAYO AY TUMATALON SA MGA HANGGANAN NG PISARA, NGUNIT ANG PAGLUKSO AY HINDI PATUNAY NA MAY NARATING NA. MAY MGA TAONG PINIPILING HUMARAP SA ANINO NG ISANG SAGOT SA HALIP NA HARAPIN ANG TAONG NASA KANILA. ANG ISANG ANYO AY MAAARING GUMAYA NG TINIG, NGUNIT HINDI NITO KAYANG IBALIK ANG ORAS, UNAWAIN ANG BIGAT, O MAGBIGAY NG TUNAY NA WAKAS. BAWAT PIYESA AY MAY GALAW; HINDI LAHAT AY MAY DAHILAN UPANG MANATILI SA PAREHONG LARO.";
+  const normalize = value => value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "");
+  const status = $("puppetMessageStatus");
+  if (normalize($("puppetMessageInput").value) === normalize(expected)) {
+    status.textContent = "MESSAGE DATA ACCEPTED // RETRIEVAL COMPLETE";
+    status.className = "success";
+  } else {
+    status.textContent = "MESSAGE NOT RECOGNIZED // VERIFY DATA";
+    status.className = "";
+  }
+});
 $("nodeCredentialMinimize").addEventListener("click", () => {
   const panel = $("nodeCredentialWindow");
   const minimized = panel.classList.toggle("is-minimized");
@@ -2993,6 +3062,7 @@ function closeImageViewer() {
   const imageWrap = $("imageWrap");
   if (!imageWrap.classList.contains("is-open")) return;
   if ($("nodeCredentialOverlay").classList.contains("active")) closeNodeCredentialWindow();
+  if ($("puppetProtocolOverlay").classList.contains("active")) closePuppetProtocolWindow();
   imageWrap.classList.remove("is-open", "is-minimized", "is-fullscreen");
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   $("imageLauncher").setAttribute("aria-expanded", "false");
