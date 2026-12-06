@@ -3276,7 +3276,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
     <button class="start-menu-item" type="button" role="menuitem" data-command="favorites" aria-disabled="true"><span class="start-menu-glyph">★</span><span>Favorites</span></button>
     <button class="start-menu-item" type="button" role="menuitem" data-command="documents" aria-disabled="true"><span class="start-menu-glyph">▤</span><span>documents</span></button>
     <button class="start-menu-item" type="button" role="menuitem" data-command="settings" aria-disabled="true"><span class="start-menu-glyph">⚙</span><span>settings</span></button>
-    <button class="start-menu-item" type="button" role="menuitem" data-command="find" aria-disabled="true"><span class="start-menu-glyph">⌕</span><span>find</span></button>
+    <button class="start-menu-item" type="button" role="menuitem" data-command="find-device"><span class="start-menu-glyph">⌕</span><span>Find Device</span></button>
     <hr class="start-menu-separator">
     <button class="start-menu-item" type="button" role="menuitem" data-command="help"><span class="start-menu-glyph">?</span><span>Help</span></button>
     <button class="start-menu-item" type="button" role="menuitem" data-command="run"><span class="start-menu-glyph">▶</span><span>Run...</span></button>
@@ -4664,7 +4664,10 @@ $("startMenu").addEventListener("click", event => {
   const item = event.target.closest("[data-command]");
   if (!item) return;
   const command = item.getAttribute("data-command");
-  if (command === "help") {
+  if (command === "find-device") {
+    closeStartMenu();
+    openIllusionedReport();
+  } else if (command === "help") {
     closeStartMenu();
     openHelpWindow();
   } else if (command === "run") {
