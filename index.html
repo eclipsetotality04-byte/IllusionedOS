@@ -730,6 +730,19 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 .documents-title img,
 .notepad-title img { object-fit: contain; }
+.notepad-window-controls { display: flex; align-items: center; gap: 6px; }
+.notepad-rename-button {
+  padding: 5px 8px;
+  border: 1px solid #a5a5a5;
+  background: #202020;
+  color: #d0d0d0;
+  font: 10px "Roboto Mono", monospace;
+  cursor: pointer;
+}
+.notepad-rename-button:hover, .notepad-rename-button:focus-visible {
+  background: #383838;
+  outline: 1px solid #eee;
+}
 .window-close {
   display: inline-flex;
   flex: 0 0 28px;
@@ -1678,7 +1691,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
         </button>
         <button class="document-file" type="button" role="listitem" data-document="blank">
           <img src="./notepad.png" alt="" width="48" height="48">
-          <span>untitled.txt</span>
+          <span id="blankDocumentName">untitled.txt</span>
         </button>
       </div>
       <footer class="documents-status">MY DOCUMENTS // LOCAL FILE INDEX</footer>
@@ -1692,7 +1705,9 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
           <img src="./notepad.png" alt="" width="19" height="19">
           <span id="notepadTitle">untitled.txt - Notepad</span>
         </div>
-        <button id="notepadCloseButton" class="window-close" type="button" aria-label="Close Notepad">×</button>
+        <div class="notepad-window-controls">
+          <button id="notepadRenameButton" class="notepad-rename-button" type="button" hidden>Rename</button>
+          <button id="notepadCloseButton" class="window-close" type="button" aria-label="Close Notepad">×</button>
       </header>
       <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span></div>
       <textarea id="notepadDocumentText" class="notepad-document" maxlength="500" spellcheck="false" aria-label="Notepad document text"></textarea>
@@ -2391,6 +2406,7 @@ function openNotepadDocument(key) {
   editor.readOnly = key !== "blank";
   editor.placeholder = key === "blank" ? "write here..." : "";
   $("notepadTitle").textContent = file.title + " - Notepad";
+  $("notepadRenameButton").hidden = key !== "blank";
   $("notepadStatus").textContent = key === "blank" ? "EDITABLE TEXT // MAX 500 CHARACTERS" : "READ ONLY // TEXT FILE";
   $("notepadCharacterCount").hidden = key !== "blank";
   $("notepadCharacterCount").textContent = editor.value.length + " / 500";
@@ -2405,6 +2421,21 @@ function closeNotepadDocument() {
   $("notepadOverlay").setAttribute("aria-hidden", "true");
   $("documentsWindow").querySelector("[data-document]")?.focus();
 }
+
+$("notepadRenameButton").addEventListener("click", () => {
+  if (activeNotepadDocument !== "blank") return;
+  const currentName = myDocumentFiles.blank.title.replace(/\.txt$/i, "");
+  const enteredName = window.prompt("Rename this text file:", currentName);
+  if (enteredName === null) return;
+  const safeName = enteredName.trim().replace(/[\\/:*?"<>|]/g, "").replace(/\.txt$/i, "").trim();
+  if (!safeName) {
+    window.alert("Please enter a valid file name.");
+    return;
+  }
+  myDocumentFiles.blank.title = safeName + ".txt";
+  $("blankDocumentName").textContent = myDocumentFiles.blank.title;
+  $("notepadTitle").textContent = myDocumentFiles.blank.title + " - Notepad";
+});
 
 $("notepadDocumentText").addEventListener("input", () => {
   if (activeNotepadDocument !== "blank") return;
