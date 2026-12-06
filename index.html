@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<title>illusionedOS — Access Terminal</title>
+<style>
+:root {
+  --blue: #0000FF;
+  --blue-soft: rgba(0, 0, 255, .34);
+  --black: #000;
+  --white: #fff;
+  --mono: "Roboto Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; background: var(--black); }
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  color: var(--blue);
+  background: #000;
+  font-family: "Roboto Mono", monospace;
+}
+button, input { font: inherit; }
+button, input, textarea, select { font-family: "Roboto Mono", monospace; }
+.screen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: radial-gradient(ellipse at center, rgba(0,0,80,.15), #000 72%);
+}
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: .12;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0,0,0,.75) 4px);
+}
+/* ACCESS GATE */
+.access-panel {
+  z-index: 1;
+  width: min(520px, 100%);
+  padding: 34px 28px;
+  border: 1px solid rgba(0,0,255,.55);
+  background: rgba(0,0,0,.74);
+  box-shadow: 0 0 32px rgba(0,0,255,.12);
+  text-align: center;
+}
+.access-title {
+  margin: 0 0 10px;
+  color: var(--blue);
+  font-size: clamp(24px, 5vw, 38px);
+  letter-spacing: .12em;
+  text-shadow: 0 0 14px rgba(0,0,255,.6);
+}
+.access-subtitle {
+  margin-bottom: 28px;
+  color: var(--blue);
+  font-size: 11px;
+  letter-spacing: .16em;
+}
+.access-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--blue);
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.access-input {
+  display: block;
+  width: 100%;
+  padding: 13px 12px;
+  border: 1px solid rgba(0,0,255,.7);
+  border-radius: 0;
+  outline: none;
+  background: #02020b;
+  color: var(--blue);
+  text-align: center;
+  letter-spacing: .16em;
+}
+.access-input:focus { border-color: var(--blue); box-shadow: 0 0 12px rgba(0,0,255,.25); }
+.access-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 18px;
+  border: 1px solid var(--blue);
+  border-radius: 0;
+  background: transparent;
+  color: var(--blue);
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.access-button:hover, .access-button:focus-visible { outline: none; background: rgba(0,0,255,.15); }
+.access-error {
+  min-height: 18px;
+  margin-top: 14px;
+  color: var(--blue);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+/* FIRMWARE BOOT */
+.boot {
+  display: none;
+  z-index: 1;
+  width: min(1000px, 100%);
+  margin: auto;
+  padding: clamp(12px, 3vw, 30px) 0;
+  color: var(--white);
+  font-family: "Press Start 2P", "Roboto Mono", monospace;
+  font-size: clamp(7px, .78vw, 10px);
+  line-height: 2.15;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 8px rgba(255,255,255,.16);
+}
+.boot-line { min-height: 0; margin: 0; line-height: 2.15; color: var(--white); }
+.boot-spacer { height: 2.15em; }
+.boot-head { color: var(--white); }
+.boot-cursor {
+  display: inline-block;
+  width: .62em;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -.15em;
+  background: var(--white);
+  animation: blink 1s steps(2,start) infinite;
+}
+@keyframes blink { to { visibility: hidden; } }
+/* IMAGE / POST-BOOT */
+#payloadScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #08082c 0%, #03030d 66%, #000 100%);
+}
+#imageWrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 75vw;
+  height: 75vh;
+  max-width: 1400px;
+  padding: 10px;
+  border: 1px solid rgba(0,0,255,.55);
+  background: rgba(0,0,0,.58);
+  box-shadow: 0 0 42px rgba(0,0,255,.2), 0 0 0 1px rgba(0,0,0,.9);
+  animation: imagePop .58s steps(5,end) both, imageFlicker 4s .7s infinite;
+}
+#recoveredImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+#imageError {
+  display: none;
+  padding: 18px;
+  color: var(--blue);
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+#codeLayer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.code-burst {
+  position: absolute;
+  max-width: min(48vw, 560px);
+  color: var(--blue);
+  font-size: clamp(9px, 1.2vw, 12px);
+  line-height: 1.45;
+  letter-spacing: .035em;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  text-shadow: 0 0 8px rgba(0,0,255,.9);
+  animation: burstFlash var(--life, 200ms) steps(2,end) forwards;
+  will-change: opacity, transform;
+}
+.code-tag {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--blue);
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+@keyframes burstFlash {
+  0% { opacity: 0; transform: translateY(2px); }
+  8% { opacity: 1; transform: translateY(0); }
+  78% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-2px); }
+}
+@keyframes imagePop {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(.78); filter: contrast(2) brightness(2); }
+  55% { opacity: 1; transform: translate(-50%,-50%) scale(1.035); }
+  100% { opacity: 1; transform: translate(-50%,-50%) scale(1); filter: none; }
+}
+@keyframes imageFlicker {
+  0%, 92%, 96%, 100% { opacity: 1; }
+  93% { opacity: .78; }
+  95% { opacity: .92; }
+}
+/* DESKTOP IMAGE LAUNCHER */
+#imageLauncher {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 88px;
+  min-height: 88px;
+  padding: 9px 6px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: rgba(0,0,0,.24);
+  color: var(--blue);
+  font-family: var(--mono);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+#imageLauncher:hover,
+#imageLauncher:focus-visible {
+  outline: none;
+  border-color: rgba(0,0,255,.7);
+  background: rgba(0,0,255,.12);
+  box-shadow: 0 0 16px rgba(0,0,255,.18);
+}
+#imageLauncher svg {
+  display: block;
+  width: 38px;
+  height: 34px;
+  color: var(--blue);
+  filter: drop-shadow(0 0 5px rgba(0,0,255,.7));
+}
+#imageLauncher span {
+  max-width: 100%;
+  color: var(--blue);
+  font-size: 9px;
+  letter-spacing: .08em;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#imageWrap { display: none; z-index: 10; }
+#imageWrap.is-open { display: grid; }
+/* TERMINATION */
+#terminationScreen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  padding: clamp(22px, 5vw, 64px);
+  overflow: hidden;
+  background: #000;
+  color: var(--blue);
+}
+#terminationScreen.active {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  animation: terminationFlicker 850ms steps(2,end) both;
+}
+.termination-content {
+  width: min(850px, 100%);
+  font-size: clamp(12px, 2vw, 16px);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  text-shadow: 0 0 9px rgba(0,0,255,.8);
+}
+.termination-title {
+  margin: 0 0 22px;
+  color: var(--blue);
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: bold;
+  letter-spacing: .12em;
+  animation: titleFlicker 700ms steps(2,end) infinite;
+}
+.termination-rule { margin: 16px 0; color: var(--blue); }
+.termination-small { color: var(--blue); opacity: .9; font-size: .85em; }
+@keyframes terminationFlicker {
+  0% { opacity: 0; background: var(--blue); }
+  12% { opacity: 1; background: #000; }
+  24% { opacity: .55; }
+  38%, 100% { opacity: 1; background: #000; }
+}
+@keyframes titleFlicker { 0%,85%,100% { opacity: 1; } 86%,91% { opacity: .2; } }
+@media (max-width: 600px) {
+  .screen { padding: 18px; }
+  .boot { font-size: 7px; line-height: 2.15; }
+  .boot-line { line-height: 2.15; }
+  #imageWrap { width: 88vw; height: 75vh; }
+  .code-burst { max-width: 58vw; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-cursor, #imageWrap, .code-burst, #terminationScreen.active, .termination-title { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+</style>
+</head>
+<body>
+<main class="screen" id="gateScreen">
+  <section class="access-panel" aria-label="illusionedOS access terminal">
+    <h1 class="access-title">illusionedOS</h1>
+    <div class="access-subtitle">LEMNISCATE DIRECTIVE // RESTRICTED ACCESS</div>
+    <form id="accessForm">
+      <label class="access-label" for="accessInput">ENTER AUTHORIZATION CODE</label>
+      <input class="access-input" id="accessInput" type="password" autocomplete="off" spellcheck="false" autofocus>
+      <button class="access-button" type="submit">[ AUTHORIZE ]</button>
+      <div class="access-error" id="accessError" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+
+<main class="screen" id="bootScreen" style="display:none">
+  <section class="boot" id="bootText" aria-live="polite">
+    <div class="boot-line boot-head" id="firmware"></div>
+    <div class="boot-line" id="copyright"></div>
+    <div class="boot-spacer" aria-hidden="true"></div>
+    <div class="boot-line" id="processor"></div>
+    <div class="boot-line" id="memory"></div>
+    <div class="boot-spacer" aria-hidden="true"></div>
+    <div class="boot-line" id="ide00"></div>
+    <div class="boot-line" id="ide01"></div>
+    <div class="boot-line" id="ide10"></div>
+    <div class="boot-line" id="ide11"></div>
+    <div class="boot-spacer" aria-hidden="true"></div>
+    <div class="boot-line" id="verifyDisk"></div>
+    <div class="boot-line" id="personnel"></div>
+    <div class="boot-line" id="accessTier"></div>
+    <div class="boot-line" id="booting"></div>
+    <span class="boot-cursor" aria-hidden="true"></span>
+  </section>
+</main>
+
+<section id="payloadScreen" aria-label="illusionedOS desktop">
+  <button id="imageLauncher" type="button" aria-label="Open recovered image" aria-controls="imageWrap" aria-expanded="false">
+    <svg viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8l3 3h18A2.5 2.5 0 0 1 37 10.5v17a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 27.5v-20Z" stroke="currentColor" stroke-width="1.7"/>
+      <path d="m8 24 7-7 5 5 4-4 8 8H8v-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="27" cy="13" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+    </svg>
+    <span>BLF.PNG</span>
+  </button>
+  <div id="imageWrap">
+    <img id="recoveredImage" src="blf.png" alt="Recovered image" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
+    <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
+  </div>
+  <div id="codeLayer" aria-hidden="true"></div>
+</section>
+
+<section id="terminationScreen" aria-live="assertive" aria-label="System terminated">
+  <div class="termination-content">
+    <h1 class="termination-title">SYSTEM TERMINATED</h1>
+    <div>illusionedOS session has ended.</div>
+    <div class="termination-rule">============================================================</div>
+    <div>ERROR 0x0000FFFF : KERNEL MEMORY FAULT</div>
+    <div>PROCESS : LEMNISCATE_DIRECTIVE</div>
+    <div>STATUS  : SYSTEM HALTED</div>
+    <div>RECOVERY : FAILED</div>
+    <div class="termination-rule">============================================================</div>
+    <div class="termination-small">The system is no longer responding.</div>
+    <div class="termination-small">Do not restart. Do not attempt recovery.</div>
+    <div class="termination-small">[ CONNECTION TERMINATED ]</div>
+    <br>
+    <div class="termination-title">SYSTEM HALTED<span class="boot-cursor"></span></div>
+  </div>
+</section>
+
+<!-- Keep these audio files beside index.html in the repository root. -->
+<audio id="bootAudio" src="boot-sfx.mp3" preload="auto"></audio>
+<audio id="openingAudio" src="opening-sfx.mp3" preload="auto"></audio>
+<audio id="backgroundAudio" src="background-music.mp3" preload="auto" loop></audio>
+<audio id="terminationAudio" src="termination-music.mp3" preload="auto" loop></audio>
+
+<script>
+/* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
+const ACCESS_CODE = "0x49";
+const BOOT_DURATION_MS = 17500;
+const SESSION_DURATION_MS = 5 * 60 * 1000;
+
+const $ = id => document.getElementById(id);
+let bootStarted = false;
+let sessionEnded = false;
+let rapidBurstTimer = null;
+let steadyBurstTimer = null;
+let terminationTimer = null;
+
+const brainfuckMessages = [
+  "YOU ARE JUST A PAWN",
+  "YOU REACHED A DEAD END",
+  "YOU TANGLE IN YOUR STRINGS"
+];
+
+function encodeBrainfuck(message) {
+  let previous = 0;
+  let output = "";
+  for (const character of message) {
+    const value = character.charCodeAt(0);
+    const difference = value - previous;
+    output += difference >= 0 ? "+".repeat(difference) : "-".repeat(-difference);
+    output += ".";
+    previous = value;
+  }
+  return output;
+}
+const brainfuckPrograms = brainfuckMessages.map((message, index) => ({
+  label: `OUTPUT BUFFER 0${index + 1}`,
+  code: encodeBrainfuck(message)
+}));
+
+function safePlay(audioElement, label) {
+  if (!audioElement) return;
+  audioElement.currentTime = 0;
+  const promise = audioElement.play();
+  if (promise && typeof promise.catch === "function") {
+    promise.catch(() => console.warn(`${label} could not play. Check the audio filename and browser permissions.`));
+  }
+}
+function stopAudio(audioElement) {
+  if (!audioElement) return;
+  audioElement.pause();
+  audioElement.currentTime = 0;
+}
+function wait(ms) {
+  return new Promise(resolve => window.setTimeout(resolve, ms));
+}
+
+function spawnCodeBurst() {
+  if (sessionEnded) return;
+  const layer = $("codeLayer");
+  const program = brainfuckPrograms[Math.floor(Math.random() * brainfuckPrograms.length)];
+  const maxStart = Math.max(1, program.code.length - 120);
+  const start = Math.floor(Math.random() * maxStart);
+  const fragment = program.code.slice(start, start + 55 + Math.floor(Math.random() * 80));
+
+  const node = document.createElement("div");
+  node.className = "code-burst";
+  const maxTextWidth = window.innerWidth <= 600 ? 58 : 48;
+  const leftRange = Math.max(2, 98 - maxTextWidth);
+  node.style.left = (1 + Math.random() * leftRange) + "%";
+  node.style.top = (2 + Math.random() * 78) + "%";
+  node.style.setProperty("--life", "200ms");
+  node.style.transform = `rotate(${-3 + Math.random() * 6}deg)`;
+
+  const tag = document.createElement("span");
+  tag.className = "code-tag";
+  tag.textContent = `${program.label} // ${String(start).padStart(3, "0")}`;
+  const code = document.createElement("span");
+  code.textContent = fragment;
+  node.append(tag, code);
+  layer.appendChild(node);
+  window.setTimeout(() => node.remove(), 220);
+}
+
+function startCodeStream() {
+  let count = 0;
+  rapidBurstTimer = window.setInterval(() => {
+    if (sessionEnded) {
+      window.clearInterval(rapidBurstTimer);
+      rapidBurstTimer = null;
+      return;
+    }
+    spawnCodeBurst();
+    count += 1;
+    if (count >= 85) {
+      window.clearInterval(rapidBurstTimer);
+      rapidBurstTimer = null;
+      steadyBurstTimer = window.setInterval(spawnCodeBurst, 347);
+    }
+  }, 113);
+}
+
+async function runBootSequence() {
+  if (bootStarted) return;
+  bootStarted = true;
+  $("gateScreen").style.display = "none";
+  $("bootScreen").style.display = "flex";
+  // The outer screen and the inner boot text both need to be shown.
+  // The inner .boot starts hidden so it does not appear before authorization.
+  $("bootText").style.display = "block";
+
+  // The boot sound begins directly from the user's authorization click.
+  safePlay($("bootAudio"), "Boot sound");
+  const bootStart = performance.now();
+  const at = async (time, callback) => {
+    const remaining = time - (performance.now() - bootStart);
+    if (remaining > 0) await wait(remaining);
+    callback();
+  };
+
+  // Firmware lines arrive more slowly, spaced across the full boot sound.
+  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.91M"; });
+  await at(1500, () => { $("copyright").textContent = "Copyright (C] -, Lemniscate Directive"; });
+  await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
+
+  // Count through the complete memory-test range at a slower, readable pace.
+  await at(4900, () => {
+    const memoryStart = performance.now();
+    const memoryDuration = 4000;
+    function updateMemory(now) {
+      const progress = Math.min((now - memoryStart) / memoryDuration, 1);
+      const value = Math.max(1, Math.floor(progress * 40908));
+      $("memory").textContent = `Memory Testing: ${value.toLocaleString("en-US")} OK`;
+      if (progress < 1) requestAnimationFrame(updateMemory);
+      else $("memory").textContent = "Memory Testing: 40,908 OK";
+    }
+    requestAnimationFrame(updateMemory);
+  });
+
+  await at(9500, () => { $("ide00").textContent = "IDE Channel 0 Device 0: SOL Synthetic Drive 40.0GB Ultra DMA Mode-7"; });
+  await at(10500, () => { $("ide01").textContent = "IDE Channel 0 Device 1: None"; });
+  await at(11500, () => { $("ide10").textContent = "IDE Channel 1 Device 0: LEMNISCATE Optical Unit AX-16× 48×/16x DVD-ROM"; });
+  await at(12500, () => { $("ide11").textContent = "IDE Channel 1 Device 1: None"; });
+  await at(13700, () => { $("verifyDisk").textContent = "Verifying Disk..."; });
+  await at(14800, () => { $("personnel").textContent = "Identified Personnel: ■■■■■"; });
+  await at(15800, () => { $("accessTier").textContent = "Access Tier: 5"; });
+  await at(16800, () => { $("booting").textContent = "Booting illusionedOS..."; });
+
+  const elapsed = performance.now() - bootStart;
+  if (elapsed < BOOT_DURATION_MS) await wait(BOOT_DURATION_MS - elapsed);
+  if (!sessionEnded) revealDesktop();
+}
+
+function revealDesktop() {
+  stopAudio($("bootAudio"));
+  $("bootScreen").style.display = "none";
+  $("payloadScreen").style.display = "block";
+
+  // The image stays closed until the visitor presses its desktop icon.
+  const background = $("backgroundAudio");
+  background.volume = 0.48;
+  safePlay(background, "Background music");
+
+  startCodeStream();
+  terminationTimer = window.setTimeout(terminateSession, SESSION_DURATION_MS);
+}
+
+function terminateSession() {
+  if (sessionEnded) return;
+  sessionEnded = true;
+  if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
+  if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
+  rapidBurstTimer = null;
+  steadyBurstTimer = null;
+  if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+
+  stopAudio($("bootAudio"));
+  stopAudio($("openingAudio"));
+  stopAudio($("backgroundAudio"));
+  $("payloadScreen").style.display = "none";
+  $("bootScreen").style.display = "none";
+  $("terminationScreen").classList.add("active");
+  safePlay($("terminationAudio"), "Termination music");
+  document.title = "SYSTEM TERMINATED — illusionedOS";
+}
+
+$("imageLauncher").addEventListener("click", () => {
+  if (sessionEnded) return;
+  const imageWrap = $("imageWrap");
+  const isOpening = !imageWrap.classList.contains("is-open");
+  imageWrap.classList.toggle("is-open", isOpening);
+  $("imageLauncher").setAttribute("aria-expanded", String(isOpening));
+  $("imageLauncher").setAttribute("aria-label", isOpening ? "Close recovered image" : "Open recovered image");
+  $("imageLauncher").querySelector("span").textContent = isOpening ? "CLOSE IMAGE" : "BLF.PNG";
+
+  // Play the Windows-like opening sound only when the image is opened.
+  if (isOpening) safePlay($("openingAudio"), "Image opening sound");
+});
+
+$("accessForm").addEventListener("submit", event => {
+  event.preventDefault();
+  if (sessionEnded || bootStarted) return;
+  const suppliedCode = $("accessInput").value.trim();
+  if (suppliedCode === ACCESS_CODE) {
+    $("accessError").textContent = "ACCESS GRANTED";
+    runBootSequence();
+  } else {
+    $("accessInput").value = "";
+    $("accessError").textContent = "ACCESS DENIED // INVALID AUTHORIZATION CODE";
+    $("accessInput").focus();
+  }
+});
+</script>
+</body>
+</html>
