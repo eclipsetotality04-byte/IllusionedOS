@@ -1510,6 +1510,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 
 /* Keep all desktop notes together as one upper-right bundle. */
+/* Hide the original desktop's notes behind LoopEd Illusion while Desktop 2 is active. */
+#payloadScreen.looped-illusion-active .sticky-note-stack{display:none!important}
 .sticky-note-stack {
   position: absolute;
   top: 16px;
@@ -4907,6 +4909,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   loopedBootInProgress = true;
   stopAudio($("backgroundAudio"));
   closeLoopedAccessGate();
+  $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
   ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
@@ -4990,6 +4993,7 @@ function renderLoopedTaskbarWindows() {
   });
 }
 function returnToPrimaryDesktop() {
+  $("payloadScreen").classList.remove("looped-illusion-active");
   recordLoopedLog("RETURN TO PRIMARY DESKTOP REQUESTED", "EXIT");
   stopLoopedLogRecorder();
   stopLoopedTheme();
@@ -5030,6 +5034,7 @@ function returnToLoopedDesktop() {
   // Restore the already-authorized secondary desktop without replaying its boot
   // sequence or requiring the memory-cube challenge a second time.
   $("payloadScreen").style.display = "block";
+  $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
   $("loopedDesktopStatusLine").textContent = "RETURN LINK // SESSION 02 RESTORED";
