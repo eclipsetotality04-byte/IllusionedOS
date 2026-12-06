@@ -3427,6 +3427,7 @@ let terminationTimer = null;
 let sessionTimeRemaining = SESSION_DURATION_MS;
 let sessionTimerStartedAt = null;
 let sessionTimerPaused = false;
+let clockDriftEnabled = false;
 let taskbarClockInterval = null;
 let vigenereRotationTimeout = null;
 let audioAwaitingGesture = null;
@@ -3810,6 +3811,12 @@ async function runBootSequence() {
 
 function startSessionTimer() {
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+  if (clockDriftEnabled) {
+    terminationTimer = null;
+    sessionTimerPaused = false;
+    sessionTimerStartedAt = null;
+    return;
+  }
   sessionTimeRemaining = SESSION_DURATION_MS;
   sessionTimerPaused = false;
   sessionTimerStartedAt = Date.now();
@@ -3817,7 +3824,7 @@ function startSessionTimer() {
 }
 
 function pauseSessionTimer() {
-  if (sessionEnded || sessionTimerPaused || sessionTimerStartedAt === null) return;
+  if (clockDriftEnabled || sessionEnded || sessionTimerPaused || sessionTimerStartedAt === null) return;
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
   terminationTimer = null;
   sessionTimeRemaining = Math.max(0, sessionTimeRemaining - (Date.now() - sessionTimerStartedAt));
@@ -3825,7 +3832,7 @@ function pauseSessionTimer() {
 }
 
 function resumeSessionTimer() {
-  if (sessionEnded || !sessionTimerPaused) return;
+  if (clockDriftEnabled || sessionEnded || !sessionTimerPaused) return;
   sessionTimerPaused = false;
   if (sessionTimeRemaining <= 0) {
     terminateSession();
@@ -5759,7 +5766,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
     }
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "sysinfo") {
     const uptimeSeconds = loopedSessionStartedAt
@@ -5785,6 +5792,22 @@ loopedTerminalForm.addEventListener("submit", async event => {
       "",
       "UPTIME: " + uptimeHours + ":" + uptimeMinutes + ":" + uptimeRemainder
     ].join("\n");
+  }
+  else if (normalized === "clockdrift") {
+    if (!$("loopedDesktop").classList.contains("active") || loopedSessionStartedAt === null) {
+      response.textContent = "CLOCKDRIFT DENIED // DESKTOP 2 ACCESS REQUIRED";
+    } else if (clockDriftEnabled) {
+      response.textContent = "CLOCKDRIFT // AUTOMATIC TERMINATION ALREADY DISABLED";
+    } else {
+      clockDriftEnabled = true;
+      if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+      terminationTimer = null;
+      sessionTimerPaused = false;
+      sessionTimerStartedAt = null;
+      sessionTimeRemaining = Infinity;
+      response.textContent = "CLOCKDRIFT ENABLED // AUTOMATIC SESSION TERMINATION DISABLED";
+      recordLoopedLog("CLOCKDRIFT ENABLED // SESSION TIMER DISENGAGED", "SYSTEM");
+    }
   }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS\nEVENT VIEWER";
