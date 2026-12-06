@@ -5336,7 +5336,7 @@ $("loopedDesktop").addEventListener("pointerdown", event => {
   }
 });
 renderLoopedTaskbarWindows();
-$("loopedTerminalForm").addEventListener("submit", event => {
+$("loopedTerminalForm").addEventListener("submit", async event => {
   event.preventDefault();
   const input = $("loopedTerminalInput");
   const command = input.value.trim();
@@ -5347,7 +5347,48 @@ $("loopedTerminalForm").addEventListener("submit", event => {
   output.appendChild(line);
   const response = document.createElement("div");
   const normalized = command.toLowerCase();
-  if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT";
+  if (normalized.startsWith("read:")) {
+    let requestedFile = command.slice(command.indexOf(":") + 1).trim();
+    if (requestedFile.startsWith("(") && requestedFile.endsWith(")")) {
+      requestedFile = requestedFile.slice(1, -1).trim();
+    }
+    input.value = "";
+
+    if (!requestedFile) {
+      response.textContent = "READ ERROR // USE READ: (FILE)";
+    } else if (
+      requestedFile.length > 120 ||
+      !/^[a-z0-9][a-z0-9._ -]*\.(txt|md|reg|dat|log|json|csv)$/i.test(requestedFile) ||
+      requestedFile.includes("..")
+    ) {
+      response.textContent = "READ ERROR // INVALID ROOT-LEVEL TEXT FILE";
+    } else {
+      response.textContent = "OPENING FILE // " + requestedFile;
+      output.appendChild(response);
+      output.scrollTop = output.scrollHeight;
+      recordLoopedLog("TERMINAL READ REQUEST // " + requestedFile, "READ");
+
+      try {
+        const fileResponse = await fetch("./" + encodeURIComponent(requestedFile));
+        if (!fileResponse.ok) {
+          response.textContent = "READ FAILED // FILE NOT FOUND: " + requestedFile;
+        } else {
+          const fileContent = await fileResponse.text();
+          response.textContent = fileContent.length > 50000
+            ? "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT"
+            : "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
+          recordLoopedLog("TERMINAL READ COMPLETE // " + requestedFile, "READ");
+        }
+      } catch (error) {
+        response.textContent = "READ FAILED // FILE COULD NOT BE ACCESSED";
+        recordLoopedLog("TERMINAL READ FAILED // " + requestedFile, "READ");
+      }
+
+      output.scrollTop = output.scrollHeight;
+      return;
+    }
+  }
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ: (FILE)";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
