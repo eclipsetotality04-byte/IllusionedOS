@@ -838,6 +838,80 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #25364a;
   font: 700 12px/1.8 "Roboto Mono", monospace;
 }
+
+/* Keep all desktop notes together as one upper-right bundle. */
+.sticky-note-stack {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: min(322px, calc(100vw - 32px));
+  max-height: calc(100% - 70px);
+  padding: 6px 7px 10px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(150,150,255,.35) transparent;
+}
+.sticky-note-stack #vigenereStickyNote,
+.sticky-note-stack .bonus-note {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+.sticky-note-stack #vigenereStickyNote {
+  min-height: 96px;
+  transform: rotate(1deg);
+}
+.sticky-note-stack .poem-note-one {
+  transform: rotate(-.7deg);
+}
+.sticky-note-stack .poem-note-two {
+  transform: rotate(.7deg);
+}
+.sticky-note-stack .meeting-note {
+  transform: rotate(-.5deg);
+}
+@media (max-width: 600px) {
+  .sticky-note-stack {
+    top: 9px;
+    right: 7px;
+    width: min(286px, calc(100vw - 14px));
+    max-height: calc(100% - 62px);
+    gap: 8px;
+    padding: 5px 6px 9px;
+  }
+  .sticky-note-stack #vigenereStickyNote {
+    min-height: 88px;
+    padding: 20px 11px 11px;
+  }
+  .sticky-note-stack #stickyNoteKey {
+    font-size: 7px;
+    line-height: 1.8;
+  }
+  .sticky-note-stack .bonus-note {
+    padding: 16px 12px 12px;
+    font-size: 9px;
+    line-height: 1.65;
+  }
+  .sticky-note-stack .meeting-note-label {
+    margin-bottom: 8px;
+    font-size: 5px;
+  }
+  .sticky-note-stack .meeting-note-date {
+    font-size: 11px;
+  }
+}
 #startMenu {
   position: fixed;
   left: 7px;
@@ -1215,23 +1289,24 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   <button id="imageLauncher" type="button" aria-label="Open recovered image with Puppet Link icon" aria-controls="imageWrap" aria-expanded="false">
     <img src="./PUPPET-LINK.png?v=puppet-link-20261206" alt="Puppet Link" width="72" height="72" decoding="sync">
   </button>
-  <aside id="vigenereStickyNote" aria-label="Current Vigenere cipher key">
-    
-    <strong id="stickyNoteKey">...</strong>
-  </aside>
+  <div class="sticky-note-stack" aria-label="Desktop sticky notes">
+    <aside id="vigenereStickyNote" aria-label="Current Vigenere cipher key">
+      <strong id="stickyNoteKey">...</strong>
+    </aside>
 
-  <aside class="bonus-note poem-note-one" aria-label="Poem fragment one">
-    <p>It floods <strong>your</strong> mind. The <strong>questions</strong>? Or the <strong>answers</strong>?<br><strong>You</strong> don’t even know if these thoughts are even <strong>yours.</strong></p>
-  </aside>
+    <aside class="bonus-note poem-note-one" aria-label="Poem fragment one">
+      <p>It floods <strong>your</strong> mind. The <strong>questions</strong>? Or the <strong>answers</strong>?<br><strong>You</strong> don’t even know if these thoughts are even <strong>yours.</strong></p>
+    </aside>
 
-  <aside class="bonus-note poem-note-two" aria-label="Poem fragment two">
-    <p>Look closely at the <em>frame</em>, where inside it's a <em>flame</em>,<br>Your script, <em>all burned to ashes you forgot to rename.</em></p>
-  </aside>
+    <aside class="bonus-note poem-note-two" aria-label="Poem fragment two">
+      <p>Look closely at the <em>frame</em>, where inside it's a <em>flame</em>,<br>Your script, <em>all burned to ashes you forgot to rename.</em></p>
+    </aside>
 
-  <aside class="bonus-note meeting-note" aria-label="Meeting schedule">
-    <span class="meeting-note-label">meeting schedule</span>
-    <time class="meeting-note-date" datetime="2026-12-18">december 18, 2026</time>
-  </aside>
+    <aside class="bonus-note meeting-note" aria-label="Meeting schedule">
+      <span class="meeting-note-label">meeting schedule</span>
+      <time class="meeting-note-date" datetime="2026-12-18">december 18, 2026</time>
+    </aside>
+  </div>
 
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
