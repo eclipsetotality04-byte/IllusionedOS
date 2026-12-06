@@ -1141,6 +1141,19 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramStatus { color:#30305c; font-size:9px; min-height:13px; }
 #spectrogramCanvasWrap { position:relative; flex:1; min-height:180px; overflow:auto; background:#050505; border:1px solid #5555aa; }
 #spectrogramCanvas { display:block; width:auto; min-width:0; height:100%; image-rendering:pixelated; }
+#spectrogramStage { position:relative; height:100%; min-width:100%; width:max-content; }
+#spectrogramInspectMarkers { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-around; pointer-events:none; }
+#spectrogramInspectMarkers button { pointer-events:auto; align-self:center; min-width:38px; height:30px; border:1px solid #bdbdff; background:rgba(8,8,35,.88); color:#e5e5ff; font:10px "Roboto Mono",monospace; cursor:pointer; }
+#spectrogramInspectMarkers button:disabled { opacity:.25; cursor:not-allowed; }
+#spectrogramPuzzle { flex:0 0 auto; max-height:190px; overflow:auto; border:1px solid #5555aa; background:#dedee9; padding:7px; font:9px "Roboto Mono",monospace; }
+#spectrogramPuzzleStatus { color:#24245c; margin-bottom:6px; }
+#spectrogramPuzzleRows { display:grid; gap:4px; }
+.spectrogram-puzzle-row { display:grid; grid-template-columns:24px minmax(70px,1fr) minmax(90px,1fr) auto; gap:5px; align-items:center; }
+.spectrogram-puzzle-row input { min-width:0; width:100%; box-sizing:border-box; padding:5px; border:1px solid #7777aa; background:#f7f7fb; color:#171733; font:9px "Roboto Mono",monospace; }
+.spectrogram-puzzle-row input:disabled { background:#c5c5d0; color:#555; }
+.spectrogram-puzzle-row button { padding:5px 7px; border:1px solid #5555aa; background:#e7e7f0; color:#161644; font:9px "Roboto Mono",monospace; }
+#spectrogramRecovered { margin-top:6px; color:#17174f; font-weight:bold; overflow-wrap:anywhere; }
+@media(max-width:600px){#spectrogramPuzzle{max-height:170px;padding:5px}.spectrogram-puzzle-row{grid-template-columns:18px minmax(60px,.8fr) minmax(80px,1fr) auto;gap:3px}.spectrogram-puzzle-row input,.spectrogram-puzzle-row button{font-size:8px;padding:4px 3px}#spectrogramInspectMarkers button{min-width:29px;height:25px;font-size:8px}}
 #spectrogramAudio { width:100%; height:34px; }
 #spectrogramHint { color:#41416a; font-size:9px; line-height:1.5; }
 @media(max-width:600px){#spectrogramLauncher{top:100px;left:8px}#spectrogramOverlay{padding:8px}#spectrogramWindow{width:100%;height:calc(100dvh - 16px)}#spectrogramBody{padding:8px;gap:8px}#spectrogramControls button,#spectrogramUploadLabel{padding:7px 8px;font-size:9px}#spectrogramFileName,#spectrogramStatus,#spectrogramHint{font-size:8px}}
@@ -1926,7 +1939,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       <div id="spectrogramBody">
         <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramLoadPuzzle" type="button">LOAD PUZZLE 03 AUDIO</button><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
         <div id="spectrogramStatus" aria-live="polite">WAITING FOR AUDIO INPUT...</div>
-        <div id="spectrogramCanvasWrap"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas></div>
+        <div id="spectrogramCanvasWrap"><div id="spectrogramStage"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas><div id="spectrogramInspectMarkers" aria-label="Five spectrogram inspection points"><button type="button" data-inspect="0">01</button><button type="button" data-inspect="1" disabled>02</button><button type="button" data-inspect="2" disabled>03</button><button type="button" data-inspect="3" disabled>04</button><button type="button" data-inspect="4" disabled>05</button></div></div></div><div id="spectrogramPuzzle" aria-label="Recover the five hex fragments"><div id="spectrogramPuzzleStatus">INSPECT REGION 01 TO BEGIN RECOVERY.</div><div id="spectrogramPuzzleRows"><div class="spectrogram-puzzle-row" data-row="0"><span>01</span><input class="spectrogram-fragment" aria-label="Fragment 1" readonly placeholder="INSPECT TO REVEAL"><input class="spectrogram-answer" aria-label="Enter fragment 1" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="1" hidden><span>02</span><input class="spectrogram-fragment" aria-label="Fragment 2" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 2" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="2" hidden><span>03</span><input class="spectrogram-fragment" aria-label="Fragment 3" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 3" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="3" hidden><span>04</span><input class="spectrogram-fragment" aria-label="Fragment 4" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 4" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="4" hidden><span>05</span><input class="spectrogram-fragment" aria-label="Fragment 5" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 5" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div></div><div id="spectrogramRecovered" hidden>RECOVERED STRING: <span></span></div></div>
         <audio id="spectrogramAudio" controls preload="none"></audio>
         <div id="spectrogramHint">LOAD AN AUDIO FILE TO INSPECT ITS FREQUENCY CONTENT. BRIGHTER PIXELS INDICATE STRONGER FREQUENCY ENERGY.</div>
       </div>
@@ -2938,17 +2951,65 @@ function drawAudioSpectrogram(audioBuffer) {
     for(let size=2;size<=fftSize;size*=2){const half=size/2,angle=-2*Math.PI/size;for(let start=0;start<fftSize;start+=size){for(let j=0;j<half;j++){const wr=Math.cos(angle*j),wi=Math.sin(angle*j),even=start+j,odd=even+half,tr=wr*real[odd]-wi*imag[odd],ti=wr*imag[odd]+wi*real[odd];real[odd]=real[even]-tr;imag[odd]=imag[even]-ti;real[even]+=tr;imag[even]+=ti;}}}
     for(let bin=0;bin<bins;bin++){const mag=Math.sqrt(real[bin]**2+imag[bin]**2)/fftSize,db=20*Math.log10(mag+1e-8),v=Math.max(0,Math.min(255,Math.round((db+85)*3))),pixel=((bins-1-bin)*frames+frame)*4;image.data[pixel]=v;image.data[pixel+1]=v;image.data[pixel+2]=v;image.data[pixel+3]=255;}
   }
-  context.fillStyle="#050505";context.fillRect(0,0,frames,bins+42);
+  context.fillStyle="#050505";context.fillRect(0,0,frames,bins);
   context.putImageData(image,0,0);
-  context.fillStyle="#17172f";context.fillRect(0,bins,frames,42);
-  context.fillStyle="#bdbdff";context.font="bold 22px monospace";context.textBaseline="middle";
-  context.fillText("RECOVERED HEX // 57414B45205550204D454D4F5259",12,bins+21);
+  const stage=$("spectrogramStage"),wrap=$("spectrogramCanvasWrap");
+  stage.style.width=Math.max(wrap.clientWidth,frames*(wrap.clientHeight/bins))+"px";
+  resetSpectrogramPuzzle();
   $("spectrogramCanvas").dataset.duration=String(audioBuffer.duration);
   $("spectrogramCanvas").dataset.sampleRate=String(audioBuffer.sampleRate);
   $("spectrogramCanvas").dataset.hop="512";
   $("spectrogramStatus").textContent="ANALYSIS COMPLETE // "+audioBuffer.duration.toFixed(2)+" SEC // "+audioBuffer.sampleRate+" HZ";
   $("spectrogramCanvasWrap").scrollLeft=0;
 }
+const SPECTROGRAM_HEX_FRAGMENTS=["57414B45","205550","204D45","4D4F52","59"];
+let spectrogramInspected=-1;
+function resetSpectrogramPuzzle(){
+  spectrogramInspected=-1;
+  document.querySelectorAll(".spectrogram-puzzle-row").forEach((row,index)=>{
+    row.hidden=index!==0;
+    const fragment=row.querySelector(".spectrogram-fragment"),answer=row.querySelector(".spectrogram-answer"),check=row.querySelector(".spectrogram-check");
+    fragment.value="";fragment.placeholder=index===0?"INSPECT TO REVEAL":"LOCKED";
+    answer.value="";answer.disabled=true;check.disabled=true;
+  });
+  document.querySelectorAll("#spectrogramInspectMarkers button").forEach((button,index)=>button.disabled=index!==0);
+  $("spectrogramPuzzleStatus").textContent="INSPECT REGION 01 TO BEGIN RECOVERY.";
+  $("spectrogramRecovered").hidden=true;
+}
+function inspectSpectrogramFragment(index){
+  if(index!==spectrogramInspected+1)return;
+  const row=document.querySelector('.spectrogram-puzzle-row[data-row="'+index+'"]');
+  const fragment=row.querySelector(".spectrogram-fragment"),answer=row.querySelector(".spectrogram-answer");
+  fragment.value=SPECTROGRAM_HEX_FRAGMENTS[index];
+  fragment.select();
+  answer.disabled=false;answer.focus();
+  spectrogramInspected=index;
+  $("spectrogramPuzzleStatus").textContent="FRAGMENT "+String(index+1).padStart(2,"0")+" REVEALED // COPY THE FRAGMENT INTO THE BOX, THEN VERIFY.";
+}
+function verifySpectrogramFragment(index){
+  if(index!==spectrogramInspected)return;
+  const row=document.querySelector('.spectrogram-puzzle-row[data-row="'+index+'"]');
+  const answer=row.querySelector(".spectrogram-answer");
+  if(answer.value.trim().toUpperCase()!==SPECTROGRAM_HEX_FRAGMENTS[index]){
+    $("spectrogramPuzzleStatus").textContent="FRAGMENT MISMATCH // CHECK THE COPIED CHARACTERS.";
+    return;
+  }
+  answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
+  if(index===4){
+    const recovered=SPECTROGRAM_HEX_FRAGMENTS.join("");
+    $("spectrogramRecovered").querySelector("span").textContent=recovered;
+    $("spectrogramRecovered").hidden=false;
+    $("spectrogramPuzzleStatus").textContent="ALL FIVE FRAGMENTS VERIFIED // RECOVERY COMPLETE.";
+    return;
+  }
+  const next=index+1,nextRow=document.querySelector('.spectrogram-puzzle-row[data-row="'+next+'"]');
+  nextRow.hidden=false;
+  document.querySelector('#spectrogramInspectMarkers button[data-inspect="'+next+'"]').disabled=false;
+  $("spectrogramPuzzleStatus").textContent="FRAGMENT "+String(index+1).padStart(2,"0")+" VERIFIED // INSPECT REGION "+String(next+1).padStart(2,"0")+".";
+}
+document.querySelectorAll("#spectrogramInspectMarkers button").forEach(button=>button.addEventListener("click",()=>inspectSpectrogramFragment(Number(button.dataset.inspect))));
+document.querySelectorAll(".spectrogram-puzzle-row").forEach(row=>row.querySelector(".spectrogram-check").addEventListener("click",()=>verifySpectrogramFragment(Number(row.dataset.row))));
+document.querySelectorAll(".spectrogram-answer").forEach((input,index)=>input.addEventListener("keydown",event=>{if(event.key==="Enter")verifySpectrogramFragment(index);}));
 function followSpectrogramPlayback(){
   const player=$("spectrogramAudio"),canvas=$("spectrogramCanvas"),wrap=$("spectrogramCanvasWrap");
   const duration=Number(canvas.dataset.duration),height=canvas.clientHeight||wrap.clientHeight;
@@ -2996,6 +3057,7 @@ $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
   finally{if(audioContext)await audioContext.close().catch(()=>{});}
 });
 $("spectrogramReset").addEventListener("click",()=>{
+  resetSpectrogramPuzzle();$("spectrogramStage").style.width="100%";
   const canvas=$("spectrogramCanvas"),ctx=canvas.getContext("2d");canvas.width=900;canvas.height=420;
   ctx.fillStyle="#050505";ctx.fillRect(0,0,900,420);
   $("spectrogramFileInput").value="";$("spectrogramFileName").textContent="NO FILE LOADED";$("spectrogramStatus").textContent="WAITING FOR AUDIO INPUT...";
