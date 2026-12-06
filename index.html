@@ -2643,6 +2643,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <audio id="heartbeatAudio" src="./Heart%20Beat%20%5BSOUND%20EFFECT%5D.mp3" preload="auto" loop></audio>
 <audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
 <audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
+<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="auto" loop></audio>
 <audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
 <button class="audio-fallback" id="audioFallback" type="button" hidden>ENABLE AUDIO</button>
 
@@ -2846,6 +2847,115 @@ function stopAudio(audioElement) {
   audioElement.pause();
   audioElement.currentTime = 0;
 }
+
+let loopedThemeAudioContext = null;
+let loopedThemeAudioSource = null;
+let loopedThemeAudioGraphReady = false;
+
+function prepareLoopedThemeAudio() {
+  const audio = $("loopedThemeAudio");
+  if (!audio) return null;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    audio.volume = 0.38;
+    return null;
+  }
+
+  if (!loopedThemeAudioContext) {
+    try {
+      loopedThemeAudioContext = new AudioContextClass();
+      loopedThemeAudioSource = loopedThemeAudioContext.createMediaElementSource(audio);
+
+      // Mild saturation and a gently moving low-pass filter create a worn,
+      // unstable playback texture without altering the uploaded MP3 itself.
+      const saturator = loopedThemeAudioContext.createWaveShaper();
+      const curve = new Float32Array(4096);
+      const drive = 1.42;
+      const normalizer = Math.tanh(drive);
+      for (let index = 0; index < curve.length; index += 1) {
+        const sample = (index * 2) / (curve.length - 1) - 1;
+        curve[index] = Math.tanh(sample * drive) / normalizer;
+      }
+      saturator.curve = curve;
+      saturator.oversample = "2x";
+
+      const lowPass = loopedThemeAudioContext.createBiquadFilter();
+      lowPass.type = "lowpass";
+      lowPass.frequency.value = 14200;
+      lowPass.Q.value = 0.72;
+
+      const wobble = loopedThemeAudioContext.createOscillator();
+      const wobbleDepth = loopedThemeAudioContext.createGain();
+      wobble.type = "sine";
+      wobble.frequency.value = 0.19;
+      wobbleDepth.gain.value = 420;
+      wobble.connect(wobbleDepth);
+      wobbleDepth.connect(lowPass.frequency);
+      wobble.start();
+
+      const compressor = loopedThemeAudioContext.createDynamicsCompressor();
+      compressor.threshold.value = -18;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 2.1;
+      compressor.attack.value = 0.012;
+      compressor.release.value = 0.18;
+
+      const output = loopedThemeAudioContext.createGain();
+      output.gain.value = 0.58;
+
+      loopedThemeAudioSource.connect(saturator);
+      saturator.connect(lowPass);
+      lowPass.connect(compressor);
+      compressor.connect(output);
+      output.connect(loopedThemeAudioContext.destination);
+      loopedThemeAudioGraphReady = true;
+    } catch (error) {
+      console.warn("Desktop 2 audio processing is unavailable; using the original track.", error);
+      loopedThemeAudioContext = null;
+      loopedThemeAudioSource = null;
+      loopedThemeAudioGraphReady = false;
+      audio.volume = 0.38;
+      return null;
+    }
+  }
+
+  if (loopedThemeAudioContext.state === "suspended") {
+    loopedThemeAudioContext.resume().catch(() => {});
+  }
+  return loopedThemeAudioContext;
+}
+
+function startLoopedTheme() {
+  const audio = $("loopedThemeAudio");
+  if (!audio) return;
+  stopAudio($("backgroundAudio"));
+  prepareLoopedThemeAudio();
+  audio.loop = true;
+  audio.currentTime = 0;
+  if (loopedThemeAudioGraphReady) audio.volume = 1;
+  const attempt = audio.play();
+  if (attempt && typeof attempt.catch === "function") {
+    attempt.then(() => {
+      if (audioAwaitingGesture === audio) audioAwaitingGesture = null;
+    }).catch(() => {
+      audioAwaitingGesture = audio;
+      $("audioFallback").textContent = "ENABLE DESKTOP 2 AUDIO";
+      $("audioFallback").hidden = false;
+    });
+  }
+}
+
+function stopLoopedTheme() {
+  const audio = $("loopedThemeAudio");
+  if (!audio) return;
+  stopAudio(audio);
+  if (audioAwaitingGesture === audio) {
+    audioAwaitingGesture = null;
+    $("audioFallback").hidden = true;
+    $("audioFallback").textContent = "ENABLE AUDIO";
+  }
+}
+
 function wait(ms) {
   return new Promise(resolve => window.setTimeout(resolve, ms));
 }
@@ -3194,6 +3304,7 @@ function terminateSession() {
   stopAudio($("bootAudio"));
   stopAudio($("openingAudio"));
   stopAudio($("backgroundAudio"));
+  stopLoopedTheme();
   $("payloadScreen").style.display = "none";
   $("bootScreen").style.display = "none";
   $("terminationScreen").classList.add("active");
@@ -4121,6 +4232,7 @@ let loopedBootInProgress = false;
 async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null) {
   if (loopedBootInProgress) return;
   loopedBootInProgress = true;
+  stopAudio($("backgroundAudio"));
   closeLoopedAccessGate();
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
@@ -4164,6 +4276,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
     updateLoopedClock();
     renderLoopedTaskbarWindows();
+    startLoopedTheme();
     if (launchAppAfterBoot) openLoopedApp(launchAppAfterBoot);
   } finally {
     loopedBootInProgress = false;
@@ -4190,6 +4303,7 @@ function renderLoopedTaskbarWindows() {
   });
 }
 function returnToPrimaryDesktop() {
+  stopLoopedTheme();
   $("loopedDesktop").classList.remove("active");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
   ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => $(windowId).classList.remove("active"));
@@ -4198,6 +4312,11 @@ function returnToPrimaryDesktop() {
   $("loopedStartButton").setAttribute("aria-expanded", "false");
   renderLoopedTaskbarWindows();
   resetLoopedAccessGate();
+  if ($("payloadScreen").style.display === "block" && !sessionEnded) {
+    const background = $("backgroundAudio");
+    background.volume = 0.48;
+    safePlay(background, "Background music");
+  }
 }
 function openLoopedApp(name) {
   const aliases = { programs: "terminal", favorites: "archive", documents: "archive", settings: "logs", find: "terminal", run: "terminal" };
@@ -4505,6 +4624,8 @@ $("audioFallback").addEventListener("click", async () => {
 // Retry while the authorization panel remains visible.
 document.addEventListener("pointerdown", () => {
   if (!bootStarted) startAuthorizationHeartbeat();
+  // Resume the secondary soundtrack's audio graph while a user gesture is active.
+  prepareLoopedThemeAudio();
 }, { passive: true });
 document.addEventListener("keydown", () => {
   if (!bootStarted) startAuthorizationHeartbeat();
