@@ -390,12 +390,16 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background: rgba(0,0,255,.12);
   box-shadow: 0 0 16px rgba(0,0,255,.18);
 }
-#imageLauncher img {
-  display: block;
-  width: 68px;
-  height: 68px;
-  max-width: 100%;
+#imageLauncher > img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  flex: 0 0 72px;
+  width: 72px !important;
+  height: 72px !important;
+  max-width: none;
   object-fit: contain;
+  object-position: center;
   filter: drop-shadow(0 0 5px rgba(0,0,255,.7));
 }
 #imageLauncher span {
@@ -541,8 +545,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 </main>
 
 <section id="payloadScreen" aria-label="illusionedOS desktop">
-  <button id="imageLauncher" type="button" aria-label="Open recovered image" aria-controls="imageWrap" aria-expanded="false">
-    <img src="./PUPPET-LINK.png" alt="Puppet Link folder icon">
+  <button id="imageLauncher" type="button" aria-label="Open recovered image with Puppet Link icon" aria-controls="imageWrap" aria-expanded="false">
+    <img src="./PUPPET-LINK.png?v=puppet-link-20261206" alt="Puppet Link" width="72" height="72" decoding="sync">
   </button>
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
