@@ -1315,6 +1315,20 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   box-shadow: inset 1px 1px 2px rgba(0,0,0,.22);
 }
 .taskbar-window-button:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
+#returnToLoopedDesktop{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;
+  min-width:156px;height:34px;padding:4px 9px;border:2px outset #6565ff;
+  border-radius:0;background:linear-gradient(180deg,#16165c,#05051b);
+  color:#c8c8ff;font:7px "Press Start 2P",monospace;cursor:pointer;
+  touch-action:manipulation;
+}
+#returnToLoopedDesktop:hover,#returnToLoopedDesktop:focus-visible{
+  outline:1px solid #0000FF;outline-offset:1px;background:#20206d;color:#fff;
+}
+#returnToLoopedDesktop[hidden]{display:none!important}
+@media(max-width:600px){
+  #returnToLoopedDesktop{min-width:0;max-width:132px;height:32px;padding:3px 6px;font-size:6px;line-height:1.5}
+}
 #taskbarClock {
   display: flex;
   flex: 0 0 auto;
@@ -2919,6 +2933,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
       <span>Start</span>
     </button>
     <div id="taskbarOpenWindows" aria-label="Open windows"></div>
+    <button id="returnToLoopedDesktop" type="button" hidden>RETURN TO DESKTOP 2</button>
     <time id="taskbarClock" aria-label="Current time"></time>
   </nav>
 
@@ -3126,6 +3141,8 @@ function startAccessCountdown() {
 let bootStarted = false;
 let sessionEnded = false;
 let startupSecondaryEntry = null;
+// Only direct startup entries into Desktop 2 unlock the return shortcut on Desktop 1.
+let loopedReturnShortcutAvailable = false;
 let rapidBurstTimer = null;
 let steadyBurstTimer = null;
 let secureBoardHintTimer = null;
@@ -3467,6 +3484,8 @@ async function runBootSequence() {
   // A direct Desktop 2 launch never exposes the primary desktop. It cuts away
   // immediately after the 21,212 memory line and hands off to the isolated boot.
   if (startupSecondaryEntry === "desktop") {
+    // Remember this direct Desktop 2 origin after returning to Desktop 1.
+    loopedReturnShortcutAvailable = true;
     startupSecondaryEntry = null;
     stopAudio($("bootAudio"));
     $("bootScreen").style.display = "none";
@@ -3538,6 +3557,8 @@ function revealDesktop() {
   // Direct secondary-desktop credentials entered on the fresh-site gate
   // are routed here after the normal firmware boot sequence completes.
   if (startupSecondaryEntry) {
+    // Direct secondary credentials originate outside the normal Desktop 1 route.
+    loopedReturnShortcutAvailable = true;
     const entry = startupSecondaryEntry;
     startupSecondaryEntry = null;
     enterLoopedIllusion(entry === "terminal"
@@ -4983,11 +5004,40 @@ function returnToPrimaryDesktop() {
   $("loopedStartButton").setAttribute("aria-expanded", "false");
   renderLoopedTaskbarWindows();
   resetLoopedAccessGate();
+
+  // Keep the optional return link hidden for normal Desktop 1 -> Desktop 2 visits.
+  $("returnToLoopedDesktop").hidden = !(
+    loopedReturnShortcutAvailable &&
+    $("payloadScreen").style.display === "block" &&
+    !sessionEnded
+  );
+
   if ($("payloadScreen").style.display === "block" && !sessionEnded) {
     const background = $("backgroundAudio");
     background.volume = 0.48;
     safePlay(background, "Background music");
   }
+}
+
+function returnToLoopedDesktop() {
+  if (!loopedReturnShortcutAvailable || sessionEnded || loopedBootInProgress) return;
+  $("returnToLoopedDesktop").hidden = true;
+  $("startMenu").classList.remove("open");
+  $("startMenu").setAttribute("aria-hidden", "true");
+  $("taskbarStartButton").setAttribute("aria-expanded", "false");
+  stopAudio($("backgroundAudio"));
+
+  // Restore the already-authorized secondary desktop without replaying its boot
+  // sequence or requiring the memory-cube challenge a second time.
+  $("payloadScreen").style.display = "block";
+  $("loopedDesktop").classList.add("active");
+  $("loopedDesktop").setAttribute("aria-hidden", "false");
+  $("loopedDesktopStatusLine").textContent = "RETURN LINK // SESSION 02 RESTORED";
+  $("loopedTaskbarActive").textContent = "SECONDARY SESSION // RESUMED";
+  updateLoopedClock();
+  startLoopedLogRecorder();
+  recordLoopedLog("SESSION 02 RESTORED FROM PRIMARY DESKTOP", "EXIT");
+  startLoopedTheme();
 }
 const LOOPED_APP_WINDOW_IDS = [
   "loopedTerminalWindow",
@@ -5139,6 +5189,7 @@ $("loopedAccessPanel").addEventListener("submit", event => {
   }
 });
 $("loopedReturn").addEventListener("click", returnToPrimaryDesktop);
+$("returnToLoopedDesktop").addEventListener("click", returnToLoopedDesktop);
 $("loopedMinimizeAll").addEventListener("click", () => {
   let minimizedCount = 0;
   ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
