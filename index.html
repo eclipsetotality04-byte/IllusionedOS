@@ -1982,6 +1982,95 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
  #loopedReturn{font-size:8px;padding:6px}
  .looped-app-window{height:min(420px,calc(100dvh - 86px))}
 }
+
+/* LOOPED ILLUSION // MATCH THE PRIMARY ILLUSIONEDOS SHELL */
+#loopedDesktop{
+  background:radial-gradient(ellipse at center,rgba(0,0,80,.15),#000 72%);
+  color:#0000FF;
+  font:12px "Roboto Mono",monospace;
+}
+#loopedDesktop:before{display:none}
+#loopedDesktop:after{opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,.75) 4px)}
+#loopedDesktopHeader{display:none}
+#loopedDesktopIcons{
+  top:18px;left:18px;right:auto;bottom:60px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+  width:112px;overflow-y:auto;scrollbar-width:thin;
+}
+.looped-desktop-icon{
+  position:relative;display:flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;width:100px;min-height:106px;padding:7px 5px;
+  border:1px solid transparent;border-radius:2px;background:rgba(0,0,0,.18);
+  color:#d4d4ff;font:9px/1.35 "Roboto Mono",monospace;text-align:center;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{
+  outline:none;border-color:rgba(105,105,255,.75);background:rgba(0,0,100,.22);box-shadow:0 0 14px rgba(0,0,255,.16)
+}
+.looped-desktop-icon img{display:block;flex:0 0 auto;width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(0,0,255,.55))}
+#loopedDesktopStatus{
+  top:18px;right:18px;bottom:auto;width:min(270px,42vw);
+  border:1px solid rgba(0,0,255,.55);background:rgba(0,0,0,.48);
+  color:#0000FF;box-shadow:0 0 18px rgba(0,0,255,.12);
+  font:9px/1.9 "Roboto Mono",monospace;letter-spacing:.05em;
+}
+#loopedDesktopStatus strong{color:#0000FF;font-weight:600}
+#loopedTaskbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:20;
+  display:flex;align-items:center;gap:8px;height:48px;padding:5px 8px;
+  border-top:2px solid #4848FF;background:linear-gradient(180deg,#090929 0%,#02020d 100%);
+  box-shadow:0 -5px 20px rgba(0,0,90,.24);font-family:"Press Start 2P",monospace;
+}
+#loopedStartButton{
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:8px;
+  min-width:104px;height:36px;padding:4px 9px;
+  border:2px outset #6565FF;border-radius:0;background:linear-gradient(180deg,#16165c,#05051b);
+  color:#fff;font:8px "Press Start 2P",monospace;cursor:pointer;touch-action:manipulation;
+}
+#loopedStartButton img{display:block;width:21px;height:21px;object-fit:contain;image-rendering:pixelated}
+#loopedStartButton:hover,#loopedStartButton:focus-visible,#loopedStartButton[aria-expanded="true"]{outline:1px solid #8585ff;outline-offset:1px;background:#20206d}
+#loopedTaskbarOpenWindows{display:flex;flex:1 1 auto;align-items:center;gap:5px;min-width:0;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#loopedTaskbarOpenWindows::-webkit-scrollbar{display:none}
+#loopedClock{
+  display:flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:94px;height:34px;
+  margin-left:auto;padding:0 10px;border:1px inset #4747a8;background:#030313;
+  color:#b0b0ff;font:7px "Press Start 2P",monospace;font-variant-numeric:tabular-nums;
+}
+#loopedStartMenu{
+  position:absolute;left:7px;bottom:48px;z-index:24;display:none;flex-direction:column;
+  width:242px;max-width:calc(100vw - 14px);max-height:calc(100dvh - 60px);
+  padding:5px;overflow-y:auto;border:2px solid #6262ff;
+  background:linear-gradient(135deg,#08082b 0%,#01010b 100%);
+  box-shadow:5px 5px 0 rgba(0,0,0,.75),0 0 22px rgba(0,0,255,.28);
+  font-family:"Press Start 2P",monospace;
+}
+#loopedStartMenu.active{display:flex}
+#loopedStartMenu .start-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:6px 7px;border:1px solid transparent;border-radius:0;background:transparent;color:#d2d2ff;font:7px/1.5 "Press Start 2P",monospace;text-align:left;cursor:pointer;touch-action:manipulation}
+#loopedStartMenu .start-menu-item:hover,#loopedStartMenu .start-menu-item:focus-visible{outline:none;border-color:#5555ff;background:#15154f;color:#fff}
+#loopedStartMenu .start-menu-glyph{display:inline-flex;flex:0 0 18px;align-items:center;justify-content:center;color:#7777ff;font:12px/1 "Press Start 2P",monospace}
+#loopedStartMenu .start-menu-separator{height:1px;margin:4px 2px;border:0;background:#35358f}
+.looped-app-window{
+  z-index:10;width:min(740px,calc(100vw - 24px));height:min(440px,calc(100dvh - 100px));
+  border:2px solid #5555cc;background:#c4c4d0;color:#121225;
+  box-shadow:7px 8px 0 rgba(0,0,0,.6),0 0 28px rgba(0,0,255,.22);
+  font-family:"Roboto Mono",monospace;
+}
+.looped-app-bar{min-height:38px;padding:4px 6px 4px 10px;background:linear-gradient(90deg,#15156a,#3434a0);color:#fff;font:11px "Roboto Mono",monospace;letter-spacing:.04em}
+.looped-app-bar button{width:28px;height:26px;border:1px solid #aaa;background:#bdbdce;color:#111;font:16px Arial,sans-serif}
+.looped-app-body,#loopedTerminalOutput{background:#c4c4d0;color:#121225;font:11px/1.8 "Roboto Mono",monospace}
+#loopedTerminalForm{border-top:1px solid #5555cc;background:#c4c4d0}
+#loopedTerminalForm label{color:#0000FF}
+#loopedTerminalInput{padding:5px 7px;border:1px inset #777;background:#fff;color:#121225;font:12px "Roboto Mono",monospace}
+@media(max-width:600px){
+  #loopedDesktopIcons{top:10px;left:8px;bottom:56px;width:100px;gap:4px}
+  .looped-desktop-icon{width:92px;min-height:94px;padding:5px 3px}
+  .looped-desktop-icon img{width:62px;height:62px}
+  #loopedDesktopStatus{top:auto;right:8px;bottom:58px;width:min(220px,calc(100vw - 126px));max-height:160px;overflow:auto;padding:8px;font-size:8px}
+  #loopedStartButton{min-width:88px;gap:5px;padding:3px 6px;font-size:7px}
+  #loopedStartButton img{width:19px;height:19px}
+  #loopedClock{min-width:72px;padding:0 5px;font-size:6px}
+  .looped-app-window{height:min(420px,calc(100dvh - 86px))}
+}
 </style>
 </head>
 <body>
@@ -2371,18 +2460,18 @@ WHAT IS THE SEQUENCE?</div>
       <span>LOOPED_ILLUSION // SECONDARY ENVIRONMENT</span>
       <button id="loopedReturn" type="button">RETURN TO ILLUSIONEDOS</button>
     </header>
-    <div id="loopedDesktopIcons" aria-label="Looped Illusion applications">
+    <div id="loopedDesktopIcons" aria-label="Looped Illusion desktop files">
       <button class="looped-desktop-icon" id="loopedTerminalLauncher" type="button" aria-label="Open Command Terminal">
         <img src="./Command%20Terminal.png" alt="">
         <span>COMMAND TERMINAL</span>
       </button>
-      <button class="looped-desktop-icon" id="loopedArchiveLauncher" type="button" aria-label="Open Memory Archive">
-        <span class="looped-icon-glyph" aria-hidden="true">▤</span>
-        <span>MEMORY ARCHIVE</span>
+      <button class="looped-desktop-icon" id="loopedArchiveLauncher" type="button" aria-label="Open My Documents folder">
+        <img src="./My%20Documents.png" alt="">
+        <span>MY DOCUMENTS</span>
       </button>
-      <button class="looped-desktop-icon" id="loopedLogsLauncher" type="button" aria-label="Open System Logs">
-        <span class="looped-icon-glyph" aria-hidden="true">≡</span>
-        <span>SYSTEM LOGS</span>
+      <button class="looped-desktop-icon" id="loopedLogsLauncher" type="button" aria-label="Open System Files folder">
+        <img src="./Reg-Folder.png" alt="">
+        <span>SYSTEM FILES</span>
       </button>
     </div>
     <aside id="loopedDesktopStatus">
@@ -2426,15 +2515,37 @@ INDEX STATUS: 2 OF 4 RECORDS AVAILABLE</div>
 [NOTICE] RETURN PATH AVAILABLE
 [NOTICE] THIS ENVIRONMENT IS ISOLATED FROM THE PRIMARY DESKTOP</div>
     </section>
-    <div id="loopedStartMenu" role="menu" aria-label="Looped Illusion start menu">
-      <button type="button" data-looped-app="terminal">COMMAND TERMINAL</button>
-      <button type="button" data-looped-app="archive">MEMORY ARCHIVE</button>
-      <button type="button" data-looped-app="logs">SYSTEM LOGS</button>
-      <button type="button" data-looped-app="return">RETURN TO ILLUSIONEDOS</button>
+    <section id="loopedHelpWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedHelpTitle">
+      <header class="looped-app-bar"><span id="loopedHelpTitle">LOOPED ILLUSION // HELP</span><button type="button" data-looped-close="loopedHelpWindow" aria-label="Close Help">×</button></header>
+      <div class="looped-app-body">SECONDARY DESKTOP HELP
+
+COMMAND TERMINAL — enter commands using the terminal prompt.
+MY DOCUMENTS — open the recovered memory archive.
+SYSTEM FILES — inspect the secondary environment log.
+
+The secondary desktop is isolated from the primary desktop.
+No Brainfuck sequence buffer is loaded in this environment.</div>
+    </section>
+    <div id="loopedStartMenu" role="menu" aria-label="Looped Illusion start menu" aria-hidden="true">
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="terminal"><span class="start-menu-glyph">▣</span><span>Programs</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="archive"><span class="start-menu-glyph">★</span><span>Favorites</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="archive"><span class="start-menu-glyph">▤</span><span>Documents</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="logs"><span class="start-menu-glyph">⚙</span><span>Settings</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="find"><span class="start-menu-glyph">⌕</span><span>Find</span></button>
+      <hr class="start-menu-separator">
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="help"><span class="start-menu-glyph">?</span><span>Help</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="run"><span class="start-menu-glyph">▶</span><span>Run...</span></button>
+      <hr class="start-menu-separator">
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="return"><span class="start-menu-glyph">↪</span><span>Log off</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="return"><span class="start-menu-glyph">⏻</span><span>Shut down</span></button>
     </div>
     <nav id="loopedTaskbar" aria-label="Looped Illusion taskbar">
-      <button id="loopedStartButton" type="button" aria-expanded="false">START</button>
-      <div id="loopedTaskbarActive">SECONDARY SESSION // READY</div>
+      <button id="loopedStartButton" type="button" aria-expanded="false" aria-controls="loopedStartMenu">
+        <img src="./illusionaryicon.png?v=illusionary-20261206" alt="" width="21" height="21">
+        <span>Start</span>
+      </button>
+      <div id="loopedTaskbarOpenWindows" aria-label="Open windows"></div>
+      <div id="loopedTaskbarActive" hidden>SECONDARY SESSION // READY</div>
       <time id="loopedClock" aria-label="Local time"></time>
     </nav>
   </section>
@@ -3993,26 +4104,50 @@ function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE") {
   $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
   updateLoopedClock();
 }
+function renderLoopedTaskbarWindows() {
+  const host = $("loopedTaskbarOpenWindows");
+  if (!host) return;
+  host.textContent = "";
+  const apps = [
+    ["terminal", "loopedTerminalWindow", "COMMAND TERMINAL"],
+    ["archive", "loopedArchiveWindow", "MY DOCUMENTS"],
+    ["logs", "loopedLogsWindow", "SYSTEM FILES"],
+    ["help", "loopedHelpWindow", "HELP"]
+  ];
+  apps.forEach(([name, id, label]) => {
+    if (!$ (id).classList.contains("active")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "taskbar-window-button is-active";
+    button.textContent = label;
+    button.addEventListener("click", () => openLoopedApp(name));
+    host.appendChild(button);
+  });
+}
 function returnToPrimaryDesktop() {
   $("loopedDesktop").classList.remove("active");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
-  $("loopedTerminalWindow").classList.remove("active");
-  $("loopedArchiveWindow").classList.remove("active");
-  $("loopedLogsWindow").classList.remove("active");
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => $(windowId).classList.remove("active"));
   $("loopedStartMenu").classList.remove("active");
+  $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
+  renderLoopedTaskbarWindows();
   resetLoopedAccessGate();
 }
 function openLoopedApp(name) {
-  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow" };
-  const id = ids[name];
+  const aliases = { programs: "terminal", favorites: "archive", documents: "archive", settings: "logs", find: "terminal", run: "terminal" };
+  const resolved = aliases[name] || name;
+  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", help: "loopedHelpWindow" };
+  const id = ids[resolved];
   if (!id) return;
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow"].forEach(windowId => $(windowId).classList.remove("active"));
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => $(windowId).classList.remove("active"));
   $(id).classList.add("active");
   $("loopedStartMenu").classList.remove("active");
+  $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
-  $("loopedTaskbarActive").textContent = name.toUpperCase() + " // RUNNING";
-  if (name === "terminal") $("loopedTerminalInput").focus();
+  $("loopedTaskbarActive").textContent = resolved.toUpperCase() + " // RUNNING";
+  renderLoopedTaskbarWindows();
+  if (resolved === "terminal") $("loopedTerminalInput").focus();
 }
 function updateLoopedClock() {
   const now = new Date();
@@ -4072,15 +4207,18 @@ $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 $("loopedTerminalClose").addEventListener("click", () => {
   $("loopedTerminalWindow").classList.remove("active");
   $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+  renderLoopedTaskbarWindows();
 });
 document.querySelectorAll("[data-looped-close]").forEach(button => {
   button.addEventListener("click", () => {
     $(button.dataset.loopedClose).classList.remove("active");
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+    renderLoopedTaskbarWindows();
   });
 });
 $("loopedStartButton").addEventListener("click", () => {
   const open = $("loopedStartMenu").classList.toggle("active");
+  $("loopedStartMenu").setAttribute("aria-hidden", String(!open));
   $("loopedStartButton").setAttribute("aria-expanded", String(open));
 });
 $("loopedStartMenu").querySelectorAll("[data-looped-app]").forEach(button => {
@@ -4090,6 +4228,14 @@ $("loopedStartMenu").querySelectorAll("[data-looped-app]").forEach(button => {
     else openLoopedApp(command);
   });
 });
+$("loopedDesktop").addEventListener("pointerdown", event => {
+  if (!event.target.closest("#loopedStartMenu") && !event.target.closest("#loopedStartButton")) {
+    $("loopedStartMenu").classList.remove("active");
+    $("loopedStartMenu").setAttribute("aria-hidden", "true");
+    $("loopedStartButton").setAttribute("aria-expanded", "false");
+  }
+});
+renderLoopedTaskbarWindows();
 $("loopedTerminalForm").addEventListener("submit", event => {
   event.preventDefault();
   const input = $("loopedTerminalInput");
@@ -4107,6 +4253,7 @@ $("loopedTerminalForm").addEventListener("submit", event => {
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
   else if (normalized === "archive") { openLoopedApp("archive"); input.value = ""; return; }
   else if (normalized === "logs") { openLoopedApp("logs"); input.value = ""; return; }
+  else if (normalized === "help") { openLoopedApp("help"); input.value = ""; return; }
   else if (normalized === "exit") { returnToPrimaryDesktop(); input.value = ""; return; }
   else response.textContent = "UNKNOWN COMMAND // " + command;
   output.appendChild(response);
