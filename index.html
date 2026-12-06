@@ -1176,8 +1176,13 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramCanvas { display:block; width:auto; min-width:0; height:100%; image-rendering:pixelated; }
 #spectrogramStage { position:relative; height:100%; min-width:100%; width:max-content; }
 #spectrogramInspectMarkers { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-around; pointer-events:none; }
-#spectrogramInspectMarkers button { pointer-events:auto; align-self:center; min-width:38px; height:30px; border:1px solid #bdbdff; background:rgba(8,8,35,.88); color:#e5e5ff; font:10px "Roboto Mono",monospace; cursor:pointer; }
-#spectrogramInspectMarkers button:disabled { opacity:.25; cursor:not-allowed; }
+#spectrogramInspectMarkers[data-loaded="false"] { visibility:hidden; }
+#spectrogramInspectMarkers button { position:relative; display:grid; place-items:center; pointer-events:auto; align-self:center; min-width:38px; width:38px; height:30px; padding:0; border:1px solid #bdbdff; background:rgba(8,8,35,.88); color:#e5e5ff; font:10px "Roboto Mono",monospace; cursor:pointer; overflow:hidden; }
+#spectrogramInspectMarkers button:disabled { opacity:1; cursor:not-allowed; }
+.spectrogram-marker-number { position:relative; z-index:1; }
+.spectrogram-marker-lock { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:rgba(5,5,20,.96); }
+#spectrogramInspectMarkers button:not(:disabled) .spectrogram-marker-lock { display:none; }
+#spectrogramPuzzle[data-loaded="false"] { display:none; }
 #spectrogramPuzzle { flex:0 0 auto; max-height:190px; overflow:auto; border:1px solid #5555aa; background:#dedee9; padding:7px; font:9px "Roboto Mono",monospace; }
 #spectrogramPuzzleStatus { color:#24245c; margin-bottom:6px; }
 #spectrogramPuzzleRows { display:grid; gap:4px; }
@@ -1997,7 +2002,7 @@ WHAT IS THE SEQUENCE?</div>
       <div id="spectrogramBody">
         <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramLoadPuzzle" type="button">LOAD PUZZLE 03 AUDIO</button><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
         <div id="spectrogramStatus" aria-live="polite">WAITING FOR AUDIO INPUT...</div>
-        <div id="spectrogramCanvasWrap"><div id="spectrogramStage"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas><div id="spectrogramInspectMarkers" aria-label="Five spectrogram inspection points"><button type="button" data-inspect="0">01</button><button type="button" data-inspect="1" disabled>02</button><button type="button" data-inspect="2" disabled>03</button><button type="button" data-inspect="3" disabled>04</button><button type="button" data-inspect="4" disabled>05</button></div></div></div><div id="spectrogramPuzzle" aria-label="Recover the five hex fragments"><div id="spectrogramPuzzleStatus">INSPECT REGION 01 TO BEGIN RECOVERY.</div><div id="spectrogramPuzzleRows"><div class="spectrogram-puzzle-row" data-row="0"><span>01</span><input class="spectrogram-fragment" aria-label="Fragment 1" readonly placeholder="INSPECT TO REVEAL"><input class="spectrogram-answer" aria-label="Enter fragment 1" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="1" hidden><span>02</span><input class="spectrogram-fragment" aria-label="Fragment 2" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 2" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="2" hidden><span>03</span><input class="spectrogram-fragment" aria-label="Fragment 3" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 3" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="3" hidden><span>04</span><input class="spectrogram-fragment" aria-label="Fragment 4" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 4" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="4" hidden><span>05</span><input class="spectrogram-fragment" aria-label="Fragment 5" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 5" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div></div><div id="spectrogramRecovered" hidden>RECOVERED STRING: <span></span></div></div>
+        <div id="spectrogramCanvasWrap"><div id="spectrogramStage"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas><div id="spectrogramInspectMarkers" data-loaded="false" aria-label="Five spectrogram inspection points"><button type="button" data-inspect="0"><span class="spectrogram-marker-number">01</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="1" disabled><span class="spectrogram-marker-number">02</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="2" disabled><span class="spectrogram-marker-number">03</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="3" disabled><span class="spectrogram-marker-number">04</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="4" disabled><span class="spectrogram-marker-number">05</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button></div></div></div><div id="spectrogramPuzzle" aria-label="Recover the five hex fragments"><div id="spectrogramPuzzleStatus">INSPECT REGION 01 TO BEGIN RECOVERY.</div><div id="spectrogramPuzzleRows"><div class="spectrogram-puzzle-row" data-row="0"><span>01</span><input class="spectrogram-fragment" aria-label="Fragment 1" readonly placeholder="INSPECT TO REVEAL"><input class="spectrogram-answer" aria-label="Enter fragment 1" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="1" hidden><span>02</span><input class="spectrogram-fragment" aria-label="Fragment 2" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 2" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="2" hidden><span>03</span><input class="spectrogram-fragment" aria-label="Fragment 3" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 3" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="3" hidden><span>04</span><input class="spectrogram-fragment" aria-label="Fragment 4" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 4" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="4" hidden><span>05</span><input class="spectrogram-fragment" aria-label="Fragment 5" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 5" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div></div><div id="spectrogramRecovered" hidden>RECOVERED STRING: <span></span></div></div>
         <audio id="spectrogramAudio" controls preload="none"></audio>
         <div id="spectrogramHint">LOAD AN AUDIO FILE TO INSPECT ITS FREQUENCY CONTENT. BRIGHTER PIXELS INDICATE STRONGER FREQUENCY ENERGY.</div>
       </div>
@@ -3067,6 +3072,8 @@ const SPECTROGRAM_HEX_FRAGMENTS=["57414B45","205550","204D45","4D4F52","59"];
 let spectrogramInspected=-1;
 function resetSpectrogramPuzzle(){
   spectrogramInspected=-1;
+  $("spectrogramInspectMarkers").dataset.loaded="false";
+  $("spectrogramPuzzle").dataset.loaded="false";
   document.querySelectorAll(".spectrogram-puzzle-row").forEach((row,index)=>{
     row.hidden=index!==0;
     const fragment=row.querySelector(".spectrogram-fragment"),answer=row.querySelector(".spectrogram-answer"),check=row.querySelector(".spectrogram-check");
@@ -3074,7 +3081,7 @@ function resetSpectrogramPuzzle(){
     answer.value="";answer.disabled=true;check.disabled=true;
   });
   document.querySelectorAll("#spectrogramInspectMarkers button").forEach((button,index)=>button.disabled=index!==0);
-  $("spectrogramPuzzleStatus").textContent="INSPECT REGION 01 TO BEGIN RECOVERY.";
+  $("spectrogramPuzzleStatus").textContent="LOAD PUZZLE 03 AUDIO TO REVEAL INSPECTION POINTS.";
   $("spectrogramRecovered").hidden=true;
 }
 document.querySelectorAll(".spectrogram-fragment").forEach(input=>input.addEventListener("click",()=>input.select()));
@@ -3152,6 +3159,9 @@ $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
     audioContext=new AudioContextClass();
     const buffer=await audioContext.decodeAudioData(bytes.slice(0));
     drawAudioSpectrogram(buffer);
+    $("spectrogramInspectMarkers").dataset.loaded="true";
+    $("spectrogramPuzzle").dataset.loaded="true";
+    $("spectrogramPuzzleStatus").textContent="INSPECT REGION 01 TO BEGIN RECOVERY.";
     const player=$("spectrogramAudio"),blob=new Blob([bytes],{type:"audio/mpeg"}),url=URL.createObjectURL(blob);
     if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
     player.src=url;player.dataset.objectUrl=url;
