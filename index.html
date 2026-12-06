@@ -498,7 +498,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 /* SECURE BOARD // FOLDER + CLEARANCE PANEL */
 #secureFolderLauncher{top:250px;left:22px;display:none}
 #payloadScreen.secure-files-released #secureFolderLauncher{display:flex}
-#secureFolderOverlay{position:absolute;inset:0 0 48px;z-index:197;display:none;align-items:center;justify-content:center;padding:12px;background:transparent;pointer-events:none}
+#secureFolderOverlay{position:absolute;inset:0 0 48px;z-index:184;display:none;align-items:center;justify-content:center;padding:12px;background:transparent;pointer-events:none}
 #secureFolderOverlay.active{display:flex}
 #secureFolderWindow{position:relative;display:flex;flex-direction:column;pointer-events:auto;width:min(760px,calc(100vw - 24px));height:min(520px,calc(100dvh - 72px));max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#ededed;box-shadow:8px 9px 30px rgba(0,0,0,.9);font:13px/1.5 "Roboto Mono",monospace}
 #secureFolderTitlebar{display:flex;flex:0 0 30px;min-height:30px;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 7px;background:#000080;color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -538,6 +538,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .secure-board-answer input:focus{border-color:#fff}
 #secureBoardConfirm{min-width:120px;min-height:33px;margin-top:3px;padding:4px 18px;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:13px "Roboto Mono",monospace;cursor:pointer}
 #secureBoardConfirm:active{border-style:inset}
+#secureBoardRestart{display:block;min-height:34px;margin:12px auto 0;padding:6px 18px;border:2px outset #eee;border-radius:0;background:#17175a;color:#fff;font:12px "Roboto Mono",monospace;cursor:pointer;}
+#secureBoardRestart:hover,#secureBoardRestart:focus-visible{outline:1px solid #aaaaff;background:#29298a}
+#secureBoardRestart:active{border-style:inset}
+#secureBoardRestart[hidden]{display:none}
 #secureBoardStatus{min-height:20px;margin-top:10px;color:#aaa;font-size:11px;overflow-wrap:anywhere}
 #secureBoardWindow.is-minimized #secureBoardBody{display:none}
 #securePuzzleDocumentOverlay{position:absolute;inset:30px 0 0;z-index:5;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.78);pointer-events:none}
@@ -2200,6 +2204,7 @@ WHAT IS THE SEQUENCE?</div>
           <div class="secure-board-answer"><label for="secureBoardAnswer3">PUZZLE 03 ANSWER :</label><input id="secureBoardAnswer3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER CODE"></div>
         </div>
         <button id="secureBoardConfirm" type="button">CONFIRM</button>
+        <button id="secureBoardRestart" type="button" hidden>RESTART PROGRAM</button>
         <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: CODE NOT CONFIGURED</div>
       </div>
     </section>
@@ -3560,6 +3565,8 @@ function closePuppetProtocolWindow() {
   if (!$("secureBoardOverlay").classList.contains("active")) resumeSessionTimer();
 }
 function updateSecurePuzzleBoardStatus() {
+  const allPuzzlesSolved = [1, 2, 3].every(number => securePuzzleSolved[number]);
+  $("secureBoardRestart").hidden = !allPuzzlesSolved;
   for (const number of [1, 2, 3]) {
     const lock = $("securePuzzleLock" + number);
     const status = $("securePuzzleLockStatus" + number);
@@ -3743,6 +3750,9 @@ $("secureBoardMaximize").addEventListener("click", () => {
   }
   activeTaskbarWindow = "secureBoard";
   renderTaskbarWindowButtons();
+});
+$("secureBoardRestart").addEventListener("click", () => {
+  window.location.reload();
 });
 $("secureBoardConfirm").addEventListener("click", () => {
   const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
