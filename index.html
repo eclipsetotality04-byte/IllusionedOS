@@ -2896,16 +2896,17 @@ TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
           <button type="button" data-looped-close="loopedArchiveWindow" aria-label="Close My Documents" title="Close">×</button>
         </div>
       </header>
-      <div class="looped-app-body">/ARCHIVE/SESSION_01.REG        [RESTORED]
-/ARCHIVE/SESSION_02.REG        [CURRENT]
-/ARCHIVE/MEMORY_INDEX.DAT      [PARTIAL]
-/ARCHIVE/RETURN_TRACE.LOG      [UNREADABLE]
+      <div class="looped-app-body">/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]
+/ARCHIVE/index_fragment.bin       [UNREADABLE]
+/ARCHIVE/watching.log             [UNREADABLE]
 
 NOTICE:
-THE ARCHIVE CONTAINS REFERENCES TO A PREVIOUS SESSION.
-NO ORIGINAL FILES HAVE BEEN MODIFIED.
+ARCHIVE CONTENT PREVIEW IS DISABLED.
+RECORD CONTENT CAN ONLY BE ACCESSED THROUGH COMMAND TERMINAL.
 
-INDEX STATUS: 2 OF 4 RECORDS AVAILABLE</div>
+USE: READ filename
+
+INDEX STATUS: 3 RECORDS // TERMINAL ACCESS ONLY</div>
     </section>
     <section id="loopedLogsWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedLogsTitle">
       <header class="looped-app-bar">
@@ -5347,21 +5348,22 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
   output.appendChild(line);
   const response = document.createElement("div");
   const normalized = command.toLowerCase();
-  if (normalized.startsWith("read:")) {
-    let requestedFile = command.slice(command.indexOf(":") + 1).trim();
+  const readCommand = command.match(/^read\\s*:?\\s*(.*)$/i);
+  if (readCommand) {
+    let requestedFile = readCommand[1].trim();
     if (requestedFile.startsWith("(") && requestedFile.endsWith(")")) {
       requestedFile = requestedFile.slice(1, -1).trim();
     }
     input.value = "";
 
     if (!requestedFile) {
-      response.textContent = "READ ERROR // USE READ: (FILE)";
+      response.textContent = "READ ERROR // USE READ filename";
     } else if (
       requestedFile.length > 120 ||
-      !/^[a-z0-9][a-z0-9._ -]*\.(txt|md|reg|dat|log|json|csv)$/i.test(requestedFile) ||
+      !/^[a-z0-9][a-z0-9._ -]*\\.(txt|md|reg|dat|log|json|csv|doc|bin)$/i.test(requestedFile) ||
       requestedFile.includes("..")
     ) {
-      response.textContent = "READ ERROR // INVALID ROOT-LEVEL TEXT FILE";
+      response.textContent = "READ ERROR // INVALID ROOT-LEVEL ARCHIVE FILE";
     } else {
       response.textContent = "OPENING FILE // " + requestedFile;
       output.appendChild(response);
@@ -5376,7 +5378,7 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
           const fileContent = await fileResponse.text();
           response.textContent = fileContent.length > 50000
             ? "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT"
-            : "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
+            : "FILE: " + requestedFile + "\\n\\n" + (fileContent || "[EMPTY FILE]");
           recordLoopedLog("TERMINAL READ COMPLETE // " + requestedFile, "READ");
         }
       } catch (error) {
@@ -5388,7 +5390,7 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
       return;
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ: (FILE)";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
