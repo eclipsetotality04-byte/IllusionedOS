@@ -2970,7 +2970,10 @@ function openHelpWindow() {
   closeDocumentsWindow();
   closeImageViewer();
   if ($("nodeCredentialOverlay").classList.contains("active")) closeNodeCredentialWindow();
-  launchRunMode();
+  updateVigenereKey();
+  $("helpOverlay").classList.add("active");
+  $("helpOverlay").setAttribute("aria-hidden", "false");
+  $("helpCloseButton").focus();
 }
 function closeHelpWindow() {
   $("helpOverlay").classList.remove("active");
