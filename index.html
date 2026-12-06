@@ -1983,6 +1983,23 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
  .looped-app-window{height:min(420px,calc(100dvh - 86px))}
 }
 
+/* LOOPED ILLUSION // SECONDARY FIRMWARE BOOT */
+#loopedBootScreen{
+  position:absolute;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:clamp(14px,3vw,30px);overflow:auto;
+  background:radial-gradient(ellipse at center,rgba(0,0,80,.15),#000 72%);color:#fff;
+}
+#loopedBootScreen.active{display:flex}
+#loopedBootText{
+  width:min(1000px,100%);margin:auto;color:#fff;
+  font:clamp(7px,.78vw,10px)/1.55 "Press Start 2P","Roboto Mono",monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 8px rgba(255,255,255,.16);
+}
+.looped-boot-cursor{
+  display:inline-block;width:.62em;height:1em;margin-left:3px;vertical-align:-.15em;
+  background:#fff;animation:blink 1s steps(2,start) infinite;
+}
+@media(prefers-reduced-motion:reduce){.looped-boot-cursor{animation-duration:.01ms;animation-iteration-count:1}}
 /* LOOPED ILLUSION // MATCH THE PRIMARY ILLUSIONEDOS SHELL */
 #loopedDesktop{
   background:radial-gradient(ellipse at center,rgba(0,0,80,.15),#000 72%);
@@ -2456,6 +2473,10 @@ WHAT IS THE SEQUENCE?</div>
     </form>
   </div>
   <section id="loopedDesktop" aria-label="Looped Illusion separate desktop" aria-hidden="true">
+    <section id="loopedBootScreen" aria-label="Looped Illusion firmware boot" aria-hidden="true">
+      <div id="loopedBootText" role="status" aria-live="polite"></div>
+      <span class="looped-boot-cursor" aria-hidden="true"></span>
+    </section>
     <header id="loopedDesktopHeader">
       <span>LOOPED_ILLUSION // SECONDARY ENVIRONMENT</span>
       <button id="loopedReturn" type="button">RETURN TO ILLUSIONEDOS</button>
@@ -3046,8 +3067,8 @@ function revealDesktop() {
     startupSecondaryEntry = null;
     enterLoopedIllusion(entry === "terminal"
       ? "PERSONAL TERMINAL SHORTCUT // AUTHORIZED"
-      : "BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY");
-    if (entry === "terminal") openLoopedApp("terminal");
+      : "BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY",
+      entry === "terminal" ? "terminal" : null);
   }
 }
 
@@ -4096,13 +4117,57 @@ function closeLoopedAccessGate() {
   $("loopedAccessOverlay").classList.remove("active");
   $("loopedAccessOverlay").setAttribute("aria-hidden", "true");
 }
-function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE") {
+let loopedBootInProgress = false;
+async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null) {
+  if (loopedBootInProgress) return;
+  loopedBootInProgress = true;
   closeLoopedAccessGate();
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  $("loopedDesktopStatusLine").textContent = statusLine;
-  $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
-  updateLoopedClock();
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => $(id).classList.remove("active"));
+  $("loopedStartMenu").classList.remove("active");
+  $("loopedStartMenu").setAttribute("aria-hidden", "true");
+  $("loopedStartButton").setAttribute("aria-expanded", "false");
+  $("loopedBootText").textContent = "";
+  $("loopedBootScreen").classList.add("active");
+  $("loopedBootScreen").setAttribute("aria-hidden", "false");
+  $("loopedTaskbarActive").textContent = "FIRMWARE INITIALIZING // SESSION 02";
+
+  const bootLines = [
+    [250, "Illusioned Firmware Revision 1.11 M"],
+    [650, "Copyright (C)"],
+    [500, ""],
+    [500, "Main Processor : DCDE nil Core v11.1 @ 1. 11HZ"],
+    [650, "Memory Testing : 21,212 OK"],
+    [500, ""],
+    [500, "IDE Channel O Device O: nil Synthetic Drive 11. OGB Ultra DMA Mode-1"],
+    [450, "IDE Channel O Device 1 : None"],
+    [450, "IDE Channel 1 Device 0: nil   AX-11 11/16x DVD-ROM"],
+    [450, "IDE Channel 1 Device 1 : None"],
+    [650, "Verifying Disk..."],
+    [500, ""],
+    [550, "Identified Personnel: puppet"],
+    [600, "Access Tier: 1616"],
+    [500, ""],
+    [700, "welcome, puppet"]
+  ];
+
+  try {
+    for (const [delay, line] of bootLines) {
+      await wait(delay);
+      $("loopedBootText").textContent += line + "\n";
+    }
+    await wait(950);
+    $("loopedBootScreen").classList.remove("active");
+    $("loopedBootScreen").setAttribute("aria-hidden", "true");
+    $("loopedDesktopStatusLine").textContent = statusLine;
+    $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+    updateLoopedClock();
+    renderLoopedTaskbarWindows();
+    if (launchAppAfterBoot) openLoopedApp(launchAppAfterBoot);
+  } finally {
+    loopedBootInProgress = false;
+  }
 }
 function renderLoopedTaskbarWindows() {
   const host = $("loopedTaskbarOpenWindows");
@@ -4159,8 +4224,7 @@ $("loopedPersonalShortcutButton").addEventListener("click", () => {
   const status = $("loopedAccessStatus");
   if (input.value.trim() === PERSONAL_TERMINAL_PASSCODE) {
     input.value = "";
-    enterLoopedIllusion("PERSONAL TERMINAL SHORTCUT // AUTHORIZED");
-    openLoopedApp("terminal");
+    enterLoopedIllusion("PERSONAL TERMINAL SHORTCUT // AUTHORIZED", "terminal");
   } else {
     status.textContent = "INVALID PERSONAL PASSCODE // ACCESS DENIED";
     input.value = "";
