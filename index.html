@@ -2163,6 +2163,15 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background:#050505;color:#c8c8c8;font:13px/1.8 "Roboto Mono",monospace;
   white-space:pre-wrap;overflow-wrap:anywhere
 }
+.looped-event-viewer-output{
+  flex:1;min-height:0;overflow:auto;padding:12px 11px;background:#02020b;color:#bdbdff;
+  font:10px/1.75 "Roboto Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.looped-event-row{padding:2px 0;border-bottom:1px solid rgba(70,70,150,.12)}
+.looped-event-time{color:#6666cc}
+.looped-event-level{color:#7777ff}
+.looped-event-row.level-warn{color:#d7c58a}
+.looped-event-row.level-error{color:#b88a9e}
 .looped-watching-log-glitch{
   position:relative;display:inline-block;
   color:#0000ff;font:13px/1.8 "Roboto Mono",monospace;
@@ -3054,6 +3063,10 @@ WHAT IS THE SEQUENCE?</div>
         <img src="./Reg-Folder.png" alt="">
         <span>SYSTEM FILES</span>
       </button>
+      <button class="looped-desktop-icon" id="loopedEventViewerLauncher" type="button" aria-label="Open Event Viewer">
+        <span class="looped-icon-glyph" aria-hidden="true">▤</span>
+        <span>EVENT VIEWER</span>
+      </button>
     </div>
     <aside id="loopedDesktopStatus">
       <strong>ENVIRONMENT STATUS</strong><br>
@@ -3122,6 +3135,27 @@ INDEX STATUS: 3 RECORDS // TERMINAL ACCESS ONLY</div>
         </div>
       </div>
     </section>
+    <section id="loopedEventViewerWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedEventViewerTitle">
+      <header class="looped-app-bar">
+        <span id="loopedEventViewerTitle">EVENT VIEWER // SESSION RECORD</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedEventViewerWindow" aria-label="Minimize Event Viewer" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedEventViewerWindow" aria-label="Maximize Event Viewer" title="Maximize / restore">□</button>
+          <button type="button" data-looped-close="loopedEventViewerWindow" aria-label="Close Event Viewer" title="Close">×</button>
+        </div>
+      </header>
+      <div class="looped-logs-statusbar">
+        <span>EVENT CAPTURE // LIVE</span>
+        <span id="loopedEventViewerCount">0000 EVENTS</span>
+      </div>
+      <div id="loopedEventViewerOutput" class="looped-event-viewer-output" role="log" aria-live="polite" aria-relevant="additions text">
+        EVENT VIEWER INITIALIZING...
+      </div>
+      <div class="looped-logs-footer">
+        <span>LOCAL SESSION HISTORY</span>
+        <span>READ ONLY</span>
+      </div>
+    </section>
     <section id="loopedHelpWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedHelpTitle">
       <header class="looped-app-bar">
         <span id="loopedHelpTitle">LOOPED ILLUSION // HELP</span>
@@ -3136,6 +3170,7 @@ INDEX STATUS: 3 RECORDS // TERMINAL ACCESS ONLY</div>
 COMMAND TERMINAL — enter commands using the terminal prompt.
 MY DOCUMENTS — open the recovered memory archive.
 SYSTEM FILES — inspect the secondary environment log.
+EVENT VIEWER — inspect recorded actions and session events.
 
 The secondary desktop is isolated from the primary desktop.
 No Brainfuck sequence buffer is loaded in this environment.</div>
@@ -3145,6 +3180,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
       <button class="start-menu-item" type="button" role="menuitem" data-looped-app="archive"><span class="start-menu-glyph">★</span><span>Favorites</span></button>
       <button class="start-menu-item" type="button" role="menuitem" data-looped-app="archive"><span class="start-menu-glyph">▤</span><span>Documents</span></button>
       <button class="start-menu-item" type="button" role="menuitem" data-looped-app="logs"><span class="start-menu-glyph">⚙</span><span>Settings</span></button>
+      <button class="start-menu-item" type="button" role="menuitem" data-looped-app="events"><span class="start-menu-glyph">▤</span><span>Event Viewer</span></button>
       <button class="start-menu-item" type="button" role="menuitem" data-looped-app="find"><span class="start-menu-glyph">⌕</span><span>Find</span></button>
       <hr class="start-menu-separator">
       <button class="start-menu-item" type="button" role="menuitem" data-looped-app="help"><span class="start-menu-glyph">?</span><span>Help</span></button>
@@ -4881,14 +4917,36 @@ let loopedLogInterval = null;
 let loopedLogStartedAt = null;
 let loopedSessionStartedAt = null;
 let loopedLogSequence = 0;
+let loopedEventSequence = 0;
 let loopedLastHeartbeatAt = 0;
 
 function loopedLogTime(date = new Date()) {
   return date.toLocaleTimeString("en-GB", { hour12: false });
 }
+function recordLoopedEvent(message, level = "INFO") {
+  const output = $("loopedEventViewerOutput");
+  if (!output) return;
+  loopedEventSequence += 1;
+  const row = document.createElement("div");
+  row.className = "looped-event-row level-" + String(level).toLowerCase();
+  const time = document.createElement("span");
+  time.className = "looped-event-time";
+  time.textContent = "[" + loopedLogTime() + "] ";
+  const sequence = document.createElement("span");
+  sequence.className = "looped-event-level";
+  sequence.textContent = "#" + String(loopedEventSequence).padStart(4, "0") + " ";
+  const content = document.createElement("span");
+  content.textContent = String(level).toUpperCase() + " // " + message;
+  row.append(time, sequence, content);
+  output.appendChild(row);
+  while (output.children.length > 250) output.removeChild(output.firstElementChild);
+  $("loopedEventViewerCount").textContent = String(loopedEventSequence).padStart(4, "0") + " EVENTS";
+  output.scrollTop = output.scrollHeight;
+}
 function recordLoopedLog(message, level = "INFO") {
   const output = $("loopedLogsOutput");
   if (!output) return;
+  recordLoopedEvent(message, level);
   loopedLogSequence += 1;
   const row = document.createElement("div");
   row.className = "looped-log-line level-" + level.toLowerCase();
@@ -4918,6 +4976,10 @@ function startLoopedLogRecorder() {
   if (loopedLogInterval !== null) window.clearInterval(loopedLogInterval);
   const output = $("loopedLogsOutput");
   if (output) output.textContent = "";
+  const eventOutput = $("loopedEventViewerOutput");
+  if (eventOutput) eventOutput.textContent = "";
+  loopedEventSequence = 0;
+  if ($("loopedEventViewerCount")) $("loopedEventViewerCount").textContent = "0000 EVENTS";
   loopedLogSequence = 0;
   loopedLogStartedAt = Date.now();
   loopedLastHeartbeatAt = loopedLogStartedAt;
@@ -4929,6 +4991,7 @@ function startLoopedLogRecorder() {
   recordLoopedLog("ACCESS TIER 1616 // SESSION CLEARANCE ACCEPTED", "AUTH");
   recordLoopedLog("SESSION 02 // ISOLATED ENVIRONMENT ONLINE", "EVENT");
   recordLoopedLog("LIVE EVENT CAPTURE // ENABLED", "INFO");
+  recordLoopedLog("EVENT VIEWER // SESSION HISTORY LINKED", "INFO");
   loopedLogInterval = window.setInterval(() => {
     updateLoopedLogUptime();
     if (Date.now() - loopedLastHeartbeatAt >= 10000) {
@@ -5179,7 +5242,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(id => {
     $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(id).style.zIndex = "";
   });
@@ -5245,6 +5308,7 @@ function renderLoopedTaskbarWindows() {
     ["terminal", "loopedTerminalWindow", "COMMAND TERMINAL"],
     ["archive", "loopedArchiveWindow", "MY DOCUMENTS"],
     ["logs", "loopedLogsWindow", "SYSTEM FILES"],
+    ["events", "loopedEventViewerWindow", "EVENT VIEWER"],
     ["help", "loopedHelpWindow", "HELP"]
   ];
   apps.forEach(([name, id, label]) => {
@@ -5272,7 +5336,7 @@ function returnToPrimaryDesktop() {
   stopLoopedTheme();
   $("loopedDesktop").classList.remove("active", "is-fullscreen-fallback");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(windowId => {
     $(windowId).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(windowId).style.zIndex = "";
   });
@@ -5400,13 +5464,13 @@ LOOPED_APP_WINDOW_IDS.forEach(makeLoopedAppWindowDraggable);
 function openLoopedApp(name) {
   const aliases = { programs: "terminal", favorites: "archive", documents: "archive", settings: "logs", find: "terminal", run: "terminal" };
   const resolved = aliases[name] || name;
-  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", help: "loopedHelpWindow" };
+  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", events: "loopedEventViewerWindow", help: "loopedHelpWindow" };
   const id = ids[resolved];
   if (!id) return;
   const panel = $(id);
   panel.classList.remove("is-minimized");
   panel.classList.add("active", "is-front");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(windowId => {
     if (windowId !== id) $(windowId).classList.remove("is-front");
   });
   $("loopedStartMenu").classList.remove("active");
@@ -5471,7 +5535,7 @@ $("loopedReturn").addEventListener("click", returnToPrimaryDesktop);
 $("returnToLoopedDesktop").addEventListener("click", returnToLoopedDesktop);
 $("loopedMinimizeAll").addEventListener("click", () => {
   let minimizedCount = 0;
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(id => {
     const panel = $(id);
     if (panel.classList.contains("active") && !panel.classList.contains("is-minimized")) {
       panel.classList.add("is-minimized");
@@ -5534,6 +5598,7 @@ document.addEventListener("fullscreenchange", updateLoopedDesktopFullscreenButto
 $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("terminal"));
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
+$("loopedEventViewerLauncher").addEventListener("click", () => openLoopedApp("events"));
 function closeLoopedAppWindow(button) {
   const id = button && button.dataset.loopedClose;
   const panel = id && $(id);
@@ -5694,7 +5759,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
     }
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "sysinfo") {
     const uptimeSeconds = loopedSessionStartedAt
@@ -5722,9 +5787,10 @@ loopedTerminalForm.addEventListener("submit", async event => {
     ].join("\n");
   }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
-  else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
+  else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS\nEVENT VIEWER";
   else if (normalized === "archive") { openLoopedApp("archive"); input.value = ""; return; }
   else if (normalized === "logs") { openLoopedApp("logs"); input.value = ""; return; }
+  else if (normalized === "events" || normalized === "event viewer") { openLoopedApp("events"); input.value = ""; return; }
   else if (normalized === "exit") { returnToPrimaryDesktop(); input.value = ""; return; }
   else response.textContent = "UNKNOWN COMMAND // " + command;
   output.appendChild(response);
