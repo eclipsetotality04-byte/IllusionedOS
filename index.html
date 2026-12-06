@@ -184,7 +184,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   padding: 2px 3px;
   border-bottom: 1px solid rgba(0,0,255,.4);
 }
-#closeImageButton {
+#imageWindowBar button {
   min-width: 26px;
   height: 24px;
   padding: 0 7px;
@@ -196,8 +196,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   line-height: 1;
   cursor: pointer;
 }
-#closeImageButton:hover,
-#closeImageButton:focus-visible {
+#imageWindowBar button:hover,
+#imageWindowBar button:focus-visible {
   outline: none;
   background: rgba(0,0,255,.24);
   box-shadow: 0 0 10px rgba(0,0,255,.35);
@@ -303,6 +303,20 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #imageWrap { display: none; z-index: 10; }
 #imageWrap.is-open { display: grid; }
+#imageWrap.is-minimized { display: none; }
+#imageWrap.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  transform: none;
+  padding: 8px;
+  z-index: 100;
+  animation: none;
+}
 .audio-fallback {
   position: fixed;
   top: 14px;
@@ -412,10 +426,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <svg viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8l3 3h18A2.5 2.5 0 0 1 37 10.5v17a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 27.5v-20Z" stroke="currentColor" stroke-width="1.7"/>
     </svg>
-    <span>PUPPET LINK</span>
   </button>
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
+      <button id="minimizeImageButton" type="button" aria-label="Minimize image" title="Minimize">—</button>
+      <button id="fullscreenImageButton" type="button" aria-label="Toggle fullscreen" title="Fullscreen">□</button>
       <button id="closeImageButton" type="button" aria-label="Close blf.png image" title="Close image">×</button>
     </div>
     <img id="recoveredImage" src="blf.png" alt="blf.png" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
@@ -669,16 +684,47 @@ $("imageLauncher").addEventListener("click", () => {
   if (sessionEnded) return;
   const imageWrap = $("imageWrap");
   imageWrap.classList.add("is-open");
+  imageWrap.classList.remove("is-minimized");
   $("imageLauncher").setAttribute("aria-expanded", "true");
 });
 
 function closeImageViewer() {
   const imageWrap = $("imageWrap");
   if (!imageWrap.classList.contains("is-open")) return;
-  imageWrap.classList.remove("is-open");
+  imageWrap.classList.remove("is-open", "is-minimized", "is-fullscreen");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   $("imageLauncher").setAttribute("aria-expanded", "false");
   $("imageLauncher").focus();
 }
+
+$("minimizeImageButton").addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  $("imageWrap").classList.add("is-minimized");
+  $("imageLauncher").setAttribute("aria-expanded", "false");
+  $("imageLauncher").focus();
+});
+
+$("fullscreenImageButton").addEventListener("click", async event => {
+  event.preventDefault();
+  event.stopPropagation();
+  const viewer = $("imageWrap");
+  try {
+    if (!document.fullscreenElement && viewer.requestFullscreen) {
+      await viewer.requestFullscreen();
+    } else if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      viewer.classList.toggle("is-fullscreen");
+    }
+  } catch (error) {
+    viewer.classList.toggle("is-fullscreen");
+  }
+});
+
+document.addEventListener("fullscreenchange", () => {
+  $("imageWrap").classList.toggle("is-fullscreen", Boolean(document.fullscreenElement));
+});
 
 $("closeImageButton").addEventListener("click", event => {
   event.preventDefault();
