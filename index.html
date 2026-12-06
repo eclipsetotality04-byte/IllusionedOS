@@ -2341,12 +2341,54 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font:7px/1.8 "Press Start 2P","Roboto Mono",monospace;text-align:center;letter-spacing:.04em;
 }
 @media(max-width:460px){
-  .looped-memory-panel{padding:16px 12px}
-  .looped-memory-topline,.looped-memory-meta{font-size:6px}
-  #loopedMemoryCubeGrid{gap:9px;padding:16px}
-  #loopedMemoryForm{gap:6px}
-  #loopedMemorySubmit{min-width:118px;padding:8px 7px;font-size:7px}
-  .looped-memory-instructions{font-size:10px}
+  #loopedMemoryGame{
+    align-items:flex-start;justify-content:center;
+    padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+      max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  }
+  .looped-memory-panel{width:100%;max-width:590px;margin:auto 0;padding:16px 12px}
+  .looped-memory-topline,.looped-memory-meta{font-size:6px;gap:7px}
+  .looped-memory-title{margin:17px 0 8px;font-size:clamp(11px,3.7vw,14px)}
+  .looped-memory-instructions{font-size:10px;line-height:1.7;margin-bottom:15px}
+  .looped-memory-progress{gap:4px;margin:11px 0 15px}
+  #loopedMemoryCubeGrid{
+    width:min(100%,310px);grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(8px,2.8vw,11px);padding:clamp(12px,4vw,16px);margin-bottom:14px;
+  }
+  .looped-memory-cube{width:clamp(40px,12vw,54px);height:clamp(40px,12vw,54px)}
+  #loopedMemoryStatus{font-size:7px;min-height:32px;margin-bottom:9px}
+  #loopedMemoryForm{width:min(100%,280px);gap:7px}
+  #loopedMemoryAnswer{
+    width:88px;min-height:44px;padding:9px 7px;font-size:16px;
+    flex:0 1 88px;touch-action:manipulation;
+  }
+  #loopedMemorySubmit{
+    min-width:0;min-height:44px;padding:9px 8px;font-size:7px;
+    flex:1 1 135px;touch-action:manipulation;
+  }
+  .looped-memory-footer{margin-top:14px;padding-top:9px;font-size:6px}
+}
+@media(max-width:340px){
+  .looped-memory-panel{padding:13px 9px}
+  .looped-memory-topline,.looped-memory-meta{font-size:5px}
+  #loopedMemoryCubeGrid{gap:7px;padding:10px}
+  .looped-memory-cube{width:40px;height:40px}
+  #loopedMemoryForm{gap:5px}
+  #loopedMemoryAnswer{flex-basis:78px;width:78px}
+  #loopedMemorySubmit{font-size:6px;padding-inline:5px}
+}
+@media(max-height:520px) and (max-width:760px){
+  #loopedMemoryGame{align-items:flex-start;padding-top:8px;padding-bottom:8px}
+  .looped-memory-panel{margin:0 auto;padding-top:12px;padding-bottom:12px}
+  .looped-memory-title{margin:11px 0 6px}
+  .looped-memory-instructions{margin-bottom:9px}
+  .looped-memory-progress{margin:8px 0 10px}
+  #loopedMemoryCubeGrid{margin-bottom:9px;padding-top:9px;padding-bottom:9px}
+  .looped-memory-footer{margin-top:9px}
+}
+@media(hover:none) and (pointer:coarse){
+  #loopedMemoryAnswer,#loopedMemorySubmit{-webkit-tap-highlight-color:transparent}
 }
 @media(prefers-reduced-motion:reduce){.looped-memory-cube i{transition:none}.looped-memory-cube.is-lit i{animation:none}}
 
@@ -2775,7 +2817,7 @@ WHAT IS THE SEQUENCE?</div>
             <span id="loopedMemoryRound">ROUND 01 / 08</span>
             <span>INPUT REQUIRED // COUNT</span>
           </div>
-          <div id="loopedMemoryProgress" class="looped-memory-progress" aria-label="Five-round progress">
+          <div id="loopedMemoryProgress" class="looped-memory-progress" aria-label="Eight-round progress">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
           <div id="loopedMemoryCubeGrid" role="img" aria-label="Nine memory cubes">
