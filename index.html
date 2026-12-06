@@ -2382,6 +2382,14 @@ const brainfuckPrograms = brainfuckMessages.map((message, index) => ({
   code: encodeBrainfuck(message)
 }));
 
+function preloadAudioAssetsForBoot() {
+  // Explicitly start loading every soundtrack while the firmware screen is visible.
+  document.querySelectorAll('audio[src]').forEach(audio => {
+    audio.preload = 'auto';
+    audio.load();
+  });
+}
+
 function safePlay(audioElement, label) {
   if (!audioElement) return;
   audioElement.currentTime = 0;
@@ -2525,6 +2533,9 @@ async function runBootSequence() {
   // The outer screen and the inner boot text both need to be shown.
   // The inner .boot starts hidden so it does not appear before authorization.
   $("bootText").style.display = "block";
+
+  // Begin downloading all soundtrack files during the firmware boot screen.
+  preloadAudioAssetsForBoot();
 
   // The boot sound begins directly from the user's authorization click.
   safePlay($("bootAudio"), "Boot sound");
