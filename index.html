@@ -2647,6 +2647,24 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #loopedDesktop .looped-record-indicator,#loopedDesktop #loopedLogsRecordState{color:#0000FF}
 #loopedDesktop .looped-event-time,#loopedDesktop .looped-event-level{color:#0000FF}
 #loopedDesktop .looped-event-row{border-bottom-color:rgba(0,0,255,.12)}
+/* Keep non-accent surfaces neutral; remove lavender/violet casts from active UI. */
+#loopedDesktop .looped-desktop-icon{color:#ddd;font-family:"Roboto Mono",monospace}
+#loopedDesktop .looped-desktop-icon:hover,#loopedDesktop .looped-desktop-icon:focus-visible{background:rgba(0,0,255,.12)}
+#loopedDesktop .looped-desktop-controls button{color:#0000FF;background:#050505;font-family:"Roboto Mono",monospace}
+#loopedDesktop .looped-desktop-controls button:hover,#loopedDesktop .looped-desktop-controls button:focus-visible{background:#101010}
+#loopedDesktop #loopedTaskbar{background:linear-gradient(180deg,#101010,#030303);font-family:"Roboto Mono",monospace}
+#loopedDesktop #loopedStartButton{background:#080808;font-family:"Roboto Mono",monospace}
+#loopedDesktop #loopedStartButton:hover,#loopedDesktop #loopedStartButton:focus-visible,#loopedDesktop #loopedStartButton[aria-expanded="true"]{background:#171717}
+#loopedDesktop #loopedStartMenu{background:#050505}
+#loopedDesktop #loopedStartMenu button{color:#ccc;font-family:"Roboto Mono",monospace}
+#loopedDesktop #loopedStartMenu button:hover,#loopedDesktop #loopedStartMenu button:focus-visible{background:#101010}
+#loopedDesktop .looped-logs-statusbar,#loopedDesktop .looped-logs-footer{background:#0b0b0b;color:#0000FF}
+#loopedDesktop #loopedLogsMonitor{background:#050505;color:#c8c8c8;font-family:"Roboto Mono",monospace}
+#loopedDesktop #loopedLogsOutput{background:#050505;color:#c8c8c8;font-family:"Roboto Mono",monospace}
+#loopedDesktop .looped-log-line{color:#c8c8c8}
+#loopedDesktop .looped-event-viewer-output{background:#050505;color:#c8c8c8;font-family:"Roboto Mono",monospace}
+#loopedDesktop .looped-event-row{color:#c8c8c8}
+#loopedDesktop .looped-app-body,#loopedDesktop #loopedTerminalOutput,#loopedDesktop #loopedTerminalInput{font-family:"Roboto Mono",monospace}
 </style>
 </head>
 <body>
