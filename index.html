@@ -1935,6 +1935,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #loopedAccessPanel button:hover,#loopedAccessPanel button:focus-visible{outline:1px solid #aaaaff;background:#17174b}
 #loopedCredentialStage[hidden],#loopedRecheckStage[hidden]{display:none!important}
 #loopedAccessStatus{min-height:22px;margin-top:12px;color:#aaa;font-size:10px;overflow-wrap:anywhere}
+.looped-personal-shortcut{margin:0 0 16px;padding:12px;border:1px dashed #383878;background:rgba(0,0,35,.25)}
+.looped-personal-shortcut-title{display:block;margin:0 0 7px;color:#bdbdff;font-size:10px;letter-spacing:.1em}
+.looped-personal-shortcut small{display:block;margin:0 0 8px;color:#777;font-size:10px}
+#loopedPersonalPasscode{width:100%;height:38px;padding:7px 9px;border:1px solid #383878;border-radius:0;outline:none;background:#000;color:#eee;font:12px var(--mono)}
+#loopedPersonalPasscode:focus{border-color:#aaaaff;box-shadow:0 0 10px rgba(0,0,255,.2)}
 #loopedDesktop{position:absolute;inset:0;z-index:250;display:none;overflow:hidden;background:radial-gradient(ellipse at 48% 34%,#17172b 0%,#0a0a13 45%,#020204 100%);color:#ddd;font:12px var(--mono)}
 #loopedDesktop.active{display:block}
 #loopedDesktop:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.11;background:linear-gradient(rgba(70,70,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(70,70,255,.06) 1px,transparent 1px);background-size:32px 32px}
@@ -2324,6 +2329,12 @@ WHAT IS THE SEQUENCE?</div>
       <h2>LOOPED ILLUSION</h2>
       <div class="looped-access-kicker">SECONDARY ENVIRONMENT // IDENTITY RE-CHECK</div>
       <p class="looped-access-warning">THE PREVIOUS CLEARANCE HAS EXPIRED. REPEAT THE THREE SECURE BOARD PUZZLES. A CORRECT RESULT WILL REVEAL THE FINAL CREDENTIAL FIELD. NO SESSION DATA HAS BEEN CARRIED OVER.</p>
+      <div class="looped-personal-shortcut">
+        <label class="looped-personal-shortcut-title" for="loopedPersonalPasscode">PERSONAL TERMINAL SHORTCUT // PRIVATE ACCESS</label>
+        <small>AUTHORIZED PERSONAL ENTRY // OPENS THE COMMAND TERMINAL DIRECTLY</small>
+        <input id="loopedPersonalPasscode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PERSONAL PASSCODE">
+        <button id="loopedPersonalShortcutButton" type="button">OPEN COMMAND TERMINAL</button>
+      </div>
       <div id="loopedRecheckStage">
         <div class="looped-recheck-row">
           <label for="loopedAnswer1">RE-CHECK 01 // CHESS NOTATION</label>
@@ -3961,11 +3972,11 @@ function closeLoopedAccessGate() {
   $("loopedAccessOverlay").classList.remove("active");
   $("loopedAccessOverlay").setAttribute("aria-hidden", "true");
 }
-function enterLoopedIllusion() {
+function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE") {
   closeLoopedAccessGate();
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  $("loopedDesktopStatusLine").textContent = "RE-ENTRY CHECK COMPLETE";
+  $("loopedDesktopStatusLine").textContent = statusLine;
   $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
   updateLoopedClock();
 }
@@ -3995,6 +4006,20 @@ function updateLoopedClock() {
   $("loopedClock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 $("loopedIllusionLauncher").addEventListener("click", openLoopedAccessGate);
+const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
+$("loopedPersonalShortcutButton").addEventListener("click", () => {
+  const input = $("loopedPersonalPasscode");
+  const status = $("loopedAccessStatus");
+  if (input.value.trim() === PERSONAL_TERMINAL_PASSCODE) {
+    input.value = "";
+    enterLoopedIllusion("PERSONAL TERMINAL SHORTCUT // AUTHORIZED");
+    openLoopedApp("terminal");
+  } else {
+    status.textContent = "INVALID PERSONAL PASSCODE // ACCESS DENIED";
+    input.value = "";
+    input.focus();
+  }
+});
 $("loopedAccessCancel").addEventListener("click", closeLoopedAccessGate);
 $("loopedAccessOverlay").addEventListener("click", event => {
   if (event.target === $("loopedAccessOverlay")) closeLoopedAccessGate();
