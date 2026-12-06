@@ -3015,10 +3015,10 @@ WHAT IS THE SEQUENCE?</div>
       <div class="looped-access-kicker">SECONDARY ENVIRONMENT // IDENTITY RE-CHECK</div>
       <p class="looped-access-warning">THE PREVIOUS CLEARANCE HAS EXPIRED. REPEAT THE THREE SECURE BOARD PUZZLES. A CORRECT RESULT WILL REVEAL THE FINAL CREDENTIAL FIELD. NO SESSION DATA HAS BEEN CARRIED OVER.</p>
       <div class="looped-personal-shortcut">
-        <label class="looped-personal-shortcut-title" for="loopedPersonalPasscode">PERSONAL TERMINAL SHORTCUT // PRIVATE ACCESS</label>
-        <small>AUTHORIZED PERSONAL ENTRY // OPENS THE COMMAND TERMINAL DIRECTLY</small>
-        <input id="loopedPersonalPasscode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="PERSONAL PASSCODE">
-        <button id="loopedPersonalShortcutButton" type="button">OPEN COMMAND TERMINAL</button>
+        <label class="looped-personal-shortcut-title" for="loopedPersonalPasscode">ADMIN PASSCODE // ELEVATED ACCESS</label>
+        <small>ADMINISTRATOR ENTRY // MEMORY CHECKPOINT BYPASS AVAILABLE</small>
+        <input id="loopedPersonalPasscode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ADMIN PASSCODE">
+        <button id="loopedPersonalShortcutButton" type="button">AUTHORIZE ADMIN ENTRY</button>
       </div>
       <div id="loopedRecheckStage">
         <div class="looped-recheck-row">
@@ -5228,6 +5228,7 @@ function runLoopedMemoryCubeChallenge() {
       roundLabel.textContent = "COMPLETE";
       status.textContent = "MEMORY SYNC ACCEPTED // SESSION ACCESS GRANTED";
       form.removeEventListener("submit", onSubmit);
+      adminSkip.removeEventListener("click", skipChallenge);
       adminSkip.hidden = true;
       transitionTimer = window.setTimeout(() => resolve(true), 1000);
     };
@@ -5243,6 +5244,7 @@ function runLoopedMemoryCubeChallenge() {
       roundLabel.textContent = "BYPASSED";
       status.textContent = "ADMIN OVERRIDE ACCEPTED // MEMORY CUBE CHECKPOINT BYPASSED";
       form.removeEventListener("submit", onSubmit);
+      adminSkip.removeEventListener("click", skipChallenge);
       adminSkip.hidden = true;
       transitionTimer = window.setTimeout(() => resolve(true), 650);
     };
