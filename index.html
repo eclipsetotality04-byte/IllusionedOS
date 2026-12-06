@@ -1230,6 +1230,9 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramHint { color:#41416a; font-size:9px; line-height:1.5; }
 @media(max-width:600px){#spectrogramLauncher{top:100px;left:8px}#spectrogramOverlay{padding:8px}#spectrogramWindow{width:100%;height:calc(100dvh - 16px)}#spectrogramBody{padding:8px;gap:8px}#spectrogramControls button,#spectrogramUploadLabel{padding:7px 8px;font-size:9px}#spectrogramFileName,#spectrogramStatus,#spectrogramHint{font-size:8px}}
 
+/* Keep the archived Puzzle 03 action hidden until Secure Board is reached, including mobile display overrides. */
+#spectrogramLoadPuzzle[hidden]{display:none!important}
+
 /* MOBILE SPECTROGRAM INSPECTOR LAYOUT */
 @media(max-width:600px){
   #spectrogramWindow{min-height:0;max-height:calc(100dvh - 16px)}
@@ -4441,6 +4444,11 @@ $("spectrogramFileInput").addEventListener("change",async event=>{
   }catch(error){$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
 });
 $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
+  if (!secureBoardReached) {
+    $("spectrogramLoadPuzzle").hidden = true;
+    $("spectrogramStatus").textContent = "ACCESS DENIED // SECURE BOARD NOT REACHED.";
+    return;
+  }
   $("spectrogramFileName").textContent="PUZZLE 03 AUDIO";
   $("spectrogramStatus").textContent="LOADING ARCHIVED AUDIO...";
   let audioContext;
