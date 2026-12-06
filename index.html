@@ -2560,6 +2560,42 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #loopedStartButton { -webkit-tap-highlight-color:transparent; }
 }
 
+
+/* WINDOW INPUT FIX: keep touch controls interactive while title text remains draggable */
+.looped-app-bar {
+  cursor:default;
+  touch-action:auto;
+}
+.looped-app-bar > span {
+  flex:1 1 auto;
+  min-width:0;
+  cursor:move;
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.looped-app-bar .looped-window-controls,
+.looped-app-bar .looped-window-controls button {
+  position:relative;
+  z-index:2;
+  pointer-events:auto;
+  touch-action:manipulation;
+}
+#loopedDesktop.is-fullscreen-fallback {
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-width:none!important;
+  max-height:none!important;
+  z-index:9999!important;
+}
+@media (max-width:600px) {
+  .looped-app-bar > span { min-height:40px; display:flex; align-items:center; }
+  .looped-app-bar .looped-window-controls button { min-height:40px; }
+  #loopedDesktopFullscreen { min-height:38px; touch-action:manipulation; }
+}
 </style>
 </head>
 <body>
@@ -3039,7 +3075,7 @@ SESSION INITIALIZED.
 TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
       <form id="loopedTerminalForm">
         <label for="loopedTerminalInput">&gt;</label>
-        <input id="loopedTerminalInput" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command">
+        <input id="loopedTerminalInput" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal command">
       </form>
     </section>
     <section id="loopedArchiveWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedArchiveTitle">
@@ -5203,6 +5239,11 @@ function renderLoopedTaskbarWindows() {
   });
 }
 function returnToPrimaryDesktop() {
+  if (document.fullscreenElement === $("loopedDesktop") && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  $("loopedDesktop").classList.remove("is-fullscreen-fallback");
+  updateLoopedDesktopFullscreenButton();
   $("payloadScreen").classList.remove("looped-illusion-active");
   recordLoopedLog("RETURN TO PRIMARY DESKTOP REQUESTED", "EXIT");
   stopLoopedLogRecorder();
@@ -5271,7 +5312,7 @@ function focusLoopedAppWindow(panel) {
 
 function makeLoopedAppWindowDraggable(panelId) {
   const panel = $(panelId);
-  const handle = panel && panel.querySelector(".looped-app-bar");
+  const handle = panel && panel.querySelector(".looped-app-bar > span");
   if (!panel || !handle) return;
 
   // Clicking anywhere in a window raises it above the other open windows.
@@ -5418,42 +5459,86 @@ $("loopedMinimizeAll").addEventListener("click", () => {
   if (minimizedCount) recordLoopedLog("ALL APPLICATION WINDOWS MINIMIZED // " + minimizedCount, "APP");
   renderLoopedTaskbarWindows();
 });
-$("loopedDesktopFullscreen").addEventListener("click", async () => {
+function updateLoopedDesktopFullscreenButton() {
   const desktop = $("loopedDesktop");
-  try {
-    if (document.fullscreenElement === desktop && document.exitFullscreen) {
-      await document.exitFullscreen();
-    } else if (desktop.requestFullscreen) {
-      await desktop.requestFullscreen();
-    } else {
-      desktop.classList.toggle("is-fullscreen-fallback");
-    }
-  } catch (error) {
-    desktop.classList.toggle("is-fullscreen-fallback");
+  const button = $("loopedDesktopFullscreen");
+  if (!desktop || !button) return;
+  const active = document.fullscreenElement === desktop || desktop.classList.contains("is-fullscreen-fallback");
+  button.textContent = active ? "EXIT FULL SCREEN" : "FULL SCREEN";
+  button.setAttribute("aria-pressed", String(active));
+}
+async function toggleLoopedDesktopFullscreen() {
+  const desktop = $("loopedDesktop");
+  if (!desktop) return;
+
+  // CSS fullscreen works on mobile browsers that do not support element.requestFullscreen().
+  if (desktop.classList.contains("is-fullscreen-fallback")) {
+    desktop.classList.remove("is-fullscreen-fallback");
+    updateLoopedDesktopFullscreenButton();
+    recordLoopedLog("DESKTOP FULLSCREEN // DISABLED", "UI");
+    return;
   }
-  recordLoopedLog("DESKTOP FULLSCREEN // " + (document.fullscreenElement === desktop || desktop.classList.contains("is-fullscreen-fallback") ? "ENABLED" : "DISABLED"), "UI");
+
+  if (document.fullscreenElement === desktop && document.exitFullscreen) {
+    try {
+      await document.exitFullscreen();
+    } catch (error) {
+      desktop.classList.add("is-fullscreen-fallback");
+    }
+  } else if (typeof desktop.requestFullscreen === "function" && document.fullscreenEnabled !== false) {
+    try {
+      await desktop.requestFullscreen({ navigationUI: "hide" });
+      if (document.fullscreenElement !== desktop) desktop.classList.add("is-fullscreen-fallback");
+    } catch (error) {
+      desktop.classList.add("is-fullscreen-fallback");
+    }
+  } else {
+    desktop.classList.add("is-fullscreen-fallback");
+  }
+
+  updateLoopedDesktopFullscreenButton();
+  recordLoopedLog("DESKTOP FULLSCREEN // " + (
+    document.fullscreenElement === desktop || desktop.classList.contains("is-fullscreen-fallback")
+      ? "ENABLED" : "DISABLED"
+  ), "UI");
+}
+$("loopedDesktopFullscreen").addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  toggleLoopedDesktopFullscreen();
 });
-document.addEventListener("fullscreenchange", () => {
-  const active = document.fullscreenElement === $("loopedDesktop");
-  $("loopedDesktopFullscreen").textContent = active ? "EXIT FULL SCREEN" : "FULL SCREEN";
-});
+document.addEventListener("fullscreenchange", updateLoopedDesktopFullscreenButton);
 $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("terminal"));
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 document.querySelectorAll("[data-looped-close]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
     const id = button.dataset.loopedClose;
     const panel = $(id);
+    if (!panel) return;
     panel.classList.remove("active", "is-minimized", "is-maximized", "is-front");
     panel.style.zIndex = "";
+    panel.style.removeProperty("--drag-x");
+    panel.style.removeProperty("--drag-y");
+    const maximizeButton = panel.querySelector("[data-looped-maximize]");
+    if (maximizeButton) {
+      maximizeButton.textContent = "□";
+      maximizeButton.title = "Maximize / restore";
+      maximizeButton.setAttribute("aria-label", "Maximize window");
+    }
     recordLoopedLog("WINDOW CLOSED // " + id.replace("looped", "").replace("Window", "").toUpperCase(), "APP");
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
     renderLoopedTaskbarWindows();
   });
 });
 document.querySelectorAll("[data-looped-minimize]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
     const panel = $(button.dataset.loopedMinimize);
+    if (!panel) return;
     panel.classList.add("active", "is-minimized");
     panel.classList.remove("is-front");
     recordLoopedLog("WINDOW MINIMIZED // " + button.dataset.loopedMinimize.toUpperCase(), "APP");
@@ -5461,8 +5546,11 @@ document.querySelectorAll("[data-looped-minimize]").forEach(button => {
   });
 });
 document.querySelectorAll("[data-looped-maximize]").forEach(button => {
-  button.addEventListener("click", () => {
+  button.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
     const panel = $(button.dataset.loopedMaximize);
+    if (!panel) return;
     const maximized = !panel.classList.contains("is-maximized");
     panel.classList.toggle("is-maximized", maximized);
     panel.classList.remove("is-minimized");
@@ -5494,7 +5582,22 @@ $("loopedDesktop").addEventListener("pointerdown", event => {
   }
 });
 renderLoopedTaskbarWindows();
-$("loopedTerminalForm").addEventListener("submit", async event => {
+const loopedTerminalForm = $("loopedTerminalForm");
+const loopedTerminalInput = $("loopedTerminalInput");
+loopedTerminalInput.addEventListener("pointerup", () => {
+  loopedTerminalInput.focus();
+});
+loopedTerminalInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    if (typeof loopedTerminalForm.requestSubmit === "function") {
+      loopedTerminalForm.requestSubmit();
+    } else {
+      loopedTerminalForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    }
+  }
+});
+loopedTerminalForm.addEventListener("submit", async event => {
   event.preventDefault();
   const input = $("loopedTerminalInput");
   const command = input.value.trim();
