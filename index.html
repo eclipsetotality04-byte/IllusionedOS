@@ -1090,11 +1090,40 @@ $("illusionaryTrigger").addEventListener("click", event => {
 
 $("nodeCredentialInput").addEventListener("input", event => {
   const input = event.currentTarget;
-  const raw = input.value
+  const previousValue = input.value;
+  const previousCaret = typeof input.selectionStart === "number"
+    ? input.selectionStart
+    : previousValue.length;
+
+  // Count valid credential characters before the caret so formatting
+  // does not unexpectedly jump the cursor while someone edits the middle.
+  const rawBeforeCaret = previousValue
+    .slice(0, previousCaret)
+    .replace(/-/g, "")
+    .replace(/[^A-Za-z0-9+/=]/g, "")
+    .length;
+
+  const raw = previousValue
     .replace(/-/g, "")
     .replace(/[^A-Za-z0-9+/=]/g, "")
     .slice(0, NODE_CREDENTIAL.length);
-  input.value = (raw.match(/.{1,4}/g) || []).join("-");
+
+  // Insert a hyphen after each complete group of four characters.
+  const formatted = (raw.match(/.{1,4}/g) || []).join("-");
+  if (input.value !== formatted) {
+    input.value = formatted;
+
+    const charactersBeforeCaret = Math.min(rawBeforeCaret, raw.length);
+    const formattedCaret = charactersBeforeCaret === 0
+      ? 0
+      : charactersBeforeCaret + Math.floor((charactersBeforeCaret - 1) / 4);
+
+    try {
+      input.setSelectionRange(formattedCaret, formattedCaret);
+    } catch (error) {
+      // Some mobile password fields do not expose selection APIs.
+    }
+  }
 });
 
 $("nodeCredentialForm").addEventListener("submit", event => {
