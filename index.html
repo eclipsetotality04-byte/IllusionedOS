@@ -2375,6 +2375,9 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   outline:1px solid #0000FF;background:#171744;color:#fff
 }
 #loopedMemoryAnswer:disabled,#loopedMemorySubmit:disabled{opacity:.38;cursor:default}
+#loopedMemoryAdminSkip{display:block;margin:12px auto 0;padding:10px 12px;border:1px solid #0000FF;background:#05050f;color:#0000FF;font:7px/1.6 "Roboto Mono",monospace;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
+#loopedMemoryAdminSkip:hover,#loopedMemoryAdminSkip:focus-visible{outline:1px solid #0000FF;background:#171744;color:#fff}
+#loopedMemoryAdminSkip[hidden]{display:none}
 .looped-memory-footer{
   margin-top:18px;padding-top:11px;border-top:1px solid #20203c;color:#0000FF;
   font:7px/1.8 "Press Start 2P","Roboto Mono",monospace;text-align:center;letter-spacing:.04em;
@@ -2608,7 +2611,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #loopedDesktopFullscreen { min-height:38px; touch-action:manipulation; }
 }
 /* ILLUSIONED_REPORT // SHARED DEVICE SUMMARY */
-#illusionedReportLauncher{top:378px;left:128px}
 .illusioned-report-overlay{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);font-family:"Roboto Mono",monospace}
 .illusioned-report-overlay.active{display:flex}
 .illusioned-report-window{display:flex;flex-direction:column;width:min(620px,100%);max-height:min(620px,calc(100dvh - 32px));overflow:hidden;border:1px solid #0000FF;background:#050505;color:#d0d0d0;box-shadow:0 0 28px rgba(0,0,255,.2);font:12px/1.8 "Roboto Mono",monospace}
@@ -2616,7 +2618,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .illusioned-report-titlebar button{width:32px;height:30px;border:2px outset #eee;background:#c0c0c0;color:#111;font:20px/1 Arial,sans-serif;cursor:pointer;touch-action:manipulation}
 #illusionedReportContent{flex:1;min-height:0;overflow:auto;margin:0;padding:16px;color:#d0d0d0;background:#050505;font:11px/1.9 "Roboto Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .illusioned-report-window footer{padding:8px 12px;border-top:1px solid #303030;background:#0b0b0b;color:#888;font:9px/1.6 "Roboto Mono",monospace}
-@media(max-width:600px){#illusionedReportLauncher{top:378px;left:108px;width:92px;min-height:96px}.illusioned-report-overlay{padding:8px}.illusioned-report-window{max-height:calc(100dvh - 16px)}#illusionedReportContent{padding:12px;font-size:10px}}
+@media(max-width:600px){.illusioned-report-overlay{padding:8px}.illusioned-report-window{max-height:calc(100dvh - 16px)}#illusionedReportContent{padding:12px;font-size:10px}}
 /* DESKTOP 2 // PURE BLUE ACCENTS, PRESERVE GREY AND WHITE */
 #loopedDesktop #loopedDesktopHeader{color:#0000FF}
 #loopedDesktop #loopedReturn{border-color:#0000FF}
@@ -2723,7 +2725,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <img src="./Spectogram%20Inspector.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">Spectrogram Inspector</span>
   </button>
-  <button id="illusionedReportLauncher" class="desktop-icon" type="button" aria-label="Open Illusioned Report"><img src="./notepad.png" alt="" width="64" height="64" decoding="sync"><span class="desktop-icon-label">ILLUSIONED_REPORT</span></button>
   <button id="loopedIllusionLauncher" class="desktop-icon" type="button" aria-label="Open Looped Illusion environment">
     <img src="./Command%20Terminal.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">LOOPED ILLUSION</span>
@@ -3070,7 +3071,7 @@ WHAT IS THE SEQUENCE?</div>
         <section class="looped-memory-panel" aria-labelledby="loopedMemoryTitle">
           <div class="looped-memory-topline">
             <span>SESSION 02 // ACCESS CHECK</span>
-            <span>MEMORY SYNC: REQUIRED</span>
+            <span id="loopedMemoryRequirement">MEMORY SYNC: REQUIRED</span>
           </div>
           <h2 id="loopedMemoryTitle" class="looped-memory-title">MEMORY CUBE TEST</h2>
           <p class="looped-memory-instructions">COUNT THE CUBES THAT LIGHT UP. WHEN THE SIGNAL ENDS, ENTER THE TOTAL NUMBER OF ILLUMINATED CUBES.</p>
@@ -3097,6 +3098,7 @@ WHAT IS THE SEQUENCE?</div>
             <input id="loopedMemoryAnswer" type="number" min="1" max="9" step="1" inputmode="numeric" autocomplete="off" aria-label="Number of cubes that lit up" placeholder="0" disabled>
             <button id="loopedMemorySubmit" type="submit" disabled>SUBMIT COUNT</button>
           </form>
+          <button id="loopedMemoryAdminSkip" type="button" hidden>ADMIN OVERRIDE // SKIP MEMORY CHECK</button>
           <div class="looped-memory-footer">EIGHT ROUNDS // COUNT SIGNALS BEFORE THEY DISAPPEAR</div>
         </section>
       </div>
@@ -3122,7 +3124,6 @@ WHAT IS THE SEQUENCE?</div>
         <img src="./Reg-Folder.png" alt="">
         <span>SYSTEM FILES</span>
       </button>
-      <button class="looped-desktop-icon" id="loopedReportLauncher" type="button" aria-label="Open Illusioned Report"><span class="looped-icon-glyph" aria-hidden="true">▤</span><span>ILLUSIONED_REPORT</span></button>
       <button class="looped-desktop-icon" id="loopedEventViewerLauncher" type="button" aria-label="Open Event Viewer">
         <span class="looped-icon-glyph" aria-hidden="true">▤</span>
         <span>EVENT VIEWER</span>
@@ -3345,6 +3346,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 const ACCESS_CODE = "0x49";
 const LOOPED_ILLUSION_CODE = "TG9vcGVkX0lsbHVzaW9u";
 const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
+let loopedAdminEntry = false;
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 const VIGENERE_MESSAGE = "there is no help.";
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
@@ -5158,10 +5160,11 @@ async function runLoopedSecondaryBootSequence() {
     [450, "IDE Channel 1 Device 1 : None"],
     [650, "Verifying Disk..."],
     [500, ""],
-    [550, "Identified Personnel: puppet"],
-    [600, "Access Tier: 1616"],
+    [550, loopedAdminEntry ? "Identified Personnel: Illusionary" : "Identified Personnel: puppet"],
+    [600, loopedAdminEntry ? "Access Tier: 212121" : "Access Tier: 1616"],
     [500, ""],
-    [700, "welcome, puppet"]
+    ...(loopedAdminEntry ? [[350, "++"]] : []),
+    [700, loopedAdminEntry ? "Welcome, Illusionary." : "welcome, puppet"]
   ];
   for (const [delay, line] of afterMemory) {
     await wait(delay);
@@ -5181,6 +5184,9 @@ function runLoopedMemoryCubeChallenge() {
   const cubes = Array.from($("loopedMemoryCubeGrid").querySelectorAll(".looped-memory-cube"));
   const successAudio = $("loopedMemorySuccessAudio");
   const failureAudio = $("loopedMemoryFailureAudio");
+  const adminSkip = $("loopedMemoryAdminSkip");
+  adminSkip.hidden = !loopedAdminEntry;
+  $("loopedMemoryRequirement").textContent = loopedAdminEntry ? "MEMORY SYNC: OPTIONAL // ADMIN" : "MEMORY SYNC: REQUIRED";
   const playResultSound = (audioToPlay, otherAudio, label) => {
     stopAudio(otherAudio);
     safePlay(audioToPlay, label);
@@ -5222,8 +5228,25 @@ function runLoopedMemoryCubeChallenge() {
       roundLabel.textContent = "COMPLETE";
       status.textContent = "MEMORY SYNC ACCEPTED // SESSION ACCESS GRANTED";
       form.removeEventListener("submit", onSubmit);
+      adminSkip.hidden = true;
       transitionTimer = window.setTimeout(() => resolve(true), 1000);
     };
+
+    const skipChallenge = () => {
+      if (!loopedAdminEntry || finished) return;
+      finished = true;
+      awaitingAnswer = false;
+      if (revealTimer !== null) window.clearTimeout(revealTimer);
+      if (transitionTimer !== null) window.clearTimeout(transitionTimer);
+      clearLights();
+      setInputEnabled(false);
+      roundLabel.textContent = "BYPASSED";
+      status.textContent = "ADMIN OVERRIDE ACCEPTED // MEMORY CUBE CHECKPOINT BYPASSED";
+      form.removeEventListener("submit", onSubmit);
+      adminSkip.hidden = true;
+      transitionTimer = window.setTimeout(() => resolve(true), 650);
+    };
+    adminSkip.addEventListener("click", skipChallenge);
 
     const showRound = (replay = false) => {
       if (finished) return;
@@ -5560,9 +5583,10 @@ $("loopedIllusionLauncher").addEventListener("click", openLoopedAccessGate);
 $("loopedPersonalShortcutButton").addEventListener("click", () => {
   const input = $("loopedPersonalPasscode");
   const status = $("loopedAccessStatus");
-  if (input.value.trim() === PERSONAL_TERMINAL_PASSCODE) {
+  if (input.value.trim().toUpperCase() === PERSONAL_TERMINAL_PASSCODE.toUpperCase()) {
     input.value = "";
-    enterLoopedIllusion("PERSONAL TERMINAL SHORTCUT // AUTHORIZED", "terminal");
+    loopedAdminEntry = true;
+    enterLoopedIllusion("ADMIN PASSCODE ACCEPTED // ELEVATED ACCESS", "terminal");
   } else {
     status.textContent = "INVALID PERSONAL PASSCODE // ACCESS DENIED";
     input.value = "";
@@ -5595,6 +5619,7 @@ $("loopedAccessPanel").addEventListener("submit", event => {
   }
   if ($("loopedBase64Input").value.trim() === LOOPED_ILLUSION_CODE) {
     status.textContent = "CREDENTIAL ACCEPTED // INITIALIZING ISOLATED DESKTOP";
+    loopedAdminEntry = false;
     enterLoopedIllusion();
   } else {
     status.textContent = "INVALID BASE64 CREDENTIAL // ACCESS DENIED";
@@ -5618,8 +5643,6 @@ function buildIllusionedReport(){
 }
 function openIllusionedReport(){ $("illusionedReportContent").textContent=buildIllusionedReport();$("illusionedReportOverlay").classList.add("active");$("illusionedReportOverlay").setAttribute("aria-hidden","false");if($("loopedDesktop").classList.contains("active"))recordLoopedLog("ILLUSIONED_REPORT OPENED // DEVICE SUMMARY","SYSTEM"); }
 function closeIllusionedReport(){ $("illusionedReportOverlay").classList.remove("active");$("illusionedReportOverlay").setAttribute("aria-hidden","true"); }
-$("illusionedReportLauncher").addEventListener("click",openIllusionedReport);
-$("loopedReportLauncher").addEventListener("click",openIllusionedReport);
 $("illusionedReportClose").addEventListener("click",closeIllusionedReport);
 $("illusionedReportOverlay").addEventListener("click",event=>{if(event.target===$("illusionedReportOverlay"))closeIllusionedReport();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("illusionedReportOverlay").classList.contains("active"))closeIllusionedReport();});
@@ -5871,9 +5894,10 @@ loopedTerminalForm.addEventListener("submit", async event => {
       "IDE Channel 1 Device 0: nil   AX-11 11/16x DVD-ROM",
       "IDE Channel 1 Device 1 : None",
       "Verifying Disk... COMPLETE",
-      "Identified Personnel: puppet",
-      "Access Tier: 1616",
-      "welcome, puppet",
+      loopedAdminEntry ? "Identified Personnel: Illusionary" : "Identified Personnel: puppet",
+      loopedAdminEntry ? "Access Tier: 212121" : "Access Tier: 1616",
+      ...(loopedAdminEntry ? ["++"] : []),
+      loopedAdminEntry ? "Welcome, Illusionary." : "welcome, puppet",
       "",
       "UPTIME: " + uptimeHours + ":" + uptimeMinutes + ":" + uptimeRemainder
     ].join("\n");
@@ -6102,6 +6126,7 @@ $("accessForm").addEventListener("submit", event => {
   const isLoopedEntry = suppliedCode === LOOPED_ILLUSION_CODE.toUpperCase();
   const isPersonalTerminalEntry = suppliedCode === PERSONAL_TERMINAL_PASSCODE.toUpperCase();
   const isSecondaryDesktopEntry = isLoopedEntry || isPersonalTerminalEntry;
+  loopedAdminEntry = isPersonalTerminalEntry;
   if (isPrimaryEntry || isSecondaryDesktopEntry) {
     // The Base64 code and the backup passcode share the exact same Desktop 2 boot path.
     startupSecondaryEntry = isSecondaryDesktopEntry ? "desktop" : null;
