@@ -70,6 +70,31 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font-size: 11px;
   letter-spacing: .16em;
 }
+.access-countdown {
+  margin: 0 0 22px;
+  padding: 11px 12px 12px;
+  border: 1px solid rgba(0,0,255,.62);
+  background: rgba(0,0,24,.58);
+  box-shadow: inset 0 0 16px rgba(0,0,255,.09), 0 0 12px rgba(0,0,255,.08);
+}
+.access-countdown-caption {
+  margin-bottom: 9px;
+  color: rgba(105,105,255,.86);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: .16em;
+}
+.access-countdown-time {
+  display: block;
+  color: #7777ff;
+  font-size: clamp(17px, 4.1vw, 23px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: .075em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(0,0,255,.5);
+  white-space: nowrap;
+}
 .access-label {
   display: block;
   margin-bottom: 10px;
@@ -702,6 +727,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <h1 class="access-title">illusionedOS</h1>
     <div class="access-subtitle">LEMNISCATE DIRECTIVE // RESTRICTED ACCESS</div>
     <form id="accessForm">
+      <div class="access-countdown" aria-label="Directive countdown">
+        <div class="access-countdown-caption">DIRECTIVE WINDOW // TIME REMAINING</div>
+        <output class="access-countdown-time" id="accessCountdown" role="timer" aria-live="off">26D 00H 00M 00S</output>
+      </div>
       <label class="access-label" for="accessInput">ENTER AUTHORIZATION CODE</label>
       <input class="access-input" id="accessInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
       <button class="access-button" type="submit">[ AUTHORIZE ]</button>
@@ -815,10 +844,35 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
+const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 const BOOT_DURATION_MS = 17500;
 const SESSION_DURATION_MS = 5 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
+let accessCountdownInterval = null;
+
+function updateAccessCountdown() {
+  const display = $("accessCountdown");
+  if (!display) return;
+  const remaining = Math.max(0, ACCESS_COUNTDOWN_DEADLINE - Date.now());
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  display.textContent = `${String(days).padStart(2, "0")}D  ${String(hours).padStart(2, "0")}H  ${String(minutes).padStart(2, "0")}M  ${String(seconds).padStart(2, "0")}S`;
+  if (remaining === 0) {
+    display.textContent = "00D  00H  00M  00S";
+    const caption = document.querySelector(".access-countdown-caption");
+    if (caption) caption.textContent = "DIRECTIVE WINDOW // EXPIRED";
+  }
+}
+
+function startAccessCountdown() {
+  updateAccessCountdown();
+  if (accessCountdownInterval !== null) window.clearInterval(accessCountdownInterval);
+  accessCountdownInterval = window.setInterval(updateAccessCountdown, 1000);
+}
+
 let bootStarted = false;
 let sessionEnded = false;
 let rapidBurstTimer = null;
@@ -1245,6 +1299,10 @@ $("accessForm").addEventListener("submit", event => {
   const suppliedCode = $("accessInput").value.trim().toUpperCase();
   if (suppliedCode === ACCESS_CODE.toUpperCase()) {
     $("accessError").textContent = "ACCESS GRANTED";
+    if (accessCountdownInterval !== null) {
+      window.clearInterval(accessCountdownInterval);
+      accessCountdownInterval = null;
+    }
     runBootSequence();
   } else {
     $("accessInput").value = "";
@@ -1252,6 +1310,8 @@ $("accessForm").addEventListener("submit", event => {
     $("accessInput").focus();
   }
 });
+startAccessCountdown();
+
 </script>
 </body>
 </html>
