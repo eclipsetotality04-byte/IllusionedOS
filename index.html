@@ -1130,7 +1130,17 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramGate.active { display:flex; }
 #spectrogramGatePanel { width:min(560px,100%); border:1px solid #3434c8; background:#05050d; color:#bfc4ff; padding:22px; box-shadow:0 0 32px rgba(35,35,255,.2); }
 #spectrogramGatePanel h2 { margin:0 0 14px; color:#fff; font-size:13px; letter-spacing:.12em; }
-#spectrogramGateRiddle { white-space:pre-line; font-size:11px; line-height:1.9; color:#c7caff; }
+#spectrogramGateRiddle { white-space:pre-line; font-size:11px; line-height:1.9; color:#c7caff; animation: spectrogramRiddleShake 5.8s infinite; transform-origin:50% 50%; }
+@keyframes spectrogramRiddleShake {
+  0%, 91%, 100% { transform:translate(0,0) rotate(0); }
+  92% { transform:translate(-1px,1px) rotate(-.12deg); }
+  93% { transform:translate(1px,-1px) rotate(.12deg); }
+  94% { transform:translate(-1px,0) rotate(0); }
+  95% { transform:translate(1px,1px) rotate(-.08deg); }
+  96% { transform:translate(0,-1px) rotate(.08deg); }
+  97% { transform:translate(0,0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) { #spectrogramGateRiddle { animation:none; } }
 #spectrogramGateForm { display:flex; gap:8px; margin-top:18px; }
 #spectrogramGateInput { min-width:0; flex:1; padding:10px; border:1px solid #5555bb; background:#000; color:#fff; font:12px "Roboto Mono",monospace; }
 #spectrogramGateForm button { padding:9px 12px; border:1px solid #7777dd; background:#17175a; color:#fff; font:10px "Roboto Mono",monospace; cursor:pointer; }
