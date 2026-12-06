@@ -164,6 +164,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   top: 50%;
   transform: translate(-50%, -50%);
   display: grid;
+  grid-template-rows: 30px minmax(0, 1fr);
   place-items: center;
   width: 75vw;
   height: 75vh;
@@ -174,7 +175,35 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   box-shadow: 0 0 42px rgba(0,0,255,.2), 0 0 0 1px rgba(0,0,0,.9);
   animation: imagePop .58s steps(5,end) both, imageFlicker 4s .7s infinite;
 }
+#imageWindowBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  grid-row: 1;
+  padding: 2px 3px;
+  border-bottom: 1px solid rgba(0,0,255,.4);
+}
+#closeImageButton {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid rgba(0,0,255,.75);
+  border-radius: 0;
+  background: #000;
+  color: var(--blue);
+  font: 14px var(--mono);
+  line-height: 1;
+  cursor: pointer;
+}
+#closeImageButton:hover,
+#closeImageButton:focus-visible {
+  outline: none;
+  background: rgba(0,0,255,.24);
+  box-shadow: 0 0 10px rgba(0,0,255,.35);
+}
 #recoveredImage {
+  grid-row: 2;
   display: block;
   width: 100%;
   height: 100%;
@@ -183,6 +212,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   object-fit: contain;
 }
 #imageError {
+  grid-row: 2;
   display: none;
   padding: 18px;
   color: var(--blue);
@@ -381,14 +411,15 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   <button id="imageLauncher" type="button" aria-label="Open recovered image" aria-controls="imageWrap" aria-expanded="false">
     <svg viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8l3 3h18A2.5 2.5 0 0 1 37 10.5v17a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 27.5v-20Z" stroke="currentColor" stroke-width="1.7"/>
-      <path d="m8 24 7-7 5 5 4-4 8 8H8v-2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-      <circle cx="27" cy="13" r="2.2" stroke="currentColor" stroke-width="1.5"/>
     </svg>
-    <span>PUPPET-LINK.png</span>
+    <span>PUPPET-LINK</span>
   </button>
-  <div id="imageWrap">
-    <img id="recoveredImage" src="PUPPET-LINK.png" alt="Recovered image" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
-    <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: PUPPET-LINK.png<br>Place it beside index.html.</div>
+  <div id="imageWrap" role="dialog" aria-label="PUPPET-LINK image viewer" aria-modal="false">
+    <div id="imageWindowBar">
+      <button id="closeImageButton" type="button" aria-label="Close image">×</button>
+    </div>
+    <img id="recoveredImage" src="blf.png" alt="PUPPET-LINK recovered image" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
+    <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
 </section>
@@ -637,10 +668,16 @@ function terminateSession() {
 $("imageLauncher").addEventListener("click", () => {
   if (sessionEnded) return;
   const imageWrap = $("imageWrap");
-  if (imageWrap.classList.contains("is-open")) return;
   imageWrap.classList.add("is-open");
   $("imageLauncher").setAttribute("aria-expanded", "true");
 });
+
+function closeImageViewer() {
+  $("imageWrap").classList.remove("is-open");
+  $("imageLauncher").setAttribute("aria-expanded", "false");
+}
+
+$("closeImageButton").addEventListener("click", closeImageViewer);
 
 $("audioFallback").addEventListener("click", async () => {
   if (!audioAwaitingGesture) return;
