@@ -2728,7 +2728,7 @@ $("payloadScreen").addEventListener("click", event => {
   const note = removeButton.closest(".movable-sticky-note");
   if (!note) return;
   if (note.id === "vigenereStickyNote") {
-    window.alert("WARNING // THE VIGENERE KEY IS LOCKED. THIS NOTE CANNOT BE REMOVED.");
+    window.alert("PARSE ERROR");
     return;
   }
   note.remove();
