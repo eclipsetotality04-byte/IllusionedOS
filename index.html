@@ -866,6 +866,19 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #c9c9c9;
   font: 11px "Roboto Mono", monospace;
 }
+.notepad-menu button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.notepad-menu button:hover, .notepad-menu button:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+  outline: none;
+}
 .notepad-document {
   display: block;
   flex: 1 1 auto;
@@ -1709,7 +1722,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
           <button id="notepadRenameButton" class="notepad-rename-button" type="button" hidden>Rename</button>
           <button id="notepadCloseButton" class="window-close" type="button" aria-label="Close Notepad">×</button>
       </header>
-      <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span></div>
+      <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><button id="blankNotepadHelp" type="button" hidden>Help</button><span id="regularNotepadHelp">Help</span></div>
       <textarea id="notepadDocumentText" class="notepad-document" maxlength="500" spellcheck="false" aria-label="Notepad document text"></textarea>
       <footer class="notepad-status">
         <span id="notepadStatus">READY // TEXT FILE</span>
@@ -2412,6 +2425,8 @@ function openNotepadDocument(key) {
   editor.placeholder = key === "blank" ? "write here..." : "";
   $("notepadTitle").textContent = file.title + " - Notepad";
   $("notepadRenameButton").hidden = key !== "blank";
+  $("blankNotepadHelp").hidden = key !== "blank";
+  $("regularNotepadHelp").hidden = key === "blank";
   $("notepadStatus").textContent = key === "blank" ? "EDITABLE TEXT // MAX 500 CHARACTERS" : "READ ONLY // TEXT FILE";
   $("notepadCharacterCount").hidden = key !== "blank";
   $("notepadCharacterCount").textContent = editor.value.length + " / 500";
@@ -2458,6 +2473,11 @@ $("documentsWindow").addEventListener("click", event => {
   if (fileButton) openNotepadDocument(fileButton.getAttribute("data-document"));
 });
 $("notepadCloseButton").addEventListener("click", closeNotepadDocument);
+$("blankNotepadHelp").addEventListener("click", () => {
+  if (activeNotepadDocument !== "blank") return;
+  closeDocumentsWindow();
+  launchRunMode();
+});
 $("notepadOverlay").addEventListener("click", event => {
   if (event.target === $("notepadOverlay")) closeNotepadDocument();
 });
