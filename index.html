@@ -5427,7 +5427,7 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
       return;
     }
   }
-  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\\n/ARCHIVE/watching.log             [UNREADABLE]\\n\\nACCESS THROUGH TERMINAL: READ filename";
+  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
