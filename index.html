@@ -159,16 +159,19 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background: radial-gradient(ellipse at center, #08082c 0%, #03030d 66%, #000 100%);
 }
 #imageWrap {
-  position: absolute;
+  position: fixed;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   width: min(75vw, 1400px);
-  height: 75vh;
-  min-width: 260px;
-  min-height: 190px;
+  height: min(75vh, calc(100vh - 32px));
+  height: min(75dvh, calc(100dvh - 32px));
+  min-width: min(260px, calc(100vw - 24px));
+  min-height: 0;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
   padding: 8px;
   border: 1px solid rgba(0,0,255,.8);
   background: #000;
@@ -230,21 +233,29 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #imageContent {
   position: relative;
-  display: grid;
-  flex: 1 1 auto;
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
   min-height: 0;
   width: 100%;
-  place-items: center;
+  height: 0;
   overflow: hidden;
 }
 #recoveredImage {
   display: block;
-  width: 100%;
-  height: 100%;
+  flex: 0 1 auto;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  object-position: center center;
+  filter: brightness(1) contrast(1);
+  -webkit-transform: translateZ(0);
 }
 #imageError {
   display: none;
@@ -253,6 +264,65 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font-size: 12px;
   line-height: 1.8;
   text-align: center;
+}
+#imageAdjustments {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  width: 100%;
+  padding: 8px 4px 2px;
+  border-top: 1px solid rgba(0,0,255,.65);
+  background: #000;
+}
+.image-adjustment {
+  display: flex;
+  flex: 1 1 165px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--blue);
+  font: 9px var(--mono);
+  letter-spacing: .07em;
+}
+.image-adjustment label {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 78px;
+}
+.image-adjustment output {
+  color: #9999ff;
+  font-variant-numeric: tabular-nums;
+}
+.image-adjustment input[type="range"] {
+  flex: 1 1 auto;
+  width: 60px;
+  min-width: 42px;
+  height: 18px;
+  margin: 0;
+  accent-color: #5555ff;
+  cursor: pointer;
+}
+#resetImageAdjustments {
+  flex: 0 0 auto;
+  min-width: 54px;
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid rgba(0,0,255,.75);
+  border-radius: 0;
+  background: #05051b;
+  color: #7777ff;
+  font: 9px var(--mono);
+  cursor: pointer;
+}
+#resetImageAdjustments:hover,
+#resetImageAdjustments:focus-visible {
+  outline: 1px solid #7777ff;
+  background: #17175b;
+  color: #fff;
 }
 #codeLayer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .code-burst {
@@ -320,11 +390,12 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background: rgba(0,0,255,.12);
   box-shadow: 0 0 16px rgba(0,0,255,.18);
 }
-#imageLauncher svg {
+#imageLauncher img {
   display: block;
-  width: 38px;
-  height: 34px;
-  color: var(--blue);
+  width: 68px;
+  height: 68px;
+  max-width: 100%;
+  object-fit: contain;
   filter: drop-shadow(0 0 5px rgba(0,0,255,.7));
 }
 #imageLauncher span {
@@ -412,7 +483,21 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   .screen { padding: 18px; }
   .boot { font-size: 7px; line-height: 1.32; }
   .boot-line { line-height: 1.32; }
-  #imageWrap { width: 88vw; height: 75vh; }
+  #imageWrap {
+    width: calc(100vw - 24px);
+    height: calc(100vh - 24px);
+    height: calc(100dvh - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    min-width: 0;
+    padding: 6px;
+  }
+  #imageWindowBar { flex-basis: 36px; min-height: 36px; }
+  #imageWindowBar button { width: 32px; min-width: 32px; height: 29px; }
+  #imageAdjustments { gap: 6px 10px; padding-top: 7px; }
+  .image-adjustment { flex-basis: 100%; }
+  .image-adjustment label { min-width: 112px; }
+  #resetImageAdjustments { margin-left: auto; }
   .code-burst { max-width: 58vw; font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -457,9 +542,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 
 <section id="payloadScreen" aria-label="illusionedOS desktop">
   <button id="imageLauncher" type="button" aria-label="Open recovered image" aria-controls="imageWrap" aria-expanded="false">
-    <svg viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8l3 3h18A2.5 2.5 0 0 1 37 10.5v17a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 27.5v-20Z" stroke="currentColor" stroke-width="1.7"/>
-    </svg>
+    <img src="./PUPPET-LINK.png" alt="Puppet Link folder icon">
   </button>
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
@@ -473,6 +556,17 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <div id="imageContent">
       <img id="recoveredImage" src="./blf.png" alt="blf.png">
       <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
+    </div>
+    <div id="imageAdjustments" aria-label="Image enhancement controls">
+      <div class="image-adjustment">
+        <label for="brightnessControl"><span>BRIGHTNESS</span><output id="brightnessValue">100%</output></label>
+        <input id="brightnessControl" type="range" min="100" max="300" step="5" value="100">
+      </div>
+      <div class="image-adjustment">
+        <label for="contrastControl"><span>CONTRAST</span><output id="contrastValue">100%</output></label>
+        <input id="contrastControl" type="range" min="50" max="250" step="5" value="100">
+      </div>
+      <button id="resetImageAdjustments" type="button">RESET</button>
     </div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
@@ -725,6 +819,25 @@ $("imageLauncher").addEventListener("click", () => {
   imageWrap.classList.add("is-open");
   imageWrap.classList.remove("is-minimized");
   $("imageLauncher").setAttribute("aria-expanded", "true");
+});
+
+function updateImageEnhancement() {
+  const brightness = Number($("brightnessControl").value);
+  const contrast = Number($("contrastControl").value);
+  $("brightnessValue").textContent = brightness + "%";
+  $("contrastValue").textContent = contrast + "%";
+  $("recoveredImage").style.filter = `brightness(${brightness / 100}) contrast(${contrast / 100})`;
+}
+$("brightnessControl").addEventListener("input", updateImageEnhancement);
+$("contrastControl").addEventListener("input", updateImageEnhancement);
+$("resetImageAdjustments").addEventListener("click", () => {
+  $("brightnessControl").value = "100";
+  $("contrastControl").value = "100";
+  updateImageEnhancement();
+});
+$("recoveredImage").addEventListener("error", () => {
+  $("recoveredImage").style.display = "none";
+  $("imageError").style.display = "block";
 });
 
 function closeImageViewer() {
