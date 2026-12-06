@@ -821,7 +821,26 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .notepad-window {
   width: min(700px, 100%);
   max-height: min(570px, calc(100dvh - 32px));
-  background: #f5f5f5;
+  border: 1px solid #454545;
+  background: #050505;
+  color: #d0d0d0;
+  box-shadow: 7px 8px 0 rgba(0,0,0,.72), 0 0 28px rgba(0,0,0,.42);
+}
+.notepad-titlebar {
+  border-bottom: 1px solid #343434;
+  background: #090909;
+  color: #d2d2d2;
+}
+.notepad-title { color: #d2d2d2; }
+.notepad-titlebar .window-close {
+  border-color: #555;
+  background: #171717;
+  color: #dedede;
+}
+.notepad-titlebar .window-close:hover,
+.notepad-titlebar .window-close:focus-visible {
+  background: #303030;
+  outline-color: #aaa;
 }
 .notepad-menu {
   display: flex;
@@ -829,9 +848,9 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   align-items: center;
   gap: 20px;
   padding: 0 12px;
-  border-bottom: 1px solid #c3c3c3;
-  background: #ededed;
-  color: #252525;
+  border-bottom: 1px solid #303030;
+  background: #0b0b0b;
+  color: #c9c9c9;
   font: 11px "Roboto Mono", monospace;
 }
 .notepad-document {
@@ -847,13 +866,21 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   border: 0;
   border-radius: 0;
   outline: none;
-  background: #fff;
-  color: #191919;
+  background: #050505;
+  color: #c8c8c8;
+  caret-color: #eeeeee;
   font: 13px/1.8 "Roboto Mono", monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.notepad-document::placeholder { color: #777; opacity: 1; }
+.notepad-document::selection { background: #444; color: #fff; }
 .notepad-document:read-only { cursor: text; }
+.notepad-status {
+  border-top-color: #303030;
+  background: #101010;
+  color: #bdbdbd;
+}
 @media (max-width: 600px) {
   #imageLauncher { top: 16px; left: 10px; }
   #documentsLauncher { top: 126px; left: 10px; }
@@ -2310,15 +2337,15 @@ let activeNotepadDocument = null;
 const myDocumentFiles = {
   poemDraft01: {
     title: "poem_draft_01.txt",
-    content: "It floods y̷o̷u̷r̷ mind. The q̸uestions? Or the a̷n̷s̷w̷e̷r̷s̷?\nY̵o̵u̵ don’t even know if these thoughts are even y̸o̸u̸r̸s̸.\n\n[FRAGMENT RECOVERED]\n[LINE 04: CORRUPTED]\nThe thought belongs to n̷o̷b̷o̷d̷y̷.\n\n[END OF BUFFER]"
+    content: "It floods y̷o̷u̷r̷ mind. The q̸uestions? Or the a̷n̷s̷w̷e̷r̷s̷?\nY̵o̵u̵ don’t even know if these thoughts are even y̸o̸u̸r̸s̸.\n\n[FRAGMENT RECOVERED]\n[LINE 04: CORRUPTED]\n████████████████████████████████████████████\nThe thought belongs to n̷o̷b̷o̷d̷y̷.\n\n[END OF BUFFER]"
   },
   poemDraft02: {
     title: "poem_draft_02.txt",
-    content: "Look closely at the fr̷a̷m̷e̷, where inside it's a fl̷a̷m̷e̷,\nYour script, [TEXT MISSING] ashes you forgot to r̸e̸n̸a̸m̸e̸.\n\n[REVISION HISTORY UNAVAILABLE]\nThe frame remembers what the writer d̷e̷l̷e̷t̷e̷d̷.\n\n[THREE WORDS UNREADABLE]"
+    content: "Look closely at the fr̷a̷m̷e̷, where inside it's a fl̷a̷m̷e̷,\nYour script, [TEXT MISSING] ashes you forgot to r̸e̸n̸a̸m̸e̸.\n\n[REVISION HISTORY UNAVAILABLE]\n████████████████████████████████████████████\nThe frame remembers what the writer d̷e̷l̷e̷t̷e̷d̷.\n\n[THREE WORDS UNREADABLE]"
   },
   poemDraft03: {
     title: "poem_draft_03.txt",
-    content: "[UNTITLED POEM // DRAFT 03]\n\nI left a space where the ending should be.\nThe ink remains, but the name is g̸o̸n̸e̸.\n\n[CORRUPTED LINE]\n[CORRUPTED LINE]\n[CORRUPTED LINE]\n\nDo not restore the missing verses.\n\n[FILE PARTIALLY RECOVERED]"
+    content: "[UNTITLED POEM // DRAFT 03]\n\nI left a space where the ending should be.\nThe ink remains, but the name is g̸o̸n̸e̸.\n\n[CORRUPTED LINE]\n████████████████████████████████████████████\n[CORRUPTED LINE]\n████████████████████████████████████████████\n[CORRUPTED LINE]\n\nDo not restore the missing verses.\n\n[FILE PARTIALLY RECOVERED]"
   },
   longNote: {
     title: "long_note.txt",
