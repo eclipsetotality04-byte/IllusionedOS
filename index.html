@@ -501,11 +501,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #securePuzzleFile01{top:28px;left:154px;--release-delay:0ms}
 #securePuzzleFile02{top:168px;left:282px;--release-delay:140ms}
 #securePuzzleFile03{top:308px;left:154px;--release-delay:280ms}
-.secure-desktop-emblem{position:relative;display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:64px;height:64px}
-.secure-desktop-emblem:before{content:"";position:absolute;width:48px;height:48px;transform:rotate(45deg);border:2px solid #c5c5c5;background:#9b9b9b;box-shadow:inset 0 0 0 2px #555}
-.secure-desktop-lock{position:relative;z-index:1;display:block;width:18px;height:17px;margin-top:7px;border:2px solid #111;background:#aaa}
-.secure-desktop-lock:before{content:"";position:absolute;left:2px;top:-10px;width:10px;height:9px;border:2px solid #111;border-bottom:0;border-radius:8px 8px 0 0}
-.secure-desktop-lock:after{content:"";position:absolute;left:6px;top:4px;width:3px;height:5px;background:#111}
+.secure-board-file img{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
 .secure-board-file .desktop-icon-label{max-width:100%;font-size:8px;letter-spacing:.02em;overflow-wrap:anywhere}
 @keyframes secureFileRelease{0%{opacity:0;transform:translateY(-20px) scale(.7);filter:blur(5px)}65%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translateY(0) scale(1);filter:none}}
 #secureBoardOverlay{position:absolute;inset:0 0 48px;z-index:198;display:none;align-items:center;justify-content:center;padding:0;background:transparent;pointer-events:none}
@@ -574,9 +570,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   .secure-board-answer label{font-size:10px}
   .secure-board-answer input{height:32px;font-size:11px}
   .secure-board-file{width:72px;min-height:74px;gap:3px;padding:3px}
-  .secure-desktop-emblem{width:42px;height:42px}
-  .secure-desktop-emblem:before{width:31px;height:31px}
-  .secure-desktop-lock{transform:scale(.75);margin-top:5px}
+  .secure-board-file img{width:42px;height:42px}
   .secure-board-file .desktop-icon-label{font-size:7px}
   #securePuzzleFile01{top:auto;bottom:57px;left:5px}
   #securePuzzleFile02{top:auto;bottom:57px;left:83px}
@@ -1866,15 +1860,15 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <span class="desktop-icon-label">My Documents</span>
   </button>
   <button id="securePuzzleFile01" class="desktop-icon secure-board-file" type="button" data-secure-puzzle="1" aria-label="Open Secure Board, puzzle 01">
-    <span class="secure-desktop-emblem" aria-hidden="true"><span class="secure-desktop-lock"></span></span>
+    <img src="./Reg-Folder.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
   </button>
   <button id="securePuzzleFile02" class="desktop-icon secure-board-file" type="button" data-secure-puzzle="2" aria-label="Open Secure Board, puzzle 02">
-    <span class="secure-desktop-emblem" aria-hidden="true"><span class="secure-desktop-lock"></span></span>
+    <img src="./Reg-Folder.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
   </button>
   <button id="securePuzzleFile03" class="desktop-icon secure-board-file" type="button" data-secure-puzzle="3" aria-label="Open Secure Board, puzzle 03">
-    <span class="secure-desktop-emblem" aria-hidden="true"><span class="secure-desktop-lock"></span></span>
+    <img src="./Reg-Folder.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label secure-glitch" data-glitch="SECURE BOARD">SECURE BOARD</span>
   </button>
   <div class="sticky-note-stack" aria-label="Desktop sticky notes">
