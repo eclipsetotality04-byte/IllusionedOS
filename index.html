@@ -522,6 +522,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #secureBoardPrompt{margin:0 0 8px;font-size:14px;font-weight:500}
 #secureBoardHeading{margin:0 0 10px;color:#bdbdbd;font-size:18px;font-weight:500;letter-spacing:.12em}
 #securePuzzleGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(780px,100%);margin:16px auto 28px}
+.secure-board-answers{width:min(780px,100%);margin:0 auto 12px}
+.secure-board-answer{display:block;margin:0 0 14px}
+.secure-board-answer label{display:block;margin:0 0 6px;color:#eee;font-size:12px}
+.secure-board-answer input{display:block;width:100%;height:34px;padding:5px 9px;border:2px inset #aaa;border-radius:0;background:#000;color:#eee;font:13px "Roboto Mono",monospace;outline:none}
+.secure-board-answer input:focus{border-color:#fff}
 .secure-puzzle-tile{display:flex;min-width:0;height:178px;flex-direction:column;align-items:center;justify-content:center;gap:13px;border:2px solid #505050;border-radius:0;background:#000;color:#aaa;font:600 13px "Roboto Mono",monospace;cursor:pointer}
 .secure-puzzle-tile:hover,.secure-puzzle-tile:focus-visible{outline:none;border-color:#bdbdbd;background:#080808;color:#eee;box-shadow:0 0 10px rgba(255,255,255,.12)}
 .secure-puzzle-tile.is-solved{border-color:#ddd;color:#fff;box-shadow:inset 0 0 14px rgba(255,255,255,.08)}
@@ -566,6 +571,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   .secure-puzzle-location{font-size:8px}
   .secure-puzzle-location strong{font-size:10px}
   #secureBoardConfirm{min-height:34px;font-size:12px}
+  .secure-board-answer label{font-size:10px}
+  .secure-board-answer input{height:32px;font-size:11px}
   .secure-board-file{width:72px;min-height:74px;gap:3px;padding:3px}
   .secure-desktop-emblem{width:42px;height:42px}
   .secure-desktop-emblem:before{width:31px;height:31px}
@@ -2055,13 +2062,18 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
             <span>PUZZLE 02</span>
             <small id="securePuzzleTileStatus2">REG-DOCUMENT</small>
           </button>
-          <div class="secure-puzzle-location" aria-label="Puzzle 03 is located elsewhere">
-            <strong>PUZZLE 03</strong>
-            <span>LOCATION UNKNOWN<br>TRACE ELSEWHERE</span>
-          </div>
+          <button class="secure-puzzle-tile" id="securePuzzleTile3" type="button" data-board-puzzle="3" aria-label="Open Puzzle 03 REG-DOCUMENT">
+            <img class="secure-reg-icon" src="./Reg-Folder.png" alt="">
+            <span>PUZZLE 03</span>
+            <small id="securePuzzleTileStatus3">REG-DOCUMENT</small>
+          </button>
         </div>
-        <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: LOCATION UNKNOWN</div>
+        <div class="secure-board-answers">
+          <div class="secure-board-answer"><label for="secureBoardAnswer1">PUZZLE 01 ANSWER :</label><input id="secureBoardAnswer1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+          <div class="secure-board-answer"><label for="secureBoardAnswer2">PUZZLE 02 ANSWER :</label><input id="secureBoardAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        </div>
         <button id="secureBoardConfirm" type="button">CONFIRM</button>
+        <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: SOURCE NOT FOUND</div>
       </div>
       <div id="securePuzzleDocumentOverlay" aria-hidden="true">
         <section id="securePuzzleDocumentWindow" role="dialog" aria-modal="true" aria-labelledby="securePuzzleDocumentTitle">
@@ -2075,12 +2087,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
           <div id="securePuzzleDocumentBody">
             <img id="securePuzzleImage1" class="secure-puzzle-image-placeholder" src="./puzzle1.jpg" alt="Puzzle 01 image">
             <img id="securePuzzleImage2" class="secure-puzzle-image-placeholder" src="./puzzle2.jpg" alt="Puzzle 02 image">
-            <form id="securePuzzleAnswerForm" autocomplete="off">
-              <label id="securePuzzleAnswerLabel" for="securePuzzleDocumentAnswer">PUZZLE 01 CODE :</label>
-              <input id="securePuzzleDocumentAnswer" name="puzzleCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-              <button id="securePuzzleAnswerSubmit" type="submit">SUBMIT CODE</button>
-              <div id="securePuzzleDocumentStatus" aria-live="polite"></div>
-            </form>
+            <div id="securePuzzleDocumentStatus" aria-live="polite"></div>
+            <div id="securePuzzle03Pending" style="display:none;color:#aaa;text-align:center;padding:40px 12px;font:12px/1.7 'Roboto Mono',monospace">PUZZLE 03 SOURCE NOT LOCATED<br>NO IMAGE DATA AVAILABLE</div>
           </div>
         </section>
       </div>
@@ -3166,30 +3174,29 @@ function closePuppetProtocolWindow() {
   if (!$("secureBoardOverlay").classList.contains("active")) resumeSessionTimer();
 }
 function updateSecurePuzzleBoardStatus() {
-  for (const number of [1, 2]) {
+  for (const number of [1, 2, 3]) {
     const tile = $("securePuzzleTile" + number);
     const status = $("securePuzzleTileStatus" + number);
-    tile.classList.toggle("is-solved", securePuzzleSolved[number]);
+    if (!tile || !status) continue;
+    tile.classList.toggle("is-solved", !!securePuzzleSolved[number]);
     status.textContent = securePuzzleSolved[number] ? "CODE ACCEPTED" : "REG-DOCUMENT";
   }
   $("secureBoardStatus").textContent =
     "PUZZLE 01: " + (securePuzzleSolved[1] ? "CLEARED" : "PENDING") +
     " // PUZZLE 02: " + (securePuzzleSolved[2] ? "CLEARED" : "PENDING") +
-    " // PUZZLE 03: LOCATION UNKNOWN";
+    " // PUZZLE 03: SOURCE NOT FOUND";
 }
 function openSecurePuzzleDocument(number) {
-  if (number !== 1 && number !== 2) return;
+  if (![1, 2, 3].includes(number)) return;
   activeSecurePuzzle = number;
   $("securePuzzleDocumentTitle").textContent = "REG-DOCUMENT // PUZZLE " + String(number).padStart(2, "0");
-  $("securePuzzleAnswerLabel").textContent = "PUZZLE " + String(number).padStart(2, "0") + " CODE :";
   $("securePuzzleImage1").classList.toggle("active", number === 1);
   $("securePuzzleImage2").classList.toggle("active", number === 2);
-  $("securePuzzleDocumentAnswer").value = "";
-  $("securePuzzleDocumentStatus").textContent = securePuzzleSolved[number] ? "PUZZLE ALREADY CLEARED // CODE ACCEPTED" : "";
-  $("securePuzzleDocumentStatus").className = securePuzzleSolved[number] ? "success" : "";
+  $("securePuzzle03Pending").style.display = number === 3 ? "block" : "none";
+  $("securePuzzleDocumentStatus").textContent = number === 3 ? "FILE STATUS // SOURCE NOT LOCATED" : "IMAGE FILE // READ ONLY";
+  $("securePuzzleDocumentStatus").className = "";
   $("securePuzzleDocumentOverlay").classList.add("active");
   $("securePuzzleDocumentOverlay").setAttribute("aria-hidden", "false");
-  window.setTimeout(() => $("securePuzzleDocumentAnswer").focus(), 0);
 }
 function closeSecurePuzzleDocument() {
   $("securePuzzleDocumentOverlay").classList.remove("active");
@@ -3304,22 +3311,7 @@ $("securePuzzleDocumentClose").addEventListener("click", closeSecurePuzzleDocume
 $("securePuzzleDocumentOverlay").addEventListener("click", event => {
   if (event.target === $("securePuzzleDocumentOverlay")) closeSecurePuzzleDocument();
 });
-$("securePuzzleAnswerForm").addEventListener("submit", event => {
-  event.preventDefault();
-  if (activeSecurePuzzle !== 1 && activeSecurePuzzle !== 2) return;
-  const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const expected = { 1: "PAWN G5", 2: "LEMNISCATE" };
-  const status = $("securePuzzleDocumentStatus");
-  if (normalize($("securePuzzleDocumentAnswer").value) === normalize(expected[activeSecurePuzzle])) {
-    securePuzzleSolved[activeSecurePuzzle] = true;
-    status.textContent = "PUZZLE " + String(activeSecurePuzzle).padStart(2, "0") + " // CODE ACCEPTED";
-    status.className = "success";
-    updateSecurePuzzleBoardStatus();
-  } else {
-    status.textContent = "CODE NOT RECOGNIZED // REVIEW PUZZLE IMAGE";
-    status.className = "";
-  }
-});
+
 $("secureBoardMinimize").addEventListener("click", () => {
   closeSecurePuzzleDocument();
   $("secureBoardWindow").classList.add("is-minimized");
@@ -3339,9 +3331,15 @@ $("secureBoardMaximize").addEventListener("click", () => {
   renderTaskbarWindowButtons();
 });
 $("secureBoardConfirm").addEventListener("click", () => {
-  $("secureBoardStatus").textContent = securePuzzleSolved[1] && securePuzzleSolved[2]
-    ? "PUZZLES 01 & 02 VERIFIED // PUZZLE 03 SOURCE NOT LOCATED"
-    : "INCOMPLETE CLEARANCE // OPEN BOTH REG-DOCUMENTS";
+  const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const valid1 = normalize($("secureBoardAnswer1").value) === "PAWNG5";
+  const valid2 = normalize($("secureBoardAnswer2").value) === "LEMNISCATE";
+  securePuzzleSolved[1] = valid1;
+  securePuzzleSolved[2] = valid2;
+  updateSecurePuzzleBoardStatus();
+  $("secureBoardStatus").textContent = (valid1 ? "PUZZLE 01 VERIFIED" : "PUZZLE 01: INCORRECT") +
+    " // " + (valid2 ? "PUZZLE 02 VERIFIED" : "PUZZLE 02: INCORRECT") +
+    " // PUZZLE 03: SOURCE NOT FOUND";
 });
 $("puppetMessageSubmit").addEventListener("click", () => {
   const expected = "BAWAT PIYESA AY MAY SARILING GALAW, NGUNIT HINDI LAHAT AY NAKARARATING SA DESTINASYONG HINAHANAP. ANG KABAYO AY TUMATALON SA MGA HANGGANAN NG PISARA, NGUNIT ANG PAGLUKSO AY HINDI PATUNAY NA MAY NARATING NA. MAY MGA TAONG PINIPILING HUMARAP SA ANINO NG ISANG SAGOT SA HALIP NA HARAPIN ANG TAONG NASA KANILA. ANG ISANG ANYO AY MAAARING GUMAYA NG TINIG, NGUNIT HINDI NITO KAYANG IBALIK ANG ORAS, UNAWAIN ANG BIGAT, O MAGBIGAY NG TUNAY NA WAKAS. BAWAT PIYESA AY MAY GALAW; HINDI LAHAT AY MAY DAHILAN UPANG MANATILI SA PAREHONG LARO.";
