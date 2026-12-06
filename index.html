@@ -2433,6 +2433,133 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   -webkit-user-select:none;
 }
 .looped-app-bar .looped-window-controls{cursor:default}
+
+/* LOOPED ILLUSION // MOBILE AND SAFE-AREA HARDENING */
+@media (max-width:600px) {
+  #loopedDesktopHeader {
+    min-height:62px;
+    padding-top:calc(5px + env(safe-area-inset-top, 0px));
+  }
+  .looped-desktop-controls {
+    flex-wrap:wrap;
+    gap:4px;
+  }
+  .looped-desktop-controls button {
+    min-height:38px;
+    padding:5px 6px;
+    touch-action:manipulation;
+  }
+  #loopedDesktopIcons {
+    top:calc(72px + env(safe-area-inset-top, 0px));
+    bottom:calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+  #loopedDesktopStatus {
+    bottom:calc(66px + env(safe-area-inset-bottom, 0px));
+  }
+  #loopedTaskbar {
+    height:calc(56px + env(safe-area-inset-bottom, 0px));
+    padding:4px 7px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap:5px;
+  }
+  #loopedStartButton {
+    min-height:44px;
+    height:44px;
+    min-width:84px;
+    padding:3px 5px;
+    touch-action:manipulation;
+  }
+  #loopedTaskbarOpenWindows .taskbar-window-button {
+    min-height:40px;
+    padding:7px 8px;
+    white-space:nowrap;
+    touch-action:manipulation;
+  }
+  #loopedClock {
+    min-width:70px;
+    height:44px;
+    margin-left:auto;
+  }
+  #loopedStartMenu {
+    bottom:calc(56px + env(safe-area-inset-bottom, 0px));
+    max-height:calc(100dvh - 76px - env(safe-area-inset-top, 0px));
+  }
+  .looped-app-window {
+    width:calc(100vw - 16px);
+    height:min(440px,calc(100vh - 124px));
+    height:min(440px,calc(100dvh - 124px));
+  }
+  .looped-app-window.is-maximized {
+    top:calc(64px + env(safe-area-inset-top, 0px));
+    left:7px;
+    right:7px;
+    bottom:calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  .looped-app-bar {
+    min-height:48px;
+    flex:0 0 48px;
+    gap:5px;
+    padding:4px 6px 4px 9px;
+  }
+  .looped-app-bar > span {
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .looped-window-controls { gap:3px; }
+  .looped-window-controls button {
+    width:42px;
+    min-width:42px;
+    height:40px;
+    touch-action:manipulation;
+  }
+  #loopedTerminalForm {
+    min-height:62px;
+    gap:7px;
+    padding:8px;
+  }
+  #loopedTerminalForm label { font-size:16px; }
+  #loopedTerminalInput {
+    min-height:44px;
+    padding:8px 9px;
+    font-size:16px;
+    touch-action:manipulation;
+  }
+  #loopedTerminalOutput,
+  .looped-app-body {
+    padding:12px;
+    font-size:12px;
+    overflow-wrap:anywhere;
+  }
+}
+@media (max-width:380px) {
+  #loopedDesktopHeader { font-size:5px; letter-spacing:.04em; }
+  .looped-desktop-controls button { font-size:5px; padding-inline:4px; }
+  #loopedDesktopStatus { font-size:7px; padding:6px; }
+  #loopedStartButton { min-width:76px; font-size:6px; }
+  #loopedClock { min-width:64px; font-size:5px; }
+  .looped-app-bar { font-size:10px; }
+  .looped-window-controls button { width:38px; min-width:38px; }
+}
+@media (max-height:520px) and (max-width:760px) {
+  #loopedDesktopIcons { top:calc(72px + env(safe-area-inset-top, 0px)); }
+  .looped-app-window {
+    height:min(440px,calc(100vh - 124px));
+    height:min(440px,calc(100dvh - 124px));
+  }
+  .looped-app-window.is-maximized {
+    top:calc(64px + env(safe-area-inset-top, 0px));
+    bottom:calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (hover:none) and (pointer:coarse) {
+  .looped-desktop-icon,
+  .looped-desktop-controls button,
+  .looped-window-controls button,
+  #loopedStartMenu button,
+  #loopedStartButton { -webkit-tap-highlight-color:transparent; }
+}
+
 </style>
 </head>
 <body>
@@ -4694,6 +4821,7 @@ function closeLoopedAccessGate() {
 let loopedBootInProgress = false;
 let loopedLogInterval = null;
 let loopedLogStartedAt = null;
+let loopedSessionStartedAt = null;
 let loopedLogSequence = 0;
 let loopedLastHeartbeatAt = 0;
 
@@ -5035,6 +5163,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
     updateLoopedClock();
     renderLoopedTaskbarWindows();
+    if (loopedSessionStartedAt === null) loopedSessionStartedAt = Date.now();
     startLoopedLogRecorder();
     recordLoopedLog("AUDIO SUBSYSTEM // INITIALIZING GOD RACE THEME", "AUDIO");
     startLoopedTheme();
@@ -5376,9 +5505,9 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
   output.appendChild(line);
   const response = document.createElement("div");
   const normalized = command.toLowerCase();
-  const readCommand = command.match(/^read\s*:?\s*(.*)$/i);
+  const readCommand = command.match(/^read(?:$|\s*:\s*(.*)$|\s+(.*)$)/i);
   if (readCommand) {
-    let requestedFile = readCommand[1].trim();
+    let requestedFile = (readCommand[1] ?? readCommand[2] ?? "").trim();
     if (requestedFile.startsWith("(") && requestedFile.endsWith(")")) {
       requestedFile = requestedFile.slice(1, -1).trim();
     }
@@ -5431,8 +5560,8 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
   else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "sysinfo") {
-    const uptimeSeconds = loopedLogStartedAt
-      ? Math.max(0, Math.floor((Date.now() - loopedLogStartedAt) / 1000))
+    const uptimeSeconds = loopedSessionStartedAt
+      ? Math.max(0, Math.floor((Date.now() - loopedSessionStartedAt) / 1000))
       : 0;
     const uptimeHours = String(Math.floor(uptimeSeconds / 3600)).padStart(2, "0");
     const uptimeMinutes = String(Math.floor((uptimeSeconds % 3600) / 60)).padStart(2, "0");
@@ -5459,7 +5588,6 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
   else if (normalized === "archive") { openLoopedApp("archive"); input.value = ""; return; }
   else if (normalized === "logs") { openLoopedApp("logs"); input.value = ""; return; }
-  else if (normalized === "help") { openLoopedApp("help"); input.value = ""; return; }
   else if (normalized === "exit") { returnToPrimaryDesktop(); input.value = ""; return; }
   else response.textContent = "UNKNOWN COMMAND // " + command;
   output.appendChild(response);
