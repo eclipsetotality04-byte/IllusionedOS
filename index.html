@@ -1912,6 +1912,38 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 @media (prefers-reduced-motion: reduce) {
   .boot-cursor, #imageWrap, .code-burst, #terminationScreen.active, .termination-title { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* LOOPED ILLUSION // SEPARATE DESKTOP */
+#loopedIllusionLauncher{top:378px;left:22px;display:none}
+#payloadScreen.looped-access-released #loopedIllusionLauncher{display:flex}
+#loopedCodeReveal{display:none;width:min(780px,100%);margin:14px auto 0;padding:12px;border:1px solid #555;background:#080808;color:#fff;text-align:center}
+#loopedCodeReveal.visible{display:block}
+#loopedCodeReveal strong{display:block;margin-top:8px;color:#bdbdff;font-size:clamp(12px,2vw,17px);letter-spacing:.08em;overflow-wrap:anywhere;user-select:text}
+#loopedAccessOverlay{position:absolute;inset:0;z-index:260;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.86)}
+#loopedAccessOverlay.active{display:flex}
+#loopedAccessPanel{width:min(440px,100%);padding:24px;border:1px solid #5555ff;background:#03030b;color:#cfcfff;box-shadow:0 0 32px rgba(0,0,255,.2);font:12px/1.7 var(--mono)}
+#loopedAccessPanel h2{margin:0 0 8px;font-size:18px;letter-spacing:.12em}
+#loopedAccessInput{width:100%;height:40px;margin:12px 0;padding:8px;border:1px solid #5555ff;border-radius:0;background:#000;color:#fff;font:12px var(--mono)}
+#loopedAccessPanel button{min-height:36px;margin-right:6px;padding:6px 14px;border:1px solid #7777ff;border-radius:0;background:#08082b;color:#fff;font:11px var(--mono);cursor:pointer}
+#loopedAccessStatus{min-height:20px;margin-top:10px;color:#aaa}
+#loopedDesktop{position:absolute;inset:0;z-index:250;display:none;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#17172a 0%,#08080d 48%,#000 100%);color:#ddd;font:12px var(--mono)}
+#loopedDesktop.active{display:block}
+#loopedDesktop:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,#000 4px)}
+#loopedDesktopHeader{position:absolute;top:0;left:0;right:0;padding:12px 16px;border-bottom:1px solid #35354b;background:rgba(0,0,0,.72);color:#7777ff;letter-spacing:.16em}
+#loopedTerminalLauncher{position:absolute;top:66px;left:24px;z-index:2;display:flex;width:112px;min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;border:1px solid transparent;background:transparent;color:#ddd;font:10px var(--mono);cursor:pointer}
+#loopedTerminalLauncher:hover,#loopedTerminalLauncher:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.18)}
+#loopedTerminalLauncher img{width:64px;height:64px;object-fit:contain}
+#loopedReturn{position:absolute;right:12px;top:8px;z-index:3;border:1px solid #5555ff;background:#050514;color:#aaa;padding:7px 10px;font:10px var(--mono);cursor:pointer}
+#loopedTaskbar{position:absolute;left:0;right:0;bottom:0;height:42px;z-index:3;display:flex;align-items:center;padding:0 12px;border-top:1px solid #38385c;background:#05050d;color:#7777ff;font-size:10px}
+#loopedTerminalWindow{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;width:min(760px,calc(100vw - 24px));height:min(480px,calc(100dvh - 100px));border:1px solid #7777ff;background:#020205;box-shadow:0 0 28px rgba(0,0,255,.18)}
+#loopedTerminalWindow.active{display:flex}
+#loopedTerminalBar{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:5px 8px;background:#10102b;color:#aaaaff;letter-spacing:.08em}
+#loopedTerminalClose{border:1px solid #7777ff;background:#050514;color:#ddd;padding:2px 9px;cursor:pointer}
+#loopedTerminalOutput{flex:1;min-height:0;overflow:auto;padding:14px;color:#aaa;font:12px/1.8 var(--mono);white-space:pre-wrap}
+#loopedTerminalForm{display:flex;gap:8px;padding:10px;border-top:1px solid #252545}
+#loopedTerminalForm label{color:#7777ff;align-self:center}
+#loopedTerminalInput{flex:1;min-width:0;border:0;outline:0;background:#000;color:#ddd;font:12px var(--mono)}
+@media(max-width:600px){#loopedIllusionLauncher{top:378px;left:10px}#loopedTerminalWindow{height:min(420px,calc(100dvh - 90px))}#loopedAccessPanel{padding:18px}}
 </style>
 </head>
 <body>
@@ -1969,6 +2001,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   <button id="spectrogramLauncher" class="desktop-icon" type="button" aria-label="Open Spectrogram Inspector" aria-controls="spectrogramOverlay" aria-expanded="false">
     <img src="./Spectogram%20Inspector.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">Spectrogram Inspector</span>
+  </button>
+  <button id="loopedIllusionLauncher" class="desktop-icon" type="button" aria-label="Open Looped Illusion environment">
+    <img src="./Command%20Terminal.png" alt="" width="64" height="64" decoding="sync">
+    <span class="desktop-icon-label">LOOPED ILLUSION</span>
   </button>
   <div class="sticky-note-stack" aria-label="Desktop sticky notes">
     <aside id="vigenereStickyNote" class="movable-sticky-note" aria-label="Current Vigenere cipher key">
@@ -2206,6 +2242,10 @@ WHAT IS THE SEQUENCE?</div>
         <button id="secureBoardConfirm" type="button">CONFIRM</button>
         <button id="secureBoardRestart" type="button" hidden>RESTART PROGRAM</button>
         <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: CODE NOT CONFIGURED</div>
+        <div id="loopedCodeReveal" aria-live="polite">
+          ALL SECURE BOARD PUZZLES VERIFIED // NEXT ENVIRONMENT CREDENTIAL
+          <strong>TG9vcGVkX0lsbHVzaW9u</strong>
+        </div>
       </div>
     </section>
   </div>
@@ -2246,6 +2286,36 @@ WHAT IS THE SEQUENCE?</div>
       </div>
     </section>
   </div>
+  <div id="loopedAccessOverlay" aria-hidden="true">
+    <form id="loopedAccessPanel">
+      <h2>LOOPED ILLUSION</h2>
+      <div>SEPARATE DESKTOP ENVIRONMENT // BASE64 AUTHORIZATION REQUIRED</div>
+      <label for="loopedAccessInput">ENTER CREDENTIAL</label>
+      <input id="loopedAccessInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="BASE64 STRING">
+      <button type="submit">ACCESS ENVIRONMENT</button>
+      <button id="loopedAccessCancel" type="button">CANCEL</button>
+      <div id="loopedAccessStatus" aria-live="polite"></div>
+    </form>
+  </div>
+  <section id="loopedDesktop" aria-label="Looped Illusion separate desktop">
+    <header id="loopedDesktopHeader">LOOPED_ILLUSION // SESSION ENVIRONMENT</header>
+    <button id="loopedReturn" type="button">RETURN TO ILLUSIONEDOS</button>
+    <button id="loopedTerminalLauncher" type="button" aria-label="Open Command Terminal">
+      <img src="./Command%20Terminal.png" alt="">
+      <span>COMMAND TERMINAL</span>
+    </button>
+    <section id="loopedTerminalWindow" role="dialog" aria-modal="false" aria-labelledby="loopedTerminalTitle">
+      <header id="loopedTerminalBar"><span id="loopedTerminalTitle">COMMAND TERMINAL</span><button id="loopedTerminalClose" type="button" aria-label="Close terminal">×</button></header>
+      <div id="loopedTerminalOutput">LOOPED ILLUSION COMMAND INTERPRETER
+SESSION INITIALIZED.
+TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
+      <form id="loopedTerminalForm">
+        <label for="loopedTerminalInput">&gt;</label>
+        <input id="loopedTerminalInput" type="text" autocomplete="off" spellcheck="false" aria-label="Terminal command">
+      </form>
+    </section>
+    <footer id="loopedTaskbar">LOOPED ILLUSION // ISOLATED SESSION</footer>
+  </section>
   <div id="codeLayer" aria-hidden="true"></div>
 
   <nav id="taskbar" aria-label="Desktop taskbar">
@@ -3567,6 +3637,8 @@ function closePuppetProtocolWindow() {
 function updateSecurePuzzleBoardStatus() {
   const allPuzzlesSolved = [1, 2, 3].every(number => securePuzzleSolved[number]);
   $("secureBoardRestart").hidden = !allPuzzlesSolved;
+  $("loopedCodeReveal").classList.toggle("visible", allPuzzlesSolved);
+  $("payloadScreen").classList.toggle("looped-access-released", allPuzzlesSolved);
   for (const number of [1, 2, 3]) {
     const lock = $("securePuzzleLock" + number);
     const status = $("securePuzzleLockStatus" + number);
@@ -3750,6 +3822,72 @@ $("secureBoardMaximize").addEventListener("click", () => {
   }
   activeTaskbarWindow = "secureBoard";
   renderTaskbarWindowButtons();
+});
+const LOOPED_ILLUSION_CODE = "TG9vcGVkX0lsbHVzaW9u";
+function openLoopedAccessGate() {
+  if (![1, 2, 3].every(number => securePuzzleSolved[number])) return;
+  $("loopedAccessOverlay").classList.add("active");
+  $("loopedAccessOverlay").setAttribute("aria-hidden", "false");
+  $("loopedAccessInput").value = "";
+  $("loopedAccessStatus").textContent = "";
+  $("loopedAccessInput").focus();
+}
+function closeLoopedAccessGate() {
+  $("loopedAccessOverlay").classList.remove("active");
+  $("loopedAccessOverlay").setAttribute("aria-hidden", "true");
+}
+function enterLoopedIllusion() {
+  closeLoopedAccessGate();
+  $("loopedDesktop").classList.add("active");
+  $("loopedDesktop").setAttribute("aria-hidden", "false");
+}
+$("loopedIllusionLauncher").addEventListener("click", openLoopedAccessGate);
+$("loopedAccessCancel").addEventListener("click", closeLoopedAccessGate);
+$("loopedAccessOverlay").addEventListener("click", event => {
+  if (event.target === $("loopedAccessOverlay")) closeLoopedAccessGate();
+});
+$("loopedAccessPanel").addEventListener("submit", event => {
+  event.preventDefault();
+  if ($("loopedAccessInput").value.trim() === LOOPED_ILLUSION_CODE) {
+    $("loopedAccessStatus").textContent = "CREDENTIAL ACCEPTED // ENVIRONMENT LOADING";
+    enterLoopedIllusion();
+  } else {
+    $("loopedAccessStatus").textContent = "INVALID CREDENTIAL // ACCESS DENIED";
+    $("loopedAccessInput").value = "";
+    $("loopedAccessInput").focus();
+  }
+});
+$("loopedReturn").addEventListener("click", () => {
+  $("loopedDesktop").classList.remove("active");
+  $("loopedDesktop").setAttribute("aria-hidden", "true");
+  $("loopedTerminalWindow").classList.remove("active");
+});
+$("loopedTerminalLauncher").addEventListener("click", () => {
+  $("loopedTerminalWindow").classList.add("active");
+  $("loopedTerminalInput").focus();
+});
+$("loopedTerminalClose").addEventListener("click", () => {
+  $("loopedTerminalWindow").classList.remove("active");
+});
+$("loopedTerminalForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("loopedTerminalInput");
+  const command = input.value.trim();
+  if (!command) return;
+  const output = $("loopedTerminalOutput");
+  const line = document.createElement("div");
+  line.textContent = "> " + command;
+  output.appendChild(line);
+  const response = document.createElement("div");
+  const normalized = command.toLowerCase();
+  if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, EXIT";
+  else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
+  else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: LOCAL";
+  else if (normalized === "exit") { $("loopedTerminalWindow").classList.remove("active"); input.value = ""; return; }
+  else response.textContent = "UNKNOWN COMMAND // " + command;
+  output.appendChild(response);
+  output.scrollTop = output.scrollHeight;
+  input.value = "";
 });
 $("secureBoardRestart").addEventListener("click", () => {
   window.location.reload();
