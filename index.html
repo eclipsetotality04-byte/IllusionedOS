@@ -2517,6 +2517,8 @@ INDEX STATUS: 2 OF 4 RECORDS AVAILABLE</div>
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
+const LOOPED_ILLUSION_CODE = "TG9vcGVkX0lsbHVzaW9u";
+const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 const VIGENERE_MESSAGE = "there is no help.";
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
@@ -2649,6 +2651,7 @@ function startAccessCountdown() {
 
 let bootStarted = false;
 let sessionEnded = false;
+let startupSecondaryEntry = null;
 let rapidBurstTimer = null;
 let steadyBurstTimer = null;
 let secureBoardHintTimer = null;
@@ -2924,6 +2927,17 @@ function revealDesktop() {
 
   startCodeStream();
   startSessionTimer();
+
+  // Direct secondary-desktop credentials entered on the fresh-site gate
+  // are routed here after the normal firmware boot sequence completes.
+  if (startupSecondaryEntry) {
+    const entry = startupSecondaryEntry;
+    startupSecondaryEntry = null;
+    enterLoopedIllusion(entry === "terminal"
+      ? "PERSONAL TERMINAL SHORTCUT // AUTHORIZED"
+      : "BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY");
+    if (entry === "terminal") openLoopedApp("terminal");
+  }
 }
 
 function updateTaskbarClock() {
@@ -3952,7 +3966,6 @@ $("secureBoardMaximize").addEventListener("click", () => {
   activeTaskbarWindow = "secureBoard";
   renderTaskbarWindowButtons();
 });
-const LOOPED_ILLUSION_CODE = "TG9vcGVkX0lsbHVzaW9u";
 let loopedReverificationPassed = false;
 function resetLoopedAccessGate() {
   loopedReverificationPassed = false;
@@ -4006,7 +4019,6 @@ function updateLoopedClock() {
   $("loopedClock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 $("loopedIllusionLauncher").addEventListener("click", openLoopedAccessGate);
-const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
 $("loopedPersonalShortcutButton").addEventListener("click", () => {
   const input = $("loopedPersonalPasscode");
   const status = $("loopedAccessStatus");
@@ -4291,8 +4303,15 @@ $("accessForm").addEventListener("submit", event => {
   event.preventDefault();
   if (sessionEnded || bootStarted) return;
   const suppliedCode = $("accessInput").value.trim().toUpperCase();
-  if (suppliedCode === ACCESS_CODE.toUpperCase()) {
-    $("accessError").textContent = "ACCESS GRANTED";
+  const isPrimaryEntry = suppliedCode === ACCESS_CODE.toUpperCase();
+  const isLoopedEntry = suppliedCode === LOOPED_ILLUSION_CODE.toUpperCase();
+  const isPersonalTerminalEntry = suppliedCode === PERSONAL_TERMINAL_PASSCODE.toUpperCase();
+  if (isPrimaryEntry || isLoopedEntry || isPersonalTerminalEntry) {
+    startupSecondaryEntry = isPersonalTerminalEntry ? "terminal" :
+      isLoopedEntry ? "desktop" : null;
+    $("accessError").textContent = isPersonalTerminalEntry
+      ? "PERSONAL TERMINAL ACCESS ACCEPTED"
+      : isLoopedEntry ? "LOOPED ILLUSION CREDENTIAL ACCEPTED" : "ACCESS GRANTED";
     stopAuthorizationHeartbeat();
     const expiredAudio = $("terminationAudio");
     stopAudio(expiredAudio);
