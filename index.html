@@ -542,8 +542,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .secure-puzzle-document-title img{width:24px;height:24px;object-fit:contain}
 #securePuzzleDocumentClose{width:26px;height:24px;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:bold 17px/1 Arial,sans-serif}
 #securePuzzleDocumentBody{min-height:0;overflow:auto;padding:16px 18px 20px}
-.secure-puzzle-image-placeholder{display:none;align-items:center;justify-content:center;min-height:min(430px,48vh);margin:0 0 16px;padding:18px;border:1px dashed #777;background:#010101;color:#777;text-align:center;font:11px/1.8 "Roboto Mono",monospace;letter-spacing:.08em}
-.secure-puzzle-image-placeholder.active{display:flex}
+.secure-puzzle-image-placeholder{display:none;width:100%;height:auto;max-height:min(62vh,620px);margin:0 auto 16px;object-fit:contain;background:#010101}
+.secure-puzzle-image-placeholder.active{display:block}
 #securePuzzleAnswerLabel{display:block;margin:0 0 7px;color:#eee;font-size:12px}
 #securePuzzleDocumentAnswer{display:block;width:100%;height:37px;padding:6px 10px;border:2px inset #aaa;border-radius:0;outline:none;background:#000;color:#ededed;font:14px "Roboto Mono",monospace}
 #securePuzzleDocumentAnswer:focus{border-color:#fff}
@@ -577,7 +577,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #securePuzzleDocumentOverlay{padding:7px}
   #securePuzzleDocumentTitlebar{min-height:34px;flex-basis:34px}
   #securePuzzleDocumentBody{padding:10px}
-  .secure-puzzle-image-placeholder{min-height:min(52vh,380px);font-size:9px;padding:10px}
+  .secure-puzzle-image-placeholder{max-height:52vh}
   #securePuzzleAnswerLabel{font-size:11px}
   #securePuzzleDocumentAnswer{height:39px;font-size:16px}
 }
@@ -586,7 +586,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #securePuzzleGrid{margin-bottom:10px}
   .secure-puzzle-tile,.secure-puzzle-location{height:110px}
   .secure-reg-icon{width:56px;height:56px}
-  .secure-puzzle-image-placeholder{min-height:220px}
+  .secure-puzzle-image-placeholder{max-height:220px}
 }
 #puppetProtocolWindow.is-maximized{width:100%;height:100%;max-height:none}
 #puppetProtocolWindow.is-maximized #puppetProtocolBody{flex:1 1 auto}
@@ -2074,8 +2074,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
             <button id="securePuzzleDocumentClose" type="button" aria-label="Close REG-DOCUMENT">×</button>
           </header>
           <div id="securePuzzleDocumentBody">
-            <div id="securePuzzleImage1" class="secure-puzzle-image-placeholder">PUZZLE 01 IMAGE // AWAITING IMAGE FILE</div>
-            <div id="securePuzzleImage2" class="secure-puzzle-image-placeholder">PUZZLE 02 IMAGE // AWAITING IMAGE FILE</div>
+            <img id="securePuzzleImage1" class="secure-puzzle-image-placeholder" src="./puzzle1.jpg" alt="Puzzle 01 image">
+            <img id="securePuzzleImage2" class="secure-puzzle-image-placeholder" src="./puzzle2.jpg" alt="Puzzle 02 image">
             <form id="securePuzzleAnswerForm" autocomplete="off">
               <label id="securePuzzleAnswerLabel" for="securePuzzleDocumentAnswer">PUZZLE 01 CODE :</label>
               <input id="securePuzzleDocumentAnswer" name="puzzleCode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
