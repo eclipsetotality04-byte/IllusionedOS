@@ -2161,6 +2161,34 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background:#050505;color:#c8c8c8;font:13px/1.8 "Roboto Mono",monospace;
   white-space:pre-wrap;overflow-wrap:anywhere
 }
+.looped-watching-log-glitch{
+  position:relative;display:inline-block;
+  color:#0000ff;font:13px/1.8 "Roboto Mono",monospace;
+  letter-spacing:.035em;text-shadow:0 0 7px rgba(0,0,255,.75);
+  animation:loopedWatchingLogBluePulse 2.8s steps(1,end) infinite
+}
+.looped-watching-log-glitch::after{
+  content:attr(data-text);position:absolute;inset:0;
+  color:#fff;pointer-events:none;opacity:0;
+  clip-path:inset(42% 0 43% 0);
+  text-shadow:0 0 5px #fff;
+  animation:loopedWatchingLogWhiteGlitch 3.2s steps(1,end) infinite
+}
+@keyframes loopedWatchingLogBluePulse{
+  0%,17%,20%,53%,56%,100%{color:#0000ff;text-shadow:0 0 7px rgba(0,0,255,.75)}
+  18%,19%,54%,55%{color:#fff;text-shadow:0 0 8px #fff}
+}
+@keyframes loopedWatchingLogWhiteGlitch{
+  0%,17%,21%,52%,57%,100%{opacity:0;transform:translateX(0);clip-path:inset(42% 0 43% 0)}
+  18%{opacity:1;transform:translateX(2px);clip-path:inset(8% 0 76% 0)}
+  19%{opacity:.8;transform:translateX(-2px);clip-path:inset(61% 0 22% 0)}
+  53%{opacity:.95;transform:translateX(1px);clip-path:inset(38% 0 48% 0)}
+  54%{opacity:.7;transform:translateX(-1px);clip-path:inset(75% 0 8% 0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .looped-watching-log-glitch,.looped-watching-log-glitch::after{animation:none}
+  .looped-watching-log-glitch::after{display:none}
+}
 #loopedTerminalOutput{padding:17px 15px}
 #loopedTerminalForm{gap:8px;padding:9px 12px;border-top:1px solid #303030;background:#0b0b0b}
 #loopedTerminalForm label{color:#c8c8c8;font:13px "Roboto Mono",monospace}
@@ -5376,9 +5404,18 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
           response.textContent = "READ FAILED // FILE NOT FOUND: " + requestedFile;
         } else {
           const fileContent = await fileResponse.text();
-          response.textContent = fileContent.length > 50000
-            ? "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT"
-            : "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
+          if (fileContent.length > 50000) {
+            response.textContent = "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT";
+          } else if (requestedFile.toLowerCase() === "watching.log") {
+            const message = document.createElement("span");
+            message.className = "looped-watching-log-glitch";
+            message.textContent = "i hear your thoughts.";
+            message.setAttribute("data-text", "i hear your thoughts.");
+            response.textContent = "";
+            response.appendChild(message);
+          } else {
+            response.textContent = "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
+          }
           recordLoopedLog("TERMINAL READ COMPLETE // " + requestedFile, "READ");
         }
       } catch (error) {
@@ -5390,7 +5427,8 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
       return;
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
+  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\\n/ARCHIVE/watching.log             [UNREADABLE]\\n\\nACCESS THROUGH TERMINAL: READ filename";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
