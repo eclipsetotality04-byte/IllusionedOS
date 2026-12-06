@@ -194,7 +194,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   position: fixed;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% + var(--drag-x, 0px)), calc(-50% + var(--drag-y, 0px)));
   display: flex;
   flex-direction: column;
   width: min(75vw, 1400px);
@@ -213,6 +213,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #imageWindowBar {
   position: relative;
   z-index: 5;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   display: flex;
   flex: 0 0 38px;
   align-items: center;
@@ -351,12 +355,15 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   align-items: center;
   justify-content: center;
   padding: 12px;
-  background: rgba(0,0,0,.58);
+  background: transparent;
+  pointer-events: none;
 }
 #nodeCredentialOverlay.active { display: flex; }
 #nodeCredentialWindow {
   display: flex;
   flex-direction: column;
+  pointer-events: auto;
+  transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
   width: min(680px, 100%);
   max-height: 100%;
   border: 4px ridge #bdbdbd;
@@ -367,6 +374,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #nodeCredentialTitlebar {
   display: flex;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   flex: 0 0 42px;
   align-items: center;
   justify-content: space-between;
@@ -686,12 +697,18 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .notepad-overlay {
   position: fixed;
   inset: 0;
-  z-index: 230;
+  z-index: 184;
   display: none;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0,0,0,.58);
+  background: transparent;
+  pointer-events: none;
+}
+.documents-window,
+.notepad-window {
+  pointer-events: auto;
+  transform: translate(var(--drag-x, 0px), var(--drag-y, 0px));
 }
 .documents-overlay.active,
 .notepad-overlay.active { display: flex; }
@@ -711,6 +728,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .documents-titlebar,
 .notepad-titlebar {
   display: flex;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   flex: 0 0 38px;
   align-items: center;
   justify-content: space-between;
@@ -961,7 +982,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   .notepad-menu button { min-height: 32px; padding: 6px 0; }
   .notepad-document { min-height: 0; padding: 12px 11px; font-size: 12px; }
 }
-#imageWrap { display: none; z-index: 10; }
+#imageWrap { display: none; z-index: 180; }
 #imageWrap.is-open { display: flex; }
 #imageWrap.is-minimized { display: none; }
 #imageWrap.is-fullscreen {
@@ -1043,8 +1064,46 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   outline-offset: 1px;
   background: #20206d;
 }
+#taskbarOpenWindows {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+#taskbarOpenWindows::-webkit-scrollbar { display: none; }
+.taskbar-window-button {
+  flex: 0 1 190px;
+  min-width: 92px;
+  max-width: 220px;
+  height: 34px;
+  padding: 4px 10px;
+  overflow: hidden;
+  border: 2px outset #eeeeee;
+  border-radius: 0;
+  background: linear-gradient(180deg, #eeeeee 0%, #bcbcbc 100%);
+  color: #151515;
+  font: 11px "Roboto Mono", monospace;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.taskbar-window-button.is-active {
+  border-style: inset;
+  background: #bcbcbc;
+  font-weight: 700;
+  box-shadow: inset 1px 1px 2px rgba(0,0,0,.22);
+}
+.taskbar-window-button:focus-visible { outline: 1px solid #fff; outline-offset: 1px; }
 #taskbarClock {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   min-width: 94px;
@@ -1534,6 +1593,16 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   }
   #taskbarStartButton { min-width: 94px; min-height: 35px; font-size: 7px; }
   #taskbarStartButton img { width: 20px; height: 20px; }
+  #taskbarOpenWindows { gap: 4px; }
+  .taskbar-window-button {
+    flex: 0 0 auto;
+    width: min(142px, 38vw);
+    min-width: 82px;
+    max-width: 142px;
+    height: 33px;
+    padding: 4px 7px;
+    font-size: 9px;
+  }
   #taskbarClock { min-width: 82px; height: 33px; padding: 0 6px; font-size: 6px; }
   #helpWindowContent { padding: 22px 12px 18px; }
   #helpWindow { max-width: 100%; }
@@ -1694,7 +1763,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 
   <div id="documentsOverlay" class="documents-overlay" aria-hidden="true">
     <section id="documentsWindow" class="documents-window" role="dialog" aria-modal="true" aria-labelledby="documentsTitle">
-      <header class="documents-titlebar">
+      <header class="documents-titlebar" id="documentsTitlebar">
         <div class="documents-title">
           <img src="./My%20Documents.png" alt="" width="20" height="20">
           <span id="documentsTitle">My Documents</span>
@@ -1734,7 +1803,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 
   <div id="notepadOverlay" class="notepad-overlay" aria-hidden="true">
     <section id="notepadWindow" class="notepad-window" role="dialog" aria-modal="true" aria-labelledby="notepadTitle">
-      <header class="notepad-titlebar">
+      <header class="notepad-titlebar" id="notepadTitlebar">
         <div class="notepad-title">
           <img src="./notepad.png" alt="" width="19" height="19">
           <span id="notepadTitle">untitled.txt - Notepad</span>
@@ -1809,6 +1878,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       <img src="./illusionaryicon.png?v=illusionary-20261206" alt="" width="21" height="21">
       <span>Start</span>
     </button>
+    <div id="taskbarOpenWindows" aria-label="Open windows"></div>
     <time id="taskbarClock" aria-label="Current time"></time>
   </nav>
 
@@ -2365,7 +2435,10 @@ $("imageLauncher").addEventListener("click", () => {
   const imageWrap = $("imageWrap");
   imageWrap.classList.add("is-open");
   imageWrap.classList.remove("is-minimized");
+  imageWrap.style.zIndex = "180";
   $("imageLauncher").setAttribute("aria-expanded", "true");
+  activeTaskbarWindow = "image";
+  renderTaskbarWindowButtons();
   requestAnimationFrame(fitRecoveredImage);
 });
 
@@ -2417,11 +2490,75 @@ const myDocumentFiles = {
   }
 };
 
+let activeTaskbarWindow = null;
+
+function renderTaskbarWindowButtons() {
+  const rail = $("taskbarOpenWindows");
+  rail.replaceChildren();
+  const openWindows = [];
+  if ($("documentsOverlay").classList.contains("active")) {
+    openWindows.push({ id: "documents", label: "My Documents" });
+  }
+  if ($("notepadOverlay").classList.contains("active") && activeNotepadDocument) {
+    openWindows.push({ id: "notepad", label: myDocumentFiles[activeNotepadDocument]?.title || "Notepad" });
+  }
+  if ($("imageWrap").classList.contains("is-open")) {
+    openWindows.push({ id: "image", label: "BLF.PNG" });
+  }
+  if ($("nodeCredentialOverlay").classList.contains("active")) {
+    openWindows.push({ id: "credentials", label: "PUPPET-LINK" });
+  }
+  for (const item of openWindows) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "taskbar-window-button" + (activeTaskbarWindow === item.id ? " is-active" : "");
+    button.dataset.window = item.id;
+    button.textContent = item.label;
+    button.title = item.label;
+    button.setAttribute("aria-label", "Show " + item.label);
+    rail.appendChild(button);
+  }
+}
+
+function focusTaskbarWindow(windowId) {
+  const docs = $("documentsOverlay");
+  const note = $("notepadOverlay");
+  const image = $("imageWrap");
+  if (windowId === "documents" && docs.classList.contains("active")) {
+    docs.style.zIndex = "188";
+    note.style.zIndex = "187";
+    image.style.zIndex = "183";
+  } else if (windowId === "notepad" && note.classList.contains("active")) {
+    note.style.zIndex = "188";
+    docs.style.zIndex = "187";
+    image.style.zIndex = "183";
+  } else if (windowId === "image" && image.classList.contains("is-open")) {
+    image.classList.remove("is-minimized");
+    image.style.zIndex = "190";
+    docs.style.zIndex = "184";
+    note.style.zIndex = "185";
+    requestAnimationFrame(fitRecoveredImage);
+  } else if (windowId === "credentials" && $("nodeCredentialOverlay").classList.contains("active")) {
+    image.classList.remove("is-minimized");
+    image.style.zIndex = "190";
+    docs.style.zIndex = "184";
+    note.style.zIndex = "185";
+  }
+  activeTaskbarWindow = windowId;
+  renderTaskbarWindowButtons();
+}
+
+$("taskbarOpenWindows").addEventListener("click", event => {
+  const button = event.target.closest("[data-window]");
+  if (button) focusTaskbarWindow(button.dataset.window);
+});
+
 function openDocumentsWindow() {
   if (sessionEnded) return;
   $("documentsOverlay").classList.add("active");
   $("documentsOverlay").setAttribute("aria-hidden", "false");
   $("documentsLauncher").setAttribute("aria-expanded", "true");
+  focusTaskbarWindow("documents");
   $("documentsCloseButton").focus();
 }
 
@@ -2431,6 +2568,9 @@ function closeDocumentsWindow() {
   $("documentsOverlay").classList.remove("active");
   $("documentsOverlay").setAttribute("aria-hidden", "true");
   $("documentsLauncher").setAttribute("aria-expanded", "false");
+  activeNotepadDocument = null;
+  activeTaskbarWindow = null;
+  renderTaskbarWindowButtons();
 }
 
 function openNotepadDocument(key) {
@@ -2452,6 +2592,7 @@ function openNotepadDocument(key) {
   $("notepadCharacterCount").textContent = editor.value.length + " / 500";
   $("notepadOverlay").classList.add("active");
   $("notepadOverlay").setAttribute("aria-hidden", "false");
+  focusTaskbarWindow("notepad");
   if (key === "blank") editor.focus();
   else $("notepadCloseButton").focus();
 }
@@ -2459,6 +2600,9 @@ function openNotepadDocument(key) {
 function closeNotepadDocument() {
   $("notepadOverlay").classList.remove("active");
   $("notepadOverlay").setAttribute("aria-hidden", "true");
+  activeNotepadDocument = null;
+  activeTaskbarWindow = $("documentsOverlay").classList.contains("active") ? "documents" : null;
+  renderTaskbarWindowButtons();
   $("documentsWindow").querySelector("[data-document]")?.focus();
 }
 
@@ -2494,9 +2638,59 @@ $("documentsWindow").addEventListener("click", event => {
 });
 $("notepadCloseButton").addEventListener("click", closeNotepadDocument);
 $("notepadHelpButton").addEventListener("click", openHelpWindow);
+renderTaskbarWindowButtons();
 $("notepadOverlay").addEventListener("click", event => {
   if (event.target === $("notepadOverlay")) closeNotepadDocument();
 });
+
+let activePanelDrag = null;
+
+function makePanelDraggable(panel, handle) {
+  if (!panel || !handle) return;
+  handle.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || event.target.closest("button, input, textarea, select, a")) return;
+    if (panel.classList.contains("is-fullscreen") || panel.classList.contains("is-maximized")) return;
+    const rect = panel.getBoundingClientRect();
+    const taskbarHeight = $("taskbar").getBoundingClientRect().height || 0;
+    const baseX = Number.parseFloat(panel.style.getPropertyValue("--drag-x")) || 0;
+    const baseY = Number.parseFloat(panel.style.getPropertyValue("--drag-y")) || 0;
+    activePanelDrag = {
+      panel,
+      handle,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      baseX,
+      baseY,
+      minX: 6 - rect.left,
+      maxX: window.innerWidth - 6 - rect.right,
+      minY: 6 - rect.top,
+      maxY: window.innerHeight - taskbarHeight - 6 - rect.bottom
+    };
+    handle.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  handle.addEventListener("pointermove", event => {
+    if (!activePanelDrag || activePanelDrag.panel !== panel || activePanelDrag.pointerId !== event.pointerId) return;
+    const drag = activePanelDrag;
+    const dx = Math.min(drag.maxX, Math.max(drag.minX, event.clientX - drag.startX));
+    const dy = Math.min(drag.maxY, Math.max(drag.minY, event.clientY - drag.startY));
+    panel.style.setProperty("--drag-x", (drag.baseX + dx) + "px");
+    panel.style.setProperty("--drag-y", (drag.baseY + dy) + "px");
+  });
+  const finish = event => {
+    if (!activePanelDrag || activePanelDrag.panel !== panel || activePanelDrag.pointerId !== event.pointerId) return;
+    if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+    activePanelDrag = null;
+  };
+  handle.addEventListener("pointerup", finish);
+  handle.addEventListener("pointercancel", finish);
+}
+
+makePanelDraggable($("documentsWindow"), $("documentsTitlebar"));
+makePanelDraggable($("notepadWindow"), $("notepadTitlebar"));
+makePanelDraggable($("imageWrap"), $("imageWindowBar"));
+makePanelDraggable($("nodeCredentialWindow"), $("nodeCredentialTitlebar"));
 
 let activeStickyNoteDrag = null;
 
@@ -2643,6 +2837,10 @@ function openNodeCredentialWindow() {
   overlay.classList.add("active");
   overlay.setAttribute("aria-hidden", "false");
   windowPanel.classList.remove("is-minimized", "is-maximized");
+  $("imageWrap").classList.remove("is-minimized");
+  $("imageWrap").style.zIndex = "190";
+  activeTaskbarWindow = "credentials";
+  renderTaskbarWindowButtons();
   $("nodeCredentialMinimize").textContent = "_";
   $("nodeCredentialStatus").textContent = "";
   $("nodeCredentialStatus").className = "";
@@ -2656,6 +2854,9 @@ function closeNodeCredentialWindow() {
   $("nodeCredentialWindow").classList.remove("is-minimized", "is-maximized");
   $("nodeCredentialInput").value = "";
   $("nodeCredentialStatus").textContent = "";
+  activeTaskbarWindow = $("imageWrap").classList.contains("is-open") ? "image" : null;
+  if (activeTaskbarWindow === "image") $("imageWrap").style.zIndex = "188";
+  renderTaskbarWindowButtons();
   resumeSessionTimer();
   $("illusionaryTrigger").focus();
 }
@@ -2761,9 +2962,13 @@ function fitRecoveredImage() {
 function closeImageViewer() {
   const imageWrap = $("imageWrap");
   if (!imageWrap.classList.contains("is-open")) return;
+  if ($("nodeCredentialOverlay").classList.contains("active")) closeNodeCredentialWindow();
   imageWrap.classList.remove("is-open", "is-minimized", "is-fullscreen");
   if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   $("imageLauncher").setAttribute("aria-expanded", "false");
+  activeTaskbarWindow = $("notepadOverlay").classList.contains("active") ? "notepad" :
+    $("documentsOverlay").classList.contains("active") ? "documents" : null;
+  renderTaskbarWindowButtons();
   $("imageLauncher").focus();
 }
 
@@ -2778,6 +2983,8 @@ $("minimizeImageButton").addEventListener("click", async event => {
   viewer.classList.remove("is-fullscreen");
   viewer.classList.add("is-minimized");
   $("imageLauncher").setAttribute("aria-expanded", "false");
+  activeTaskbarWindow = "image";
+  renderTaskbarWindowButtons();
   $("imageLauncher").focus();
 });
 
