@@ -2607,6 +2607,35 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   .looped-app-bar .looped-window-controls button { min-height:40px; }
   #loopedDesktopFullscreen { min-height:38px; touch-action:manipulation; }
 }
+/* ILLUSIONED_REPORT // SHARED DEVICE SUMMARY */
+#illusionedReportLauncher{top:378px;left:128px}
+.illusioned-report-overlay{position:fixed;inset:0;z-index:10001;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72);font-family:"Roboto Mono",monospace}
+.illusioned-report-overlay.active{display:flex}
+.illusioned-report-window{display:flex;flex-direction:column;width:min(620px,100%);max-height:min(620px,calc(100dvh - 32px));overflow:hidden;border:1px solid #0000FF;background:#050505;color:#d0d0d0;box-shadow:0 0 28px rgba(0,0,255,.2);font:12px/1.8 "Roboto Mono",monospace}
+.illusioned-report-titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:5px 8px 5px 12px;background:#0000FF;color:#fff;font-size:11px;letter-spacing:.08em}
+.illusioned-report-titlebar button{width:32px;height:30px;border:2px outset #eee;background:#c0c0c0;color:#111;font:20px/1 Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+#illusionedReportContent{flex:1;min-height:0;overflow:auto;margin:0;padding:16px;color:#d0d0d0;background:#050505;font:11px/1.9 "Roboto Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.illusioned-report-window footer{padding:8px 12px;border-top:1px solid #303030;background:#0b0b0b;color:#888;font:9px/1.6 "Roboto Mono",monospace}
+@media(max-width:600px){#illusionedReportLauncher{top:378px;left:108px;width:92px;min-height:96px}.illusioned-report-overlay{padding:8px}.illusioned-report-window{max-height:calc(100dvh - 16px)}#illusionedReportContent{padding:12px;font-size:10px}}
+/* DESKTOP 2 // PURE BLUE ACCENTS, PRESERVE GREY AND WHITE */
+#loopedDesktop #loopedDesktopHeader{color:#0000FF}
+#loopedDesktop #loopedReturn{border-color:#0000FF}
+#loopedDesktop #loopedReturn:hover,#loopedDesktop #loopedReturn:focus-visible{outline-color:#0000FF}
+#loopedDesktop .looped-desktop-icon:hover,#loopedDesktop .looped-desktop-icon:focus-visible{border-color:#0000FF}
+#loopedDesktop .looped-icon-glyph{border-color:#0000FF;color:#0000FF}
+#loopedDesktop #loopedDesktopStatus{border-color:rgba(0,0,255,.36)}
+#loopedDesktop #loopedDesktopStatus strong{color:#0000FF}
+#loopedDesktop #loopedTaskbar{border-top-color:#0000FF;color:#0000FF}
+#loopedDesktop #loopedTaskbarActive,#loopedDesktop #loopedClock{color:#0000FF}
+#loopedDesktop #loopedStartButton{border-color:#0000FF}
+#loopedDesktop #loopedStartButton:hover,#loopedDesktop #loopedStartButton:focus-visible{outline-color:#0000FF}
+#loopedDesktop #loopedStartMenu{border-color:#0000FF}
+#loopedDesktop #loopedStartMenu button:hover,#loopedDesktop #loopedStartMenu button:focus-visible{outline-color:#0000FF}
+#loopedDesktop .looped-app-window{border-color:#0000FF}
+#loopedDesktop .looped-app-bar{background:linear-gradient(90deg,#0000FF,#0000FF)}
+#loopedDesktop .looped-logs-statusbar,#loopedDesktop .looped-logs-footer{border-color:#0000FF}
+#loopedDesktop #loopedLogsRecordDot{background:#0000FF;box-shadow:0 0 9px #0000FF}
+#loopedDesktop .looped-log-line .looped-log-time,#loopedDesktop .looped-log-line .looped-log-sequence{color:#0000FF}
 </style>
 </head>
 <body>
@@ -2665,6 +2694,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <img src="./Spectogram%20Inspector.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">Spectrogram Inspector</span>
   </button>
+  <button id="illusionedReportLauncher" class="desktop-icon" type="button" aria-label="Open Illusioned Report"><img src="./notepad.png" alt="" width="64" height="64" decoding="sync"><span class="desktop-icon-label">ILLUSIONED_REPORT</span></button>
   <button id="loopedIllusionLauncher" class="desktop-icon" type="button" aria-label="Open Looped Illusion environment">
     <img src="./Command%20Terminal.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">LOOPED ILLUSION</span>
@@ -3063,6 +3093,7 @@ WHAT IS THE SEQUENCE?</div>
         <img src="./Reg-Folder.png" alt="">
         <span>SYSTEM FILES</span>
       </button>
+      <button class="looped-desktop-icon" id="loopedReportLauncher" type="button" aria-label="Open Illusioned Report"><span class="looped-icon-glyph" aria-hidden="true">▤</span><span>ILLUSIONED_REPORT</span></button>
       <button class="looped-desktop-icon" id="loopedEventViewerLauncher" type="button" aria-label="Open Event Viewer">
         <span class="looped-icon-glyph" aria-hidden="true">▤</span>
         <span>EVENT VIEWER</span>
@@ -3238,6 +3269,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
       </div>
     </section>
   </div>
+  <div id="illusionedReportOverlay" class="illusioned-report-overlay" aria-hidden="true"><section class="illusioned-report-window" role="dialog" aria-modal="true" aria-labelledby="illusionedReportTitle"><header class="illusioned-report-titlebar"><span id="illusionedReportTitle">ILLUSIONED_REPORT</span><button id="illusionedReportClose" type="button" aria-label="Close Illusioned Report">×</button></header><pre id="illusionedReportContent">REPORT NOT INITIALIZED.</pre><footer>SOURCE: BROWSER-EXPOSED INFORMATION ONLY</footer></section></div>
 </section>
 
 <section id="runScreen" aria-label="Run command result">
@@ -5539,6 +5571,26 @@ $("loopedAccessPanel").addEventListener("submit", event => {
   }
 });
 $("loopedReturn").addEventListener("click", returnToPrimaryDesktop);
+
+function buildIllusionedReport(){
+ const nav=navigator, ua=nav.userAgent||"";
+ const brands=nav.userAgentData&&Array.isArray(nav.userAgentData.brands)?nav.userAgentData.brands.filter(x=>!/not.?a.?brand/i.test(x.brand)).map(x=>x.brand+(x.version?" "+x.version:"")):[];
+ let browser=brands[0]||"UNIDENTIFIED";
+ if(!brands.length){if(/Edg\\//i.test(ua))browser="Microsoft Edge";else if(/Firefox\\//i.test(ua))browser="Mozilla Firefox";else if(/CriOS\\//i.test(ua))browser="Chrome (iOS)";else if(/Chrome\\//i.test(ua))browser="Google Chrome";else if(/Safari\\//i.test(ua))browser="Safari";}
+ const platform=(nav.userAgentData&&nav.userAgentData.platform)||nav.platform||"NOT EXPOSED";
+ const orientation=screen.orientation&&screen.orientation.type?screen.orientation.type:(window.matchMedia&&window.matchMedia("(orientation: portrait)").matches?"portrait":"landscape");
+ const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||"NOT AVAILABLE";
+ const memory=typeof nav.deviceMemory==="number"?nav.deviceMemory+" GB (APPROX.)":"NOT EXPOSED";
+ const cores=Number.isFinite(nav.hardwareConcurrency)?String(nav.hardwareConcurrency):"NOT EXPOSED";
+ return ["ILLUSIONED_REPORT","========================================","PLATFORM: "+platform,"BROWSER: "+browser,"LANGUAGE: "+(nav.language||"NOT AVAILABLE"),"SCREEN: "+screen.width+" x "+screen.height,"ORIENTATION: "+orientation,"TIMEZONE: "+timezone,"CPU CORES: "+cores,"DEVICE MEMORY: "+memory,"DEVICE NAME: NOT EXPOSED BY BROWSER","========================================","STATUS: PARTIALLY RECOGNIZED","","Some values may be unavailable or approximate.","No serial number, private files, or unique device ID is accessed."].join("\\n");
+}
+function openIllusionedReport(){ $("illusionedReportContent").textContent=buildIllusionedReport();$("illusionedReportOverlay").classList.add("active");$("illusionedReportOverlay").setAttribute("aria-hidden","false");if($("loopedDesktop").classList.contains("active"))recordLoopedLog("ILLUSIONED_REPORT OPENED // DEVICE SUMMARY","SYSTEM"); }
+function closeIllusionedReport(){ $("illusionedReportOverlay").classList.remove("active");$("illusionedReportOverlay").setAttribute("aria-hidden","true"); }
+$("illusionedReportLauncher").addEventListener("click",openIllusionedReport);
+$("loopedReportLauncher").addEventListener("click",openIllusionedReport);
+$("illusionedReportClose").addEventListener("click",closeIllusionedReport);
+$("illusionedReportOverlay").addEventListener("click",event=>{if(event.target===$("illusionedReportOverlay"))closeIllusionedReport();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("illusionedReportOverlay").classList.contains("active"))closeIllusionedReport();});
 $("returnToLoopedDesktop").addEventListener("click", returnToLoopedDesktop);
 $("loopedMinimizeAll").addEventListener("click", () => {
   let minimizedCount = 0;
@@ -5766,8 +5818,9 @@ loopedTerminalForm.addEventListener("submit", async event => {
     }
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
+  else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
     const uptimeSeconds = loopedSessionStartedAt
       ? Math.max(0, Math.floor((Date.now() - loopedSessionStartedAt) / 1000))
