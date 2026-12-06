@@ -2915,6 +2915,7 @@ function openNodeCredentialWindow() {
   $("nodeCredentialInput").focus();
 }
 function openPuppetProtocolWindow() {
+  pauseSessionTimer();
   const overlay = $("puppetProtocolOverlay");
   overlay.classList.add("active");
   overlay.setAttribute("aria-hidden", "false");
@@ -2930,6 +2931,7 @@ function closePuppetProtocolWindow() {
   $("puppetProtocolOverlay").setAttribute("aria-hidden", "true");
   activeTaskbarWindow = $("imageWrap").classList.contains("is-open") ? "image" : null;
   renderTaskbarWindowButtons();
+  resumeSessionTimer();
 }
 function closeNodeCredentialWindow() {
   const overlay = $("nodeCredentialOverlay");
