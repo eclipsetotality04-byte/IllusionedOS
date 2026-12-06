@@ -5428,8 +5428,33 @@ $("loopedTerminalForm").addEventListener("submit", async event => {
     }
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EXIT, READ filename";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
+  else if (normalized === "sysinfo") {
+    const uptimeSeconds = loopedLogStartedAt
+      ? Math.max(0, Math.floor((Date.now() - loopedLogStartedAt) / 1000))
+      : 0;
+    const uptimeHours = String(Math.floor(uptimeSeconds / 3600)).padStart(2, "0");
+    const uptimeMinutes = String(Math.floor((uptimeSeconds % 3600) / 60)).padStart(2, "0");
+    const uptimeRemainder = String(uptimeSeconds % 60).padStart(2, "0");
+    response.textContent = [
+      "ILLUSIONED SYSTEM INFORMATION // SESSION 02",
+      "Illusioned Firmware Revision 1.11 M",
+      "Copyright (C)",
+      "Main Processor : DCDE nil Core v11.1 @ 1. 11HZ",
+      "Memory Testing : 21,212 OK",
+      "IDE Channel O Device O: nil Synthetic Drive 11. OGB Ultra DMA Mode-1",
+      "IDE Channel O Device 1 : None",
+      "IDE Channel 1 Device 0: nil   AX-11 11/16x DVD-ROM",
+      "IDE Channel 1 Device 1 : None",
+      "Verifying Disk... COMPLETE",
+      "Identified Personnel: puppet",
+      "Access Tier: 1616",
+      "welcome, puppet",
+      "",
+      "UPTIME: " + uptimeHours + ":" + uptimeMinutes + ":" + uptimeRemainder
+    ].join("\n");
+  }
   else if (normalized === "status") response.textContent = "SESSION: ACTIVE // ENVIRONMENT: LOOPED_ILLUSION // CONNECTION: ISOLATED";
   else if (normalized === "dir") response.textContent = "COMMAND TERMINAL\nMEMORY ARCHIVE\nSYSTEM LOGS";
   else if (normalized === "archive") { openLoopedApp("archive"); input.value = ""; return; }
