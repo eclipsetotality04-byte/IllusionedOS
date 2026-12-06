@@ -1372,6 +1372,8 @@ const SESSION_DURATION_MS = 5 * 60 * 1000;
 const $ = id => document.getElementById(id);
 let accessCountdownInterval = null;
 let heartbeatPlayPending = false;
+let expiredCountdownAudioTriggered = false;
+let meetingNoteDateTimeout = null;
 
 function stopAuthorizationHeartbeat() {
   const heartbeat = $("heartbeatAudio");
@@ -1422,21 +1424,65 @@ function startAuthorizationHeartbeat() {
   }
 }
 
+function startExpiredCountdownAudio() {
+  if (expiredCountdownAudioTriggered) return;
+  const ominous = $("terminationAudio");
+  if (!ominous) return;
+  expiredCountdownAudioTriggered = true;
+  ominous.loop = true;
+  ominous.volume = 0.48;
+  safePlay(ominous, "Expired authorization countdown music");
+}
+
 function updateAccessCountdown() {
   const display = $("accessCountdown");
   if (!display) return;
-  const remaining = Math.max(0, ACCESS_COUNTDOWN_DEADLINE - Date.now());
+
+  const difference = ACCESS_COUNTDOWN_DEADLINE - Date.now();
+  const overdue = difference <= 0;
+  const remaining = Math.abs(difference);
   const days = Math.floor(remaining / 86400000);
   const hours = Math.floor((remaining % 86400000) / 3600000);
   const minutes = Math.floor((remaining % 3600000) / 60000);
   const seconds = Math.floor((remaining % 60000) / 1000);
-  display.textContent = `${String(days).padStart(2, "0")}d  ${String(hours).padStart(2, "0")}h  ${String(minutes).padStart(2, "0")}m  ${String(seconds).padStart(2, "0")}s`;
-  if (remaining === 0) {
-    display.textContent = "00d  00h  00m  00s";
+  const sign = overdue ? "-" : "";
+  display.textContent = `${sign}${String(days).padStart(2, "0")}d  ${String(hours).padStart(2, "0")}h  ${String(minutes).padStart(2, "0")}m  ${String(seconds).padStart(2, "0")}s`;
+
+  if (overdue) {
     const caption = document.querySelector(".access-countdown-caption");
-    if (caption) caption.textContent = "directive window // expired";
+    if (caption) caption.textContent = "directive window // overdue";
     stopAuthorizationHeartbeat();
+    startExpiredCountdownAudio();
   }
+}
+
+function updateMeetingNoteDate() {
+  const display = document.querySelector(".meeting-note-date");
+  if (!display) return;
+
+  const nowInManila = new Date(Date.now() + MANILA_OFFSET_MS);
+  const year = nowInManila.getUTCFullYear();
+  const month = nowInManila.getUTCMonth();
+  const day = nowInManila.getUTCDate();
+  const meetingDate = new Date(Date.UTC(year, month, day + 12));
+  const isoDate = [
+    meetingDate.getUTCFullYear(),
+    String(meetingDate.getUTCMonth() + 1).padStart(2, "0"),
+    String(meetingDate.getUTCDate()).padStart(2, "0")
+  ].join("-");
+
+  display.dateTime = isoDate;
+  display.textContent = meetingDate.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
+  }).toLowerCase();
+
+  if (meetingNoteDateTimeout !== null) window.clearTimeout(meetingNoteDateTimeout);
+  const nextManilaMidnight = Date.UTC(year, month, day + 1);
+  const millisecondsUntilMidnight = nextManilaMidnight - nowInManila.getTime();
+  meetingNoteDateTimeout = window.setTimeout(updateMeetingNoteDate, millisecondsUntilMidnight + 50);
 }
 
 function startAccessCountdown() {
@@ -1829,7 +1875,11 @@ $("helpOverlay").addEventListener("click", event => {
 });
 $("runSymbol").addEventListener("click", simulateWebsiteCrash);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && $("payloadScreen").style.display === "block") updateVigenereKey();
+  if (!document.hidden) {
+    updateMeetingNoteDate();
+    if ($("payloadScreen").style.display === "block") updateVigenereKey();
+    if (!bootStarted && Date.now() >= ACCESS_COUNTDOWN_DEADLINE) startExpiredCountdownAudio();
+  }
 });
 document.addEventListener("pointerdown", event => {
   if (!$("startMenu").contains(event.target) && !$("taskbarStartButton").contains(event.target)) {
@@ -2097,6 +2147,9 @@ $("accessForm").addEventListener("submit", event => {
   if (suppliedCode === ACCESS_CODE.toUpperCase()) {
     $("accessError").textContent = "ACCESS GRANTED";
     stopAuthorizationHeartbeat();
+    const expiredAudio = $("terminationAudio");
+    stopAudio(expiredAudio);
+    if (audioAwaitingGesture === expiredAudio) audioAwaitingGesture = null;
     $("audioFallback").hidden = true;
     if (accessCountdownInterval !== null) {
       window.clearInterval(accessCountdownInterval);
@@ -2111,6 +2164,7 @@ $("accessForm").addEventListener("submit", event => {
 });
 startAccessCountdown();
 startAuthorizationHeartbeat();
+updateMeetingNoteDate();
 
 </script>
 </body>
