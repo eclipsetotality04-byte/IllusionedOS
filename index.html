@@ -725,6 +725,56 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+#vigenereStickyNote {
+  position: absolute;
+  top: 26px;
+  right: 28px;
+  z-index: 8;
+  width: 218px;
+  min-height: 106px;
+  padding: 24px 15px 15px;
+  transform: rotate(1.4deg);
+  border: 1px solid rgba(90,75,35,.28);
+  background: #fff0ad;
+  color: #252116;
+  box-shadow: 4px 6px 0 rgba(0,0,0,.42), 0 0 18px rgba(255,240,173,.12);
+  font-family: "Press Start 2P", monospace;
+  text-align: center;
+}
+#vigenereStickyNote::before {
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d68b91;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
+  content: "";
+}
+#vigenereStickyNote::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-top: 13px solid rgba(190,164,91,.38);
+  border-left: 13px solid transparent;
+  content: "";
+}
+.sticky-note-heading {
+  display: block;
+  margin-bottom: 13px;
+  color: #655a3c;
+  font: 6px/1.8 "Press Start 2P", monospace;
+  letter-spacing: .02em;
+}
+#stickyNoteKey {
+  display: block;
+  color: #252116;
+  font: 8px/1.9 "Press Start 2P", monospace;
+  overflow-wrap: anywhere;
+}
 #startMenu {
   position: fixed;
   left: 7px;
@@ -949,6 +999,16 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #taskbarStartButton { min-width: 94px; height: 35px; font-size: 7px; }
   #taskbarStartButton img { width: 20px; height: 20px; }
   #taskbarClock { min-width: 82px; height: 33px; padding: 0 6px; font-size: 6px; }
+  #vigenereStickyNote {
+    top: 15px;
+    right: 10px;
+    width: 205px;
+    max-width: calc(100vw - 124px);
+    min-height: 92px;
+    padding: 21px 9px 11px;
+  }
+  .sticky-note-heading { margin-bottom: 9px; font-size: 5px; }
+  #stickyNoteKey { font-size: 6px; line-height: 1.9; }
   #helpWindowContent { padding: 22px 12px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1065,6 +1125,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   <button id="imageLauncher" type="button" aria-label="Open recovered image with Puppet Link icon" aria-controls="imageWrap" aria-expanded="false">
     <img src="./PUPPET-LINK.png?v=puppet-link-20261206" alt="Puppet Link" width="72" height="72" decoding="sync">
   </button>
+  <aside id="vigenereStickyNote" aria-label="Current Vigenere cipher key">
+    <span class="sticky-note-heading">CURRENT KEY</span>
+    <strong id="stickyNoteKey">...</strong>
+  </aside>
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
       <span id="imageWindowTitle">BLF.PNG // RECOVERED IMAGE</span>
@@ -1148,7 +1212,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       <div id="helpWindowContent">
         <div class="help-kicker">MESSAGE ENCRYPTED</div>
         <div id="helpCipherText">ELQEM AU NH LPPB</div>
-        <div class="help-footnote">VIGENÈRE CIPHER // KEY NOT FOUND</div>
+        <div class="help-footnote">VIGENÈRE CIPHER // KEY ON DESKTOP NOTE</div>
       </div>
     </section>
   </div>
@@ -1199,6 +1263,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
+const VIGENERE_MESSAGE = "there is no help.";
+const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
+const VIGENERE_INTERVAL_MS = 5 * 60 * 60 * 1000;
+const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const BOOT_DURATION_MS = 17500;
 const SESSION_DURATION_MS = 5 * 60 * 1000;
 
@@ -1284,6 +1352,7 @@ let rapidBurstTimer = null;
 let steadyBurstTimer = null;
 let terminationTimer = null;
 let taskbarClockInterval = null;
+let vigenereRotationTimeout = null;
 let audioAwaitingGesture = null;
 
 const brainfuckMessages = [
@@ -1463,6 +1532,7 @@ function revealDesktop() {
   $("bootScreen").style.display = "none";
   $("payloadScreen").style.display = "block";
   startTaskbarClock();
+  updateVigenereKey();
 
   // The image stays closed until the visitor presses its desktop icon.
   const background = $("backgroundAudio");
@@ -1486,12 +1556,45 @@ function startTaskbarClock() {
   if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
   taskbarClockInterval = window.setInterval(updateTaskbarClock, 1000);
 }
+
+function encryptVigenere(message, key) {
+  const shifts = key.toLowerCase().replace(/[^a-z]/g, "").split("").map(letter => letter.charCodeAt(0) - 97);
+  if (!shifts.length) return message;
+  let keyIndex = 0;
+  return Array.from(message, character => {
+    const code = character.charCodeAt(0);
+    const isUpper = code >= 65 && code <= 90;
+    const isLower = code >= 97 && code <= 122;
+    if (!isUpper && !isLower) return character;
+    const base = isUpper ? 65 : 97;
+    const encrypted = (code - base + shifts[keyIndex % shifts.length]) % 26;
+    keyIndex += 1;
+    return String.fromCharCode(base + encrypted);
+  }).join("");
+}
+
+function updateVigenereKey() {
+  const slot = Math.floor((Date.now() + MANILA_OFFSET_MS) / VIGENERE_INTERVAL_MS);
+  const keyIndex = ((slot % VIGENERE_KEYS.length) + VIGENERE_KEYS.length) % VIGENERE_KEYS.length;
+  const activeKey = VIGENERE_KEYS[keyIndex];
+  const note = $("stickyNoteKey");
+  const cipher = $("helpCipherText");
+  if (note) note.textContent = activeKey;
+  if (cipher) cipher.textContent = encryptVigenere(VIGENERE_MESSAGE, activeKey);
+
+  if (vigenereRotationTimeout !== null) window.clearTimeout(vigenereRotationTimeout);
+  const elapsedInSlot = (Date.now() + MANILA_OFFSET_MS) % VIGENERE_INTERVAL_MS;
+  const untilNextRotation = VIGENERE_INTERVAL_MS - elapsedInSlot;
+  vigenereRotationTimeout = window.setTimeout(updateVigenereKey, untilNextRotation + 40);
+}
+
 function closeStartMenu() {
   $("startMenu").classList.remove("open");
   $("startMenu").setAttribute("aria-hidden", "true");
   $("taskbarStartButton").setAttribute("aria-expanded", "false");
 }
 function openHelpWindow() {
+  updateVigenereKey();
   $("helpOverlay").classList.add("active");
   $("helpOverlay").setAttribute("aria-hidden", "false");
   $("helpCloseButton").focus();
@@ -1510,6 +1613,7 @@ function launchRunMode() {
   if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
   if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
+  if (vigenereRotationTimeout !== null) window.clearTimeout(vigenereRotationTimeout);
   if (accessCountdownInterval !== null) window.clearInterval(accessCountdownInterval);
   rapidBurstTimer = null;
   steadyBurstTimer = null;
@@ -1543,7 +1647,9 @@ function terminateSession() {
   steadyBurstTimer = null;
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
   if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
+  if (vigenereRotationTimeout !== null) window.clearTimeout(vigenereRotationTimeout);
   taskbarClockInterval = null;
+  vigenereRotationTimeout = null;
 
   stopAudio($("bootAudio"));
   stopAudio($("openingAudio"));
