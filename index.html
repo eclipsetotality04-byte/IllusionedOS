@@ -772,6 +772,72 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font: 8px/1.9 "Press Start 2P", monospace;
   overflow-wrap: anywhere;
 }
+.bonus-note {
+  position: absolute;
+  z-index: 7;
+  width: clamp(205px, 22vw, 270px);
+  padding: 19px 16px 16px;
+  border: 1px solid rgba(65,55,45,.24);
+  color: #292722;
+  box-shadow: 4px 6px 0 rgba(0,0,0,.38), 0 0 16px rgba(255,255,255,.08);
+  font: 10px/1.75 "Roboto Mono", monospace;
+  text-align: left;
+}
+.bonus-note::before {
+  position: absolute;
+  top: 7px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c88d91;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35);
+  content: "";
+}
+.bonus-note::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-top: 13px solid rgba(85,75,60,.18);
+  border-left: 13px solid transparent;
+  content: "";
+}
+.bonus-note p { margin: 0; }
+.bonus-note strong { font-weight: 700; }
+.poem-note-one {
+  top: 19%;
+  left: 22px;
+  transform: rotate(-1.8deg);
+  background: #f7dfe7;
+}
+.poem-note-two {
+  bottom: 88px;
+  left: 32px;
+  width: clamp(220px, 24vw, 292px);
+  transform: rotate(1.5deg);
+  background: #e0efdc;
+}
+.meeting-note {
+  right: 26px;
+  bottom: 108px;
+  width: 205px;
+  transform: rotate(-1.2deg);
+  background: #dceafb;
+}
+.meeting-note-label {
+  display: block;
+  margin-bottom: 12px;
+  color: #56677c;
+  font: 6px/1.8 "Press Start 2P", monospace;
+  text-transform: lowercase;
+}
+.meeting-note-date {
+  display: block;
+  color: #25364a;
+  font: 700 12px/1.8 "Roboto Mono", monospace;
+}
 #startMenu {
   position: fixed;
   left: 7px;
@@ -1009,6 +1075,30 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   }
   .sticky-note-heading { margin-bottom: 9px; font-size: 5px; }
   #stickyNoteKey { font-size: 6px; line-height: 1.9; }
+  .bonus-note {
+    width: min(225px, calc(100vw - 24px));
+    padding: 17px 13px 13px;
+    font-size: 9px;
+    line-height: 1.7;
+  }
+  .poem-note-one {
+    top: 126px;
+    left: 12px;
+  }
+  .poem-note-two {
+    top: 274px;
+    bottom: auto;
+    left: 18px;
+    width: min(245px, calc(100vw - 36px));
+  }
+  .meeting-note {
+    top: 424px;
+    right: 12px;
+    bottom: auto;
+    width: min(195px, calc(100vw - 24px));
+  }
+  .meeting-note-label { margin-bottom: 9px; font-size: 5px; }
+  .meeting-note-date { font-size: 11px; }
   #helpWindowContent { padding: 22px 12px 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1129,6 +1219,20 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     
     <strong id="stickyNoteKey">...</strong>
   </aside>
+
+  <aside class="bonus-note poem-note-one" aria-label="Poem fragment one">
+    <p>It floods <strong>your</strong> mind. The <strong>questions</strong>? Or the <strong>answers</strong>?<br><strong>You</strong> don’t even know if these thoughts are even <strong>yours.</strong></p>
+  </aside>
+
+  <aside class="bonus-note poem-note-two" aria-label="Poem fragment two">
+    <p>Look closely at the <em>frame</em>, where inside it's a <em>flame</em>,<br>Your script, <em>all burned to ashes you forgot to rename.</em></p>
+  </aside>
+
+  <aside class="bonus-note meeting-note" aria-label="Meeting schedule">
+    <span class="meeting-note-label">meeting schedule</span>
+    <time class="meeting-note-date" datetime="2026-12-18">december 18, 2026</time>
+  </aside>
+
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
       <span id="imageWindowTitle">BLF.PNG // RECOVERED IMAGE</span>
