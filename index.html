@@ -85,6 +85,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font-weight: 300;
   line-height: 1.5;
   letter-spacing: .16em;
+  font-style: italic;
+  text-transform: lowercase;
 }
 .access-countdown-time {
   display: block;
@@ -97,6 +99,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 10px rgba(0,0,255,.5);
   white-space: nowrap;
+  font-style: italic;
+  text-transform: lowercase;
 }
 .access-label {
   display: block;
@@ -731,8 +735,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <div class="access-subtitle">LEMNISCATE DIRECTIVE // RESTRICTED ACCESS</div>
     <form id="accessForm">
       <div class="access-countdown" aria-label="Directive countdown">
-        <div class="access-countdown-caption">DIRECTIVE WINDOW // TIME REMAINING</div>
-        <output class="access-countdown-time" id="accessCountdown" role="timer" aria-live="off">26D 00H 00M 00S</output>
+        <div class="access-countdown-caption">directive window // time remaining</div>
+        <output class="access-countdown-time" id="accessCountdown" role="timer" aria-live="off">26d 00h 00m 00s</output>
       </div>
       <label class="access-label" for="accessInput">ENTER AUTHORIZATION CODE</label>
       <input class="access-input" id="accessInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go">
@@ -862,11 +866,11 @@ function updateAccessCountdown() {
   const hours = Math.floor((remaining % 86400000) / 3600000);
   const minutes = Math.floor((remaining % 3600000) / 60000);
   const seconds = Math.floor((remaining % 60000) / 1000);
-  display.textContent = `${String(days).padStart(2, "0")}D  ${String(hours).padStart(2, "0")}H  ${String(minutes).padStart(2, "0")}M  ${String(seconds).padStart(2, "0")}S`;
+  display.textContent = `${String(days).padStart(2, "0")}d  ${String(hours).padStart(2, "0")}h  ${String(minutes).padStart(2, "0")}m  ${String(seconds).padStart(2, "0")}s`;
   if (remaining === 0) {
-    display.textContent = "00D  00H  00M  00S";
+    display.textContent = "00d  00h  00m  00s";
     const caption = document.querySelector(".access-countdown-caption");
-    if (caption) caption.textContent = "DIRECTIVE WINDOW // EXPIRED";
+    if (caption) caption.textContent = "directive window // expired";
   }
 }
 
