@@ -3669,6 +3669,26 @@ function startCodeStream() {
   }, 113);
 }
 
+function resumePrimaryCodeStreams() {
+  if (sessionEnded) return;
+  if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
+  if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
+  if (secureBoardHintTimer !== null) window.clearInterval(secureBoardHintTimer);
+  rapidBurstTimer = null;
+  steadyBurstTimer = null;
+  secureBoardHintTimer = null;
+
+  // Clear any fragments left underneath Desktop 2, then restart the primary stream.
+  $("codeLayer").querySelectorAll(".code-burst").forEach(node => node.remove());
+  startCodeStream();
+
+  // Keep the Secure Board's additional hint stream active after returning.
+  if (secureBoardReached) {
+    spawnSecureBoardHintBurst();
+    secureBoardHintTimer = window.setInterval(spawnSecureBoardHintBurst, 1700);
+  }
+}
+
 async function runBootSequence() {
   if (bootStarted) return;
   bootStarted = true;
@@ -5271,6 +5291,7 @@ function returnToPrimaryDesktop() {
     const background = $("backgroundAudio");
     background.volume = 0.48;
     safePlay(background, "Background music");
+    resumePrimaryCodeStreams();
   }
 }
 
