@@ -412,13 +412,13 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     <svg viewBox="0 0 40 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h8l3 3h18A2.5 2.5 0 0 1 37 10.5v17a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 27.5v-20Z" stroke="currentColor" stroke-width="1.7"/>
     </svg>
-    <span>PUPPET-LINK</span>
+    <span>PUPPET LINK</span>
   </button>
-  <div id="imageWrap" role="dialog" aria-label="PUPPET-LINK image viewer" aria-modal="false">
+  <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
     <div id="imageWindowBar">
-      <button id="closeImageButton" type="button" aria-label="Close image">×</button>
+      <button id="closeImageButton" type="button" aria-label="Close blf.png image" title="Close image">×</button>
     </div>
-    <img id="recoveredImage" src="blf.png" alt="PUPPET-LINK recovered image" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
+    <img id="recoveredImage" src="blf.png" alt="blf.png" onerror="this.style.display='none'; document.getElementById('imageError').style.display='block';">
     <div id="imageError">[ IMAGE NOT FOUND ]<br>Expected file: blf.png<br>Place it beside index.html.</div>
   </div>
   <div id="codeLayer" aria-hidden="true"></div>
@@ -673,11 +673,28 @@ $("imageLauncher").addEventListener("click", () => {
 });
 
 function closeImageViewer() {
-  $("imageWrap").classList.remove("is-open");
+  const imageWrap = $("imageWrap");
+  if (!imageWrap.classList.contains("is-open")) return;
+  imageWrap.classList.remove("is-open");
   $("imageLauncher").setAttribute("aria-expanded", "false");
+  $("imageLauncher").focus();
 }
 
-$("closeImageButton").addEventListener("click", closeImageViewer);
+$("closeImageButton").addEventListener("click", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  closeImageViewer();
+});
+
+// Also allow Escape and tapping the empty desktop area to close the image.
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeImageViewer();
+});
+$("payloadScreen").addEventListener("click", event => {
+  if (event.target === $("payloadScreen") || event.target === $("codeLayer")) {
+    closeImageViewer();
+  }
+});
 
 $("audioFallback").addEventListener("click", async () => {
   if (!audioAwaitingGesture) return;
