@@ -3044,6 +3044,8 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
 <audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
 <audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="auto" loop></audio>
+<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="auto"></audio>
+<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="auto"></audio>
 <audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
 <button class="audio-fallback" id="audioFallback" type="button" hidden>ENABLE AUDIO</button>
 
@@ -4828,6 +4830,12 @@ function runLoopedMemoryCubeChallenge() {
   const roundLabel = $("loopedMemoryRound");
   const progress = Array.from($("loopedMemoryProgress").children);
   const cubes = Array.from($("loopedMemoryCubeGrid").querySelectorAll(".looped-memory-cube"));
+  const successAudio = $("loopedMemorySuccessAudio");
+  const failureAudio = $("loopedMemoryFailureAudio");
+  const playResultSound = (audioToPlay, otherAudio, label) => {
+    stopAudio(otherAudio);
+    safePlay(audioToPlay, label);
+  };
   const totalRounds = 8;
 
   return new Promise(resolve => {
@@ -4916,6 +4924,7 @@ function runLoopedMemoryCubeChallenge() {
 
       setInputEnabled(false);
       if (answer === expectedCount) {
+        playResultSound(successAudio, failureAudio, "Memory cube success sound");
         status.textContent = "COUNT VERIFIED // MEMORY INDEX ACCEPTED";
         if (round >= totalRounds) {
           finishChallenge();
@@ -4924,6 +4933,7 @@ function runLoopedMemoryCubeChallenge() {
         round += 1;
         transitionTimer = window.setTimeout(() => showRound(false), 650);
       } else {
+        playResultSound(failureAudio, successAudio, "Memory cube failure sound");
         status.textContent = "COUNT MISMATCH // REPLAYING THE SAME SIGNAL";
         transitionTimer = window.setTimeout(() => showRound(true), 650);
       }
