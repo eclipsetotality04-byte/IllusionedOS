@@ -1987,6 +1987,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .looped-app-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:4px 6px 4px 10px;background:linear-gradient(90deg,#15156a,#3434a0);color:#fff;font-size:10px;letter-spacing:.04em;flex:0 0 38px}
 .looped-window-controls{display:flex;flex:0 0 auto;align-items:center;gap:4px}
 .looped-window-controls button{display:inline-flex;align-items:center;justify-content:center;width:27px;height:25px;padding:0;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:600 15px/1 Arial,sans-serif;cursor:pointer}
+.looped-window-controls{position:relative;z-index:3;pointer-events:auto}
+.looped-window-controls button{position:relative;z-index:4;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .looped-window-controls button:active{border-style:inset}
 .looped-app-body{flex:1;min-height:0;overflow:auto;padding:16px;color:#aaa;font:11px/1.8 var(--mono);white-space:pre-wrap}
 #loopedLogsMonitor{display:flex;flex:1;flex-direction:column;gap:0;min-height:0;background:#02020b;color:#bdbdff;font:10px/1.55 var(--mono)}
@@ -5532,27 +5534,38 @@ document.addEventListener("fullscreenchange", updateLoopedDesktopFullscreenButto
 $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("terminal"));
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
+function closeLoopedAppWindow(button) {
+  const id = button && button.dataset.loopedClose;
+  const panel = id && $(id);
+  if (!panel || !panel.classList.contains("active")) return;
+  panel.classList.remove("active", "is-minimized", "is-maximized", "is-front");
+  panel.style.zIndex = "";
+  panel.style.removeProperty("--drag-x");
+  panel.style.removeProperty("--drag-y");
+  const maximizeButton = panel.querySelector("[data-looped-maximize]");
+  if (maximizeButton) {
+    maximizeButton.textContent = "□";
+    maximizeButton.title = "Maximize / restore";
+    maximizeButton.setAttribute("aria-label", "Maximize window");
+  }
+  recordLoopedLog("WINDOW CLOSED // " + id.replace("looped", "").replace("Window", "").toUpperCase(), "APP");
+  $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+  renderLoopedTaskbarWindows();
+}
+
 document.querySelectorAll("[data-looped-close]").forEach(button => {
   button.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
-    const id = button.dataset.loopedClose;
-    const panel = $(id);
-    if (!panel) return;
-    panel.classList.remove("active", "is-minimized", "is-maximized", "is-front");
-    panel.style.zIndex = "";
-    panel.style.removeProperty("--drag-x");
-    panel.style.removeProperty("--drag-y");
-    const maximizeButton = panel.querySelector("[data-looped-maximize]");
-    if (maximizeButton) {
-      maximizeButton.textContent = "□";
-      maximizeButton.title = "Maximize / restore";
-      maximizeButton.setAttribute("aria-label", "Maximize window");
-    }
-    recordLoopedLog("WINDOW CLOSED // " + id.replace("looped", "").replace("Window", "").toUpperCase(), "APP");
-    $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
-    renderLoopedTaskbarWindows();
+    closeLoopedAppWindow(button);
   });
+  // iOS Safari can drop the synthesized click inside draggable app windows.
+  button.addEventListener("pointerup", event => {
+    if (event.pointerType !== "touch") return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeLoopedAppWindow(button);
+  }, { passive: false });
 });
 document.querySelectorAll("[data-looped-minimize]").forEach(button => {
   button.addEventListener("click", event => {
