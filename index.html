@@ -3119,6 +3119,27 @@ function verifySpectrogramFragment(index){
 document.querySelectorAll("#spectrogramInspectMarkers button").forEach(button=>button.addEventListener("click",()=>inspectSpectrogramFragment(Number(button.dataset.inspect))));
 document.querySelectorAll(".spectrogram-puzzle-row").forEach(row=>row.querySelector(".spectrogram-check").addEventListener("click",()=>verifySpectrogramFragment(Number(row.dataset.row))));
 document.querySelectorAll(".spectrogram-answer").forEach((input,index)=>input.addEventListener("keydown",event=>{if(event.key==="Enter")verifySpectrogramFragment(index);}));
+let spectrogramResumeBackgroundAfterPlayback = false;
+function pauseBackgroundForSpectrogram(){
+  const background=$("backgroundAudio");
+  if(!background||sessionEnded)return;
+  spectrogramResumeBackgroundAfterPlayback=!background.paused;
+  if(spectrogramResumeBackgroundAfterPlayback)background.pause();
+}
+function resumeBackgroundAfterSpectrogram(){
+  if(!spectrogramResumeBackgroundAfterPlayback)return;
+  spectrogramResumeBackgroundAfterPlayback=false;
+  const background=$("backgroundAudio");
+  if(!background||sessionEnded)return;
+  const promise=background.play();
+  if(promise&&typeof promise.catch==="function"){
+    promise.catch(()=>console.warn("Background music could not resume automatically; browser interaction may be required."));
+  }
+}
+$("spectrogramAudio").addEventListener("play",pauseBackgroundForSpectrogram);
+$("spectrogramAudio").addEventListener("pause",resumeBackgroundAfterSpectrogram);
+$("spectrogramAudio").addEventListener("ended",resumeBackgroundAfterSpectrogram);
+
 function followSpectrogramPlayback(){
   const player=$("spectrogramAudio"),canvas=$("spectrogramCanvas"),wrap=$("spectrogramCanvasWrap");
   const duration=Number(canvas.dataset.duration),height=canvas.clientHeight||wrap.clientHeight;
