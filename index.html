@@ -1131,6 +1131,17 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramGatePanel { width:min(560px,100%); border:1px solid #3434c8; background:#05050d; color:#bfc4ff; padding:22px; box-shadow:0 0 32px rgba(35,35,255,.2); }
 #spectrogramGatePanel h2 { margin:0 0 14px; color:#fff; font-size:13px; letter-spacing:.12em; }
 #spectrogramGateRiddle { white-space:pre-line; font-size:11px; line-height:1.9; color:#c7caff; animation: spectrogramRiddleShake 5.8s infinite; transform-origin:50% 50%; }
+#spectrogramGateRiddle .riddle-char { display:inline-block; animation:spectrogramCharGlitch 5.8s infinite; animation-delay:calc(var(--char-index) * -0.041s); }
+@keyframes spectrogramCharGlitch {
+  0%, 90%, 100% { color:#c7caff; text-shadow:none; transform:translate(0,0); opacity:1; }
+  91% { color:#fff; text-shadow:0 0 4px #fff,0 0 10px #fff; }
+  92% { color:#0000FF; text-shadow:0 0 5px #0000FF,0 0 12px #0000FF; transform:translate(-.5px,.5px); }
+  93% { color:#fff; text-shadow:0 0 7px #fff,0 0 14px #fff; transform:translate(.5px,-.5px); }
+  94% { color:#0000FF; text-shadow:0 0 5px #0000FF,0 0 12px #0000FF; transform:translate(-.5px,0); }
+  95% { color:#fff; text-shadow:0 0 5px #fff,0 0 12px #fff; }
+  96% { color:#0000FF; text-shadow:0 0 6px #0000FF,0 0 14px #0000FF; transform:translate(.5px,.5px); }
+  97% { color:#c7caff; text-shadow:none; transform:translate(0,0); }
+}
 @keyframes spectrogramRiddleShake {
   0%, 91%, 100% { transform:translate(0,0) rotate(0); }
   92% { transform:translate(-1px,1px) rotate(-.12deg); }
@@ -2971,6 +2982,25 @@ $("taskbarOpenWindows").addEventListener("click", event => {
   if (button) focusTaskbarWindow(button.dataset.window);
 });
 
+
+const spectrogramRiddle = $("spectrogramGateRiddle");
+if (spectrogramRiddle && !spectrogramRiddle.dataset.charWrapped) {
+  const originalRiddle = spectrogramRiddle.textContent;
+  const fragment = document.createDocumentFragment();
+  [...originalRiddle].forEach((character,index) => {
+    if (character === "\\n") {
+      fragment.appendChild(document.createTextNode("\\n"));
+    } else {
+      const span = document.createElement("span");
+      span.className = "riddle-char";
+      span.style.setProperty("--char-index", index);
+      span.textContent = character;
+      fragment.appendChild(span);
+    }
+  });
+  spectrogramRiddle.replaceChildren(fragment);
+  spectrogramRiddle.dataset.charWrapped = "true";
+}
 
 let spectrogramAccessGranted = false;
 function openSpectrogramGate() {
