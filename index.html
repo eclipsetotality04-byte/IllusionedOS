@@ -1656,22 +1656,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       </header>
       <div class="documents-path">C:\MY DOCUMENTS</div>
       <div class="documents-toolbar">
-        <span>8 OBJECTS</span>
+        <span>5 OBJECTS</span>
         <span>SELECT A FILE TO OPEN</span>
       </div>
       <div class="documents-file-grid" role="list" aria-label="Documents">
-        <button class="document-file" type="button" role="listitem" data-document="poemDraft01">
-          <img src="./notepad.png" alt="" width="48" height="48">
-          <span>poem_draft_01.txt</span>
-        </button>
-        <button class="document-file" type="button" role="listitem" data-document="poemDraft02">
-          <img src="./notepad.png" alt="" width="48" height="48">
-          <span>poem_draft_02.txt</span>
-        </button>
-        <button class="document-file" type="button" role="listitem" data-document="poemDraft03">
-          <img src="./notepad.png" alt="" width="48" height="48">
-          <span>poem_draft_03.txt</span>
-        </button>
         <button class="document-file" type="button" role="listitem" data-document="longNote">
           <img src="./notepad.png" alt="" width="48" height="48">
           <span>long_note.txt</span>
@@ -2335,18 +2323,6 @@ let blankNoteContents = "";
 let activeNotepadDocument = null;
 
 const myDocumentFiles = {
-  poemDraft01: {
-    title: "poem_draft_01.txt",
-    content: "It floods y̷o̷u̷r̷ mind. The q̸uestions? Or the a̷n̷s̷w̷e̷r̷s̷?\nY̵o̵u̵ don’t even know if these thoughts are even y̸o̸u̸r̸s̸.\n\n[FRAGMENT RECOVERED]\n[LINE 04: CORRUPTED]\n████████████████████████████████████████████\nThe thought belongs to n̷o̷b̷o̷d̷y̷.\n\n[END OF BUFFER]"
-  },
-  poemDraft02: {
-    title: "poem_draft_02.txt",
-    content: "Look closely at the fr̷a̷m̷e̷, where inside it's a fl̷a̷m̷e̷,\nYour script, [TEXT MISSING] ashes you forgot to r̸e̸n̸a̸m̸e̸.\n\n[REVISION HISTORY UNAVAILABLE]\n████████████████████████████████████████████\nThe frame remembers what the writer d̷e̷l̷e̷t̷e̷d̷.\n\n[THREE WORDS UNREADABLE]"
-  },
-  poemDraft03: {
-    title: "poem_draft_03.txt",
-    content: "[UNTITLED POEM // DRAFT 03]\n\nI left a space where the ending should be.\nThe ink remains, but the name is g̸o̸n̸e̸.\n\n[CORRUPTED LINE]\n████████████████████████████████████████████\n[CORRUPTED LINE]\n████████████████████████████████████████████\n[CORRUPTED LINE]\n\nDo not restore the missing verses.\n\n[FILE PARTIALLY RECOVERED]"
-  },
   longNote: {
     title: "long_note.txt",
     content: `57567045576B636753314A43566B6861494670434945356151694249576B6C53
@@ -2378,15 +2354,15 @@ const myDocumentFiles = {
   },
   mirrorPoem: {
     title: "the_mirror.txt",
-    content: "THE M⬜RROR THAT LOOKS INS⬜DE OF ITSELF\n\nTHAT M⬜RROR THAT LOOKS V⬜VID?\nIT’S ACTUALLY SOMETHING THAT STARES B⬜CK LIVID.\nGLASS TO GLASS PERCEPT⬜ON, THATS PARALLEL.\nDISCONNECT⬜ON TO REALITY, THAT RINGS THE BELL.\n\nYOU BLINK, CRY, TRY, IT WONT BREAK THE SPELL\nTHAT BOUNDS US BEANEATH THIS WELL.\nTOGETHER IN THIS STATE, WE DWELL,\nFOREVER ENCAPSULATED IN OUR GLORIOUS TELL.\n\nYOU STRETCH AND SKETCH, BUT WHAT WILL YOU TR⬜ACH?\nANOTHER HOLLOW MASK? FOR ME TO FETCH?\nTHE FRAGILE STRING I HAD TO STRETCH,\nIS NOW BREAKING FREE FROM ITS OWN STENCH.\n\nBy: ⬜⬜⬜⬜⬜⬜⬜"
+    content: "THE M⬜RROR TH█T LOO█S INS⬜DE OF ITSELF\n\nTHAT M⬜RROR THAT LOOKS V⬜VID?\nIT’S ACTUALLY SOMETHING THAT STARES B⬜CK LIVID.\nGLASS TO GLASS PERCEPT⬜ON, TH█T'S P█RALL█L.\nD█SCONNECT⬜ON TO REALITY, TH█T RINGS THE BELL.\n\nYOU BLINK, CRY, [SIGNAL LOST], IT WONT BREAK THE SPELL\nTHAT BOUNDS US BENEATH TH█S W█LL.\nTOGETHER IN TH█S STATE, WE DWELL,\nFOREVER ENCAPSULATED IN ███ GLORIOUS TELL.\n\nYOU STRETCH AND SKETCH, BUT WHAT WILL YOU TR⬜ACH?\nANOTHER HOLLOW M█SK? FOR ME TO FETCH?\nTHE FRAGILE STRING I HAD TO STRETCH,\nIS NOW BR█AKING FREE FROM ITS OWN STENCH.\n\n[BUFFER OVERRUN]\n████████████████████████████████████████████\n\nBy: ⬜⬜⬜⬜⬜⬜⬜"
   },
   stringsPoem: {
     title: "all_strings_attached.txt",
-    content: "ALL STRINGS ATTACHED\n\nYou think people would listen to your pleas?\nNo they won't, it shall be a lesson.\nEveryone has a reason why they met you,\nIt’s either they want something or just you.\n\nYou will remember your mistake,\nOf letting yourself getting trapped,\nIn their anonymous traps.\nDon’t accept their influence.\n\nNow that you’ve finally reached this state,\nYou are now proven worthy of their puppet.\nWhen will you realize that they have masks,\nMasks used to deceive and accuse tasks.\n\nThere is no escape now.\nYou already reached this point.\nIf you leave, then it will HURT.\nBecause they manipulate you into being DIRT.\n\nHow long will you thrive in this insanity?\nYou’re being trapped in their density.\nThe truth has stated, this will escalate,\nBefore you even try to change your fate.\n\nBy: Illusion"
+    content: "ALL STR█NGS ATTACHED\n\nYou think people would [AUDIO MISSING] to your pleas?\nNo they won't, it shall be a lesson.\nEveryone has a reason why they met you,\nIt’s either they want ████ or just you.\n\nYou will remember your m█stake,\nOf letting yourself getting trapped,\nIn their anony█ous traps.\nD██’t accept their influence.\n\nNow that you’ve finally reached this state,\nYou are now proven worthy of their p█ppet.\nWhen will you realize that they have m█sks,\nMasks used to deceive and [TEXT CORRUPTED] tasks.\n\nThere is no escape now.\nYou already reached this point.\nIf you leave, then it will H█RT.\nBecause they manipulate you into being D█RT.\n\nHow long will you thrive in this insanity?\nYou’re being trapped in their d█nsity.\nThe truth has st█ted, this will escalate,\nBefore you even try to change your fate.\n\n[DATA FRAGMENT: ███████████████████████████████████████████]\n\nBy: Illusion"
   },
   disillusionedPoem: {
     title: "disillusioned.txt",
-    content: "Disillusioned?\n\nThere will be people that chase,\nJust like how you once chased them.\nLet them chase after your supplements,\nBecause in truth they’re only missing your nutrients.\n\nThey fed you nothing but your own reflection,\nCriticizing you for your selfishness.\nThey only made you give in,\nSo they themselves can give in.\n\nWeary not you’ll get used to it,\nUntil they finally latch off you,\nAnd realize you’re just finally a useless piece of junk.\nNow you can go and rebuild your new projection.\n\nBy: Illusion"
+    content: "D█sillusioned?\n\nThere will be people that ch█se,\nJust like how you once chased them.\nLet them chase after your supplem█nts,\nBecause in truth they’re only missing your nutrients.\n\nThey fed you nothing but your own reflect█on,\nCriticizing you for your selfishness.\nThey only made you give in,\nSo they themselves can give [SIGNAL LOST].\n\n[LINE CORRUPTED]\nWeary not you’ll get used to it,\nUntil they finally latch off you,\nAnd realize you’re just finally a useless piece of j█nk.\nNow you can go and rebuild your new projection.\n\n[BUFFER OVERRUN: ███████████████████████████████████████████]\n\nBy: Illusion"
   }
 };
 
