@@ -4102,7 +4102,7 @@ $("puppetMessageSubmit").addEventListener("click", () => {
   const normalize = value => value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "");
   const status = $("puppetMessageStatus");
   const submitted = normalize($("puppetMessageInput").value);
-  const accepted = submitted === normalize(expected) || submitted === "HORSE";
+  const accepted = submitted === normalize(expected) || submitted === "HORSE" || submitted === "KNIGHT" || submitted === "HORSEKNIGHT";
   if (accepted) {
     messageRetrievalAccepted = true;
     status.textContent = "MESSAGE DATA ACCEPTED // RETRIEVAL COMPLETE";
