@@ -1156,6 +1156,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #spectrogramGateInput { min-width:0; flex:1; padding:10px; border:1px solid #5555bb; background:#000; color:#fff; font:12px "Roboto Mono",monospace; }
 #spectrogramGateForm button { padding:9px 12px; border:1px solid #7777dd; background:#17175a; color:#fff; font:10px "Roboto Mono",monospace; cursor:pointer; }
 #spectrogramGateStatus { min-height:16px; margin-top:10px; color:#8888ff; font-size:9px; }
+#spectrogramGateExit { display:block; margin:14px 0 0 auto; padding:8px 13px; border:1px solid #5555bb; background:#080817; color:#aaaaff; font:10px "Roboto Mono",monospace; letter-spacing:.08em; cursor:pointer; }
+#spectrogramGateExit:hover, #spectrogramGateExit:focus-visible { outline:1px solid #aaaaff; background:#17175a; color:#fff; }
 @media(max-width:600px){#spectrogramGatePanel{padding:16px}#spectrogramGateRiddle{font-size:10px}#spectrogramGateForm{flex-direction:column}}
 
 /* SPECTROGRAM INSPECTOR */
@@ -2021,6 +2023,7 @@ WHAT IS THE SEQUENCE?</div>
         <button type="submit">UNLOCK</button>
       </form>
       <div id="spectrogramGateStatus" aria-live="polite">ACCESS DENIED // A SEQUENCE IS REQUIRED.</div>
+      <button id="spectrogramGateExit" type="button">EXIT RIDDLE</button>
     </section>
   </div>
   <div id="spectrogramOverlay" aria-hidden="true">
@@ -3047,6 +3050,7 @@ function closeSpectrogramGate() {
   $("spectrogramGate").classList.remove("active");
   $("spectrogramGate").setAttribute("aria-hidden","true");
 }
+$("spectrogramGateExit").addEventListener("click", closeSpectrogramGate);
 $("spectrogramGateForm").addEventListener("submit",event=>{
   event.preventDefault();
   const entered=$("spectrogramGateInput").value.trim().replace(/[\\s–—]+/g,"-");
