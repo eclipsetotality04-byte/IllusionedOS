@@ -1913,6 +1913,7 @@ $("fullscreenImageButton").addEventListener("click", async event => {
   const viewer = $("imageWrap");
   if (viewer.classList.contains("is-fullscreen") && !document.fullscreenElement) {
     viewer.classList.remove("is-fullscreen");
+    requestAnimationFrame(fitRecoveredImage);
     return;
   }
   try {
@@ -1929,6 +1930,7 @@ $("fullscreenImageButton").addEventListener("click", async event => {
     // CSS fullscreen remains available on browsers without element fullscreen support.
     viewer.classList.toggle("is-fullscreen");
   }
+  requestAnimationFrame(fitRecoveredImage);
 });
 
 document.addEventListener("fullscreenchange", () => {
