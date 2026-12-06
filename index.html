@@ -277,25 +277,22 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #imageStage {
   position: relative;
-  display: inline-flex;
-  flex: 0 1 auto;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
-  height: fit-content;
+  display: block;
+  flex: 0 0 auto;
+  width: 1px;
+  height: 1px;
   max-width: 100%;
   max-height: 100%;
   line-height: 0;
 }
 #recoveredImage {
   display: block;
-  flex: 0 1 auto;
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
   min-width: 0;
   min-height: 0;
-  max-width: 100%;
-  max-height: 100%;
+  max-width: none;
+  max-height: none;
   object-fit: contain;
   object-position: center center;
   filter: brightness(1) contrast(1);
@@ -1699,6 +1696,7 @@ $("imageLauncher").addEventListener("click", () => {
   imageWrap.classList.add("is-open");
   imageWrap.classList.remove("is-minimized");
   $("imageLauncher").setAttribute("aria-expanded", "true");
+  requestAnimationFrame(fitRecoveredImage);
 });
 
 $("taskbarStartButton").addEventListener("click", event => {
@@ -1757,6 +1755,7 @@ $("resetImageAdjustments").addEventListener("click", () => {
   $("contrastControl").value = "100";
   updateImageEnhancement();
 });
+$("recoveredImage").addEventListener("load", fitRecoveredImage);
 $("recoveredImage").addEventListener("error", () => {
   $("recoveredImage").style.display = "none";
   $("imageError").style.display = "flex";
@@ -1864,6 +1863,27 @@ $("nodeCredentialOverlay").addEventListener("click", event => {
   if (event.target === $("nodeCredentialOverlay")) closeNodeCredentialWindow();
 });
 
+function fitRecoveredImage() {
+  const image = $("recoveredImage");
+  const content = $("imageContent");
+  const stage = $("imageStage");
+  if (!image || !content || !stage || !image.naturalWidth || !image.naturalHeight) return;
+
+  const availableWidth = content.clientWidth;
+  const availableHeight = content.clientHeight;
+  if (availableWidth <= 0 || availableHeight <= 0) return;
+
+  // Scale the complete source image into the available desktop/mobile image area.
+  const scale = Math.min(
+    availableWidth / image.naturalWidth,
+    availableHeight / image.naturalHeight
+  );
+  const renderedWidth = Math.max(1, Math.floor(image.naturalWidth * scale));
+  const renderedHeight = Math.max(1, Math.floor(image.naturalHeight * scale));
+  stage.style.width = `${renderedWidth}px`;
+  stage.style.height = `${renderedHeight}px`;
+}
+
 function closeImageViewer() {
   const imageWrap = $("imageWrap");
   if (!imageWrap.classList.contains("is-open")) return;
@@ -1913,6 +1933,12 @@ $("fullscreenImageButton").addEventListener("click", async event => {
 
 document.addEventListener("fullscreenchange", () => {
   $("imageWrap").classList.toggle("is-fullscreen", Boolean(document.fullscreenElement));
+  requestAnimationFrame(fitRecoveredImage);
+});
+window.addEventListener("resize", () => {
+  if ($("imageWrap").classList.contains("is-open") && !$("imageWrap").classList.contains("is-minimized")) {
+    requestAnimationFrame(fitRecoveredImage);
+  }
 });
 
 $("closeImageButton").addEventListener("click", event => {
