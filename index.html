@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -478,7 +478,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #nodeCredentialControls button { width: 29px; height: 26px; }
   #nodeCredentialBody { padding: 17px 13px 14px; }
   #nodeCredentialLabel { margin-bottom: 12px; font-size: 13px; }
-  #nodeCredentialInput { height: 39px; padding-left: 7px; font-size: 10px; letter-spacing: 0; }
+  #nodeCredentialInput { height: 42px; padding: 7px; font-size: 16px; letter-spacing: 0; }
   #nodeCredentialSubmit { min-width: 112px; min-height: 39px; font-size: 14px; }
 }
 #imageAdjustments {
@@ -867,12 +867,14 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font: 11px "Roboto Mono", monospace;
 }
 .notepad-menu button {
-  padding: 0;
+  min-height: 29px;
+  padding: 3px 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
+  touch-action: manipulation;
 }
 .notepad-menu button:hover, .notepad-menu button:focus-visible {
   color: #fff;
@@ -908,18 +910,56 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #bdbdbd;
 }
 @media (max-width: 600px) {
-  #imageLauncher { top: 16px; left: 10px; }
-  #documentsLauncher { top: 126px; left: 10px; }
-  .desktop-icon { width: 88px; min-height: 98px; }
-  .desktop-icon > img { width: 60px; height: 60px; }
-  #imageLauncher > img { width: 64px; height: 64px; }
-  .desktop-icon-label { font-size: 8px; }
+  /* Put the two desktop launchers in a clear top row above the note stack. */
+  #imageLauncher { top: 7px; left: 8px; }
+  #documentsLauncher { top: 7px; left: 104px; }
+  .desktop-icon {
+    width: 88px;
+    min-height: 86px;
+    gap: 4px;
+    padding: 4px;
+  }
+  .desktop-icon > img { width: 50px; height: 50px; }
+  #imageLauncher > img { width: 50px; height: 50px; flex-basis: 50px; }
+  .desktop-icon-label { font-size: 7px; }
+
   .documents-overlay,
   .notepad-overlay { padding: 8px; }
   .documents-titlebar,
   .notepad-titlebar { flex-basis: 36px; min-height: 36px; }
-  .documents-file-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 160px; }
-  .notepad-document { min-height: 180px; font-size: 12px; }
+  .documents-window {
+    width: 100%;
+    height: min(560px, calc(100dvh - 16px));
+    max-height: calc(100dvh - 16px);
+    min-height: 0;
+  }
+  .documents-toolbar { flex-wrap: wrap; font-size: 7px; }
+  .documents-file-grid {
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 120px;
+    overflow-y: auto;
+  }
+  .notepad-window {
+    width: 100%;
+    height: min(620px, calc(100dvh - 16px));
+    max-height: calc(100dvh - 16px);
+    min-height: 0;
+  }
+  .notepad-titlebar { gap: 6px; padding-left: 7px; }
+  .notepad-title { gap: 5px; font-size: 9px; }
+  .notepad-window-controls { gap: 4px; }
+  .notepad-rename-button { min-height: 30px; padding: 5px 6px; font-size: 9px; }
+  .notepad-menu {
+    flex-basis: 36px;
+    min-height: 36px;
+    justify-content: space-between;
+    gap: clamp(6px, 2vw, 14px);
+    padding: 0 9px;
+    font-size: 10px;
+  }
+  .notepad-menu button { min-height: 32px; padding: 6px 0; }
+  .notepad-document { min-height: 0; padding: 12px 11px; font-size: 12px; }
 }
 #imageWrap { display: none; z-index: 10; }
 #imageWrap.is-open { display: flex; }
@@ -931,6 +971,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   top: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   max-width: none;
   transform: none;
   padding: 8px;
@@ -1226,10 +1267,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 @media (max-width: 600px) {
   .sticky-note-stack {
-    top: 9px;
-    right: 7px;
-    width: min(286px, calc(100vw - 14px));
-    max-height: calc(100% - 62px);
+    top: 104px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-height: calc(100% - 164px);
     gap: 8px;
     padding: 5px 6px 9px;
   }
@@ -1250,9 +1292,15 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
     margin-bottom: 8px;
     font-size: 5px;
   }
-  .sticky-note-stack .meeting-note-date {
-    font-size: 11px;
+  .sticky-note-stack .meeting-note-date { font-size: 11px; }
+  .note-drag-handle,
+  .note-remove-button {
+    width: 32px;
+    height: 30px;
+    font-size: 18px;
+    touch-action: manipulation;
   }
+  .note-remove-button { font-size: 20px; }
 }
 #startMenu {
   position: fixed;
@@ -1476,46 +1524,19 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   text-shadow: 0 0 10px rgba(0,0,255,.55);
 }
 @media (max-width: 600px) {
-  #taskbar { height: 46px; padding: 4px 6px; }
-  #startMenu { bottom: 46px; }
-  #taskbarStartButton { min-width: 94px; height: 35px; font-size: 7px; }
+  #taskbar {
+    height: calc(46px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  #startMenu {
+    bottom: calc(46px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 70px);
+  }
+  #taskbarStartButton { min-width: 94px; min-height: 35px; font-size: 7px; }
   #taskbarStartButton img { width: 20px; height: 20px; }
   #taskbarClock { min-width: 82px; height: 33px; padding: 0 6px; font-size: 6px; }
-  #vigenereStickyNote {
-    top: 15px;
-    right: 10px;
-    width: 205px;
-    max-width: calc(100vw - 124px);
-    min-height: 92px;
-    padding: 21px 9px 11px;
-  }
-  .sticky-note-heading { margin-bottom: 9px; font-size: 5px; }
-  #stickyNoteKey { font-size: 6px; line-height: 1.9; }
-  .bonus-note {
-    width: min(225px, calc(100vw - 24px));
-    padding: 17px 13px 13px;
-    font-size: 9px;
-    line-height: 1.7;
-  }
-  .poem-note-one {
-    top: 126px;
-    left: 12px;
-  }
-  .poem-note-two {
-    top: 274px;
-    bottom: auto;
-    left: 18px;
-    width: min(245px, calc(100vw - 36px));
-  }
-  .meeting-note {
-    top: 424px;
-    right: 12px;
-    bottom: auto;
-    width: min(195px, calc(100vw - 24px));
-  }
-  .meeting-note-label { margin-bottom: 9px; font-size: 5px; }
-  .meeting-note-date { font-size: 11px; }
   #helpWindowContent { padding: 22px 12px 18px; }
+  #helpWindow { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   #runSymbol, .crash-message { animation: none !important; }
@@ -1722,7 +1743,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
           <button id="notepadRenameButton" class="notepad-rename-button" type="button" hidden>Rename</button>
           <button id="notepadCloseButton" class="window-close" type="button" aria-label="Close Notepad">×</button>
       </header>
-      <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><button id="blankNotepadHelp" type="button" hidden>Help</button><span id="regularNotepadHelp">Help</span></div>
+      <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><button id="notepadHelpButton" type="button" aria-label="Open Help">Help</button></div>
       <textarea id="notepadDocumentText" class="notepad-document" maxlength="500" spellcheck="false" aria-label="Notepad document text"></textarea>
       <footer class="notepad-status">
         <span id="notepadStatus">READY // TEXT FILE</span>
@@ -2267,10 +2288,11 @@ function closeStartMenu() {
   $("taskbarStartButton").setAttribute("aria-expanded", "false");
 }
 function openHelpWindow() {
-  updateVigenereKey();
-  $("helpOverlay").classList.add("active");
-  $("helpOverlay").setAttribute("aria-hidden", "false");
-  $("helpCloseButton").focus();
+  closeStartMenu();
+  closeDocumentsWindow();
+  closeImageViewer();
+  if ($("nodeCredentialOverlay").classList.contains("active")) closeNodeCredentialWindow();
+  launchRunMode();
 }
 function closeHelpWindow() {
   $("helpOverlay").classList.remove("active");
@@ -2425,8 +2447,6 @@ function openNotepadDocument(key) {
   editor.placeholder = key === "blank" ? "write here..." : "";
   $("notepadTitle").textContent = file.title + " - Notepad";
   $("notepadRenameButton").hidden = key !== "blank";
-  $("blankNotepadHelp").hidden = key !== "blank";
-  $("regularNotepadHelp").hidden = key === "blank";
   $("notepadStatus").textContent = key === "blank" ? "EDITABLE TEXT // MAX 500 CHARACTERS" : "READ ONLY // TEXT FILE";
   $("notepadCharacterCount").hidden = key !== "blank";
   $("notepadCharacterCount").textContent = editor.value.length + " / 500";
@@ -2473,11 +2493,7 @@ $("documentsWindow").addEventListener("click", event => {
   if (fileButton) openNotepadDocument(fileButton.getAttribute("data-document"));
 });
 $("notepadCloseButton").addEventListener("click", closeNotepadDocument);
-$("blankNotepadHelp").addEventListener("click", () => {
-  if (activeNotepadDocument !== "blank") return;
-  closeDocumentsWindow();
-  launchRunMode();
-});
+$("notepadHelpButton").addEventListener("click", openHelpWindow);
 $("notepadOverlay").addEventListener("click", event => {
   if (event.target === $("notepadOverlay")) closeNotepadDocument();
 });
