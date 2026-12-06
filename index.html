@@ -626,6 +626,235 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   overflow-wrap: anywhere;
   text-align: center;
 }
+#imageLauncher {
+  top: 22px;
+  left: 22px;
+}
+.desktop-icon {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100px;
+  min-height: 106px;
+  padding: 7px 5px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: rgba(0,0,0,.18);
+  color: #d4d4ff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.desktop-icon:hover,
+.desktop-icon:focus-visible,
+.desktop-icon[aria-expanded="true"] {
+  outline: none;
+  border-color: rgba(105,105,255,.75);
+  background: rgba(0,0,100,.22);
+  box-shadow: 0 0 14px rgba(0,0,255,.16);
+}
+.desktop-icon > img {
+  display: block;
+  flex: 0 0 auto;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: auto;
+}
+#imageLauncher > img {
+  width: 72px;
+  height: 72px;
+}
+#documentsLauncher {
+  top: 136px;
+  left: 22px;
+}
+.desktop-icon-label {
+  display: block;
+  max-width: 100%;
+  color: #dedfff;
+  font: 9px/1.35 "Roboto Mono", monospace;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #000, 0 0 7px rgba(0,0,255,.75);
+}
+.documents-overlay,
+.notepad-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,.58);
+}
+.documents-overlay.active,
+.notepad-overlay.active { display: flex; }
+.documents-window,
+.notepad-window {
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: min(520px, calc(100dvh - 32px));
+  overflow: hidden;
+  border: 2px solid #5555cc;
+  background: #c4c4d0;
+  color: #121225;
+  box-shadow: 7px 8px 0 rgba(0,0,0,.6), 0 0 28px rgba(0,0,255,.22);
+  font-family: "Roboto Mono", monospace;
+}
+.documents-titlebar,
+.notepad-titlebar {
+  display: flex;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  padding: 4px 6px 4px 10px;
+  background: linear-gradient(90deg, #15156a, #3434a0);
+  color: #fff;
+}
+.documents-title,
+.notepad-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  font: 11px "Roboto Mono", monospace;
+}
+.documents-title img,
+.notepad-title img { object-fit: contain; }
+.window-close {
+  display: inline-flex;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 27px;
+  padding: 0;
+  border: 1px solid #b9b9ff;
+  background: #11114a;
+  color: #fff;
+  font: 19px/1 "Roboto Mono", monospace;
+  cursor: pointer;
+}
+.window-close:hover,
+.window-close:focus-visible {
+  outline: 1px solid #fff;
+  background: #3737a0;
+}
+.documents-path {
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px inset #77778a;
+  background: #ededf2;
+  color: #33334d;
+  font: 10px "Roboto Mono", monospace;
+}
+.documents-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 9px 13px 2px;
+  color: #40405a;
+  font: 8px "Roboto Mono", monospace;
+}
+.documents-file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  align-content: start;
+  gap: 12px;
+  min-height: 190px;
+  margin: 6px 12px 12px;
+  padding: 13px;
+  overflow-y: auto;
+  border: 1px inset #85859a;
+  background: #e2e2e9;
+}
+.document-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 94px;
+  padding: 8px 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #202035;
+  font: 9px/1.4 "Roboto Mono", monospace;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.document-file img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+.document-file:hover,
+.document-file:focus-visible {
+  outline: none;
+  border-color: #6565c9;
+  background: #c9d5f1;
+}
+.documents-status,
+.notepad-status {
+  flex: 0 0 25px;
+  padding: 5px 10px;
+  border-top: 1px solid #9999a8;
+  background: #b5b5c3;
+  color: #47475b;
+  font: 8px "Roboto Mono", monospace;
+}
+.notepad-window {
+  width: min(700px, 100%);
+  max-height: min(570px, calc(100dvh - 32px));
+  background: #f5f5f5;
+}
+.notepad-menu {
+  display: flex;
+  flex: 0 0 29px;
+  align-items: center;
+  gap: 20px;
+  padding: 0 12px;
+  border-bottom: 1px solid #c3c3c3;
+  background: #ededed;
+  color: #252525;
+  font: 11px "Roboto Mono", monospace;
+}
+.notepad-document {
+  flex: 1 1 auto;
+  min-height: 190px;
+  margin: 0;
+  padding: 17px 15px;
+  overflow: auto;
+  background: #fff;
+  color: #191919;
+  font: 13px/1.8 "Roboto Mono", monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #imageLauncher { top: 16px; left: 10px; }
+  #documentsLauncher { top: 126px; left: 10px; }
+  .desktop-icon { width: 88px; min-height: 98px; }
+  .desktop-icon > img { width: 60px; height: 60px; }
+  #imageLauncher > img { width: 64px; height: 64px; }
+  .desktop-icon-label { font-size: 8px; }
+  .documents-overlay,
+  .notepad-overlay { padding: 8px; }
+  .documents-titlebar,
+  .notepad-titlebar { flex-basis: 36px; min-height: 36px; }
+  .documents-file-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 160px; }
+  .notepad-document { min-height: 180px; font-size: 12px; }
+}
 #imageWrap { display: none; z-index: 10; }
 #imageWrap.is-open { display: flex; }
 #imageWrap.is-minimized { display: none; }
@@ -1286,8 +1515,13 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 </main>
 
 <section id="payloadScreen" aria-label="illusionedOS desktop">
-  <button id="imageLauncher" type="button" aria-label="Open recovered image with Puppet Link icon" aria-controls="imageWrap" aria-expanded="false">
-    <img src="./PUPPET-LINK.png?v=puppet-link-20261206" alt="Puppet Link" width="72" height="72" decoding="sync">
+  <button id="imageLauncher" class="desktop-icon" type="button" aria-label="Open Puppet-Link" aria-controls="imageWrap" aria-expanded="false">
+    <img src="./PUPPET-LINK.png?v=puppet-link-20261206" alt="" width="72" height="72" decoding="sync">
+    <span class="desktop-icon-label">Puppet-Link</span>
+  </button>
+  <button id="documentsLauncher" class="desktop-icon" type="button" aria-label="Open My Documents" aria-controls="documentsOverlay" aria-expanded="false">
+    <img src="./My%20Documents.png" alt="" width="64" height="64" decoding="sync">
+    <span class="desktop-icon-label">My Documents</span>
   </button>
   <div class="sticky-note-stack" aria-label="Desktop sticky notes">
     <aside id="vigenereStickyNote" aria-label="Current Vigenere cipher key">
@@ -1306,6 +1540,53 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
       <span class="meeting-note-label">meeting schedule</span>
       <time class="meeting-note-date" datetime="2026-12-18">december 18, 2026</time>
     </aside>
+  </div>
+
+  <div id="documentsOverlay" class="documents-overlay" aria-hidden="true">
+    <section id="documentsWindow" class="documents-window" role="dialog" aria-modal="true" aria-labelledby="documentsTitle">
+      <header class="documents-titlebar">
+        <div class="documents-title">
+          <img src="./My%20Documents.png" alt="" width="20" height="20">
+          <span id="documentsTitle">My Documents</span>
+        </div>
+        <button id="documentsCloseButton" class="window-close" type="button" aria-label="Close My Documents">×</button>
+      </header>
+      <div class="documents-path">C:\MY DOCUMENTS</div>
+      <div class="documents-toolbar">
+        <span>3 OBJECTS</span>
+        <span>SELECT A FILE TO OPEN</span>
+      </div>
+      <div class="documents-file-grid" role="list" aria-label="Documents">
+        <button class="document-file" type="button" role="listitem" data-document="questions">
+          <img src="./notepad.png" alt="" width="48" height="48">
+          <span>questions.txt</span>
+        </button>
+        <button class="document-file" type="button" role="listitem" data-document="frame">
+          <img src="./notepad.png" alt="" width="48" height="48">
+          <span>the_frame.txt</span>
+        </button>
+        <button class="document-file" type="button" role="listitem" data-document="meeting">
+          <img src="./notepad.png" alt="" width="48" height="48">
+          <span>meeting_schedule.txt</span>
+        </button>
+      </div>
+      <footer class="documents-status">MY DOCUMENTS // LOCAL FILE INDEX</footer>
+    </section>
+  </div>
+
+  <div id="notepadOverlay" class="notepad-overlay" aria-hidden="true">
+    <section id="notepadWindow" class="notepad-window" role="dialog" aria-modal="true" aria-labelledby="notepadTitle">
+      <header class="notepad-titlebar">
+        <div class="notepad-title">
+          <img src="./notepad.png" alt="" width="19" height="19">
+          <span id="notepadTitle">untitled.txt - Notepad</span>
+        </div>
+        <button id="notepadCloseButton" class="window-close" type="button" aria-label="Close Notepad">×</button>
+      </header>
+      <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span></div>
+      <pre id="notepadDocumentText" class="notepad-document"></pre>
+      <footer class="notepad-status">READY // TEXT FILE</footer>
+    </section>
   </div>
 
   <div id="imageWrap" role="dialog" aria-label="blf.png image viewer" aria-modal="false">
@@ -1924,6 +2205,70 @@ $("imageLauncher").addEventListener("click", () => {
   requestAnimationFrame(fitRecoveredImage);
 });
 
+const myDocumentFiles = {
+  questions: {
+    title: "questions.txt",
+    content: "It floods your mind. The questions? Or the answers?\nYou don’t even know if these thoughts are even yours."
+  },
+  frame: {
+    title: "the_frame.txt",
+    content: "Look closely at the frame, where inside it's a flame,\nYour script, all burned to ashes you forgot to rename."
+  },
+  meeting: {
+    title: "meeting_schedule.txt",
+    content: () => {
+      const date = document.querySelector(".meeting-note-date");
+      return "MEETING SCHEDULE\n\n" + (date ? date.textContent : "december 18, 2026");
+    }
+  }
+};
+
+function openDocumentsWindow() {
+  if (sessionEnded) return;
+  $("documentsOverlay").classList.add("active");
+  $("documentsOverlay").setAttribute("aria-hidden", "false");
+  $("documentsLauncher").setAttribute("aria-expanded", "true");
+  $("documentsCloseButton").focus();
+}
+
+function closeDocumentsWindow() {
+  $("notepadOverlay").classList.remove("active");
+  $("notepadOverlay").setAttribute("aria-hidden", "true");
+  $("documentsOverlay").classList.remove("active");
+  $("documentsOverlay").setAttribute("aria-hidden", "true");
+  $("documentsLauncher").setAttribute("aria-expanded", "false");
+}
+
+function openNotepadDocument(key) {
+  const file = myDocumentFiles[key];
+  if (!file) return;
+  $("notepadTitle").textContent = file.title + " - Notepad";
+  $("notepadDocumentText").textContent = typeof file.content === "function" ? file.content() : file.content;
+  $("notepadOverlay").classList.add("active");
+  $("notepadOverlay").setAttribute("aria-hidden", "false");
+  $("notepadCloseButton").focus();
+}
+
+function closeNotepadDocument() {
+  $("notepadOverlay").classList.remove("active");
+  $("notepadOverlay").setAttribute("aria-hidden", "true");
+  $("documentsWindow").querySelector("[data-document]")?.focus();
+}
+
+$("documentsLauncher").addEventListener("click", openDocumentsWindow);
+$("documentsCloseButton").addEventListener("click", closeDocumentsWindow);
+$("documentsOverlay").addEventListener("click", event => {
+  if (event.target === $("documentsOverlay")) closeDocumentsWindow();
+});
+$("documentsWindow").addEventListener("click", event => {
+  const fileButton = event.target.closest("[data-document]");
+  if (fileButton) openNotepadDocument(fileButton.getAttribute("data-document"));
+});
+$("notepadCloseButton").addEventListener("click", closeNotepadDocument);
+$("notepadOverlay").addEventListener("click", event => {
+  if (event.target === $("notepadOverlay")) closeNotepadDocument();
+});
+
 $("taskbarStartButton").addEventListener("click", event => {
   event.stopPropagation();
   const menu = $("startMenu");
@@ -1963,6 +2308,14 @@ document.addEventListener("pointerdown", event => {
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
+    if ($("notepadOverlay").classList.contains("active")) {
+      closeNotepadDocument();
+      return;
+    }
+    if ($("documentsOverlay").classList.contains("active")) {
+      closeDocumentsWindow();
+      return;
+    }
     closeStartMenu();
     if ($("helpOverlay").classList.contains("active")) closeHelpWindow();
   }
@@ -2181,6 +2534,7 @@ $("closeImageButton").addEventListener("click", event => {
 // Also allow Escape and tapping the empty desktop area to close the image.
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
+    if ($("documentsOverlay").classList.contains("active") || $("notepadOverlay").classList.contains("active")) return;
     if ($("nodeCredentialOverlay").classList.contains("active")) {
       closeNodeCredentialWindow();
     } else {
