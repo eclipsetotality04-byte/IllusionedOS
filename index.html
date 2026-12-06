@@ -2300,6 +2300,8 @@ let bootStarted = false;
 let sessionEnded = false;
 let rapidBurstTimer = null;
 let steadyBurstTimer = null;
+let secureBoardHintTimer = null;
+let secureBoardReached = false;
 let terminationTimer = null;
 let sessionTimeRemaining = SESSION_DURATION_MS;
 let sessionTimerStartedAt = null;
@@ -2311,9 +2313,9 @@ let audioAwaitingGesture = null;
 const brainfuckMessages = [
   "YOU ARE JUST A PAWN",
   "YOU REACHED A DEAD END",
-  "YOU TANGLE IN YOUR STRINGS",
-  "DECODE WITH BRAINFUCK"
+  "YOU TANGLE IN YOUR STRINGS"
 ];
+const secureBoardHintMessage = "USE CODE 128";
 
 function encodeBrainfuck(message) {
   let previous = 0;
@@ -2408,6 +2410,43 @@ function spawnCodeBurst() {
   node.append(tag, code);
   layer.appendChild(node);
   window.setTimeout(() => node.remove(), 220);
+}
+
+function spawnSecureBoardHintBurst() {
+  if (sessionEnded || !secureBoardReached) return;
+  const layer = $("codeLayer");
+  const program = {
+    label: "SECURE BOARD // OUTPUT BUFFER 01",
+    code: encodeBrainfuck(secureBoardHintMessage)
+  };
+  const maxStart = Math.max(1, program.code.length - 120);
+  const start = Math.floor(Math.random() * maxStart);
+  const fragment = program.code.slice(start, start + 55 + Math.floor(Math.random() * 80));
+
+  const node = document.createElement("div");
+  node.className = "code-burst";
+  const maxTextWidth = window.innerWidth <= 600 ? 58 : 48;
+  const leftRange = Math.max(2, 98 - maxTextWidth);
+  node.style.left = (1 + Math.random() * leftRange) + "%";
+  node.style.top = (2 + Math.random() * 78) + "%";
+  node.style.setProperty("--life", "200ms");
+  node.style.transform = `rotate(${-3 + Math.random() * 6}deg)`;
+
+  const tag = document.createElement("span");
+  tag.className = "code-tag";
+  tag.textContent = `${program.label} // ${String(start).padStart(3, "0")}`;
+  const code = document.createElement("span");
+  code.textContent = fragment;
+  node.append(tag, code);
+  layer.appendChild(node);
+  window.setTimeout(() => node.remove(), 220);
+}
+
+function startSecureBoardHintStream() {
+  if (secureBoardReached || sessionEnded) return;
+  secureBoardReached = true;
+  spawnSecureBoardHintBurst();
+  secureBoardHintTimer = window.setInterval(spawnSecureBoardHintBurst, 1700);
 }
 
 function startCodeStream() {
@@ -2595,6 +2634,7 @@ function launchRunMode() {
   closeHelpWindow();
   if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
   if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
+  if (secureBoardHintTimer !== null) window.clearInterval(secureBoardHintTimer);
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
   if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
   if (vigenereRotationTimeout !== null) window.clearTimeout(vigenereRotationTimeout);
@@ -2629,8 +2669,10 @@ function terminateSession() {
   sessionTimerStartedAt = null;
   if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
   if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
+  if (secureBoardHintTimer !== null) window.clearInterval(secureBoardHintTimer);
   rapidBurstTimer = null;
   steadyBurstTimer = null;
+  secureBoardHintTimer = null;
   if (terminationTimer !== null) window.clearTimeout(terminationTimer);
   if (taskbarClockInterval !== null) window.clearInterval(taskbarClockInterval);
   if (vigenereRotationTimeout !== null) window.clearTimeout(vigenereRotationTimeout);
@@ -3157,6 +3199,7 @@ function closeSecurePuzzleDocument() {
 }
 function openSecureBoardWindow() {
   pauseSessionTimer();
+  startSecureBoardHintStream();
   releaseSecureBoardFiles();
   const protocolOverlay = $("puppetProtocolOverlay");
   if (protocolOverlay.classList.contains("active")) {
