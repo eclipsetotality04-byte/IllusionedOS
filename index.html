@@ -1151,7 +1151,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   96% { transform:translate(0,-1px) rotate(.08deg); }
   97% { transform:translate(0,0) rotate(0); }
 }
-@media (prefers-reduced-motion: reduce) { #spectrogramGateRiddle { animation:none; } }
+@media (prefers-reduced-motion: reduce) { #spectrogramGateRiddle, #spectrogramGateRiddle .riddle-char { animation:none; } }
 #spectrogramGateForm { display:flex; gap:8px; margin-top:18px; }
 #spectrogramGateInput { min-width:0; flex:1; padding:10px; border:1px solid #5555bb; background:#000; color:#fff; font:12px "Roboto Mono",monospace; }
 #spectrogramGateForm button { padding:9px 12px; border:1px solid #7777dd; background:#17175a; color:#fff; font:10px "Roboto Mono",monospace; cursor:pointer; }
@@ -2988,8 +2988,8 @@ if (spectrogramRiddle && !spectrogramRiddle.dataset.charWrapped) {
   const originalRiddle = spectrogramRiddle.textContent;
   const fragment = document.createDocumentFragment();
   [...originalRiddle].forEach((character,index) => {
-    if (character === "\\n") {
-      fragment.appendChild(document.createTextNode("\\n"));
+    if (character === "\n") {
+      fragment.appendChild(document.createTextNode("\n"));
     } else {
       const span = document.createElement("span");
       span.className = "riddle-char";
