@@ -497,7 +497,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #puppetMessageStatus.success{color:#fff}
 /* SECURE BOARD // PUZZLE RELEASE */
 .secure-board-file{display:none}
-#payloadScreen.secure-files-released .secure-board-file{display:flex;animation:secureFileRelease .58s cubic-bezier(.16,.8,.28,1) both;animation-delay:var(--release-delay,0ms)}
+#payloadScreen.secure-files-released .secure-board-file{display:none}
 #securePuzzleFile01{top:28px;left:154px;--release-delay:0ms}
 #securePuzzleFile02{top:168px;left:282px;--release-delay:140ms}
 #securePuzzleFile03{top:308px;left:154px;--release-delay:280ms}
@@ -2039,7 +2039,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
         <div class="secure-board-controls">
           <button id="secureBoardMinimize" type="button" aria-label="Minimize Secure Board" title="Minimize">_</button>
           <button id="secureBoardMaximize" type="button" aria-label="Restore or maximize Secure Board" title="Maximize">□</button>
-          <button id="secureBoardClose" type="button" aria-label="Close Secure Board" title="Close">×</button>
         </div>
       </header>
       <div id="secureBoardBody">
@@ -3215,17 +3214,8 @@ function openSecureBoardWindow() {
   renderTaskbarWindowButtons();
 }
 function closeSecureBoardWindow() {
-  const overlay = $("secureBoardOverlay");
-  if (!overlay.classList.contains("active")) return;
-  closeSecurePuzzleDocument();
-  overlay.classList.remove("active");
-  overlay.setAttribute("aria-hidden", "true");
-  $("secureBoardWindow").classList.remove("is-minimized");
-  activeTaskbarWindow = $("imageWrap").classList.contains("is-open") ? "image" : null;
-  renderTaskbarWindowButtons();
-  if (!$("puppetProtocolOverlay").classList.contains("active") && !$("nodeCredentialOverlay").classList.contains("active")) {
-    resumeSessionTimer();
-  }
+  // Secure Board is an access-locked session panel; it may only be minimized.
+  return;
 }
 function closeNodeCredentialWindow() {
   const overlay = $("nodeCredentialOverlay");
@@ -3307,9 +3297,6 @@ $("nodeCredentialForm").addEventListener("submit", event => {
 
 $("nodeCredentialClose").addEventListener("click", closeNodeCredentialWindow);
 $("puppetProtocolClose").addEventListener("click", closePuppetProtocolWindow);
-document.querySelectorAll("[data-secure-puzzle]").forEach(file => {
-  file.addEventListener("click", () => openSecureBoardWindow(Number(file.dataset.securePuzzle)));
-});
 document.querySelectorAll("[data-board-puzzle]").forEach(tile => {
   tile.addEventListener("click", () => openSecurePuzzleDocument(Number(tile.dataset.boardPuzzle)));
 });
@@ -3351,7 +3338,6 @@ $("secureBoardMaximize").addEventListener("click", () => {
   activeTaskbarWindow = "secureBoard";
   renderTaskbarWindowButtons();
 });
-$("secureBoardClose").addEventListener("click", closeSecureBoardWindow);
 $("secureBoardConfirm").addEventListener("click", () => {
   $("secureBoardStatus").textContent = securePuzzleSolved[1] && securePuzzleSolved[2]
     ? "PUZZLES 01 & 02 VERIFIED // PUZZLE 03 SOURCE NOT LOCATED"
@@ -3485,10 +3471,6 @@ document.addEventListener("keydown", event => {
     if ($("documentsOverlay").classList.contains("active") || $("notepadOverlay").classList.contains("active")) return;
     if ($("securePuzzleDocumentOverlay").classList.contains("active")) {
       closeSecurePuzzleDocument();
-      return;
-    }
-    if ($("secureBoardOverlay").classList.contains("active")) {
-      closeSecureBoardWindow();
       return;
     }
     if ($("nodeCredentialOverlay").classList.contains("active")) {
