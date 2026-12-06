@@ -1965,9 +1965,30 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #loopedStartMenu button:hover,#loopedStartMenu button:focus-visible{outline:1px solid #7777ff;background:#10102b}
 .looped-app-window{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;width:min(740px,calc(100vw - 24px));height:min(440px,calc(100dvh - 100px));border:1px solid #7777ff;background:#030307;box-shadow:0 0 34px rgba(0,0,255,.18)}
 .looped-app-window.active{display:flex}
-.looped-app-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px;padding:5px 8px;background:#10102b;color:#aaaaff;font-size:10px;letter-spacing:.08em}
-.looped-app-bar button{width:26px;height:24px;border:1px solid #7777ff;background:#050514;color:#ddd;font:15px Arial,sans-serif;cursor:pointer}
+.looped-app-window.is-minimized{display:none!important}
+.looped-app-window.is-maximized{left:7px;top:7px;right:7px;bottom:55px;width:auto;height:auto;transform:none;z-index:18}
+.looped-app-window.is-front{z-index:17}
+.looped-app-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:4px 6px 4px 10px;background:linear-gradient(90deg,#15156a,#3434a0);color:#fff;font-size:10px;letter-spacing:.04em;flex:0 0 38px}
+.looped-window-controls{display:flex;flex:0 0 auto;align-items:center;gap:4px}
+.looped-window-controls button{display:inline-flex;align-items:center;justify-content:center;width:27px;height:25px;padding:0;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:600 15px/1 Arial,sans-serif;cursor:pointer}
+.looped-window-controls button:active{border-style:inset}
 .looped-app-body{flex:1;min-height:0;overflow:auto;padding:16px;color:#aaa;font:11px/1.8 var(--mono);white-space:pre-wrap}
+#loopedLogsMonitor{display:flex;flex:1;flex-direction:column;gap:0;min-height:0;background:#02020b;color:#bdbdff;font:10px/1.55 var(--mono)}
+.looped-logs-statusbar,.looped-logs-footer{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-bottom:1px solid #24245b;background:#08081d;color:#7777ff;font-size:9px;letter-spacing:.06em}
+.looped-logs-footer{border-top:1px solid #24245b;border-bottom:0;color:#777}
+.looped-record-indicator{display:inline-flex;align-items:center;gap:7px;color:#bdbdff}
+#loopedLogsRecordDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0000ff;box-shadow:0 0 9px #0000ff;animation:loopedRecordPulse 1.1s steps(2,start) infinite}
+#loopedLogsRecordState{color:#bdbdff;font-weight:700}
+#loopedLogsOutput{flex:1;min-height:0;overflow:auto;padding:12px 11px;background:linear-gradient(180deg,#02020b,#050515);color:#bdbdff;font:10px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.looped-log-line{margin:0 0 3px;color:#a8a8d8}
+.looped-log-line .looped-log-time{color:#7777ff}
+.looped-log-line .looped-log-sequence{color:#5555aa}
+.looped-log-line.level-warn{color:#d7c58a}
+.looped-log-line.level-error{color:#b88a9e}
+.looped-log-line.level-event{color:#fff}
+#loopedLogsMonitor.is-stopped #loopedLogsRecordDot{background:#555;box-shadow:none;animation:none}
+#loopedLogsMonitor.is-stopped #loopedLogsRecordState{color:#777}
+@keyframes loopedRecordPulse{50%{opacity:.25;box-shadow:0 0 2px #0000ff}}
 #loopedTerminalOutput{flex:1;min-height:0;overflow:auto;padding:14px;color:#aaa;font:11px/1.8 var(--mono);white-space:pre-wrap}
 #loopedTerminalForm{display:flex;gap:8px;padding:10px;border-top:1px solid #252545}
 #loopedTerminalForm label{color:#9292ff;align-self:center}
@@ -2008,9 +2029,25 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #loopedDesktop:before{display:none}
 #loopedDesktop:after{opacity:.12;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,rgba(0,0,0,.75) 4px)}
-#loopedDesktopHeader{display:none}
+#loopedDesktopHeader{
+  position:absolute;top:0;left:0;right:0;z-index:22;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:42px;padding:5px 9px 5px 14px;
+  border-bottom:2px solid #4848ff;background:linear-gradient(180deg,#090929 0%,#02020d 100%);
+  box-shadow:0 3px 14px rgba(0,0,90,.2);color:#0000ff;
+  font:8px "Press Start 2P",monospace;letter-spacing:.08em;
+}
+.looped-desktop-controls{display:flex;flex:0 0 auto;align-items:center;gap:5px}
+.looped-desktop-controls button{
+  min-height:28px;padding:4px 8px;border:1px solid #6565ff;background:#08081c;
+  color:#bdbdff;font:7px "Press Start 2P",monospace;cursor:pointer
+}
+.looped-desktop-controls button:hover,.looped-desktop-controls button:focus-visible{
+  outline:1px solid #aaaaff;background:#20206d;color:#fff
+}
+#loopedDesktop.is-fullscreen-fallback{position:fixed!important;inset:0!important;z-index:9999!important}
 #loopedDesktopIcons{
-  top:18px;left:18px;right:auto;bottom:60px;
+  top:52px;left:18px;right:auto;bottom:60px;
   display:flex;flex-direction:column;align-items:flex-start;gap:7px;
   width:112px;overflow-y:auto;scrollbar-width:thin;
 }
@@ -2026,7 +2063,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 .looped-desktop-icon img{display:block;flex:0 0 auto;width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 0 5px rgba(0,0,255,.55))}
 #loopedDesktopStatus{
-  top:18px;right:18px;bottom:auto;width:min(270px,42vw);
+  top:54px;right:18px;bottom:auto;width:min(270px,42vw);
   border:1px solid rgba(0,0,255,.55);background:rgba(0,0,0,.48);
   color:#0000FF;box-shadow:0 0 18px rgba(0,0,255,.12);
   font:9px/1.9 "Roboto Mono",monospace;letter-spacing:.05em;
@@ -2079,10 +2116,16 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #loopedTerminalForm label{color:#0000FF}
 #loopedTerminalInput{padding:5px 7px;border:1px inset #777;background:#fff;color:#121225;font:12px "Roboto Mono",monospace}
 @media(max-width:600px){
-  #loopedDesktopIcons{top:10px;left:8px;bottom:56px;width:100px;gap:4px}
+  #loopedDesktopHeader{min-height:48px;align-items:flex-start;padding:5px 6px;flex-direction:column;gap:4px;font-size:6px}
+  .looped-desktop-controls{width:100%;justify-content:flex-start;gap:4px}
+  .looped-desktop-controls button{min-height:24px;padding:3px 5px;font-size:6px}
+  #loopedDesktopIcons{top:58px;left:8px;bottom:56px;width:100px;gap:4px}
   .looped-desktop-icon{width:92px;min-height:94px;padding:5px 3px}
   .looped-desktop-icon img{width:62px;height:62px}
   #loopedDesktopStatus{top:auto;right:8px;bottom:58px;width:min(220px,calc(100vw - 126px));max-height:160px;overflow:auto;padding:8px;font-size:8px}
+  .looped-window-controls button{width:25px;height:24px}
+  #loopedLogsOutput{font-size:9px}
+  .looped-logs-statusbar,.looped-logs-footer{font-size:7px;padding:7px}
   #loopedStartButton{min-width:88px;gap:5px;padding:3px 6px;font-size:7px}
   #loopedStartButton img{width:19px;height:19px}
   #loopedClock{min-width:72px;padding:0 5px;font-size:6px}
@@ -2479,7 +2522,11 @@ WHAT IS THE SEQUENCE?</div>
     </section>
     <header id="loopedDesktopHeader">
       <span>LOOPED_ILLUSION // SECONDARY ENVIRONMENT</span>
-      <button id="loopedReturn" type="button">RETURN TO ILLUSIONEDOS</button>
+      <div class="looped-desktop-controls">
+        <button id="loopedMinimizeAll" type="button" title="Minimize all open application windows">MINIMIZE ALL</button>
+        <button id="loopedDesktopFullscreen" type="button" title="Toggle desktop full screen">FULL SCREEN</button>
+        <button id="loopedReturn" type="button">RETURN TO ILLUSIONEDOS</button>
+      </div>
     </header>
     <div id="loopedDesktopIcons" aria-label="Looped Illusion desktop files">
       <button class="looped-desktop-icon" id="loopedTerminalLauncher" type="button" aria-label="Open Command Terminal">
@@ -2504,7 +2551,14 @@ WHAT IS THE SEQUENCE?</div>
       <span id="loopedDesktopStatusLine">AWAITING USER INPUT...</span>
     </aside>
     <section id="loopedTerminalWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedTerminalTitle">
-      <header class="looped-app-bar"><span id="loopedTerminalTitle">COMMAND TERMINAL</span><button id="loopedTerminalClose" type="button" aria-label="Close terminal">×</button></header>
+      <header class="looped-app-bar">
+        <span id="loopedTerminalTitle">COMMAND TERMINAL</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedTerminalWindow" aria-label="Minimize Command Terminal" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedTerminalWindow" aria-label="Maximize Command Terminal" title="Maximize / restore">□</button>
+          <button id="loopedTerminalClose" type="button" data-looped-close="loopedTerminalWindow" aria-label="Close Command Terminal" title="Close">×</button>
+        </div>
+      </header>
       <div id="loopedTerminalOutput">LOOPED ILLUSION COMMAND INTERPRETER
 SESSION INITIALIZED.
 TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
@@ -2514,7 +2568,14 @@ TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
       </form>
     </section>
     <section id="loopedArchiveWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedArchiveTitle">
-      <header class="looped-app-bar"><span id="loopedArchiveTitle">MEMORY ARCHIVE // READ ONLY</span><button type="button" data-looped-close="loopedArchiveWindow" aria-label="Close Memory Archive">×</button></header>
+      <header class="looped-app-bar">
+        <span id="loopedArchiveTitle">MEMORY ARCHIVE // READ ONLY</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedArchiveWindow" aria-label="Minimize My Documents" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedArchiveWindow" aria-label="Maximize My Documents" title="Maximize / restore">□</button>
+          <button type="button" data-looped-close="loopedArchiveWindow" aria-label="Close My Documents" title="Close">×</button>
+        </div>
+      </header>
       <div class="looped-app-body">/ARCHIVE/SESSION_01.REG        [RESTORED]
 /ARCHIVE/SESSION_02.REG        [CURRENT]
 /ARCHIVE/MEMORY_INDEX.DAT      [PARTIAL]
@@ -2527,17 +2588,35 @@ NO ORIGINAL FILES HAVE BEEN MODIFIED.
 INDEX STATUS: 2 OF 4 RECORDS AVAILABLE</div>
     </section>
     <section id="loopedLogsWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedLogsTitle">
-      <header class="looped-app-bar"><span id="loopedLogsTitle">SYSTEM LOGS // LIVE BUFFER</span><button type="button" data-looped-close="loopedLogsWindow" aria-label="Close System Logs">×</button></header>
-      <div class="looped-app-body">[00:00:01] SECONDARY ENVIRONMENT REQUESTED
-[00:00:03] ORIGINAL CLEARANCE RE-VERIFIED
-[00:00:04] BASE64 CREDENTIAL ACCEPTED
-[00:00:05] SESSION 02 INITIALIZED
-[WARNING] MEMORY INDEX INCOMPLETE
-[NOTICE] RETURN PATH AVAILABLE
-[NOTICE] THIS ENVIRONMENT IS ISOLATED FROM THE PRIMARY DESKTOP</div>
+      <header class="looped-app-bar">
+        <span id="loopedLogsTitle">SYSTEM LOGS // LIVE BUFFER</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedLogsWindow" aria-label="Minimize System Logs" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedLogsWindow" aria-label="Maximize System Logs" title="Maximize / restore">□</button>
+          <button type="button" data-looped-close="loopedLogsWindow" aria-label="Close System Logs" title="Close">×</button>
+        </div>
+      </header>
+      <div id="loopedLogsMonitor" class="looped-logs-monitor">
+        <div class="looped-logs-statusbar">
+          <span class="looped-record-indicator"><i id="loopedLogsRecordDot" aria-hidden="true"></i><strong id="loopedLogsRecordState">REC // LIVE</strong></span>
+          <span id="loopedLogsUptime">UPTIME 00:00:00</span>
+        </div>
+        <div id="loopedLogsOutput" class="looped-logs-output" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <div class="looped-logs-footer">
+          <span id="loopedLogsCount">0000 RECORDS</span>
+          <span>LIVE EVENT CAPTURE // SESSION 02</span>
+        </div>
+      </div>
     </section>
     <section id="loopedHelpWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedHelpTitle">
-      <header class="looped-app-bar"><span id="loopedHelpTitle">LOOPED ILLUSION // HELP</span><button type="button" data-looped-close="loopedHelpWindow" aria-label="Close Help">×</button></header>
+      <header class="looped-app-bar">
+        <span id="loopedHelpTitle">LOOPED ILLUSION // HELP</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedHelpWindow" aria-label="Minimize Help" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedHelpWindow" aria-label="Maximize Help" title="Maximize / restore">□</button>
+          <button type="button" data-looped-close="loopedHelpWindow" aria-label="Close Help" title="Close">×</button>
+        </div>
+      </header>
       <div class="looped-app-body">SECONDARY DESKTOP HELP
 
 COMMAND TERMINAL — enter commands using the terminal prompt.
@@ -2929,6 +3008,7 @@ function startLoopedTheme() {
   const audio = $("loopedThemeAudio");
   if (!audio) return;
   stopAudio($("backgroundAudio"));
+  recordLoopedLog("AUDIO OUTPUT // GOD RACE THEME STARTED", "AUDIO");
   prepareLoopedThemeAudio();
   audio.loop = true;
   audio.currentTime = 0;
@@ -3304,6 +3384,7 @@ function terminateSession() {
   stopAudio($("bootAudio"));
   stopAudio($("openingAudio"));
   stopAudio($("backgroundAudio"));
+  stopLoopedLogRecorder();
   stopLoopedTheme();
   $("payloadScreen").style.display = "none";
   $("bootScreen").style.display = "none";
@@ -4229,6 +4310,74 @@ function closeLoopedAccessGate() {
   $("loopedAccessOverlay").setAttribute("aria-hidden", "true");
 }
 let loopedBootInProgress = false;
+let loopedLogInterval = null;
+let loopedLogStartedAt = null;
+let loopedLogSequence = 0;
+let loopedLastHeartbeatAt = 0;
+
+function loopedLogTime(date = new Date()) {
+  return date.toLocaleTimeString("en-GB", { hour12: false });
+}
+function recordLoopedLog(message, level = "INFO") {
+  const output = $("loopedLogsOutput");
+  if (!output) return;
+  loopedLogSequence += 1;
+  const row = document.createElement("div");
+  row.className = "looped-log-line level-" + level.toLowerCase();
+  const time = document.createElement("span");
+  time.className = "looped-log-time";
+  time.textContent = "[" + loopedLogTime() + "] ";
+  const sequence = document.createElement("span");
+  sequence.className = "looped-log-sequence";
+  sequence.textContent = "#" + String(loopedLogSequence).padStart(4, "0") + " ";
+  const content = document.createElement("span");
+  content.textContent = level.toUpperCase() + " // " + message;
+  row.append(time, sequence, content);
+  output.appendChild(row);
+  while (output.children.length > 220) output.removeChild(output.firstElementChild);
+  $("loopedLogsCount").textContent = String(loopedLogSequence).padStart(4, "0") + " RECORDS";
+  output.scrollTop = output.scrollHeight;
+}
+function updateLoopedLogUptime() {
+  if (!loopedLogStartedAt) return;
+  const seconds = Math.max(0, Math.floor((Date.now() - loopedLogStartedAt) / 1000));
+  const hours = String(Math.floor(seconds / 3600)).padStart(2, "0");
+  const minutes = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+  const remainder = String(seconds % 60).padStart(2, "0");
+  $("loopedLogsUptime").textContent = "UPTIME " + hours + ":" + minutes + ":" + remainder;
+}
+function startLoopedLogRecorder() {
+  if (loopedLogInterval !== null) window.clearInterval(loopedLogInterval);
+  const output = $("loopedLogsOutput");
+  if (output) output.textContent = "";
+  loopedLogSequence = 0;
+  loopedLogStartedAt = Date.now();
+  loopedLastHeartbeatAt = loopedLogStartedAt;
+  $("loopedLogsMonitor").classList.remove("is-stopped");
+  $("loopedLogsRecordState").textContent = "REC // LIVE";
+  updateLoopedLogUptime();
+  recordLoopedLog("SECONDARY FIRMWARE REVISION 1.11 M // INITIALIZED", "BOOT");
+  recordLoopedLog("PERSONNEL IDENTIFIED // PUPPET", "AUTH");
+  recordLoopedLog("ACCESS TIER 1616 // SESSION CLEARANCE ACCEPTED", "AUTH");
+  recordLoopedLog("SESSION 02 // ISOLATED ENVIRONMENT ONLINE", "EVENT");
+  recordLoopedLog("LIVE EVENT CAPTURE // ENABLED", "INFO");
+  loopedLogInterval = window.setInterval(() => {
+    updateLoopedLogUptime();
+    if (Date.now() - loopedLastHeartbeatAt >= 10000) {
+      loopedLastHeartbeatAt = Date.now();
+      recordLoopedLog("BUFFER HEARTBEAT // EVENT CAPTURE ACTIVE", "TRACE");
+    }
+  }, 1000);
+}
+function stopLoopedLogRecorder() {
+  if (loopedLogInterval !== null) window.clearInterval(loopedLogInterval);
+  loopedLogInterval = null;
+  if (loopedLogStartedAt) recordLoopedLog("LIVE EVENT CAPTURE // CLOSED", "EVENT");
+  $("loopedLogsMonitor").classList.add("is-stopped");
+  $("loopedLogsRecordState").textContent = "RECORDER STOPPED";
+  updateLoopedLogUptime();
+  loopedLogStartedAt = null;
+}
 async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null) {
   if (loopedBootInProgress) return;
   loopedBootInProgress = true;
@@ -4236,7 +4385,10 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   closeLoopedAccessGate();
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => $(id).classList.remove("active"));
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
+    $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
+    $(id).style.zIndex = "";
+  });
   $("loopedStartMenu").classList.remove("active");
   $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
@@ -4276,6 +4428,8 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
     updateLoopedClock();
     renderLoopedTaskbarWindows();
+    startLoopedLogRecorder();
+    recordLoopedLog("AUDIO SUBSYSTEM // INITIALIZING GOD RACE THEME", "AUDIO");
     startLoopedTheme();
     if (launchAppAfterBoot) openLoopedApp(launchAppAfterBoot);
   } finally {
@@ -4293,20 +4447,28 @@ function renderLoopedTaskbarWindows() {
     ["help", "loopedHelpWindow", "HELP"]
   ];
   apps.forEach(([name, id, label]) => {
-    if (!$ (id).classList.contains("active")) return;
+    const panel = $(id);
+    if (!panel.classList.contains("active")) return;
+    const minimized = panel.classList.contains("is-minimized");
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "taskbar-window-button is-active";
+    button.className = "taskbar-window-button" + (minimized ? "" : " is-active");
     button.textContent = label;
+    button.title = minimized ? "Restore " + label : "Bring " + label + " to front";
     button.addEventListener("click", () => openLoopedApp(name));
     host.appendChild(button);
   });
 }
 function returnToPrimaryDesktop() {
+  recordLoopedLog("RETURN TO PRIMARY DESKTOP REQUESTED", "EXIT");
+  stopLoopedLogRecorder();
   stopLoopedTheme();
-  $("loopedDesktop").classList.remove("active");
+  $("loopedDesktop").classList.remove("active", "is-fullscreen-fallback");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => $(windowId).classList.remove("active"));
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => {
+    $(windowId).classList.remove("active", "is-minimized", "is-maximized", "is-front");
+    $(windowId).style.zIndex = "";
+  });
   $("loopedStartMenu").classList.remove("active");
   $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
@@ -4324,12 +4486,17 @@ function openLoopedApp(name) {
   const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", help: "loopedHelpWindow" };
   const id = ids[resolved];
   if (!id) return;
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => $(windowId).classList.remove("active"));
-  $(id).classList.add("active");
+  const panel = $(id);
+  panel.classList.remove("is-minimized");
+  panel.classList.add("active", "is-front");
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(windowId => {
+    if (windowId !== id) $(windowId).classList.remove("is-front");
+  });
   $("loopedStartMenu").classList.remove("active");
   $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
   $("loopedTaskbarActive").textContent = resolved.toUpperCase() + " // RUNNING";
+  recordLoopedLog("APPLICATION FOCUSED // " + resolved.toUpperCase(), "APP");
   renderLoopedTaskbarWindows();
   if (resolved === "terminal") $("loopedTerminalInput").focus();
 }
@@ -4384,18 +4551,72 @@ $("loopedAccessPanel").addEventListener("submit", event => {
   }
 });
 $("loopedReturn").addEventListener("click", returnToPrimaryDesktop);
+$("loopedMinimizeAll").addEventListener("click", () => {
+  let minimizedCount = 0;
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedHelpWindow"].forEach(id => {
+    const panel = $(id);
+    if (panel.classList.contains("active") && !panel.classList.contains("is-minimized")) {
+      panel.classList.add("is-minimized");
+      panel.classList.remove("is-front");
+      minimizedCount += 1;
+    }
+  });
+  if (minimizedCount) recordLoopedLog("ALL APPLICATION WINDOWS MINIMIZED // " + minimizedCount, "APP");
+  renderLoopedTaskbarWindows();
+});
+$("loopedDesktopFullscreen").addEventListener("click", async () => {
+  const desktop = $("loopedDesktop");
+  try {
+    if (document.fullscreenElement === desktop && document.exitFullscreen) {
+      await document.exitFullscreen();
+    } else if (desktop.requestFullscreen) {
+      await desktop.requestFullscreen();
+    } else {
+      desktop.classList.toggle("is-fullscreen-fallback");
+    }
+  } catch (error) {
+    desktop.classList.toggle("is-fullscreen-fallback");
+  }
+  recordLoopedLog("DESKTOP FULLSCREEN // " + (document.fullscreenElement === desktop || desktop.classList.contains("is-fullscreen-fallback") ? "ENABLED" : "DISABLED"), "UI");
+});
+document.addEventListener("fullscreenchange", () => {
+  const active = document.fullscreenElement === $("loopedDesktop");
+  $("loopedDesktopFullscreen").textContent = active ? "EXIT FULL SCREEN" : "FULL SCREEN";
+});
 $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("terminal"));
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
-$("loopedTerminalClose").addEventListener("click", () => {
-  $("loopedTerminalWindow").classList.remove("active");
-  $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
-  renderLoopedTaskbarWindows();
-});
 document.querySelectorAll("[data-looped-close]").forEach(button => {
   button.addEventListener("click", () => {
-    $(button.dataset.loopedClose).classList.remove("active");
+    const id = button.dataset.loopedClose;
+    const panel = $(id);
+    panel.classList.remove("active", "is-minimized", "is-maximized", "is-front");
+    panel.style.zIndex = "";
+    recordLoopedLog("WINDOW CLOSED // " + id.replace("looped", "").replace("Window", "").toUpperCase(), "APP");
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+    renderLoopedTaskbarWindows();
+  });
+});
+document.querySelectorAll("[data-looped-minimize]").forEach(button => {
+  button.addEventListener("click", () => {
+    const panel = $(button.dataset.loopedMinimize);
+    panel.classList.add("active", "is-minimized");
+    panel.classList.remove("is-front");
+    recordLoopedLog("WINDOW MINIMIZED // " + button.dataset.loopedMinimize.toUpperCase(), "APP");
+    renderLoopedTaskbarWindows();
+  });
+});
+document.querySelectorAll("[data-looped-maximize]").forEach(button => {
+  button.addEventListener("click", () => {
+    const panel = $(button.dataset.loopedMaximize);
+    const maximized = !panel.classList.contains("is-maximized");
+    panel.classList.toggle("is-maximized", maximized);
+    panel.classList.remove("is-minimized");
+    panel.classList.add("active", "is-front");
+    button.textContent = maximized ? "❐" : "□";
+    button.title = maximized ? "Restore window" : "Maximize / full screen";
+    button.setAttribute("aria-label", maximized ? "Restore window size" : "Maximize window");
+    recordLoopedLog("WINDOW " + (maximized ? "MAXIMIZED" : "RESTORED") + " // " + button.dataset.loopedMaximize.toUpperCase(), "APP");
     renderLoopedTaskbarWindows();
   });
 });
@@ -4441,6 +4662,7 @@ $("loopedTerminalForm").addEventListener("submit", event => {
   else response.textContent = "UNKNOWN COMMAND // " + command;
   output.appendChild(response);
   output.scrollTop = output.scrollHeight;
+  recordLoopedLog("TERMINAL COMMAND // " + command.toUpperCase(), "CMD");
   input.value = "";
 });
 updateLoopedClock();
