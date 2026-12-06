@@ -1349,6 +1349,9 @@ let sessionEnded = false;
 let rapidBurstTimer = null;
 let steadyBurstTimer = null;
 let terminationTimer = null;
+let sessionTimeRemaining = SESSION_DURATION_MS;
+let sessionTimerStartedAt = null;
+let sessionTimerPaused = false;
 let taskbarClockInterval = null;
 let vigenereRotationTimeout = null;
 let audioAwaitingGesture = null;
@@ -1525,6 +1528,33 @@ async function runBootSequence() {
   if (!sessionEnded) revealDesktop();
 }
 
+function startSessionTimer() {
+  if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+  sessionTimeRemaining = SESSION_DURATION_MS;
+  sessionTimerPaused = false;
+  sessionTimerStartedAt = Date.now();
+  terminationTimer = window.setTimeout(terminateSession, sessionTimeRemaining);
+}
+
+function pauseSessionTimer() {
+  if (sessionEnded || sessionTimerPaused || sessionTimerStartedAt === null) return;
+  if (terminationTimer !== null) window.clearTimeout(terminationTimer);
+  terminationTimer = null;
+  sessionTimeRemaining = Math.max(0, sessionTimeRemaining - (Date.now() - sessionTimerStartedAt));
+  sessionTimerPaused = true;
+}
+
+function resumeSessionTimer() {
+  if (sessionEnded || !sessionTimerPaused) return;
+  sessionTimerPaused = false;
+  if (sessionTimeRemaining <= 0) {
+    terminateSession();
+    return;
+  }
+  sessionTimerStartedAt = Date.now();
+  terminationTimer = window.setTimeout(terminateSession, sessionTimeRemaining);
+}
+
 function revealDesktop() {
   stopAudio($("bootAudio"));
   $("bootScreen").style.display = "none";
@@ -1538,7 +1568,7 @@ function revealDesktop() {
   safePlay(background, "Background music");
 
   startCodeStream();
-  terminationTimer = window.setTimeout(terminateSession, SESSION_DURATION_MS);
+  startSessionTimer();
 }
 
 function updateTaskbarClock() {
@@ -1605,6 +1635,8 @@ function closeHelpWindow() {
 function launchRunMode() {
   if (sessionEnded) return;
   sessionEnded = true;
+  sessionTimerPaused = false;
+  sessionTimerStartedAt = null;
   closeStartMenu();
   closeHelpWindow();
   if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
@@ -1639,6 +1671,8 @@ function simulateWebsiteCrash() {
 function terminateSession() {
   if (sessionEnded) return;
   sessionEnded = true;
+  sessionTimerPaused = false;
+  sessionTimerStartedAt = null;
   if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
   if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
   rapidBurstTimer = null;
@@ -1733,6 +1767,7 @@ const NODE_CREDENTIAL = "eW91IGhhdmUgcmVhY2hlZCB0aGUgZW5kLiB0aGVyZSBpcyBubyBlc2N
 function openNodeCredentialWindow() {
   const overlay = $("nodeCredentialOverlay");
   const windowPanel = $("nodeCredentialWindow");
+  pauseSessionTimer();
   overlay.classList.add("active");
   overlay.setAttribute("aria-hidden", "false");
   windowPanel.classList.remove("is-minimized", "is-maximized");
@@ -1749,6 +1784,7 @@ function closeNodeCredentialWindow() {
   $("nodeCredentialWindow").classList.remove("is-minimized", "is-maximized");
   $("nodeCredentialInput").value = "";
   $("nodeCredentialStatus").textContent = "";
+  resumeSessionTimer();
   $("illusionaryTrigger").focus();
 }
 
@@ -1803,6 +1839,7 @@ $("nodeCredentialForm").addEventListener("submit", event => {
   if (entered === NODE_CREDENTIAL) {
     status.textContent = "NODE CREDENTIAL ACCEPTED // LINK ESTABLISHED";
     status.className = "success";
+    resumeSessionTimer();
     $("nodeCredentialInput").blur();
   } else {
     status.textContent = "INVALID NODE CREDENTIAL // ACCESS DENIED";
@@ -1817,6 +1854,8 @@ $("nodeCredentialMinimize").addEventListener("click", () => {
   const panel = $("nodeCredentialWindow");
   const minimized = panel.classList.toggle("is-minimized");
   $("nodeCredentialMinimize").textContent = minimized ? "+" : "_";
+  if (minimized) resumeSessionTimer();
+  else pauseSessionTimer();
 });
 $("nodeCredentialMaximize").addEventListener("click", () => {
   $("nodeCredentialWindow").classList.toggle("is-maximized");
