@@ -3470,7 +3470,10 @@ async function runBootSequence() {
     startupSecondaryEntry = null;
     stopAudio($("bootAudio"));
     $("bootScreen").style.display = "none";
-    $("payloadScreen").style.display = "none";
+    // Desktop 2 is nested inside the primary desktop shell; keep its parent
+    // visible so the secondary environment and its firmware overlay can render.
+    // The secondary desktop itself immediately covers the primary interface.
+    $("payloadScreen").style.display = "block";
     startSessionTimer();
     await enterLoopedIllusion("BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY", null, true);
     return;
@@ -4699,6 +4702,8 @@ async function runLoopedPrimaryBootSequence() {
 async function runLoopedSecondaryBootSequence() {
   const target = $("loopedBootText");
   target.textContent = "";
+  // Reuse the original firmware soundtrack for the secondary POST.
+  safePlay($("bootAudio"), "Desktop 2 firmware boot sound");
   const beforeMemory = [
     [250, "Illusioned Firmware Revision 1.11 M"],
     [650, "Copyright (C)"],
@@ -4747,6 +4752,7 @@ async function runLoopedSecondaryBootSequence() {
     target.textContent += line + "\n";
   }
   await wait(950);
+  stopAudio($("bootAudio"));
 }
 
 function runLoopedMemoryCubeChallenge() {
