@@ -2276,7 +2276,7 @@ WHAT IS THE SEQUENCE?</div>
         <button id="secureBoardRestart" type="button" hidden>RESTART PROGRAM</button>
         <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: CODE NOT CONFIGURED</div>
         <div id="loopedCodeReveal" aria-live="polite">
-          ALL SECURE BOARD PUZZLES VERIFIED // NEXT ENVIRONMENT CREDENTIAL
+          ALL THREE SECURE BOARD PUZZLES VERIFIED // NEXT DESKTOP CODE // LOOPED ILLUSION
           <strong>TG9vcGVkX0lsbHVzaW9u</strong>
         </div>
       </div>
@@ -3059,6 +3059,7 @@ $("imageLauncher").addEventListener("click", () => {
 let blankNoteContents = "";
 let activeNotepadDocument = null;
 let nodeCredentialsAccepted = false;
+let messageRetrievalAccepted = false;
 
 const myDocumentFiles = {
   longNote: {
@@ -3730,6 +3731,7 @@ function openNodeCredentialWindow() {
   $("nodeCredentialInput").focus();
 }
 function openPuppetProtocolWindow() {
+  if (!nodeCredentialsAccepted) { openNodeCredentialWindow(); return; }
   pauseSessionTimer();
   const overlay = $("puppetProtocolOverlay");
   overlay.classList.add("active");
@@ -3750,9 +3752,10 @@ function closePuppetProtocolWindow() {
 }
 function updateSecurePuzzleBoardStatus() {
   const allPuzzlesSolved = [1, 2, 3].every(number => securePuzzleSolved[number]);
+  const sequenceComplete = nodeCredentialsAccepted && messageRetrievalAccepted && allPuzzlesSolved;
   $("secureBoardRestart").hidden = !allPuzzlesSolved;
-  $("loopedCodeReveal").classList.toggle("visible", allPuzzlesSolved);
-  $("payloadScreen").classList.toggle("looped-access-released", allPuzzlesSolved);
+  $("loopedCodeReveal").classList.toggle("visible", sequenceComplete);
+  $("payloadScreen").classList.toggle("looped-access-released", sequenceComplete);
   for (const number of [1, 2, 3]) {
     const lock = $("securePuzzleLock" + number);
     const status = $("securePuzzleLockStatus" + number);
@@ -3801,6 +3804,7 @@ function closeSecureFolderWindow() {
   renderTaskbarWindowButtons();
 }
 function openSecureBoardWindow() {
+  if (!nodeCredentialsAccepted || !messageRetrievalAccepted) return;
   pauseSessionTimer();
   startSecureBoardHintStream();
   releaseSecureBoardFolder();
@@ -3882,7 +3886,7 @@ $("nodeCredentialInput").addEventListener("input", event => {
 
 $("nodeCredentialForm").addEventListener("submit", event => {
   event.preventDefault();
-  const entered = $("nodeCredentialInput").value.replace(/-/g, "");
+  const entered = $("nodeCredentialInput").value.replace(/[^A-Za-z0-9+/=]/g, "");
   const status = $("nodeCredentialStatus");
   if (entered === NODE_CREDENTIAL) {
     nodeCredentialsAccepted = true;
@@ -3947,7 +3951,7 @@ function resetLoopedAccessGate() {
   $("loopedAccessStatus").textContent = "";
 }
 function openLoopedAccessGate() {
-  if (![1, 2, 3].every(number => securePuzzleSolved[number])) return;
+  if (!nodeCredentialsAccepted || !messageRetrievalAccepted || ![1, 2, 3].every(number => securePuzzleSolved[number])) return;
   resetLoopedAccessGate();
   $("loopedAccessOverlay").classList.add("active");
   $("loopedAccessOverlay").setAttribute("aria-hidden", "false");
@@ -4098,8 +4102,9 @@ $("puppetMessageSubmit").addEventListener("click", () => {
   const normalize = value => value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "");
   const status = $("puppetMessageStatus");
   const submitted = normalize($("puppetMessageInput").value);
-  const accepted = submitted === normalize(expected) || submitted === "HORSE" || submitted === "KNIGHT" || submitted === "HORSEKNIGHT";
+  const accepted = submitted === normalize(expected) || submitted === "HORSE";
   if (accepted) {
+    messageRetrievalAccepted = true;
     status.textContent = "MESSAGE DATA ACCEPTED // RETRIEVAL COMPLETE";
     status.className = "success";
     openSecureBoardWindow();
