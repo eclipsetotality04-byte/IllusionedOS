@@ -2248,33 +2248,33 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 .looped-memory-panel{
   position:relative;width:min(590px,100%);margin:auto;padding:clamp(17px,3vw,28px);
-  border:1px solid #44447d;background:linear-gradient(180deg,rgba(9,9,25,.98),rgba(2,2,8,.99));
+  border:1px solid #0000FF;background:linear-gradient(180deg,rgba(9,9,25,.98),rgba(2,2,8,.99));
   box-shadow:0 0 0 3px rgba(0,0,255,.06),0 0 34px rgba(0,0,255,.12),inset 0 0 25px rgba(50,50,140,.05);
 }
 .looped-memory-panel:before{
-  content:"";position:absolute;inset:5px;border:1px solid rgba(115,115,185,.12);pointer-events:none;
+  content:"";position:absolute;inset:5px;border:1px solid rgba(0,0,255,.22);pointer-events:none;
 }
 .looped-memory-topline,.looped-memory-meta{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  color:#7777c9;font:7px/1.7 "Press Start 2P","Roboto Mono",monospace;letter-spacing:.04em;
+  color:#0000FF;font:7px/1.7 "Press Start 2P","Roboto Mono",monospace;letter-spacing:.04em;
 }
 .looped-memory-topline{padding-bottom:12px;border-bottom:1px solid #252544}
 .looped-memory-title{
   margin:23px 0 10px;color:#dedeea;font:clamp(12px,1.55vw,16px)/1.7 "Press Start 2P","Roboto Mono",monospace;
-  letter-spacing:.05em;text-shadow:0 0 12px rgba(100,100,255,.25);
+  letter-spacing:.05em;text-shadow:0 0 12px rgba(0,0,255,.45);
 }
 .looped-memory-instructions{
   max-width:470px;margin:0 auto 21px;color:#9292a8;font:11px/1.8 "Roboto Mono",monospace;
 }
 .looped-memory-meta{padding:10px 0;border-top:1px solid #20203c;border-bottom:1px solid #20203c}
-#loopedMemoryRound{color:#c2c2e8}
+#loopedMemoryRound{color:#0000FF}
 .looped-memory-progress{display:flex;gap:5px;margin:13px 0 20px}
 .looped-memory-progress i{height:3px;flex:1;background:#20203a;border:1px solid #29294b}
-.looped-memory-progress i.is-complete{background:#6464ff;border-color:#9a9aff;box-shadow:0 0 8px rgba(80,80,255,.48)}
+.looped-memory-progress i.is-complete{background:#0000FF;border-color:#0000FF;box-shadow:0 0 8px rgba(0,0,255,.8)}
 #loopedMemoryCubeGrid{
   display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:clamp(11px,3vw,22px);
   width:min(310px,100%);margin:0 auto 17px;padding:20px 22px;
-  border:1px solid #242443;background:rgba(0,0,0,.48);
+  border:1px solid rgba(0,0,255,.55);background:rgba(0,0,0,.48);
   box-shadow:inset 0 0 20px rgba(20,20,80,.12);
 }
 .looped-memory-cube{
@@ -2294,34 +2294,34 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   right:0;top:20%;width:50%;height:80%;
   clip-path:polygon(0 25%,100% 0,100% 75%,0 100%);background:#101020;
 }
-.looped-memory-cube.is-lit{filter:drop-shadow(0 0 8px rgba(92,92,255,.95)) drop-shadow(0 0 18px rgba(25,25,255,.6))}
-.looped-memory-cube.is-lit .cube-top{background:#d0d0ff}
-.looped-memory-cube.is-lit .cube-left{background:#7474ff}
-.looped-memory-cube.is-lit .cube-right{background:#3636dc}
+.looped-memory-cube.is-lit{filter:drop-shadow(0 0 8px rgba(0,0,255,.95)) drop-shadow(0 0 20px rgba(0,0,255,.8))}
+.looped-memory-cube.is-lit .cube-top{background:#0000FF}
+.looped-memory-cube.is-lit .cube-left{background:#0000FF}
+.looped-memory-cube.is-lit .cube-right{background:#0000FF}
 .looped-memory-cube.is-lit i{animation:loopedCubePulse .7s steps(2,end) infinite alternate}
 @keyframes loopedCubePulse{from{opacity:.82}to{opacity:1}}
 #loopedMemoryStatus{
-  min-height:34px;margin:0 0 10px;color:#8585bc;text-align:center;
+  min-height:34px;margin:0 0 10px;color:#0000FF;text-align:center;
   font:8px/1.8 "Press Start 2P","Roboto Mono",monospace;
 }
 #loopedMemoryForm{display:flex;align-items:stretch;justify-content:center;gap:8px;margin:0 auto}
 #loopedMemoryAnswer{
-  width:92px;min-width:0;padding:10px 9px;border:1px solid #45457b;outline:none;
+  width:92px;min-width:0;padding:10px 9px;border:1px solid #0000FF;outline:none;
   background:#020207;color:#e0e0eb;text-align:center;font:15px "Roboto Mono",monospace;
   -moz-appearance:textfield;
 }
 #loopedMemoryAnswer::-webkit-inner-spin-button,#loopedMemoryAnswer::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#loopedMemoryAnswer:focus{border-color:#aaaaff;box-shadow:0 0 11px rgba(90,90,255,.25)}
+#loopedMemoryAnswer:focus{border-color:#0000FF;box-shadow:0 0 11px rgba(0,0,255,.45)}
 #loopedMemorySubmit{
-  min-width:142px;padding:9px 12px;border:1px solid #5656a0;background:#09091c;color:#c8c8df;
+  min-width:142px;padding:9px 12px;border:1px solid #0000FF;background:#09091c;color:#0000FF;
   font:8px "Press Start 2P","Roboto Mono",monospace;cursor:pointer;
 }
 #loopedMemorySubmit:hover:not(:disabled),#loopedMemorySubmit:focus-visible{
-  outline:1px solid #b0b0ff;background:#171744;color:#fff
+  outline:1px solid #0000FF;background:#171744;color:#fff
 }
 #loopedMemoryAnswer:disabled,#loopedMemorySubmit:disabled{opacity:.38;cursor:default}
 .looped-memory-footer{
-  margin-top:18px;padding-top:11px;border-top:1px solid #20203c;color:#52526d;
+  margin-top:18px;padding-top:11px;border-top:1px solid #20203c;color:#0000FF;
   font:7px/1.8 "Press Start 2P","Roboto Mono",monospace;text-align:center;letter-spacing:.04em;
 }
 @media(max-width:460px){
@@ -2756,11 +2756,11 @@ WHAT IS THE SEQUENCE?</div>
           <h2 id="loopedMemoryTitle" class="looped-memory-title">MEMORY CUBE TEST</h2>
           <p class="looped-memory-instructions">COUNT THE CUBES THAT LIGHT UP. WHEN THE SIGNAL ENDS, ENTER THE TOTAL NUMBER OF ILLUMINATED CUBES.</p>
           <div class="looped-memory-meta">
-            <span id="loopedMemoryRound">ROUND 01 / 05</span>
+            <span id="loopedMemoryRound">ROUND 01 / 08</span>
             <span>INPUT REQUIRED // COUNT</span>
           </div>
           <div id="loopedMemoryProgress" class="looped-memory-progress" aria-label="Five-round progress">
-            <i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
           <div id="loopedMemoryCubeGrid" role="img" aria-label="Nine memory cubes">
             <span class="looped-memory-cube" aria-hidden="true"><i class="cube-top"></i><i class="cube-left"></i><i class="cube-right"></i></span>
@@ -2778,7 +2778,7 @@ WHAT IS THE SEQUENCE?</div>
             <input id="loopedMemoryAnswer" type="number" min="1" max="9" step="1" inputmode="numeric" autocomplete="off" aria-label="Number of cubes that lit up" placeholder="0" disabled>
             <button id="loopedMemorySubmit" type="submit" disabled>SUBMIT COUNT</button>
           </form>
-          <div class="looped-memory-footer">FIVE ROUNDS // CORRECT COUNT REQUIRED TO CONTINUE</div>
+          <div class="looped-memory-footer">EIGHT ROUNDS // COUNT SIGNALS BEFORE THEY DISAPPEAR</div>
         </section>
       </div>
     </section>
@@ -4756,7 +4756,6 @@ async function runLoopedSecondaryBootSequence() {
 }
 
 function runLoopedMemoryCubeChallenge() {
-  const panel = $("loopedMemoryGame");
   const form = $("loopedMemoryForm");
   const input = $("loopedMemoryAnswer");
   const submit = $("loopedMemorySubmit");
@@ -4764,6 +4763,7 @@ function runLoopedMemoryCubeChallenge() {
   const roundLabel = $("loopedMemoryRound");
   const progress = Array.from($("loopedMemoryProgress").children);
   const cubes = Array.from($("loopedMemoryCubeGrid").querySelectorAll(".looped-memory-cube"));
+  const totalRounds = 8;
 
   return new Promise(resolve => {
     let round = 1;
@@ -4773,6 +4773,13 @@ function runLoopedMemoryCubeChallenge() {
     let finished = false;
     let revealTimer = null;
     let transitionTimer = null;
+
+    // Every count from 1 through 8 appears once, in a shuffled order.
+    const countSequence = Array.from({length:8}, (_, index) => index + 1);
+    for (let index = countSequence.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [countSequence[index], countSequence[swapIndex]] = [countSequence[swapIndex], countSequence[index]];
+    }
 
     const clearLights = () => cubes.forEach(cube => cube.classList.remove("is-lit"));
     const setInputEnabled = enabled => {
@@ -4804,7 +4811,7 @@ function runLoopedMemoryCubeChallenge() {
       clearLights();
 
       if (!replay) {
-        expectedCount = round + 1;
+        expectedCount = countSequence[round - 1];
         const shuffled = cubes.map((cube, index) => index);
         for (let index = shuffled.length - 1; index > 0; index -= 1) {
           const swapIndex = Math.floor(Math.random() * (index + 1));
@@ -4813,14 +4820,15 @@ function runLoopedMemoryCubeChallenge() {
         litPositions = shuffled.slice(0, expectedCount);
       }
 
-      roundLabel.textContent = "ROUND " + String(round).padStart(2, "0") + " / 05";
+      roundLabel.textContent = "ROUND " + String(round).padStart(2, "0") + " / " + String(totalRounds).padStart(2, "0");
       progress.forEach((segment, index) => segment.classList.toggle("is-complete", index < round - 1));
       status.textContent = replay
         ? "SIGNAL REPEAT // COUNT THE ILLUMINATED CUBES"
         : "OBSERVE THE SIGNAL // COUNT THE ILLUMINATED CUBES";
       litPositions.forEach(index => cubes[index].classList.add("is-lit"));
 
-      const revealDuration = Math.max(1050, 1750 - ((round - 1) * 150));
+      // The signal gets shorter each round, bottoming out at a brief half-second flash.
+      const revealDuration = Math.max(475, 1050 - ((round - 1) * 82));
       revealTimer = window.setTimeout(() => {
         clearLights();
         status.textContent = "SIGNAL ENDED // ENTER THE TOTAL COUNT";
@@ -4844,15 +4852,15 @@ function runLoopedMemoryCubeChallenge() {
       setInputEnabled(false);
       if (answer === expectedCount) {
         status.textContent = "COUNT VERIFIED // MEMORY INDEX ACCEPTED";
-        if (round >= 5) {
+        if (round >= totalRounds) {
           finishChallenge();
           return;
         }
         round += 1;
-        transitionTimer = window.setTimeout(() => showRound(false), 850);
+        transitionTimer = window.setTimeout(() => showRound(false), 650);
       } else {
         status.textContent = "COUNT MISMATCH // REPLAYING THE SAME SIGNAL";
-        transitionTimer = window.setTimeout(() => showRound(true), 850);
+        transitionTimer = window.setTimeout(() => showRound(true), 650);
       }
     };
 
