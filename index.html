@@ -2206,6 +2206,10 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 #loopedCrashText{position:relative;color:#bbb;font:clamp(8px,.9vw,11px)/2 "Roboto Mono",monospace;white-space:pre-wrap}
 .looped-crash-signal{position:relative;color:#666;font-size:clamp(7px,.75vw,9px);letter-spacing:.14em}
+#loopedBootScreen.is-blanking{background:#000!important;box-shadow:none!important}
+#loopedBootScreen.is-blanking:before{display:none}
+#loopedBootScreen.is-blanking .looped-boot-stage,
+#loopedBootScreen.is-blanking #loopedCrashStage{display:none!important}
 #loopedBootScreen.is-corrupting #loopedPrimaryBootStage{animation:loopedBootTear .55s steps(2,end) both}
 #loopedBootScreen.is-corrupting #loopedCrashStage{animation:loopedCrashAppear .12s steps(2,end) both}
 @keyframes loopedBootTear{
@@ -3438,19 +3442,39 @@ async function runBootSequence() {
   await at(1500, () => { renderCopyrightLine(); });
   await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
 
-  // Count through the complete memory-test range at a slower, readable pace.
+  // The direct Desktop 2 credential diverts the primary boot at memory check 21,212.
+  // Normal Desktop 1 access retains its full 40,908 memory test and remaining POST lines.
+  const memoryTarget = startupSecondaryEntry === "desktop" ? 21212 : 40908;
+  let completeMemoryTest;
+  const memoryTestComplete = new Promise(resolve => { completeMemoryTest = resolve; });
   await at(4900, () => {
     const memoryStart = performance.now();
     const memoryDuration = 4000;
     function updateMemory(now) {
       const progress = Math.min((now - memoryStart) / memoryDuration, 1);
-      const value = Math.max(1, Math.floor(progress * 40908));
+      const value = Math.max(1, Math.floor(progress * memoryTarget));
       $("memory").textContent = `Memory Testing: ${value.toLocaleString("en-US")} OK`;
       if (progress < 1) requestAnimationFrame(updateMemory);
-      else $("memory").textContent = "Memory Testing: 40,908 OK";
+      else {
+        $("memory").textContent = `Memory Testing: ${memoryTarget.toLocaleString("en-US")} OK`;
+        completeMemoryTest();
+      }
     }
     requestAnimationFrame(updateMemory);
   });
+  await memoryTestComplete;
+
+  // A direct Desktop 2 launch never exposes the primary desktop. It cuts away
+  // immediately after the 21,212 memory line and hands off to the isolated boot.
+  if (startupSecondaryEntry === "desktop") {
+    startupSecondaryEntry = null;
+    stopAudio($("bootAudio"));
+    $("bootScreen").style.display = "none";
+    $("payloadScreen").style.display = "none";
+    startSessionTimer();
+    await enterLoopedIllusion("BASE64 CREDENTIAL ACCEPTED // DIRECT ENTRY", null, true);
+    return;
+  }
 
   await at(9500, () => { $("ide00").textContent = "IDE Channel 0 Device 0: SOL Synthetic Drive 40.0GB Ultra DMA Mode-7"; });
   await at(10500, () => { $("ide01").textContent = "IDE Channel 0 Device 1: None"; });
@@ -4644,35 +4668,68 @@ async function runLoopedPrimaryBootSequence() {
     [250, "illusionedOS Firmware Revision 1.91M"],
     [1050, "Copyright (C) ████-████, Lemniscate Directive"],
     [400, ""],
-    [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"],
-    [850, "Memory Testing: 40,908 OK"],
-    [400, ""],
-    [550, "IDE Channel 0 Device 0: SOL Synthetic Drive 40.0GB Ultra DMA Mode-7"],
-    [400, "IDE Channel 0 Device 1: None"],
-    [400, "IDE Channel 1 Device 0: LEMNISCATE Optical Unit AX-16× 48×/16x DVD-ROM"],
-    [400, "IDE Channel 1 Device 1: None"],
-    [650, ""],
-    [450, "Verifying Disk..."],
-    [550, "Identified Personnel: █████"],
-    [500, "Access Tier: 5"],
-    [450, "Booting illusionedOS..."]
+    [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"]
   ];
   for (const [delay, line] of lines) {
     await wait(delay);
     target.textContent += line + "\n";
   }
-  await wait(650);
+
+  // Stop this imitation of the primary POST at the same 21,212 handoff point.
+  await wait(850);
+  const memoryPrefix = target.textContent;
+  const memoryStart = performance.now();
+  const memoryDuration = 4000;
+  await new Promise(resolve => {
+    function updateMemory(now) {
+      const progress = Math.min((now - memoryStart) / memoryDuration, 1);
+      const value = Math.max(1, Math.floor(progress * 21212));
+      target.textContent = memoryPrefix + `Memory Testing: ${value.toLocaleString("en-US")} OK`;
+      if (progress < 1) requestAnimationFrame(updateMemory);
+      else {
+        target.textContent = memoryPrefix + "Memory Testing: 21,212 OK";
+        resolve();
+      }
+    }
+    requestAnimationFrame(updateMemory);
+  });
+  await wait(350);
 }
 
 async function runLoopedSecondaryBootSequence() {
   const target = $("loopedBootText");
   target.textContent = "";
-  const lines = [
+  const beforeMemory = [
     [250, "Illusioned Firmware Revision 1.11 M"],
     [650, "Copyright (C)"],
     [500, ""],
-    [500, "Main Processor : DCDE nil Core v11.1 @ 1. 11HZ"],
-    [650, "Memory Testing : 21,212 OK"],
+    [500, "Main Processor : DCDE nil Core v11.1 @ 1. 11HZ"]
+  ];
+  for (const [delay, line] of beforeMemory) {
+    await wait(delay);
+    target.textContent += line + "\n";
+  }
+
+  // The second firmware uses the same live, paced memory-test treatment as POST 1.
+  await wait(650);
+  const memoryPrefix = target.textContent;
+  const memoryStart = performance.now();
+  const memoryDuration = 4000;
+  await new Promise(resolve => {
+    function updateMemory(now) {
+      const progress = Math.min((now - memoryStart) / memoryDuration, 1);
+      const value = Math.max(1, Math.floor(progress * 21212));
+      target.textContent = memoryPrefix + `Memory Testing : ${value.toLocaleString("en-US")} OK`;
+      if (progress < 1) requestAnimationFrame(updateMemory);
+      else {
+        target.textContent = memoryPrefix + "Memory Testing : 21,212 OK";
+        resolve();
+      }
+    }
+    requestAnimationFrame(updateMemory);
+  });
+
+  const afterMemory = [
     [500, ""],
     [500, "IDE Channel O Device O: nil Synthetic Drive 11. OGB Ultra DMA Mode-1"],
     [450, "IDE Channel O Device 1 : None"],
@@ -4685,7 +4742,7 @@ async function runLoopedSecondaryBootSequence() {
     [500, ""],
     [700, "welcome, puppet"]
   ];
-  for (const [delay, line] of lines) {
+  for (const [delay, line] of afterMemory) {
     await wait(delay);
     target.textContent += line + "\n";
   }
@@ -4799,15 +4856,15 @@ function runLoopedMemoryCubeChallenge() {
 }
 
 async function runLoopedCrashTransition() {
-  $("loopedBootScreen").classList.add("is-corrupting");
-  $("loopedCrashStage").classList.add("active");
-  $("loopedCrashStage").setAttribute("aria-hidden", "false");
+  // Hard cut to a completely blank black display between firmware environments.
+  $("loopedBootScreen").classList.remove("is-corrupting");
+  $("loopedBootScreen").classList.add("is-blanking");
   $("loopedPrimaryBootStage").classList.remove("active");
   $("loopedSecondaryBootStage").classList.remove("active");
-  await wait(1750);
-  $("loopedBootScreen").classList.remove("is-corrupting");
   $("loopedCrashStage").classList.remove("active");
   $("loopedCrashStage").setAttribute("aria-hidden", "true");
+  await wait(1200);
+  $("loopedBootScreen").classList.remove("is-blanking");
 }
 
 async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null, primaryBootAlreadyShown = false) {
