@@ -463,6 +463,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   cursor: pointer;
 }
 #nodeCredentialSubmit:active { border-style: inset; }
+.test-skip-button{display:block;width:100%;min-height:36px;margin-top:10px;padding:7px 12px;border:1px dashed #7777ff;border-radius:0;background:rgba(0,0,80,.16);color:#bdbdff;font:11px "Roboto Mono",monospace;letter-spacing:.05em;cursor:pointer}
+.test-skip-button:hover,.test-skip-button:focus-visible{outline:1px solid #aaaaff;background:rgba(0,0,255,.18);color:#fff}
 #nodeCredentialStatus {
   min-height: 18px;
   margin-top: 11px;
@@ -2936,6 +2938,7 @@ WHAT IS THE SEQUENCE?</div>
             <label id="nodeCredentialLabel" for="nodeCredentialInput">Enter node credentials:</label>
             <input id="nodeCredentialInput" type="password" name="nodeCredential" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" maxlength="89" placeholder="####-####-####-####-####-####-####-####-####-####-####-####-####-####-####-####-####-####" required>
             <button id="nodeCredentialSubmit" type="submit">SUBMIT</button>
+            <button id="skipNodeCredentials" class="test-skip-button" type="button">TEST OPTION // SKIP NODE CREDENTIALS</button>
             <div id="nodeCredentialStatus" aria-live="polite"></div>
           </div>
         </form>
@@ -2954,6 +2957,7 @@ WHAT IS THE SEQUENCE?</div>
           <label for="puppetMessageInput">PASTE MESSAGE DATA HERE...</label>
           <textarea id="puppetMessageInput" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Paste or type message data here..."></textarea>
           <button id="puppetMessageSubmit" type="button">RETRIEVE MESSAGE</button>
+          <button id="skipMessageRetrieval" class="test-skip-button" type="button">TEST OPTION // SKIP MESSAGE RETRIEVAL</button>
           <div id="puppetMessageStatus" aria-live="polite"></div>
         </div>
       </section>
@@ -2994,6 +2998,7 @@ WHAT IS THE SEQUENCE?</div>
           <div class="secure-board-answer"><label for="secureBoardAnswer3">PUZZLE 03 ANSWER :</label><input id="secureBoardAnswer3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER CODE"></div>
         </div>
         <button id="secureBoardConfirm" type="button">CONFIRM</button>
+        <button id="skipSecurePuzzles" class="test-skip-button" type="button">TEST OPTION // SKIP ALL 3 PUZZLES</button>
         <button id="secureBoardRestart" type="button" hidden>RESTART PROGRAM</button>
         <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: CODE NOT CONFIGURED</div>
         <div id="loopedCodeReveal" aria-live="polite">
@@ -4966,6 +4971,28 @@ $("nodeCredentialForm").addEventListener("submit", event => {
   }
 });
 
+$("skipNodeCredentials").addEventListener("click", () => {
+  nodeCredentialsAccepted = true;
+  $("nodeCredentialStatus").textContent = "TEST OVERRIDE // NODE CREDENTIAL CHECK SKIPPED";
+  $("nodeCredentialStatus").className = "success";
+  closeNodeCredentialWindow();
+  openPuppetProtocolWindow();
+});
+$("skipMessageRetrieval").addEventListener("click", () => {
+  if (!nodeCredentialsAccepted) return;
+  messageRetrievalAccepted = true;
+  $("puppetMessageStatus").textContent = "TEST OVERRIDE // MESSAGE RETRIEVAL SKIPPED";
+  $("puppetMessageStatus").className = "success";
+  closePuppetProtocolWindow();
+  openSecureBoardWindow();
+});
+$("skipSecurePuzzles").addEventListener("click", () => {
+  if (!nodeCredentialsAccepted || !messageRetrievalAccepted) return;
+  [1, 2, 3].forEach(number => { securePuzzleSolved[number] = true; });
+  updateSecurePuzzleBoardStatus();
+  $("secureBoardStatus").textContent = "TEST OVERRIDE // ALL THREE PUZZLE CHECKS SKIPPED";
+  $("secureBoardPrompt").textContent = "TEST MODE // PUZZLE CHECKPOINTS BYPASSED";
+});
 $("nodeCredentialClose").addEventListener("click", closeNodeCredentialWindow);
 $("puppetProtocolClose").addEventListener("click", closePuppetProtocolWindow);
 $("secureFolderLauncher").addEventListener("click", openSecureFolderWindow);
