@@ -5111,7 +5111,7 @@ function openSpectrogramInspector() {
   overlay.classList.add("active"); overlay.setAttribute("aria-hidden","false");
   $("spectrogramWindow").classList.remove("is-minimized");
   $("spectrogramLauncher").setAttribute("aria-expanded","true");
-  activeTaskbarWindow = "spectrogram"; renderTaskbarWindowButtons();
+  focusTaskbarWindow("spectrogram");
 }
 function closeSpectrogramInspector() {
   $("spectrogramOverlay").classList.remove("active"); $("spectrogramOverlay").setAttribute("aria-hidden","true");
@@ -5689,8 +5689,7 @@ function openSecureFolderWindow() {
   overlay.setAttribute("aria-hidden", "false");
   $("secureFolderWindow").classList.remove("is-minimized");
   $("secureFolderLauncher").setAttribute("aria-expanded", "true");
-  activeTaskbarWindow = "secureFolder";
-  renderTaskbarWindowButtons();
+  focusTaskbarWindow("secureFolder");
 }
 function closeSecureFolderWindow() {
   closeSecurePuzzleDocument();
