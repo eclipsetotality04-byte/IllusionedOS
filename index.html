@@ -4493,12 +4493,31 @@ function formatLocalClockTime() {
   return (hours % 12 || 12) + ":" + minutes + (hours >= 12 ? " PM" : " AM");
 }
 
+const spreadClockPromptedSlots = new Set();
+function checkSpreadClockActivation(now = new Date()) {
+  if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown || document.visibilityState === "hidden") return;
+  const isDesktopVisible = $("payloadScreen")?.style.display === "block" ||
+    $("loopedDesktop")?.classList.contains("active");
+  if (!isDesktopVisible || now.getMinutes() !== 13 || now.getSeconds() !== 0) return;
+  const hour = now.getHours();
+  if (hour !== 3 && hour !== 15) return;
+
+  const period = hour === 3 ? "AM" : "PM";
+  const dateKey = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+  const slotKey = dateKey + "-03:13-" + period;
+  if (spreadClockPromptedSlots.has(slotKey)) return;
+  spreadClockPromptedSlots.add(slotKey);
+
+  const accepted = window.confirm("03:13 " + period + "\n\nSPREAD.EXE IS READY.\n\nDo you want to activate the sequence?");
+  if (accepted) showSpreadInspectionWarning("REAL-TIME CLOCK // 03:13 " + period);
+}
 function updateTaskbarClock() {
   const clock = $("taskbarClock");
   if (!clock) return;
   clock.textContent = formatLocalClockTime();
   clock.setAttribute("data-clock-ready", "true");
   if (typeof syncSpreadClockMirror === "function") syncSpreadClockMirror();
+  checkSpreadClockActivation();
 }
 function startTaskbarClock() {
   updateTaskbarClock();
