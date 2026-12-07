@@ -13,8 +13,27 @@ async function enterHim(page) {
   await expect(page.locator("#gateScreen")).toBeVisible();
   await page.locator("#accessInput").fill("HIM");
   await page.locator("#accessForm button[type='submit']").click();
-  await expect(page.locator("#loopedMemoryAdminSkip")).toBeVisible({ timeout: 30000 });
-  await page.locator("#loopedMemoryAdminSkip").click();
+  await expect(page.locator("#accessError")).toContainText("HIM ADMIN CREDENTIAL ACCEPTED");
+  await page.waitForFunction(() => {
+    const memory = document.querySelector("#loopedMemoryGame");
+    const desktop = document.querySelector("#loopedDesktop");
+    return memory?.classList.contains("active") || desktop?.classList.contains("active");
+  }, { timeout: 15000 });
+  const adminState = await page.evaluate(() => ({
+    loopedAdminEntry,
+    himAdminEntry,
+    memoryActive: document.querySelector("#loopedMemoryGame").classList.contains("active"),
+    desktopActive: document.querySelector("#loopedDesktop").classList.contains("active"),
+    adminSkipHidden: document.querySelector("#loopedMemoryAdminSkip").hidden,
+    memoryRequirement: document.querySelector("#loopedMemoryRequirement").textContent,
+    bootScreenActive: document.querySelector("#loopedBootScreen").classList.contains("active")
+  }));
+  console.log("HIM ENTRY STATE", JSON.stringify(adminState));
+  if (adminState.memoryActive && !adminState.adminSkipHidden) {
+    await page.locator("#loopedMemoryAdminSkip").click();
+  } else if (!adminState.desktopActive) {
+    throw new Error("HIM entry did not reach the expected admin checkpoint: " + JSON.stringify(adminState));
+  }
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/, { timeout: 15000 });
 }
 
