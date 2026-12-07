@@ -2798,6 +2798,21 @@ body.spread-phase-four #loopedDesktop {
   overflow: hidden;
   pointer-events: none;
 }
+#spreadNoteBitLayer { position:absolute; inset:0; z-index:6; overflow:hidden; pointer-events:none; }
+.spread-note-bit {
+  position:absolute;
+  display:block;
+  background:#0000FF;
+  opacity:0;
+  box-shadow:0 0 8px rgba(0,0,255,.95),0 0 2px #0000FF;
+  animation:spreadNoteBitPulse var(--spread-bit-life,.6s) steps(2,end) forwards;
+}
+@keyframes spreadNoteBitPulse {
+  0% { opacity:0; transform:translate(0,0) scale(.75); clip-path:inset(45% 0 45% 0); }
+  28% { opacity:1; transform:translate(1px,-1px) scale(1); clip-path:inset(0); }
+  61% { opacity:.92; transform:translate(-2px,1px) scale(1.08); clip-path:inset(12% 0 22% 0); }
+  100% { opacity:0; transform:translate(3px,-2px) scale(.8); clip-path:inset(0); }
+}
 
 #spreadBrainfuckLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; perspective:900px; }
 
@@ -6626,6 +6641,7 @@ let spreadCorruptionPhase = 0;
 let spreadSpawnInterval = null;
 let spreadCipherInterval = null;
 let spreadImageInterval = null;
+let spreadNoteBitInterval = null;
 let spreadAppDamageInterval = null;
 let spreadPhaseTwoTimeout = null;
 let spreadPhaseThreeTimeout = null;
@@ -6772,7 +6788,7 @@ function ensureSpreadOverlay() {
   overlay = document.createElement("div");
   overlay.id = "spreadCorruptionOverlay";
   overlay.setAttribute("aria-hidden", "true");
-  overlay.innerHTML = '<div id="spreadWordLayer"></div><div id="spreadCipherLayer"></div>';
+  overlay.innerHTML = '<div id="spreadWordLayer"></div><div id="spreadCipherLayer"></div><div id="spreadNoteBitLayer"></div>';
   document.body.appendChild(overlay);
   overlay.addEventListener("pointerdown", event => {
     if (spreadCorruptionPhase < 3) return;
@@ -6880,6 +6896,42 @@ function spawnSpreadCipherBlock(phase) {
   while(layer.children.length > maximum) layer.removeChild(layer.firstElementChild);
 }
 
+function spawnSpreadStickyNoteBits(phase) {
+  if (spreadCorruptionFinished) return;
+  const layer = $("spreadNoteBitLayer");
+  if (!layer) return;
+
+  const visibleNotes = Array.from(document.querySelectorAll("#payloadScreen .movable-sticky-note")).filter(note => {
+    const bounds = note.getBoundingClientRect();
+    return bounds.width > 0 && bounds.height > 0 &&
+      window.getComputedStyle(note).visibility !== "hidden";
+  });
+  if (!visibleNotes.length) return;
+
+  const note = visibleNotes[Math.floor(Math.random() * visibleNotes.length)];
+  const bounds = note.getBoundingClientRect();
+  const count = phase === 1 ? 1 :
+    phase === 2 ? 2 + Math.floor(Math.random() * 2) :
+    phase === 3 ? 4 + Math.floor(Math.random() * 4) :
+    7 + Math.floor(Math.random() * 7);
+
+  for (let index = 0; index < count; index += 1) {
+    const bit = document.createElement("i");
+    bit.className = "spread-note-bit";
+    const width = 2 + Math.random() * (phase === 4 ? 14 : 9);
+    const height = 2 + Math.random() * (phase === 4 ? 13 : 8);
+    bit.style.left = (bounds.left + Math.random() * Math.max(1, bounds.width - width)).toFixed(1) + "px";
+    bit.style.top = (bounds.top + Math.random() * Math.max(1, bounds.height - height)).toFixed(1) + "px";
+    bit.style.width = width.toFixed(1) + "px";
+    bit.style.height = height.toFixed(1) + "px";
+    bit.style.setProperty("--spread-bit-life", (phase === 4 ? .24 + Math.random() * .35 : .45 + Math.random() * .55).toFixed(2) + "s");
+    layer.appendChild(bit);
+    window.setTimeout(() => bit.remove(), 1150);
+  }
+
+  while (layer.children.length > 120) layer.removeChild(layer.firstElementChild);
+}
+
 function convertSpreadIcon(selector) {
   const images = Array.from(document.querySelectorAll(selector)).filter(image =>
     !image.dataset.spreadConverted &&
@@ -6917,13 +6969,17 @@ function setSpreadPhase(phase) {
   if (spreadCipherInterval !== null) window.clearInterval(spreadCipherInterval);
   if (spreadImageInterval !== null) window.clearInterval(spreadImageInterval);
   if (spreadAppDamageInterval !== null) window.clearInterval(spreadAppDamageInterval);
+  if (spreadNoteBitInterval !== null) window.clearInterval(spreadNoteBitInterval);
   spreadCipherInterval = null;
+  spreadNoteBitInterval = null;
   const cipherLayer = $("spreadCipherLayer");
   if (cipherLayer) cipherLayer.replaceChildren();
 
   if (phase === 1) {
     spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(1),2050);
     spawnSpreadWord(1);
+    spawnSpreadStickyNoteBits(1);
+    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(1),1800);
     spreadLog("SPREAD SEQUENCE // LAYER 01 // 00:00-00:20");
     return;
   }
@@ -6931,6 +6987,8 @@ function setSpreadPhase(phase) {
   if (phase === 2) {
     spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(2),620);
     spawnSpreadWord(2);
+    spawnSpreadStickyNoteBits(2);
+    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(2),850);
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
     damageSpreadApp("#payloadScreen button.desktop-icon");
@@ -6949,6 +7007,8 @@ function setSpreadPhase(phase) {
   }
 
   if (phase === 3) {
+    spawnSpreadStickyNoteBits(3);
+    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(3),600);
     spawnSpreadCipherBlock(3);
     spreadCipherInterval = window.setInterval(() => spawnSpreadCipherBlock(3),3200);
     spreadLog("SPREAD SEQUENCE // LAYER 03 // 00:40-01:00 // CIPHERS DETECTED");
@@ -6956,6 +7016,8 @@ function setSpreadPhase(phase) {
   }
 
   // LAYER 04 // SPREAD // 01:00 ONWARDS: message bursts sit above the overwhelming ciphers.
+  spawnSpreadStickyNoteBits(4);
+  spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(4),260);
   for (let index = 0; index < 6; index += 1) spawnSpreadCipherBlock(4);
   for (let index = 0; index < 3; index += 1) spawnSpreadWord(4);
   spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(4),620);
@@ -7032,14 +7094,14 @@ function showSpreadFinalScreen() {
   if (spreadCorruptionFinished) return;
   spreadCorruptionFinished = true;
 
-  [spreadSpawnInterval, spreadCipherInterval, spreadImageInterval, spreadAppDamageInterval].forEach(timer => {
+  [spreadSpawnInterval, spreadCipherInterval, spreadImageInterval, spreadAppDamageInterval, spreadNoteBitInterval].forEach(timer => {
     if (timer !== null) window.clearInterval(timer);
   });
   [spreadPhaseTwoTimeout, spreadPhaseThreeTimeout, spreadPhaseFourTimeout, spreadCrashFallback].forEach(timer => {
     if (timer !== null) window.clearTimeout(timer);
   });
   if (spreadTypingInterval !== null) window.clearInterval(spreadTypingInterval);
-  spreadSpawnInterval = spreadCipherInterval = spreadImageInterval = spreadAppDamageInterval = null;
+  spreadSpawnInterval = spreadCipherInterval = spreadImageInterval = spreadAppDamageInterval = spreadNoteBitInterval = null;
   spreadPhaseTwoTimeout = spreadPhaseThreeTimeout = spreadPhaseFourTimeout = spreadCrashFallback = null;
   spreadEndingTimeout = null;
   spreadTypingInterval = null;
