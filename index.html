@@ -7096,45 +7096,50 @@ function spawnSpreadGlobalPixelBits(phase) {
   const layer = $("spreadPixelBitLayer");
   if (!layer) return;
 
-  // Escalate density and the share of larger fragments with each SPREAD layer.
-  // The two pixel scales are 2–6px and 8–20px; a hard cap keeps rendering bounded.
+  // Corruption now spreads in broad pixel clusters instead of isolated specks.
+  // Individual tiles retain the requested 2–6px and 8–20px size bands.
   const settings = {
-    1: {min:2, max:4, largeChance:0.06, largeMax:10, cap:42, lifeMin:360, lifeMax:650},
-    2: {min:4, max:7, largeChance:0.20, largeMax:13, cap:68, lifeMin:340, lifeMax:720},
-    3: {min:7, max:11, largeChance:0.42, largeMax:17, cap:108, lifeMin:300, lifeMax:760},
-    4: {min:11, max:17, largeChance:0.64, largeMax:20, cap:152, lifeMin:260, lifeMax:820}
-  }[phase] || {min:11, max:17, largeChance:0.64, largeMax:20, cap:152, lifeMin:260, lifeMax:820};
+    1: {clusters:1, minPerCluster:3, maxPerCluster:5, largeChance:0.08, spreadX:7, spreadY:9, cap:72, lifeMin:380, lifeMax:700},
+    2: {clusters:2, minPerCluster:5, maxPerCluster:8, largeChance:0.24, spreadX:15, spreadY:18, cap:136, lifeMin:360, lifeMax:760},
+    3: {clusters:4, minPerCluster:7, maxPerCluster:11, largeChance:0.48, spreadX:25, spreadY:28, cap:224, lifeMin:320, lifeMax:800},
+    4: {clusters:6, minPerCluster:9, maxPerCluster:15, largeChance:0.68, spreadX:38, spreadY:42, cap:320, lifeMin:280, lifeMax:860}
+  }[phase] || {clusters:6, minPerCluster:9, maxPerCluster:15, largeChance:0.68, spreadX:38, spreadY:42, cap:320, lifeMin:280, lifeMax:860};
 
   const mobile = window.matchMedia && window.matchMedia("(max-width: 600px)").matches;
-  const mobileFactor = mobile ? 0.72 : 1;
-  const count = Math.max(1, Math.round(
-    settings.min + Math.random() * (settings.max - settings.min) * mobileFactor
-  ));
+  const mobileFactor = mobile ? 0.78 : 1;
+  const anchors = Array.from({length:settings.clusters}, () => ({
+    x: Math.random() * 100,
+    y: Math.random() * 100
+  }));
 
-  for (let index = 0; index < count; index += 1) {
-    const bit = document.createElement("i");
-    bit.className = "spread-global-pixel-bit";
-    bit.setAttribute("aria-hidden", "true");
+  anchors.forEach(anchor => {
+    const count = Math.max(2, Math.round(
+      (settings.minPerCluster + Math.random() * (settings.maxPerCluster - settings.minPerCluster)) * mobileFactor
+    ));
 
-    const large = Math.random() < settings.largeChance;
-    const width = large
-      ? 8 + Math.random() * (settings.largeMax - 8)
-      : 2 + Math.random() * 4;
-    const height = large
-      ? 8 + Math.random() * (settings.largeMax - 8)
-      : 2 + Math.random() * 4;
+    for (let index = 0; index < count; index += 1) {
+      const bit = document.createElement("i");
+      bit.className = "spread-global-pixel-bit";
+      bit.setAttribute("aria-hidden", "true");
 
-    bit.style.left = (Math.random() * 100).toFixed(2) + "%";
-    bit.style.top = (Math.random() * 100).toFixed(2) + "%";
-    bit.style.width = width.toFixed(1) + "px";
-    bit.style.height = height.toFixed(1) + "px";
-    bit.style.setProperty(
-      "--spread-pixel-life",
-      (settings.lifeMin + Math.random() * (settings.lifeMax - settings.lifeMin)).toFixed(0) + "ms"
-    );
-    layer.appendChild(bit);
-    window.setTimeout(() => bit.remove(), settings.lifeMax + 80);
-  }
+      const large = Math.random() < settings.largeChance;
+      const width = large ? 8 + Math.random() * 12 : 2 + Math.random() * 4;
+      const height = large ? 8 + Math.random() * 12 : 2 + Math.random() * 4;
+      const offsetX = (Math.random() - 0.5) * settings.spreadX;
+      const offsetY = (Math.random() - 0.5) * settings.spreadY;
+
+      bit.style.left = Math.max(0,Math.min(100,anchor.x + offsetX)).toFixed(2) + "%";
+      bit.style.top = Math.max(0,Math.min(100,anchor.y + offsetY)).toFixed(2) + "%";
+      bit.style.width = width.toFixed(1) + "px";
+      bit.style.height = height.toFixed(1) + "px";
+      bit.style.setProperty(
+        "--spread-pixel-life",
+        (settings.lifeMin + Math.random() * (settings.lifeMax - settings.lifeMin)).toFixed(0) + "ms"
+      );
+      layer.appendChild(bit);
+      window.setTimeout(() => bit.remove(), settings.lifeMax + 80);
+    }
+  });
 
   while (layer.children.length > settings.cap) {
     layer.firstElementChild.remove();
