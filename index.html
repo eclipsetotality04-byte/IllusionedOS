@@ -7253,7 +7253,8 @@ function spawnSpreadGlobalPixelBits(phase) {
     4: {min:5, max:9, cap:120, lifeMin:700, lifeMax:1450}
   }[phase] || {min:5, max:9, cap:120, lifeMin:700, lifeMax:1450};
 
-  const blueCount = blueSettings.min + Math.floor(Math.random() * (blueSettings.max - blueSettings.min + 1));
+  const originalBlueCount = blueSettings.min + Math.floor(Math.random() * (blueSettings.max - blueSettings.min + 1));
+  const blueCount = Math.max(1, Math.round(originalBlueCount * 0.66));
   for (let index = 0; index < blueCount; index += 1) {
     const bit = document.createElement("i");
     bit.className = "spread-blue-pixel-bit";
