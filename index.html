@@ -3201,7 +3201,7 @@ body.spread-phase-three #loopedDesktop {
 #puppetChoiceOverlay[hidden],#puppetTerminalOverlay[hidden]{display:none!important}
 #puppetChoiceWindow{display:flex;flex-direction:column;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:hidden;border:2px ridge #bdbdbd;background:#000;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.9);pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px))}
 #puppetChoiceWindow.is-maximized{width:100%;height:100%;max-height:none;border-width:2px}
-#puppetChoiceWindow.is-minimized{position:fixed;left:14px;top:auto;bottom:14px;width:min(330px,calc(100vw - 28px));height:36px;max-height:36px;transform:none}
+#puppetChoiceWindow.is-minimized{position:fixed;left:14px;top:auto;bottom:70px;width:min(330px,calc(100vw - 28px));height:36px;max-height:36px;transform:none}
 #puppetChoiceTitlebar{display:flex;flex:0 0 36px;min-height:36px;align-items:center;justify-content:space-between;gap:8px;padding:3px 6px 3px 10px;border-bottom:1px solid #777;background:#101010;color:#fff;font:600 10px/1.3 "Roboto Mono",monospace;letter-spacing:.07em;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
 #puppetChoiceTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .puppet-choice-controls{display:flex;flex:0 0 auto;gap:4px}
@@ -3235,12 +3235,12 @@ body.spread-phase-three #loopedDesktop {
 #puppetTerminalForm label{flex:0 0 auto;color:#fff;font:13px "Roboto Mono",monospace}
 #puppetTerminalInput{flex:1 1 auto;min-width:0;min-height:32px;border:0;outline:0;background:transparent;color:#fff;font:16px "Roboto Mono",monospace;caret-color:#fff}
 #puppetTerminalInput::placeholder{color:#777;opacity:1}
-@media(max-width:600px){.puppet-choice-screen{min-height:calc(100dvh - 24px);padding-top:13vh;padding-bottom:7vh}.puppet-choice-options{gap:15px}.puppet-choice-button{min-height:56px}#puppetTerminalWindow{height:calc(100dvh - 16px)}#puppetTerminalTitlebar{min-height:42px;flex-basis:42px;font-size:10px}#puppetTerminalBody{gap:10px;padding:10px}#puppetTerminalImagePlaceholder{min-height:118px;width:min(230px,100%)}#puppetTerminalOutput{font-size:12px}#puppetTerminalForm{min-height:54px}}
+@media(max-width:600px){.puppet-choice-screen{min-height:calc(100dvh - 80px);padding-top:9vh;padding-bottom:5vh}.puppet-choice-options{gap:15px}.puppet-choice-button{min-height:56px}#puppetTerminalWindow{height:calc(100dvh - 16px)}#puppetTerminalTitlebar{min-height:42px;flex-basis:42px;font-size:10px}#puppetTerminalBody{gap:10px;padding:10px}#puppetTerminalImagePlaceholder{min-height:118px;width:min(230px,100%)}#puppetTerminalOutput{font-size:12px}#puppetTerminalForm{min-height:54px}}
 @media(prefers-reduced-motion:reduce){.puppet-choice-button.is-glitching{animation:none}}
 
 #puppetTerminalOverlay .puppet-maze-panel[hidden]{display:none!important}
 #puppetTerminalBody.maze-active #puppetTerminalOutput,#puppetTerminalBody.maze-active #puppetTerminalForm{display:none!important}
-#puppetMazePanel{display:flex;flex-direction:column;gap:10px;width:100%;color:#fff;font:11px/1.6 "Roboto Mono",monospace}
+#puppetMazePanel{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;color:#fff;font:11px/1.6 "Roboto Mono",monospace}
 .puppet-maze-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #555;padding:2px 0 8px;color:#fff;font-size:10px;letter-spacing:.08em}
 #puppetMazeMinimize{flex:0 0 auto;min-width:30px;height:25px;border:1px solid #777;border-radius:0;background:#090909;color:#fff;font:16px/1 "Roboto Mono",monospace;cursor:pointer}
 #puppetMazeMinimize:hover,#puppetMazeMinimize:focus-visible{outline:1px solid #fff;outline-offset:2px}
@@ -6723,6 +6723,7 @@ loopedTerminalInput.addEventListener("keydown", event => {
 
 
 let puppetMazeState=null,puppetMazeAnalysisTimer=null,puppetMazeChaserTimer=null;
+let puppetMazeAnalysisRemaining=0,puppetMazeAnalysisDeadline=0;
 let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null;
 let puppetMazeMinimized=false;
 let puppetMazeResumeGodrace=false;
@@ -6819,6 +6820,7 @@ function stopPuppetMazeTimers(){
  if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
  if(puppetMazeChaserTimer!==null)clearInterval(puppetMazeChaserTimer);
  puppetMazeAnalysisTimer=puppetMazeChaserTimer=null;
+ puppetMazeAnalysisRemaining=0;puppetMazeAnalysisDeadline=0;
 }
 function startPuppetMazeChaserLoop(){
  if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized||puppetMazeChaserTimer!==null)return;
@@ -6836,6 +6838,11 @@ function startPuppetMazeChaserLoop(){
 function minimizePuppetMaze(){
  puppetMazeMinimized=true;
  resumeSessionTimer();
+ if(puppetMazeState&&puppetMazeState.phase==="analyze"){
+  puppetMazeAnalysisRemaining=Math.max(0,puppetMazeAnalysisDeadline-Date.now());
+  if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
+  puppetMazeAnalysisTimer=null;puppetMazeAnalysisDeadline=0;
+ }
  if(puppetMazeChaserTimer!==null){clearInterval(puppetMazeChaserTimer);puppetMazeChaserTimer=null;}
  $("puppetTerminalOverlay").hidden=true;$("puppetTerminalOverlay").setAttribute("aria-hidden","true");
  $("puppetMazeRestore").hidden=false;
@@ -6846,7 +6853,8 @@ function restorePuppetMaze(){
  $("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");
  $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  $("puppetMazeRestore").hidden=true;
- if(puppetMazeState&&puppetMazeState.phase==="playing")startPuppetMazeChaserLoop();
+ if(puppetMazeState&&puppetMazeState.phase==="analyze")startPuppetMazeAnalysisCountdown(puppetMazeAnalysisRemaining);
+ else if(puppetMazeState&&puppetMazeState.phase==="playing")startPuppetMazeChaserLoop();
 }
 function startPuppetMazeStage(index){
  stopPuppetMazeTimers();puppetMazeStageIndex=index;
@@ -6886,16 +6894,8 @@ function startPuppetMazeStage(index){
  $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 05";
  Array.from(document.querySelectorAll(".puppet-maze-progress i")).forEach((el,i)=>el.classList.toggle("is-complete",i<index));
  $("puppetMazePhase").textContent="ANALYZE // 05";$("puppetMazeCountdown").hidden=false;$("puppetMazeCountdown").textContent="FOLLOWER RELEASE IN 05";$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE FOLLOWER IS WAITING.";drawPuppetMaze();
- const deadline=Date.now()+previewDuration;
- puppetMazeAnalysisTimer=setInterval(()=>{
-  const remaining=Math.max(0,deadline-Date.now()),sec=Math.ceil(remaining/1000);
-  $("puppetMazePhase").textContent=remaining>0?"ANALYZE // 0"+sec:"FOLLOWER ACTIVE";
-  $("puppetMazeCountdown").textContent=remaining>0?"FOLLOWER RELEASE IN "+String(sec).padStart(2,"0"):"FOLLOWER ACTIVE";
-  if(remaining>0)return;
-  clearInterval(puppetMazeAnalysisTimer);puppetMazeAnalysisTimer=null;if(!puppetMazeState)return;
-  puppetMazeState.phase="playing";puppetMazeState.lastChaseAt=Date.now();$("puppetMazeStatus").textContent="MOVE // REACH THE EXIT BEFORE IT REACHES YOU.";
-  startPuppetMazeChaserLoop();
- },100);
+ puppetMazeAnalysisRemaining=previewDuration;
+ startPuppetMazeAnalysisCountdown(previewDuration);
 }
 function puppetMazeCaught(){
  if(!puppetMazeState||puppetMazeState.phase!=="playing")return;puppetMazeState.phase="caught";puppetMazeRunActive=false;stopPuppetMazeTimers();
