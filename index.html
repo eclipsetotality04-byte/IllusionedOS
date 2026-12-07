@@ -5665,6 +5665,9 @@ let loopedBootInProgress = false;
 let loopedLogInterval = null;
 let loopedLogStartedAt = null;
 let loopedSessionStartedAt = null;
+let loopedMemoryVerificationSequence = "";
+let loopedMemoryChallengeVerified = false;
+let loopedMemoryVerificationPending = false;
 let loopedLogSequence = 0;
 let loopedEventSequence = 0;
 let loopedLastHeartbeatAt = 0;
@@ -5869,10 +5872,14 @@ function runLoopedMemoryCubeChallenge() {
     safePlay(audioToPlay, label);
   };
   const totalRounds = 8;
+  loopedMemoryVerificationSequence = "";
+  loopedMemoryChallengeVerified = false;
+  loopedMemoryVerificationPending = false;
 
   return new Promise(resolve => {
     let round = 1;
     let expectedCount = 0;
+    let acceptedCounts = [];
     let litPositions = [];
     let awaitingAnswer = false;
     let finished = false;
@@ -5902,6 +5909,8 @@ function runLoopedMemoryCubeChallenge() {
       clearLights();
       setInputEnabled(false);
       progress.forEach(segment => segment.classList.add("is-complete"));
+      loopedMemoryVerificationSequence = acceptedCounts.join("");
+      loopedMemoryChallengeVerified = acceptedCounts.length === totalRounds;
       roundLabel.textContent = "COMPLETE";
       status.textContent = "MEMORY SYNC ACCEPTED // SESSION ACCESS GRANTED";
       form.removeEventListener("submit", onSubmit);
@@ -5918,6 +5927,8 @@ function runLoopedMemoryCubeChallenge() {
       if (transitionTimer !== null) window.clearTimeout(transitionTimer);
       clearLights();
       setInputEnabled(false);
+      loopedMemoryVerificationSequence = "";
+      loopedMemoryChallengeVerified = false;
       roundLabel.textContent = "BYPASSED";
       status.textContent = himAdminEntry ? "HIM ADMIN OVERRIDE ACCEPTED // ALL PUZZLE CHECKPOINTS BYPASSED" : "ADMIN OVERRIDE ACCEPTED // MEMORY CUBE CHECKPOINT BYPASSED";
       form.removeEventListener("submit", onSubmit);
@@ -5975,6 +5986,7 @@ function runLoopedMemoryCubeChallenge() {
 
       setInputEnabled(false);
       if (answer === expectedCount) {
+        acceptedCounts.push(String(answer));
         playResultSound(successAudio, failureAudio, "Memory cube success sound");
         status.textContent = "COUNT VERIFIED // MEMORY INDEX ACCEPTED";
         if (round >= totalRounds) {
@@ -6504,9 +6516,27 @@ loopedTerminalForm.addEventListener("submit", async event => {
   line.textContent = "> " + command;
   output.appendChild(line);
   const response = document.createElement("div");
-  const normalized = command.toLowerCase();
+  const normalized = command.toLowerCase().replace(/\s+/g," ").trim();
   const readCommand = command.match(/^read(?:$|\s*:\s*(.*)$|\s+(.*)$)/i);
-  if (readCommand) {
+  if (loopedMemoryVerificationPending) {
+    if (normalized === "verify worthiness") {
+      response.textContent = "WORTHINESS VERIFICATION PENDING // ENTER THE EIGHT COUNTS IN THE ORDER YOU ENTERED THEM. SEPARATORS ARE OPTIONAL.";
+    } else {
+      const submittedSequence = command.replace(/[^0-9]/g,"");
+      if (!loopedMemoryChallengeVerified || !loopedMemoryVerificationSequence) {
+        loopedMemoryVerificationPending = false;
+        response.textContent = "VERIFICATION UNAVAILABLE // NO COMPLETED MEMORY CUBE RECORD EXISTS IN THIS SESSION.";
+      } else if (/^[1-8]{8}$/.test(submittedSequence) && submittedSequence === loopedMemoryVerificationSequence) {
+        loopedMemoryVerificationPending = false;
+        response.textContent = "WORTHINESS VERIFIED // MEMORY SEQUENCE MATCHED.";
+        recordLoopedLog("WORTHINESS VERIFIED // MEMORY SEQUENCE MATCHED", "EVENT");
+      } else {
+        response.textContent = "WORTHINESS NOT VERIFIED // SEQUENCE MISMATCH. ENTER THE EIGHT COUNTS AGAIN.";
+        recordLoopedLog("WORTHINESS VERIFICATION FAILED // SEQUENCE MISMATCH", "WARN");
+      }
+    }
+  }
+  else if (readCommand) {
     let requestedFile = (readCommand[1] ?? readCommand[2] ?? "").trim();
     if (requestedFile.startsWith("(") && requestedFile.endsWith(")")) {
       requestedFile = requestedFile.slice(1, -1).trim();
@@ -6561,7 +6591,16 @@ loopedTerminalForm.addEventListener("submit", async event => {
     response.textContent = "SPREAD.EXE // EXECUTION WARNING REQUESTED";
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
+  else if (normalized === "verify worthiness") {
+    if (!loopedMemoryChallengeVerified || !loopedMemoryVerificationSequence) {
+      response.textContent = "VERIFY WORTHINESS DENIED // COMPLETE THE MEMORY CUBE TEST FIRST. ADMIN BYPASS DOES NOT GENERATE A VERIFICATION RECORD.";
+    } else {
+      loopedMemoryVerificationPending = true;
+      response.textContent = "WORTHINESS CHECK // ENTER THE EIGHT COUNTS YOU SUBMITTED DURING THE MEMORY CUBE TEST, IN ORDER. THE SEQUENCE CHANGES WITH EACH NEW TEST. TAKE NOTE OF EACH COUNT.";
+      recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
+    }
+  }
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS";
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
