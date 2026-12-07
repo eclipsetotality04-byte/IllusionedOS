@@ -7077,36 +7077,48 @@ function startPuppetMazeMinigame(){
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
  startPuppetMazeStage(0);
 }
-let puppetMazeLastPointerDown=0;
+let puppetMazeSuppressTouchClick=false,puppetMazeSuppressTouchClickTimer=null;
 document.querySelectorAll("[data-puppet-maze-dir]").forEach(button=>{
  let holdDelay=null,holdRepeat=null;
- const stopHold=()=>{
+ const stopHold=event=>{
   if(holdDelay!==null)clearTimeout(holdDelay);
   if(holdRepeat!==null)clearInterval(holdRepeat);
   holdDelay=holdRepeat=null;
+  if(event&&["pointerup","pointercancel","lostpointercapture"].includes(event.type)){
+   if(puppetMazeSuppressTouchClickTimer!==null)clearTimeout(puppetMazeSuppressTouchClickTimer);
+   puppetMazeSuppressTouchClickTimer=setTimeout(()=>{
+    puppetMazeSuppressTouchClick=false;
+    puppetMazeSuppressTouchClickTimer=null;
+   },900);
+  }
  };
  button.addEventListener("pointerdown",event=>{
   if(event.pointerType==="mouse")return;
   event.preventDefault();
-  puppetMazeLastPointerDown=Date.now();
+  puppetMazeSuppressTouchClick=true;
+  if(puppetMazeSuppressTouchClickTimer!==null){clearTimeout(puppetMazeSuppressTouchClickTimer);puppetMazeSuppressTouchClickTimer=null;}
   try{button.setPointerCapture(event.pointerId);}catch(error){}
   movePuppetMazePlayer(button.dataset.puppetMazeDir);
   holdDelay=setTimeout(()=>{holdRepeat=setInterval(()=>movePuppetMazePlayer(button.dataset.puppetMazeDir),230);},380);
  });
  ["pointerup","pointercancel","lostpointercapture"].forEach(name=>button.addEventListener(name,stopHold));
  button.addEventListener("click",()=>{
-  if(Date.now()-puppetMazeLastPointerDown<500)return;
+  if(puppetMazeSuppressTouchClick){
+   puppetMazeSuppressTouchClick=false;
+   if(puppetMazeSuppressTouchClickTimer!==null){clearTimeout(puppetMazeSuppressTouchClickTimer);puppetMazeSuppressTouchClickTimer=null;}
+   return;
+  }
   movePuppetMazePlayer(button.dataset.puppetMazeDir);
  });
 });
 let puppetMazeSwipeStart=null;
 $("puppetMazeCanvas").addEventListener("pointerdown",event=>{
  if(event.pointerType==="mouse")return;
- puppetMazeSwipeStart={x:event.clientX,y:event.clientY};
+ puppetMazeSwipeStart={x:event.clientX,y:event.clientY,pointerId:event.pointerId};
  try{$("puppetMazeCanvas").setPointerCapture(event.pointerId);}catch(error){}
 });
 $("puppetMazeCanvas").addEventListener("pointerup",event=>{
- if(!puppetMazeSwipeStart)return;
+ if(!puppetMazeSwipeStart||event.pointerId!==puppetMazeSwipeStart.pointerId)return;
  const dx=event.clientX-puppetMazeSwipeStart.x,dy=event.clientY-puppetMazeSwipeStart.y;
  puppetMazeSwipeStart=null;
  const distance=Math.max(Math.abs(dx),Math.abs(dy));
@@ -7115,7 +7127,9 @@ $("puppetMazeCanvas").addEventListener("pointerup",event=>{
  const steps=Math.min(3,Math.max(1,Math.floor(distance/42)));
  for(let step=0;step<steps;step++)movePuppetMazePlayer(direction);
 });
-$("puppetMazeCanvas").addEventListener("pointercancel",()=>{puppetMazeSwipeStart=null;});
+$("puppetMazeCanvas").addEventListener("pointercancel",event=>{
+ if(puppetMazeSwipeStart&&event.pointerId===puppetMazeSwipeStart.pointerId)puppetMazeSwipeStart=null;
+});
 document.addEventListener("keydown",event=>{
  if(!puppetMazeRunActive||!puppetMazeState||puppetMazeState.phase!=="playing")return;
  const target=event.target;if(target&&/INPUT|TEXTAREA|SELECT/.test(target.tagName))return;
