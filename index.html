@@ -6276,8 +6276,10 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("loopedSecondaryBootStage").classList.remove("active");
   $("loopedCrashStage").classList.remove("active");
   $("loopedBootScreen").classList.remove("is-corrupting", "is-blanking");
-  $("loopedBootScreen").classList.toggle("active", !skipHimBoot);
-  $("loopedBootScreen").setAttribute("aria-hidden", skipHimBoot ? "true" : "false");
+  // The Memory Cube is inside this shell. Keep the black shell mounted for
+  // HIM so its optional checkpoint can render even though firmware is skipped.
+  $("loopedBootScreen").classList.add("active");
+  $("loopedBootScreen").setAttribute("aria-hidden", "false");
   $("loopedTaskbarActive").textContent = skipHimBoot
     ? "HIM ADMIN // FIRMWARE BYPASSED"
     : "FIRMWARE INITIALIZING // SESSION 02";
