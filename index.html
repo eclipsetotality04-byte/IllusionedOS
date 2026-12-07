@@ -6646,6 +6646,16 @@ function makePuppetMaze(cols,rows,seed){
   grid[p.y+dy/2][p.x+dx/2]=".";grid[y][x]=".";stack.push({x,y});
  }return grid;
 }
+function choosePuppetMazeExit(grid,start){
+ const queue=[{x:start.x,y:start.y,d:0}],seen=new Set([start.x+","+start.y]),candidates=[];let head=0,maxDistance=0;
+ while(head<queue.length){const p=queue[head++];maxDistance=Math.max(maxDistance,p.d);candidates.push(p);
+  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(y<0||y>=grid.length||x<0||x>=grid[0].length||grid[y][x]==="#"||seen.has(k))continue;seen.add(k);queue.push({x,y,d:p.d+1});}
+ }
+ const distant=candidates.filter(p=>p.d>=maxDistance*.58&&(p.x!==start.x||p.y!==start.y));
+ const pool=distant.length?distant:candidates.filter(p=>p.d>0);
+ const picked=pool[Math.floor(Math.random()*pool.length)]||{x:grid[0].length-2,y:grid.length-2};
+ return {x:picked.x,y:picked.y};
+}
 function puppetMazePath(grid,start,goal){
  const key=p=>p.x+","+p.y,q=[start],prev=new Map([[key(start),null]]),dirs=[[0,-1],[1,0],[0,1],[-1,0]];
  for(let h=0;h<q.length;h++){const p=q[h];if(p.x===goal.x&&p.y===goal.y)break;
@@ -6679,8 +6689,8 @@ function startPuppetMazeChaserLoop(){
   if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized)return;
   const audio=$("puppetMazeAudio"),progress=audio&&Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
   const acceleration=puppetMazeState.touchFriendly?90:190;
-  const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===2?800:1200):(puppetMazeStageIndex===2?460:690);
-  const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration));
+  const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===2?368:552);
+  const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration*.8));
   if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
   const path=puppetMazePath(puppetMazeState.grid,puppetMazeState.chaser,puppetMazeState.player);if(path.length>1)puppetMazeState.chaser=path[1];
   drawPuppetMaze();if(puppetMazeState.chaser.x===puppetMazeState.player.x&&puppetMazeState.chaser.y===puppetMazeState.player.y)puppetMazeCaught();
@@ -6725,8 +6735,9 @@ function startPuppetMazeStage(index){
   if(horizontal||vertical||corner)grid[y][x]=".";
  }
  const previewDuration=touchFriendly?8000:5000;
- const chaserStart=index===1?{x:1,y:cfg.r-2}:{x:cfg.c-2,y:1};
- puppetMazeState={grid,player:{x:1,y:1},chaser:chaserStart,exit:{x:cfg.c-2,y:cfg.r-2},phase:"analyze",baseChase:cfg.t,lastChaseAt:0,touchFriendly};
+ const playerStart={x:1,y:1},chaserStart=index===1?{x:1,y:cfg.r-2}:{x:cfg.c-2,y:1};
+ const exit=choosePuppetMazeExit(grid,playerStart);
+ puppetMazeState={grid,player:playerStart,chaser:chaserStart,exit,phase:"analyze",baseChase:Math.round(cfg.t*.8),lastChaseAt:0,touchFriendly};
  $("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");$("puppetMazeRestart").hidden=true;
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
  $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 03";
