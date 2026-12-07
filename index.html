@@ -6543,6 +6543,73 @@ function spawnSpreadWord(phase) {
   while (layer.children.length > 210) layer.removeChild(layer.firstElementChild);
 }
 
+function spawnSpreadBrainfuckBlock(phase) {
+  if (spreadCorruptionFinished || phase < 2) return;
+  const layer = $("spreadBrainfuckLayer");
+  if (!layer || !brainfuckPrograms.length) return;
+
+  const program = brainfuckPrograms[Math.floor(Math.random() * brainfuckPrograms.length)];
+  const fragmentLength = phase === 2
+    ? 180 + Math.floor(Math.random() * 150)
+    : 340 + Math.floor(Math.random() * 260);
+  const maxStart = Math.max(1, program.code.length - fragmentLength);
+  const start = Math.floor(Math.random() * maxStart);
+  const fragment = program.code.slice(start, start + fragmentLength);
+  const block = document.createElement("section");
+  block.className = "spread-brainfuck-block" + (phase === 3 ? " phase-three" : "");
+  block.setAttribute("aria-hidden", "true");
+
+  const width = phase === 2 ? 58 + Math.random() * 25 : 76 + Math.random() * 22;
+  const left = Math.max(0, Math.random() * (100 - width));
+  const topLimit = phase === 2 ? 62 : 48;
+  block.style.width = width.toFixed(1) + "vw";
+  block.style.left = left.toFixed(1) + "%";
+  block.style.top = (4 + Math.random() * topLimit).toFixed(1) + "vh";
+  block.style.zIndex = String(2 + Math.floor(Math.random() * 5));
+  block.style.transform = "rotate(" + (-2.4 + Math.random() * 4.8).toFixed(2) + "deg)";
+
+  const heading = document.createElement("span");
+  heading.className = "spread-brainfuck-heading";
+  heading.textContent = program.label + " // FRAGMENT " + String(start).padStart(4,"0") +
+    " // " + (phase === 2 ? "CORRUPTED" : "CRITICAL");
+  const code = document.createElement("span");
+  code.className = "spread-brainfuck-code";
+
+  const flashCount = phase === 2 ? 2 + Math.floor(Math.random() * 3) : 5 + Math.floor(Math.random() * 6);
+  const ranges = [];
+  for (let index = 0; index < flashCount; index++) {
+    const at = Math.floor(Math.random() * fragment.length);
+    const length = phase === 2
+      ? 4 + Math.floor(Math.random() * 9)
+      : 8 + Math.floor(Math.random() * 19);
+    ranges.push([at, Math.min(fragment.length, at + length)]);
+  }
+  ranges.sort((a,b) => a[0] - b[0]);
+  const merged = [];
+  for (const range of ranges) {
+    const last = merged[merged.length - 1];
+    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
+    else merged.push(range.slice());
+  }
+  let cursor = 0;
+  for (const range of merged) {
+    if (range[0] > cursor) code.append(document.createTextNode(fragment.slice(cursor, range[0])));
+    const flash = document.createElement("span");
+    flash.className = "spread-code-flash";
+    flash.textContent = fragment.slice(range[0], range[1]);
+    code.append(flash);
+    cursor = range[1];
+  }
+  if (cursor < fragment.length) code.append(document.createTextNode(fragment.slice(cursor)));
+
+  block.append(heading,code);
+  layer.appendChild(block);
+  const lifetime = phase === 2 ? 4300 + Math.random() * 1600 : 3200 + Math.random() * 1500;
+  window.setTimeout(() => block.remove(), lifetime);
+  const maximum = phase === 2 ? 5 : 12;
+  while (layer.children.length > maximum) layer.removeChild(layer.firstElementChild);
+}
+
 function convertSpreadIcon(selector) {
   const images = Array.from(document.querySelectorAll(selector)).filter(image =>
     !image.dataset.spreadConverted &&
@@ -6576,7 +6643,11 @@ function setSpreadPhase(phase) {
   overlay.classList.toggle("spread-lockdown", phase >= 3);
 
   if (spreadSpawnInterval !== null) window.clearInterval(spreadSpawnInterval);
+  if (spreadBrainfuckInterval !== null) window.clearInterval(spreadBrainfuckInterval);
   if (spreadImageInterval !== null) window.clearInterval(spreadImageInterval);
+  spreadBrainfuckInterval = null;
+  const brainfuckLayer = $("spreadBrainfuckLayer");
+  if (brainfuckLayer) brainfuckLayer.replaceChildren();
   if (spreadAppDamageInterval !== null) window.clearInterval(spreadAppDamageInterval);
 
   if (phase === 1) {
@@ -6589,6 +6660,9 @@ function setSpreadPhase(phase) {
   if (phase === 2) {
     spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(2), 620);
     spawnSpreadWord(2);
+    spawnSpreadBrainfuckBlock(2);
+    spawnSpreadBrainfuckBlock(2);
+    spreadBrainfuckInterval = window.setInterval(() => spawnSpreadBrainfuckBlock(2), 2100);
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
     damageSpreadApp("#payloadScreen button.desktop-icon");
@@ -6608,6 +6682,8 @@ function setSpreadPhase(phase) {
 
   spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(3), 180);
   spawnSpreadWord(3);
+  for (let index = 0; index < 4; index += 1) spawnSpreadBrainfuckBlock(3);
+  spreadBrainfuckInterval = window.setInterval(() => spawnSpreadBrainfuckBlock(3), 520);
   spreadImageInterval = window.setInterval(() => {
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
@@ -6664,13 +6740,13 @@ function beginSpreadCorruption(reason) {
 function finishSpreadCorruption() {
   if (!spreadCorruptionStarted || spreadCorruptionFinished) return;
   spreadCorruptionFinished = true;
-  [spreadSpawnInterval, spreadImageInterval, spreadAppDamageInterval].forEach(timer => {
+  [spreadSpawnInterval, spreadBrainfuckInterval, spreadImageInterval, spreadAppDamageInterval].forEach(timer => {
     if (timer !== null) window.clearInterval(timer);
   });
   [spreadPhaseTwoTimeout, spreadPhaseThreeTimeout, spreadCrashFallback].forEach(timer => {
     if (timer !== null) window.clearTimeout(timer);
   });
-  spreadSpawnInterval = spreadImageInterval = spreadAppDamageInterval = null;
+  spreadSpawnInterval = spreadBrainfuckInterval = spreadImageInterval = spreadAppDamageInterval = null;
   spreadPhaseTwoTimeout = spreadPhaseThreeTimeout = spreadCrashFallback = null;
 
   spreadCorruptionAudio.pause();
