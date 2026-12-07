@@ -3246,7 +3246,7 @@ body.spread-phase-three #loopedDesktop {
 .puppet-maze-controls [data-puppet-maze-dir="left"]{grid-column:1;grid-row:2}
 .puppet-maze-controls [data-puppet-maze-dir="down"]{grid-column:2;grid-row:2}
 .puppet-maze-controls [data-puppet-maze-dir="right"]{grid-column:3;grid-row:2}
-#puppetMazeHexNotice{padding-top:7px;border-top:1px solid #333;color:#777;font-size:9px;text-align:center}
+#puppetMazeHexNotice{padding:8px 5px 2px;border-top:1px solid #333;color:#aaa;font-size:9px;line-height:1.8;letter-spacing:.055em;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 #puppetMazeRestart{min-height:40px;padding:8px 13px;border:1px solid #aaa;background:#080808;color:#fff;font:10px "Roboto Mono",monospace}
 @media(max-width:600px){#puppetMazeCanvas{max-height:40dvh}.puppet-maze-controls{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,46px)}.puppet-maze-controls button{width:54px;height:46px;font-size:22px}}
 </style>
@@ -3963,7 +3963,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
         <button id="puppetMazeRestart" type="button" hidden>PLAY AGAIN</button>
         <audio id="puppetMazeAudio" src="./fatality.mp3" preload="none" loop></audio>
       </section>
-      <div id="puppetTerminalOutput"<div id="puppetTerminalOutput" role="log" aria-live="polite">CONNECTION ESTABLISHED.
+      <div id="puppetTerminalOutput" role="log" aria-live="polite">CONNECTION ESTABLISHED.
 PUPPET SESSION INITIALIZED.
 AWAITING INPUT...</div>
       <form id="puppetTerminalForm" autocomplete="off"><label for="puppetTerminalInput">&gt;</label><input id="puppetTerminalInput" type="text" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="enter command..." aria-label="Puppet terminal command"></form>
@@ -6701,7 +6701,7 @@ function movePuppetMazePlayer(dir){
 }
 function startPuppetMazeMinigame(){
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
- $("puppetMazeHexNotice").textContent="HEX PAYLOAD // AWAITING PROVIDED SEQUENCE";
+ $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES\\n746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;startPuppetMazeStage(0);
 }
