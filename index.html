@@ -4644,6 +4644,7 @@ function resumeSessionTimer() {
 
 function revealDesktop() {
   stopAudio($("bootAudio"));
+  stopLoopedTheme();
   $("bootScreen").style.display = "none";
   $("payloadScreen").style.display = "block";
   startTaskbarClock();
@@ -6220,8 +6221,10 @@ async function runLoopedCrashTransition() {
 async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null, primaryBootAlreadyShown = false) {
   if (loopedBootInProgress) return;
   loopedBootInProgress = true;
+  loopedReturnShortcutAvailable = true;
   pausePrimaryCodeStreams();
   stopAudio($("backgroundAudio"));
+  stopLoopedTheme();
   closeLoopedAccessGate();
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
@@ -6325,6 +6328,10 @@ function returnToPrimaryDesktop() {
   recordLoopedLog("RETURN TO PRIMARY DESKTOP REQUESTED", "EXIT");
   stopLoopedLogRecorder();
   stopLoopedTheme();
+  stopAudio($("bootAudio"));
+  stopAudio($("puppetMazeAudio"));
+  stopAudio($("loopedMemorySuccessAudio"));
+  stopAudio($("loopedMemoryFailureAudio"));
   $("loopedDesktop").classList.remove("active", "is-fullscreen-fallback");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
   ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(windowId => {
@@ -6360,6 +6367,8 @@ function returnToLoopedDesktop() {
   $("startMenu").setAttribute("aria-hidden", "true");
   $("taskbarStartButton").setAttribute("aria-expanded", "false");
   stopAudio($("backgroundAudio"));
+  stopAudio($("bootAudio"));
+  stopLoopedTheme();
 
   // Restore the already-authorized secondary desktop without replaying its boot
   // sequence or requiring the memory-cube challenge a second time.
