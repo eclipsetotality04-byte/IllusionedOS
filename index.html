@@ -2864,6 +2864,7 @@ body.spread-phase-four #loopedDesktop {
   color:#ccc;
 }
 #spreadInspectionWarning .spread-warning-emphasis { color:#0000FF; }
+#spreadInspectionWarning .spread-warning-time { margin:0 0 7px; color:#0000FF; font-weight:700; letter-spacing:.12em; }
 #spreadInspectionWarning .spread-warning-actions {
   display:flex;
   justify-content:flex-end;
@@ -6725,6 +6726,9 @@ function showSpreadInspectionWarning(reason) {
   const heading = document.createElement("h2");
   heading.className = "spread-warning-heading";
   heading.textContent = "SPREAD.EXE HAS STARTED";
+  const arrivalTime = document.createElement("p");
+  arrivalTime.className = "spread-warning-time";
+  arrivalTime.textContent = "ARRIVAL TIME // 03:13 AM";
   const description = document.createElement("p");
   description.id = "spreadWarningDescription";
   description.textContent = "WARNING: This sequence contains flashing imagery, rapid flicker, screen distortion, and other visual effects that may affect people with photosensitive epilepsy.";
@@ -6733,7 +6737,7 @@ function showSpreadInspectionWarning(reason) {
   note.textContent = "Proceed only if you are comfortable viewing these effects.";
   const reasonLine = document.createElement("p");
   reasonLine.textContent = "DETECTION: " + spreadPendingReason;
-  copy.append(heading,description,note,reasonLine);
+  copy.append(heading,arrivalTime,description,note,reasonLine);
   content.append(icon,copy);
 
   const actions = document.createElement("div");
@@ -6982,6 +6986,7 @@ function startSpreadCorruption(reason) {
   spreadCorruptionStarted = true;
   ensureSpreadOverlay();
   spreadLog("INSPECTION / SOURCE ACCESS ATTEMPT DETECTED // " + reason);
+  spreadLog("SPREAD.EXE ARRIVED // 03:13 AM");
 
   enforceSpreadAudioLockdown();
 
