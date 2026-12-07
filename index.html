@@ -3507,6 +3507,8 @@ const SESSION_DURATION_MS = 5 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
 let accessCountdownInterval = null;
+let spreadAudioLockActive = false;
+let spreadOriginalMediaPlay = null;
 let heartbeatPlayPending = false;
 let expiredCountdownAudioTriggered = false;
 let meetingNoteDateTimeout = null;
@@ -3678,7 +3680,7 @@ function preloadAudioAssetsForBoot() {
 }
 
 function safePlay(audioElement, label) {
-  if (!audioElement) return;
+  if (!audioElement || spreadAudioLockActive) return;
   audioElement.currentTime = 0;
   const promise = audioElement.play();
   if (promise && typeof promise.catch === "function") {
@@ -3774,6 +3776,7 @@ function prepareLoopedThemeAudio() {
 }
 
 function startLoopedTheme() {
+  if (spreadAudioLockActive) return;
   const audio = $("loopedThemeAudio");
   if (!audio) return;
   stopAudio($("backgroundAudio"));
@@ -4521,6 +4524,7 @@ function pauseBackgroundForSpectrogram(){
   if(spectrogramResumeBackgroundAfterPlayback)background.pause();
 }
 function resumeBackgroundAfterSpectrogram(){
+  if(spreadAudioLockActive){spectrogramResumeBackgroundAfterPlayback=false;return;}
   if(!spectrogramResumeBackgroundAfterPlayback)return;
   spectrogramResumeBackgroundAfterPlayback=false;
   const background=$("backgroundAudio");
@@ -6353,6 +6357,52 @@ spreadCorruptionAudio.preload = "auto";
 spreadCorruptionAudio.loop = false;
 spreadCorruptionAudio.volume = 0.82;
 
+/*
+ * SPREAD has exclusive audio control. All existing media is stopped and
+ * further play() requests are blocked until the page reaches its crash state.
+ * spread.mp3 is the only media element allowed to play during the sequence.
+ */
+function enforceSpreadAudioLockdown() {
+  spreadAudioLockActive = true;
+
+  if (!spreadOriginalMediaPlay && window.HTMLMediaElement?.prototype?.play) {
+    spreadOriginalMediaPlay = window.HTMLMediaElement.prototype.play;
+    window.HTMLMediaElement.prototype.play = function(...args) {
+      if (spreadAudioLockActive && this !== spreadCorruptionAudio) {
+        try {
+          this.pause();
+          this.currentTime = 0;
+        } catch (error) {
+          // Ignore media elements that cannot be reset by this browser.
+        }
+        return Promise.resolve();
+      }
+      return spreadOriginalMediaPlay.apply(this, args);
+    };
+  }
+
+  document.querySelectorAll("audio, video").forEach(media => {
+    if (media === spreadCorruptionAudio) return;
+    try {
+      media.pause();
+      media.currentTime = 0;
+      media.muted = true;
+    } catch (error) {
+      // Continue stopping the remaining media even if one element fails.
+    }
+  });
+
+  if (typeof loopedThemeAudioContext !== "undefined" &&
+      loopedThemeAudioContext &&
+      loopedThemeAudioContext.state === "running") {
+    loopedThemeAudioContext.suspend().catch(() => {});
+  }
+
+  if (audioAwaitingGesture) audioAwaitingGesture = null;
+  const fallback = $("audioFallback");
+  if (fallback) fallback.hidden = true;
+}
+
 function spreadLog(message) {
   try {
     if (typeof recordLoopedLog === "function") recordLoopedLog(message, "SECURITY");
@@ -6528,13 +6578,7 @@ function beginSpreadCorruption(reason) {
   ensureSpreadOverlay();
   spreadLog("INSPECTION / SOURCE ACCESS ATTEMPT DETECTED // " + reason);
 
-  ["heartbeatAudio", "bootAudio", "backgroundAudio", "loopedThemeAudio",
-   "loopedMemorySuccessAudio", "loopedMemoryFailureAudio", "terminationAudio"].forEach(id => {
-    const audio = $(id);
-    if (audio) stopAudio(audio);
-  });
-  if (audioAwaitingGesture) audioAwaitingGesture = null;
-  $("audioFallback").hidden = true;
+  enforceSpreadAudioLockdown();
 
   spreadCorruptionAudio.currentTime = 0;
   const playback = spreadCorruptionAudio.play();
