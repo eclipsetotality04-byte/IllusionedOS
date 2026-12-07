@@ -4304,14 +4304,18 @@ function startCodeStream() {
   }, 113);
 }
 
-function resumePrimaryCodeStreams() {
-  if (sessionEnded) return;
+function pausePrimaryCodeStreams() {
   if (rapidBurstTimer !== null) window.clearInterval(rapidBurstTimer);
   if (steadyBurstTimer !== null) window.clearInterval(steadyBurstTimer);
   if (secureBoardHintTimer !== null) window.clearInterval(secureBoardHintTimer);
   rapidBurstTimer = null;
   steadyBurstTimer = null;
   secureBoardHintTimer = null;
+}
+
+function resumePrimaryCodeStreams() {
+  if (sessionEnded) return;
+  pausePrimaryCodeStreams();
 
   // Clear any fragments left underneath Desktop 2, then restart the primary stream.
   $("codeLayer").querySelectorAll(".code-burst").forEach(node => node.remove());
@@ -5911,6 +5915,7 @@ async function runLoopedCrashTransition() {
 async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null, primaryBootAlreadyShown = false) {
   if (loopedBootInProgress) return;
   loopedBootInProgress = true;
+  pausePrimaryCodeStreams();
   stopAudio($("backgroundAudio"));
   closeLoopedAccessGate();
   $("payloadScreen").classList.add("looped-illusion-active");
@@ -6037,6 +6042,7 @@ function returnToPrimaryDesktop() {
 
 function returnToLoopedDesktop() {
   if (!loopedReturnShortcutAvailable || sessionEnded || loopedBootInProgress) return;
+  pausePrimaryCodeStreams();
   $("returnToLoopedDesktop").hidden = true;
   $("startMenu").classList.remove("open");
   $("startMenu").setAttribute("aria-hidden", "true");
