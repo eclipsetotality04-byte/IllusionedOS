@@ -5033,6 +5033,9 @@ function focusTaskbarWindow(windowId) {
     image.style.zIndex = "190";
     docs.style.zIndex = "184";
     note.style.zIndex = "185";
+    $("nodeCredentialWindow").classList.remove("is-minimized");
+    $("nodeCredentialMinimize").textContent = "_";
+    pauseSessionTimer();
   } else if (windowId === "protocol" && $("puppetProtocolOverlay").classList.contains("active")) {
     image.classList.remove("is-minimized");
     $("puppetProtocolWindow").style.zIndex = "192";
