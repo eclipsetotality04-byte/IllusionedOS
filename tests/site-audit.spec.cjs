@@ -16,8 +16,7 @@ async function enterHim(page) {
   await expect(page.locator("#accessError")).toContainText("HIM ADMIN CREDENTIAL ACCEPTED");
   await page.waitForFunction(() => {
     const memory = document.querySelector("#loopedMemoryGame");
-    const desktop = document.querySelector("#loopedDesktop");
-    return memory?.classList.contains("active") || desktop?.classList.contains("active");
+    return memory?.classList.contains("active");
   }, { timeout: 15000 });
   const adminState = await page.evaluate(() => ({
     loopedAdminEntry,
@@ -29,12 +28,12 @@ async function enterHim(page) {
     bootScreenActive: document.querySelector("#loopedBootScreen").classList.contains("active")
   }));
   console.log("HIM ENTRY STATE", JSON.stringify(adminState));
-  if (adminState.memoryActive && !adminState.adminSkipHidden) {
-    await page.locator("#loopedMemoryAdminSkip").click();
-  } else if (!adminState.desktopActive) {
-    throw new Error("HIM entry did not reach the expected admin checkpoint: " + JSON.stringify(adminState));
+  if (adminState.adminSkipHidden) {
+    throw new Error("HIM memory bypass was not exposed: " + JSON.stringify(adminState));
   }
+  await page.locator("#loopedMemoryAdminSkip").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/, { timeout: 15000 });
+  await expect(page.locator("#loopedMemoryGame")).not.toHaveClass(/active/);
 }
 
 function watchPageErrors(page) {
