@@ -2865,6 +2865,7 @@ body.spread-phase-four #loopedDesktop {
 }
 #spreadInspectionWarning .spread-warning-emphasis { color:#0000FF; }
 #spreadInspectionWarning .spread-warning-time { margin:0 0 7px; color:#0000FF; font-weight:700; letter-spacing:.12em; }
+#spreadInspectionWarning .spread-warning-performance { padding-left:8px; border-left:2px solid #0000FF; font-weight:700; }
 #spreadInspectionWarning .spread-warning-actions {
   display:flex;
   justify-content:flex-end;
@@ -6704,7 +6705,7 @@ function showSpreadInspectionWarning(reason) {
   warning.setAttribute("role","alertdialog");
   warning.setAttribute("aria-modal","true");
   warning.setAttribute("aria-labelledby","spreadWarningTitle");
-  warning.setAttribute("aria-describedby","spreadWarningDescription");
+  warning.setAttribute("aria-describedby","spreadWarningDescription spreadWarningPerformance");
 
   const titlebar = document.createElement("div");
   titlebar.className = "spread-warning-titlebar";
@@ -6732,12 +6733,16 @@ function showSpreadInspectionWarning(reason) {
   const description = document.createElement("p");
   description.id = "spreadWarningDescription";
   description.textContent = "WARNING: This sequence contains flashing imagery, rapid flicker, screen distortion, and other visual effects that may affect people with photosensitive epilepsy.";
+  const performanceWarning = document.createElement("p");
+  performanceWarning.id = "spreadWarningPerformance";
+  performanceWarning.className = "spread-warning-emphasis spread-warning-performance";
+  performanceWarning.textContent = "PERFORMANCE WARNING: This sequence may cause severe browser lag, freeze this tab, or crash the browser, especially on lower-powered devices. It will not intentionally modify files or device settings.";
   const note = document.createElement("p");
   note.className = "spread-warning-emphasis";
   note.textContent = "Proceed only if you are comfortable viewing these effects.";
   const reasonLine = document.createElement("p");
   reasonLine.textContent = "DETECTION: " + spreadPendingReason;
-  copy.append(heading,arrivalTime,description,note,reasonLine);
+  copy.append(heading,arrivalTime,description,performanceWarning,note,reasonLine);
   content.append(icon,copy);
 
   const actions = document.createElement("div");
