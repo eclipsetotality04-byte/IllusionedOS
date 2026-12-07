@@ -2801,6 +2801,104 @@ body.spread-phase-four #loopedDesktop {
 
 #spreadBrainfuckLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; perspective:900px; }
 
+/* SPREAD.EXE PRE-FLIGHT / PHOTOSENSITIVITY WARNING */
+#spreadInspectionWarning {
+  position:fixed;
+  top:max(12px,env(safe-area-inset-top));
+  left:50%;
+  transform:translateX(-50%);
+  z-index:2147483646;
+  box-sizing:border-box;
+  width:min(620px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow:auto;
+  padding:0;
+  border:1px solid #777;
+  background:#080808;
+  color:#ddd;
+  box-shadow:0 8px 34px rgba(0,0,0,.82),0 0 0 1px #000;
+  font:11px/1.5 "Roboto Mono",monospace;
+}
+#spreadInspectionWarning .spread-warning-titlebar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:32px;
+  padding:5px 10px;
+  border-bottom:1px solid #555;
+  background:#171717;
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.08em;
+}
+#spreadInspectionWarning .spread-warning-titlebar span:last-child {
+  color:#0000FF;
+  font-weight:400;
+  white-space:nowrap;
+}
+#spreadInspectionWarning .spread-warning-content {
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  padding:14px;
+}
+#spreadInspectionWarning .spread-warning-icon {
+  display:block;
+  flex:0 0 46px;
+  width:46px;
+  height:46px;
+  object-fit:contain;
+}
+#spreadInspectionWarning .spread-warning-copy { min-width:0; }
+#spreadInspectionWarning .spread-warning-heading {
+  margin:0 0 7px;
+  color:#fff;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+#spreadInspectionWarning .spread-warning-copy p {
+  margin:5px 0;
+  color:#ccc;
+}
+#spreadInspectionWarning .spread-warning-emphasis { color:#0000FF; }
+#spreadInspectionWarning .spread-warning-actions {
+  display:flex;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:10px 14px 14px;
+  border-top:1px solid #333;
+}
+#spreadInspectionWarning .spread-warning-actions button {
+  min-height:36px;
+  padding:7px 13px;
+  border:1px solid #777;
+  border-radius:0;
+  background:#171717;
+  color:#ddd;
+  font:700 10px "Roboto Mono",monospace;
+  letter-spacing:.06em;
+  cursor:pointer;
+}
+#spreadInspectionWarning #spreadWarningProceed {
+  border-color:#0000FF;
+  color:#fff;
+  background:#08082a;
+}
+#spreadInspectionWarning button:focus-visible {
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+@media(max-width:480px) {
+  #spreadInspectionWarning .spread-warning-content { gap:9px; padding:11px; }
+  #spreadInspectionWarning .spread-warning-icon { flex-basis:38px; width:38px; height:38px; }
+  #spreadInspectionWarning .spread-warning-actions { display:grid; grid-template-columns:1fr; }
+  #spreadInspectionWarning .spread-warning-actions button { width:100%; }
+}
+
 #spreadFinalScreen {
   position:fixed;
   inset:0;
@@ -6520,6 +6618,8 @@ updateMeetingNoteDate();
 /* ANTI-INSPECTION // SPREAD SEQUENCE */
 let spreadCorruptionStarted = false;
 let spreadCorruptionFinished = false;
+let spreadWarningShown = false;
+let spreadPendingReason = "";
 let spreadCorruptionPhase = 0;
 let spreadSpawnInterval = null;
 let spreadCipherInterval = null;
@@ -6591,6 +6691,70 @@ function spreadLog(message) {
   } catch (error) {
     console.warn("Spread sequence log could not be recorded.", error);
   }
+}
+
+function showSpreadInspectionWarning(reason) {
+  if (spreadWarningShown || spreadCorruptionStarted || spreadCorruptionFinished) return;
+  spreadWarningShown = true;
+  spreadPendingReason = reason || "INSPECTION EVENT";
+
+  const warning = document.createElement("section");
+  warning.id = "spreadInspectionWarning";
+  warning.setAttribute("role","alertdialog");
+  warning.setAttribute("aria-modal","true");
+  warning.setAttribute("aria-labelledby","spreadWarningTitle");
+  warning.setAttribute("aria-describedby","spreadWarningDescription");
+
+  const titlebar = document.createElement("div");
+  titlebar.className = "spread-warning-titlebar";
+  const title = document.createElement("span");
+  title.id = "spreadWarningTitle";
+  title.textContent = "SPREAD.EXE // EXECUTION WARNING";
+  const state = document.createElement("span");
+  state.textContent = "PRE-FLIGHT";
+  titlebar.append(title,state);
+
+  const content = document.createElement("div");
+  content.className = "spread-warning-content";
+  const icon = document.createElement("img");
+  icon.className = "spread-warning-icon";
+  icon.src = "./Warning.png";
+  icon.alt = "Warning";
+  const copy = document.createElement("div");
+  copy.className = "spread-warning-copy";
+  const heading = document.createElement("h2");
+  heading.className = "spread-warning-heading";
+  heading.textContent = "SPREAD.EXE HAS STARTED";
+  const description = document.createElement("p");
+  description.id = "spreadWarningDescription";
+  description.textContent = "WARNING: This sequence contains flashing imagery, rapid flicker, screen distortion, and other visual effects that may affect people with photosensitive epilepsy.";
+  const note = document.createElement("p");
+  note.className = "spread-warning-emphasis";
+  note.textContent = "Proceed only if you are comfortable viewing these effects.";
+  const reasonLine = document.createElement("p");
+  reasonLine.textContent = "DETECTION: " + spreadPendingReason;
+  copy.append(heading,description,note,reasonLine);
+  content.append(icon,copy);
+
+  const actions = document.createElement("div");
+  actions.className = "spread-warning-actions";
+  const restart = document.createElement("button");
+  restart.type = "button";
+  restart.id = "spreadWarningRestart";
+  restart.textContent = "RESTART PROGRAM";
+  const proceed = document.createElement("button");
+  proceed.type = "button";
+  proceed.id = "spreadWarningProceed";
+  proceed.textContent = "PROCEED";
+  restart.addEventListener("click",() => window.location.reload());
+  proceed.addEventListener("click",() => {
+    warning.remove();
+    startSpreadCorruption(spreadPendingReason);
+  });
+  actions.append(restart,proceed);
+  warning.append(titlebar,content,actions);
+  document.body.appendChild(warning);
+  restart.focus();
 }
 
 function ensureSpreadOverlay() {
@@ -6813,7 +6977,7 @@ function isSpreadDevtoolsShortcut(event) {
   return false;
 }
 
-function beginSpreadCorruption(reason) {
+function startSpreadCorruption(reason) {
   if (spreadCorruptionStarted || spreadCorruptionFinished) return;
   spreadCorruptionStarted = true;
   ensureSpreadOverlay();
@@ -6919,7 +7083,7 @@ document.addEventListener("keydown", event => {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
-    beginSpreadCorruption("KEYBOARD INSPECTION SHORTCUT");
+    showSpreadInspectionWarning("KEYBOARD INSPECTION SHORTCUT");
     return;
   }
   if (spreadCorruptionPhase >= 3) {
@@ -6941,7 +7105,7 @@ function checkSpreadDevtoolsViewport() {
   const widthDifference = Math.abs(window.outerWidth - window.innerWidth);
   const heightDifference = Math.abs(window.outerHeight - window.innerHeight);
   if (widthDifference > 240 || heightDifference > 260) {
-    beginSpreadCorruption("DEVELOPER TOOLS VIEWPORT SIGNATURE");
+    showSpreadInspectionWarning("DEVELOPER TOOLS VIEWPORT SIGNATURE");
   }
 }
 window.addEventListener("resize", checkSpreadDevtoolsViewport, {passive:true});
