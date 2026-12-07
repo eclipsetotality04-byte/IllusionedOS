@@ -3977,7 +3977,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
           <button type="button" data-puppet-maze-dir="down" aria-label="Move down">↓</button>
           <button type="button" data-puppet-maze-dir="right" aria-label="Move right">→</button>
         </div>
-        <div id="puppetMazeHexNotice">HEX PAYLOAD // AWAITING PROVIDED SEQUENCE</div>
+        <div id="puppetMazeHexNotice" hidden aria-live="polite"></div>
         <button id="puppetMazeRestart" type="button" hidden>PLAY AGAIN</button>
         <audio id="puppetMazeAudio" src="./fatality.mp3" preload="none" loop></audio>
       </section>
@@ -6773,6 +6773,8 @@ function puppetMazeCompleteStage(){
  if(puppetMazeStageIndex>=2){puppetMazeRunActive=false;$("puppetMazePhase").textContent="SEQUENCE COMPLETE";
   document.querySelectorAll(".puppet-maze-progress i").forEach(el=>el.classList.add("is-complete"));
   $("puppetMazeStatus").textContent="ALL THREE MAZES CLEARED // FOLLOWER DISCONNECTED.";
+  $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES\\n746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
+  $("puppetMazeHexNotice").hidden=false;
   $("puppetMazeRestart").hidden=false;$("puppetMazeAudio").pause();resumePuppetMazeBackgroundMusic();return;
  }
  setTimeout(()=>startPuppetMazeStage(puppetMazeStageIndex+1),1000);
@@ -6811,7 +6813,7 @@ function startPuppetMazeMinigame(){
  puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
  pausePuppetMazeBackgroundMusic();
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
- $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES\\n746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
+ $("puppetMazeHexNotice").textContent="";$("puppetMazeHexNotice").hidden=true;
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
  $("puppetMazeAdminSkip").onclick=skipAllPuppetMazesWithHimOverride;
