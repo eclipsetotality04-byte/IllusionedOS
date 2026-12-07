@@ -3255,6 +3255,26 @@ body.spread-phase-three #loopedDesktop {
 .puppet-maze-controls [data-puppet-maze-dir="down"]{grid-column:2;grid-row:2}
 .puppet-maze-controls [data-puppet-maze-dir="right"]{grid-column:3;grid-row:2}
 #puppetMazeHexNotice{padding:8px 5px 2px;border-top:1px solid #333;color:#aaa;font-size:9px;line-height:1.8;letter-spacing:.055em;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#puppetMazeHexPrompt{margin:5px 0;color:#c8c8c8;font-size:9px;line-height:1.6;text-align:center}
+.puppet-maze-hex-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.puppet-maze-hex-actions button,#puppetHexAnswerConfirm{min-height:34px;padding:7px 12px;border:1px solid #aaa;border-radius:0;background:#080808;color:#fff;font:9px/1.5 "Roboto Mono",monospace;cursor:pointer;touch-action:manipulation}
+.puppet-maze-hex-actions button:hover,.puppet-maze-hex-actions button:focus-visible,#puppetHexAnswerConfirm:hover,#puppetHexAnswerConfirm:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.puppet-maze-hex-actions button[hidden]{display:none!important}
+#puppetHexAnswerOverlay{position:absolute;inset:0;z-index:12;display:none;align-items:center;justify-content:center;padding:8px;pointer-events:none}
+#puppetHexAnswerOverlay.active{display:flex}
+#puppetHexAnswerWindow{display:flex;flex-direction:column;width:min(560px,100%);max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#eee;box-shadow:0 8px 30px rgba(0,0,0,.9);pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px))}
+#puppetHexAnswerWindow.is-maximized{width:100%;height:100%;max-height:none}
+#puppetHexAnswerWindow.is-minimized{position:absolute;left:7px;bottom:6px;width:min(270px,calc(100% - 14px));height:36px;max-height:36px;transform:none}
+#puppetHexAnswerTitlebar{display:flex;flex:0 0 34px;min-height:34px;align-items:center;justify-content:space-between;gap:8px;padding:3px 5px 3px 9px;background:#000080;color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+#puppetHexAnswerTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 10px "Roboto Mono",monospace}
+.puppet-hex-answer-controls{display:flex;flex:0 0 auto;gap:4px}
+.puppet-hex-answer-controls button{width:28px;height:25px;padding:0;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:bold 14px Arial,sans-serif;cursor:pointer}
+#puppetHexAnswerBody{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:16px}
+#puppetHexAnswerBody p{margin:0;color:#ccc;font-size:10px;line-height:1.7}
+#puppetHexAnswerBody label{color:#eee;font-size:10px}
+#puppetHexAnswerInput{width:100%;min-height:40px;padding:7px 9px;border:2px inset #aaa;border-radius:0;background:#000;color:#fff;font:12px "Roboto Mono",monospace}
+#puppetHexAnswerStatus{min-height:22px;color:#aaa;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
+#puppetHexAnswerWindow.is-minimized #puppetHexAnswerBody{display:none}
 .puppet-maze-countdown{min-height:30px;padding:6px 8px;border:1px solid #555;background:#080808;color:#fff;text-align:center;font:600 12px/1.4 "Roboto Mono",monospace;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 .puppet-maze-countdown[hidden]{display:none!important}
 .looped-him-override-button,.puppet-maze-admin-skip{display:inline-block;margin:8px 0;padding:9px 12px;border:1px solid #0000FF;border-radius:0;background:#05050f;color:#0000FF;font:8px/1.6 "Roboto Mono",monospace;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
@@ -3984,6 +4004,29 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
           <button type="button" data-puppet-maze-dir="right" aria-label="Move right">→</button>
         </div>
         <div id="puppetMazeHexNotice" hidden aria-live="polite"></div>
+        <p id="puppetMazeHexPrompt" hidden>HEX PAYLOAD RECOVERED // COPY THE CODE, DECODE IT, THEN SUBMIT THE MESSAGE IN ANSWER KEY 02.</p>
+        <div class="puppet-maze-hex-actions">
+          <button id="puppetMazeCopyHex" type="button" hidden>COPY HEX CODE</button>
+          <button id="puppetMazeOpenAnswerKey" type="button" hidden>OPEN ANSWER KEY 02</button>
+        </div>
+        <div id="puppetHexAnswerOverlay" aria-hidden="true">
+          <section id="puppetHexAnswerWindow" role="dialog" aria-modal="false" aria-labelledby="puppetHexAnswerTitle">
+            <header id="puppetHexAnswerTitlebar">
+              <strong id="puppetHexAnswerTitle">ANSWER KEY 02 // HEX RECOVERY</strong>
+              <div class="puppet-hex-answer-controls">
+                <button id="puppetHexAnswerMinimize" type="button" aria-label="Minimize Answer Key 02" title="Minimize">_</button>
+                <button id="puppetHexAnswerMaximize" type="button" aria-label="Restore or maximize Answer Key 02" title="Maximize">□</button>
+              </div>
+            </header>
+            <div id="puppetHexAnswerBody">
+              <p>DECODE THE HEX PAYLOAD INTO TEXT. ENTER THE RECOVERED MESSAGE BELOW.</p>
+              <label for="puppetHexAnswerInput">RECOVERED MESSAGE :</label>
+              <input id="puppetHexAnswerInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER DECODED MESSAGE">
+              <button id="puppetHexAnswerConfirm" type="button">CONFIRM</button>
+              <div id="puppetHexAnswerStatus" role="status" aria-live="polite">ANSWER KEY 02 // AWAITING INPUT.</div>
+            </div>
+          </section>
+        </div>
         <button id="puppetMazeRestart" type="button" hidden>PLAY AGAIN</button>
         <audio id="puppetMazeAudio" src="./fatality.mp3" preload="none" loop></audio>
       </section>
@@ -5342,6 +5385,7 @@ makePanelDraggable($("nodeCredentialWindow"), $("nodeCredentialTitlebar"));
 makePanelDraggable($("puppetProtocolWindow"), $("puppetProtocolTitlebar"));
 makePanelDraggable($("secureBoardWindow"), $("secureBoardTitlebar"));
 makePanelDraggable($("secureFolderWindow"), $("secureFolderTitlebar"));
+makePanelDraggable($("puppetHexAnswerWindow"), $("puppetHexAnswerTitlebar"));
 
 let activeStickyNoteDrag = null;
 
@@ -6845,6 +6889,7 @@ function puppetMazeCompleteStage(){
   $("puppetMazeStatus").textContent="ALL FIVE MAZES CLEARED // FOLLOWERS DISCONNECTED.";
   $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES"+String.fromCharCode(10)+"746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
   $("puppetMazeHexNotice").hidden=false;
+  $("puppetMazeHexPrompt").hidden=false;$("puppetMazeCopyHex").hidden=false;$("puppetMazeOpenAnswerKey").hidden=false;
   $("puppetMazeRestart").hidden=false;$("puppetMazeAudio").pause();resumePuppetMazeBackgroundMusic();return;
  }
  setTimeout(()=>startPuppetMazeStage(puppetMazeStageIndex+1),1000);
@@ -6884,6 +6929,10 @@ function startPuppetMazeMinigame(){
  pausePuppetMazeBackgroundMusic();
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
  $("puppetMazeHexNotice").textContent="";$("puppetMazeHexNotice").hidden=true;
+ $("puppetMazeHexPrompt").hidden=true;$("puppetMazeCopyHex").hidden=true;$("puppetMazeOpenAnswerKey").hidden=true;
+ $("puppetHexAnswerOverlay").classList.remove("active");$("puppetHexAnswerOverlay").setAttribute("aria-hidden","true");
+ $("puppetHexAnswerWindow").classList.remove("is-minimized","is-maximized");$("puppetHexAnswerInput").value="";
+ $("puppetHexAnswerStatus").textContent="ANSWER KEY 02 // AWAITING INPUT.";
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
  $("puppetMazeAdminSkip").onclick=skipAllPuppetMazesWithHimOverride;
@@ -6941,6 +6990,56 @@ puppetMazeChaserImage.addEventListener("load",()=>{if(puppetMazeRunActive)drawPu
 $("puppetMazeMinimize").addEventListener("click",minimizePuppetMaze);
 $("puppetTerminalMinimize").addEventListener("click",minimizePuppetMaze);
 $("puppetMazeRestore").addEventListener("click",restorePuppetMaze);
+$("puppetHexAnswerMinimize").addEventListener("click",()=>{
+ const panel=$("puppetHexAnswerWindow");
+ const minimized=panel.classList.toggle("is-minimized");
+ $("puppetHexAnswerMinimize").textContent=minimized?"+":"_";
+});
+$("puppetHexAnswerMaximize").addEventListener("click",()=>{
+ const panel=$("puppetHexAnswerWindow");
+ const maximized=!panel.classList.contains("is-maximized");
+ panel.classList.toggle("is-maximized",maximized);
+ panel.classList.remove("is-minimized");
+ $("puppetHexAnswerMinimize").textContent="_";
+ if(maximized){panel.style.setProperty("--drag-x","0px");panel.style.setProperty("--drag-y","0px");}
+});
+$("puppetMazeOpenAnswerKey").addEventListener("click",()=>{
+ const overlay=$("puppetHexAnswerOverlay");
+ overlay.classList.add("active");
+ overlay.setAttribute("aria-hidden","false");
+ $("puppetHexAnswerWindow").classList.remove("is-minimized");
+ $("puppetHexAnswerMinimize").textContent="_";
+ $("puppetHexAnswerInput").focus();
+});
+$("puppetMazeCopyHex").addEventListener("click",async()=>{
+ const payload="746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
+ const status=$("puppetMazeStatus");
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(payload);
+  else{
+   const helper=document.createElement("textarea");helper.value=payload;helper.setAttribute("readonly","");
+   helper.style.position="fixed";helper.style.opacity="0";document.body.appendChild(helper);helper.select();
+   const copied=document.execCommand("copy");helper.remove();if(!copied)throw new Error("Clipboard unavailable");
+  }
+  status.textContent="HEX PAYLOAD COPIED // DECODE AND SUBMIT IN ANSWER KEY 02.";
+ }catch(error){status.textContent="COPY BLOCKED // SELECT THE HEX PAYLOAD ABOVE AND COPY IT MANUALLY.";}
+});
+$("puppetHexAnswerConfirm").addEventListener("click",()=>{
+ const normalize=value=>value.toLowerCase().replace(/[^a-z]/g,"");
+ const expected="the lemniscate once burdened itself by being necessary";
+ const input=$("puppetHexAnswerInput");
+ const status=$("puppetHexAnswerStatus");
+ if(normalize(input.value)===normalize(expected)){
+  status.textContent="ANSWER KEY 02 VERIFIED // HEX MESSAGE ACCEPTED.";
+  status.style.color="#fff";
+ }else{
+  status.textContent="ANSWER MISMATCH // DECODE THE HEX STRING AND TRY AGAIN.";
+  status.style.color="#aaa";
+ }
+});
+$("puppetHexAnswerInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){event.preventDefault();$("puppetHexAnswerConfirm").click();}
+});
 function openPuppetTerminal(){
   const terminal=$("puppetTerminalOverlay");
   if(!terminal)return;
