@@ -1373,10 +1373,12 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   padding: 0 10px;
   border: 1px inset #4747a8;
   background: #030313;
-  color: #b0b0ff;
-  font: 7px "Press Start 2P", monospace;
+  color: #e0e0ff;
+  font: 9px/1.2 "Roboto Mono", monospace;
+  font-weight: 500;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 7px rgba(160,160,255,.5);
 }
 #vigenereStickyNote {
   position: absolute;
@@ -2800,6 +2802,24 @@ body.spread-phase-four #loopedDesktop {
 }
 #spreadNoteBitLayer { position:absolute; inset:0; z-index:6; overflow:hidden; pointer-events:none; }
 #spreadPixelBitLayer { position:absolute; inset:0; z-index:7; overflow:hidden; pointer-events:none; }
+#spreadClockMirrorLayer { position:absolute; inset:0; z-index:2147483647; overflow:hidden; pointer-events:none; }
+#spreadClockMirror {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  overflow:visible;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#fff;
+  font:500 9px/1.2 "Roboto Mono",monospace;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 0 7px rgba(160,160,255,.5);
+  pointer-events:none;
+}
 .spread-global-pixel-bit,
 .spread-blue-pixel-bit {
   position:absolute;
@@ -4446,13 +4466,29 @@ function revealDesktop() {
   }
 }
 
+function formatLocalClockTime() {
+  const now = new Date();
+  try {
+    const formatted = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    }).format(now);
+    if (formatted) return formatted.replaceAll("\u202f", " ");
+  } catch (error) {
+    // Fall back to the browser's local clock fields below.
+  }
+  const hours = now.getHours();
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  return (hours % 12 || 12) + ":" + minutes + (hours >= 12 ? " PM" : " AM");
+}
+
 function updateTaskbarClock() {
   const clock = $("taskbarClock");
   if (!clock) return;
-  clock.textContent = new Date().toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit"
-  });
+  clock.textContent = formatLocalClockTime();
+  clock.setAttribute("data-clock-ready", "true");
+  if (typeof syncSpreadClockMirror === "function") syncSpreadClockMirror();
 }
 function startTaskbarClock() {
   updateTaskbarClock();
@@ -6118,8 +6154,11 @@ function openLoopedApp(name) {
   if (resolved === "terminal") $("loopedTerminalInput").focus();
 }
 function updateLoopedClock() {
-  const now = new Date();
-  $("loopedClock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const clock = $("loopedClock");
+  if (!clock) return;
+  clock.textContent = formatLocalClockTime();
+  clock.setAttribute("data-clock-ready", "true");
+  if (typeof syncSpreadClockMirror === "function") syncSpreadClockMirror();
 }
 $("loopedIllusionLauncher").addEventListener("click", openLoopedAccessGate);
 $("loopedPersonalShortcutButton").addEventListener("click", () => {
@@ -6473,7 +6512,12 @@ loopedTerminalForm.addEventListener("submit", async event => {
   input.value = "";
 });
 updateLoopedClock();
-window.setInterval(updateLoopedClock, 15000);
+window.setInterval(updateLoopedClock, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  updateTaskbarClock();
+  updateLoopedClock();
+});
 
 $("secureBoardRestart").addEventListener("click", () => {
   window.location.reload();
@@ -6921,13 +6965,46 @@ function showSpreadInspectionWarning(reason) {
   restart.focus();
 }
 
+function syncSpreadClockMirror() {
+  const layer = $("spreadClockMirrorLayer");
+  const mirror = $("spreadClockMirror");
+  if (!layer || !mirror) return;
+
+  const clocks = [$("taskbarClock"), $("loopedClock")];
+  const clock = clocks.find(candidate => {
+    if (!candidate) return false;
+    const bounds = candidate.getBoundingClientRect();
+    const style = window.getComputedStyle(candidate);
+    return bounds.width > 0 && bounds.height > 0 &&
+      style.display !== "none" && style.visibility !== "hidden";
+  });
+
+  if (!clock) {
+    mirror.style.display = "none";
+    return;
+  }
+
+  const bounds = clock.getBoundingClientRect();
+  const style = window.getComputedStyle(clock);
+  mirror.textContent = clock.textContent || formatLocalClockTime();
+  mirror.style.display = "flex";
+  mirror.style.left = bounds.left + "px";
+  mirror.style.top = bounds.top + "px";
+  mirror.style.width = bounds.width + "px";
+  mirror.style.height = bounds.height + "px";
+  mirror.style.font = style.font;
+  mirror.style.color = style.color || "#e0e0ff";
+  mirror.style.letterSpacing = style.letterSpacing;
+  mirror.style.textShadow = style.textShadow;
+}
+
 function ensureSpreadOverlay() {
   let overlay = $("spreadCorruptionOverlay");
   if (overlay) return overlay;
   overlay = document.createElement("div");
   overlay.id = "spreadCorruptionOverlay";
   overlay.setAttribute("aria-hidden", "true");
-  overlay.innerHTML = '<div id="spreadWordLayer"></div><div id="spreadCipherLayer"></div><div id="spreadNoteBitLayer"></div><div id="spreadPixelBitLayer"></div>';
+  overlay.innerHTML = '<div id="spreadWordLayer"></div><div id="spreadCipherLayer"></div><div id="spreadNoteBitLayer"></div><div id="spreadPixelBitLayer"></div><div id="spreadClockMirrorLayer"><time id="spreadClockMirror" aria-hidden="true"></time></div>';
   document.body.appendChild(overlay);
   overlay.addEventListener("pointerdown", event => {
     if (spreadCorruptionPhase < 3) return;
@@ -7267,6 +7344,7 @@ function spawnSpreadGlobalPixelBits(phase) {
   if (spreadCorruptionFinished) return;
   const layer = $("spreadPixelBitLayer");
   if (!layer) return;
+  syncSpreadClockMirror();
 
   // White fragments retain their two original size bands and clustered layout.
   const whiteSettings = {
