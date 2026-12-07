@@ -1,0 +1,290 @@
+const { test, expect } = require("@playwright/test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.resolve(__dirname, "..");
+const SITE_URL = process.env.SITE_URL || "http://127.0.0.1:4173/";
+
+test.setTimeout(90000);
+
+async function enterHim(page) {
+  await page.goto(SITE_URL);
+  await expect(page.locator("#gateScreen")).toBeVisible();
+  await page.locator("#accessInput").fill("HIM");
+  await page.locator("#accessForm button[type='submit']").click();
+  await expect(page.locator("#loopedMemoryAdminSkip")).toBeVisible();
+  await page.locator("#loopedMemoryAdminSkip").click();
+  await expect(page.locator("#loopedDesktop")).toHaveClass(/active/, { timeout: 15000 });
+}
+
+function watchPageErrors(page) {
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  return errors;
+}
+
+test("static source, IDs, buttons, and local assets are consistent", async () => {
+  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+  const counts = new Map();
+  for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
+  assert.deepEqual([...counts].filter(([, count]) => count > 1), [], "duplicate HTML IDs");
+
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length, 1, "expected one inline application script");
+  assert.doesNotThrow(() => new Function(scripts[0][1]), "inline JavaScript must parse");
+
+  const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
+  const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
+  assert.equal(missingTypes.length, 0, "every button must declare its type");
+
+  const localRefs = new Set();
+  for (const match of html.matchAll(/(?:src|href)=["']\.\/([^"']+)["']/g)) {
+    localRefs.add(decodeURIComponent(match[1].split("?")[0]));
+  }
+  for (const asset of localRefs) {
+    assert.ok(fs.existsSync(path.join(ROOT, asset)), "missing local asset: " + asset);
+  }
+
+  for (const attribute of ["for", "aria-labelledby", "aria-describedby", "aria-controls"]) {
+    const missing = new Set();
+    for (const match of html.matchAll(new RegExp("\\b" + attribute + "=[\\\"']([^\\\"']+)[\\\"']", "g"))) {
+      for (const referencedId of match[1].split(/\s+/)) {
+        if (referencedId && !counts.has(referencedId)) missing.add(referencedId);
+      }
+    }
+    assert.deepEqual([...missing], [], "unresolved " + attribute + " references");
+  }
+
+  const registry = html.match(/const LOOPED_APP_WINDOW_IDS = \[([\s\S]*?)\];/);
+  assert.ok(registry, "Desktop 2 focus registry must exist");
+  assert.match(registry[1], /loopedEventViewerWindow/, "Event Viewer must be in the focus registry");
+  assert.match(scripts[0][1], /Number\.isFinite\(requested\)\?requested:5000/, "zero-second maze preview must not restart");
+});
+
+test("HIM entry, Desktop 2 apps, focus, minimize, and return continuity", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+
+  await page.locator("#loopedTerminalLauncher").click();
+  await expect(page.locator("#loopedTerminalWindow")).toHaveClass(/active/);
+  await page.locator("#loopedTerminalInput").fill("sysinfo");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#loopedTerminalOutput")).toContainText("UPTIME");
+
+  await page.locator("#loopedLogsLauncher").click();
+  await expect(page.locator("#loopedLogsWindow")).toHaveClass(/active/);
+  await page.locator("#loopedEventViewerLauncher").click();
+  const eventWindow = page.locator("#loopedEventViewerWindow");
+  await expect(eventWindow).toHaveClass(/active/);
+  await page.locator("#loopedEventViewerWindow .looped-app-bar > span").click();
+  await expect(eventWindow).toHaveClass(/is-front/);
+  const eventZ = Number(await eventWindow.evaluate(element => getComputedStyle(element).zIndex));
+  expect(eventZ).toBeGreaterThan(10);
+
+  await page.locator("#loopedMinimizeAll").click();
+  await expect(page.locator("#loopedTerminalWindow")).toHaveClass(/is-minimized/);
+  await expect(page.locator("#loopedLogsWindow")).toHaveClass(/is-minimized/);
+  await expect(eventWindow).toHaveClass(/is-minimized/);
+
+  await page.locator("#loopedTaskbarOpenWindows button").filter({ hasText: "EVENT VIEWER" }).click();
+  await expect(eventWindow).not.toHaveClass(/is-minimized/);
+  await expect(eventWindow).toHaveClass(/is-front/);
+  await page.locator('[data-looped-close="loopedEventViewerWindow"]').click();
+  await expect(eventWindow).not.toHaveClass(/active/);
+
+  await page.locator("#loopedReturn").click();
+  await expect(page.locator("#loopedDesktop")).not.toHaveClass(/active/);
+  await expect(page.locator("#returnToLoopedDesktop")).toBeVisible();
+  await page.locator("#returnToLoopedDesktop").click();
+  await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
+  await expect(page.locator("#loopedEventViewerOutput")).toContainText("SESSION 02 // EVENT CAPTURE RESUMED");
+  expect(errors).toEqual([]);
+});
+
+test("Desktop 1 windows, Spectrogram, credentials, Secure Board, and folder controls", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedReturn").click();
+  await expect(page.locator("#payloadScreen")).toHaveCSS("display", "block");
+
+  await page.locator("#imageLauncher").click();
+  await expect(page.locator("#imageWrap")).toHaveClass(/is-open/);
+  await page.locator("#minimizeImageButton").click();
+  await expect(page.locator("#imageWrap")).toHaveClass(/is-minimized/);
+  await page.locator("#imageLauncher").click();
+  await expect(page.locator("#imageWrap")).not.toHaveClass(/is-minimized/);
+  await page.locator("#closeImageButton").click();
+  await expect(page.locator("#imageWrap")).not.toHaveClass(/is-open/);
+
+  await page.locator("#documentsLauncher").click();
+  await page.locator('[data-document="blank"]').click();
+  await page.locator("#notepadDocumentText").fill("AUDIT NOTE // WINDOW PERSISTENCE");
+  await expect(page.locator("#notepadCharacterCount")).toContainText("/ 500");
+  await page.locator("#notepadCloseButton").click();
+  await page.locator('[data-document="blank"]').click();
+  await expect(page.locator("#notepadDocumentText")).toHaveValue("AUDIT NOTE // WINDOW PERSISTENCE");
+  await page.locator("#notepadCloseButton").click();
+  await page.locator("#documentsCloseButton").click();
+
+  await page.locator("#spectrogramLauncher").click();
+  await expect(page.locator("#spectrogramGate")).toHaveClass(/active/);
+  await page.locator("#spectrogramGateInput").fill("36912");
+  await page.locator("#spectrogramGateForm").locator("button[type='submit']").click();
+  await expect(page.locator("#spectrogramOverlay")).toHaveClass(/active/);
+  const spectrogramZ = Number(await page.locator("#spectrogramOverlay").evaluate(element => getComputedStyle(element).zIndex));
+  expect(spectrogramZ).toBeGreaterThan(190);
+  await page.locator("#spectrogramClose").click();
+
+  await page.locator("#imageLauncher").click();
+  await page.locator("#illusionaryTrigger").click();
+  await expect(page.locator("#nodeCredentialOverlay")).toHaveClass(/active/);
+  await page.locator("#skipNodeCredentials").click();
+  await expect(page.locator("#puppetProtocolOverlay")).toHaveClass(/active/);
+  await page.locator("#skipMessageRetrieval").click();
+  await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
+  await page.locator("#skipSecurePuzzles").click();
+  await page.locator("#secureBoardMinimize").click();
+  await expect(page.locator("#secureBoardWindow")).toHaveClass(/is-minimized/);
+
+  await page.locator("#closeImageButton").click();
+  await page.locator("#secureFolderLauncher").click();
+  await expect(page.locator("#secureFolderOverlay")).toHaveClass(/active/);
+  const folderZ = Number(await page.locator("#secureFolderWindow").evaluate(element => getComputedStyle(element).zIndex));
+  expect(folderZ).toBeGreaterThan(190);
+  await page.locator('[data-folder-puzzle="1"]').click();
+  await expect(page.locator("#securePuzzleDocumentOverlay")).toHaveClass(/active/);
+  await page.locator("#securePuzzleDocumentClose").click();
+  await page.locator("#secureFolderClose").click();
+  expect(errors).toEqual([]);
+});
+
+test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => startPuppetMazeMinigame());
+  await expect(page.locator("#puppetMazeCountdown")).toContainText("ILLUSION RELEASE IN 05");
+  await page.waitForFunction(() => puppetMazeState && puppetMazeState.phase === "playing", { timeout: 7000 });
+
+  const direction = await page.evaluate(() => {
+    const state = puppetMazeState;
+    const options = [
+      ["up", 0, -1], ["right", 1, 0], ["down", 0, 1], ["left", -1, 0]
+    ];
+    const valid = options.find((entry) => {
+      const x = state.player.x + entry[1];
+      const y = state.player.y + entry[2];
+      return y >= 0 && y < state.grid.length && x >= 0 && x < state.grid[0].length && state.grid[y][x] !== "#";
+    });
+    return valid ? valid[0] : null;
+  });
+  assert.ok(direction, "maze start must have a valid first move");
+  const before = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+  await page.locator('[data-puppet-maze-dir="' + direction + '"]').click();
+  const after = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+  expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBe(1);
+
+  await page.locator("#puppetMazeMinimize").click();
+  await expect(page.locator("#puppetMazeRestore")).toBeVisible();
+  const hiddenBefore = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+  await page.keyboard.press("ArrowRight");
+  const hiddenAfter = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+  expect(hiddenAfter).toEqual(hiddenBefore);
+  await page.locator("#puppetMazeRestore").click();
+  await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
+
+  const twins = await page.evaluate(() => {
+    puppetMazeRunActive = true;
+    startPuppetMazeStage(3);
+    const state = puppetMazeState;
+    return {
+      count: state.chasers.length,
+      unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size,
+      playerOverlap: state.chasers.some(chaser => chaser.x === state.player.x && chaser.y === state.player.y)
+    };
+  });
+  expect(twins.count).toBe(2);
+  expect(twins.unique).toBe(2);
+  expect(twins.playerOverlap).toBe(false);
+
+  const zeroCountdown = await page.evaluate(() => {
+    startPuppetMazeAnalysisCountdown(0);
+    return puppetMazeState.phase;
+  });
+  expect(zeroCountdown).toBe("playing");
+
+  const stageFive = await page.evaluate(() => {
+    startPuppetMazeStage(4);
+    const state = puppetMazeState;
+    startPuppetMazeAnalysisCountdown(0);
+    return { count: state.chasers.length, unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size };
+  });
+  expect(stageFive.count).toBe(2);
+  expect(stageFive.unique).toBe(2);
+  await page.evaluate(() => {
+    puppetMazeState.phase = "playing";
+    puppetMazeCompleteStage();
+  });
+  await expect(page.locator("#puppetMazeHexNotice")).toBeVisible();
+  await expect(page.locator("#puppetMazeCopyHex")).toBeVisible();
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async value => { window.__auditCopiedHex = value; } }
+    });
+  });
+  await page.locator("#puppetMazeCopyHex").click();
+  await expect.poll(() => page.evaluate(() => window.__auditCopiedHex)).toBe("746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279");
+
+  await page.locator("#puppetMazeOpenAnswerKey").click();
+  await page.locator("#puppetHexAnswerInput").fill("the lemniscate once burdened itself by being necessary");
+  await page.locator("#puppetHexAnswerConfirm").click();
+  await expect(page.locator("#puppetHexAnswerStatus")).toContainText("HEX MESSAGE ACCEPTED");
+  expect(errors).toEqual([]);
+});
+
+test("mobile maze direction buttons move once and pause while minimized", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  const errors = watchPageErrors(page);
+  try {
+    await enterHim(page);
+    await page.evaluate(() => startPuppetMazeMinigame());
+    await page.waitForFunction(() => puppetMazeState && puppetMazeState.phase === "playing", { timeout: 7000 });
+    const direction = await page.evaluate(() => {
+      const state = puppetMazeState;
+      const options = [
+        ["up", 0, -1], ["right", 1, 0], ["down", 0, 1], ["left", -1, 0]
+      ];
+      const valid = options.find(entry => {
+        const x = state.player.x + entry[1];
+        const y = state.player.y + entry[2];
+        return y >= 0 && y < state.grid.length && x >= 0 && x < state.grid[0].length && state.grid[y][x] !== "#";
+      });
+      return valid ? valid[0] : null;
+    });
+    assert.ok(direction, "mobile maze start must have a valid first move");
+    const before = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+    await page.locator('[data-puppet-maze-dir="' + direction + '"]').tap();
+    const after = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+    expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBe(1);
+
+    await page.locator("#puppetTerminalMinimize").tap();
+    const minimizedBefore = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+    await page.keyboard.press("ArrowDown");
+    const minimizedAfter = await page.evaluate(() => ({ x: puppetMazeState.player.x, y: puppetMazeState.player.y }));
+    expect(minimizedAfter).toEqual(minimizedBefore);
+    await page.locator("#puppetMazeRestore").tap();
+    await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
