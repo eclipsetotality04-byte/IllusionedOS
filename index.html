@@ -4498,7 +4498,7 @@ function checkSpreadClockActivation(now = new Date()) {
   if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown || document.visibilityState === "hidden") return;
   const isDesktopVisible = $("payloadScreen")?.style.display === "block" ||
     $("loopedDesktop")?.classList.contains("active");
-  if (!isDesktopVisible || now.getMinutes() !== 13 || now.getSeconds() !== 0) return;
+  if (!isDesktopVisible || now.getMinutes() !== 13) return;
   const hour = now.getHours();
   if (hour !== 3 && hour !== 15) return;
 
