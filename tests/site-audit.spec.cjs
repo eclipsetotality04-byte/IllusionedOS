@@ -98,7 +98,7 @@ test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
   await expect(page.locator("#accessError")).toContainText("ACCESS GRANTED");
   await expect(page.locator("#bootScreen")).toHaveCSS("display", "flex");
   await expect(page.locator("#payloadScreen")).toHaveCSS("display", "none");
-  await page.waitForFunction(() => document.querySelector("#payloadScreen").style.display === "block", { timeout: 25000 });
+  await page.waitForFunction(() => document.querySelector("#payloadScreen").style.display === "block", null, { timeout: 25000 });
   await expect(page.locator("#bootScreen")).toHaveCSS("display", "none");
   await expect(page.locator("#payloadScreen")).toHaveCSS("display", "block");
   await expect(page.locator("#returnToLoopedDesktop")).toBeHidden();
