@@ -3247,6 +3247,10 @@ body.spread-phase-three #loopedDesktop {
 .puppet-maze-controls [data-puppet-maze-dir="down"]{grid-column:2;grid-row:2}
 .puppet-maze-controls [data-puppet-maze-dir="right"]{grid-column:3;grid-row:2}
 #puppetMazeHexNotice{padding:8px 5px 2px;border-top:1px solid #333;color:#aaa;font-size:9px;line-height:1.8;letter-spacing:.055em;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.looped-him-override-button,.puppet-maze-admin-skip{display:inline-block;margin:8px 0;padding:9px 12px;border:1px solid #0000FF;border-radius:0;background:#05050f;color:#0000FF;font:8px/1.6 "Roboto Mono",monospace;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
+.looped-him-override-button:hover,.looped-him-override-button:focus-visible,.puppet-maze-admin-skip:hover,.puppet-maze-admin-skip:focus-visible{outline:1px solid #0000FF;background:#171744;color:#fff}
+.looped-him-override-button:disabled{opacity:.5;cursor:default}
+.puppet-maze-admin-skip[hidden]{display:none!important}
 #puppetMazeRestart{min-height:40px;padding:8px 13px;border:1px solid #aaa;background:#080808;color:#fff;font:10px "Roboto Mono",monospace}
 @media(max-width:600px){#puppetMazeCanvas{max-height:40dvh}.puppet-maze-controls{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,46px)}.puppet-maze-controls button{width:54px;height:46px;font-size:22px}}
 
@@ -3963,6 +3967,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
         <canvas id="puppetMazeCanvas" width="352" height="352" role="img" aria-label="Maze board"></canvas>
         <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
         <div id="puppetMazeStatus" role="status" aria-live="polite">BOARD LOADING...</div>
+        <button id="puppetMazeAdminSkip" class="puppet-maze-admin-skip" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ALL 3 MAZES</button>
         <div class="puppet-maze-progress"><i></i><i></i><i></i></div>
         <div class="puppet-maze-controls" aria-label="Maze movement controls">
           <button type="button" data-puppet-maze-dir="up" aria-label="Move up">↑</button>
@@ -5975,7 +5980,7 @@ function runLoopedMemoryCubeChallenge() {
   const failureAudio = $("loopedMemoryFailureAudio");
   const adminSkip = $("loopedMemoryAdminSkip");
   adminSkip.hidden = !loopedAdminEntry;
-  adminSkip.textContent = himAdminEntry ? "ADMIN OVERRIDE // SKIP ALL PUZZLES" : "ADMIN OVERRIDE // SKIP MEMORY CHECK";
+  adminSkip.textContent = himAdminEntry ? "HIM ADMIN OVERRIDE // SKIP MEMORY CUBE" : "ADMIN OVERRIDE // SKIP MEMORY CHECK";
   $("loopedMemoryRequirement").textContent = loopedAdminEntry ? (himAdminEntry ? "PUZZLE ACCESS: OPTIONAL // HIM ADMIN" : "MEMORY SYNC: OPTIONAL // ADMIN") : "MEMORY SYNC: REQUIRED";
   const playResultSound = (audioToPlay, otherAudio, label) => {
     stopAudio(otherAudio);
@@ -6665,6 +6670,7 @@ function startPuppetMazeStage(index){
  const previewDuration=touchFriendly?8000:5000;
  puppetMazeState={grid,player:{x:1,y:1},chaser:{x:cfg.c-2,y:1},exit:{x:cfg.c-2,y:cfg.r-2},phase:"analyze",baseChase:cfg.t,lastChaseAt:0,touchFriendly};
  $("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");$("puppetMazeRestart").hidden=true;
+ $("puppetMazeAdminSkip").hidden=!himAdminEntry;
  $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 03";
  Array.from(document.querySelectorAll(".puppet-maze-progress i")).forEach((el,i)=>el.classList.toggle("is-complete",i<index));
  $("puppetMazePhase").textContent="ANALYZE // "+String(Math.ceil(previewDuration/1000)).padStart(2,"0");$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE FOLLOWER IS WAITING.";drawPuppetMaze();
@@ -6716,11 +6722,33 @@ function movePuppetMazePlayer(dir){
  if(n.x===puppetMazeState.chaser.x&&n.y===puppetMazeState.chaser.y){puppetMazeCaught();return;}
  if(n.x===puppetMazeState.exit.x&&n.y===puppetMazeState.exit.y)puppetMazeCompleteStage();
 }
+function skipAllPuppetMazesWithHimOverride(){
+ if(!himAdminEntry||!puppetMazeRunActive)return;
+ stopPuppetMazeTimers();
+ const audio=$("puppetMazeAudio");
+ if(audio){audio.pause();try{audio.currentTime=0;}catch(error){}}
+ puppetMazeRunActive=false;
+ if(puppetMazeState)puppetMazeState.phase="admin-skipped";
+ puppetMazeState=null;
+ puppetMazeStageIndex=3;
+ $("puppetMazePanel").hidden=true;
+ $("puppetTerminalBody").classList.remove("maze-active");
+ $("puppetTerminalOutput").textContent="HIM ADMIN OVERRIDE ACCEPTED // ALL THREE MAZES SKIPPED.\\nPUPPET SESSION ROUTE CLEARED.";
+ $("puppetTerminalForm").hidden=false;
+ $("puppetTerminalInput").value="";
+ $("puppetTerminalInput").placeholder="enter command...";
+ $("puppetTerminalInput").focus();
+ if(typeof recordLoopedLog==="function")recordLoopedLog("HIM ADMIN OVERRIDE // ALL THREE PUPPET MAZES SKIPPED","ADMIN");
+}
+
 function startPuppetMazeMinigame(){
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
  $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES\\n746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
- $("puppetMazeRestart").onclick=startPuppetMazeMinigame;startPuppetMazeStage(0);
+ $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
+ $("puppetMazeAdminSkip").onclick=skipAllPuppetMazesWithHimOverride;
+ $("puppetMazeAdminSkip").hidden=!himAdminEntry;
+ startPuppetMazeStage(0);
 }
 let puppetMazeLastPointerDown=0;
 document.querySelectorAll("[data-puppet-maze-dir]").forEach(button=>{
@@ -6900,7 +6928,31 @@ loopedTerminalForm.addEventListener("submit", async event => {
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "verify worthiness") {
-    if (!loopedMemoryChallengeVerified || !loopedMemoryVerificationSequence) {
+    if (himAdminEntry) {
+      const hasMemoryRecord = loopedMemoryChallengeVerified && Boolean(loopedMemoryVerificationSequence);
+      if (hasMemoryRecord) {
+        loopedMemoryVerificationPending = true;
+        response.textContent = "WORTHINESS CHECK // ENTER THE EIGHT COUNTS IN ORDER, OR USE THE OPTIONAL HIM ADMIN OVERRIDE BELOW.";
+      } else {
+        loopedMemoryVerificationPending = false;
+        response.textContent = "WORTHINESS RECORD UNAVAILABLE // HIM ADMIN OVERRIDE IS AVAILABLE BELOW.";
+      }
+      const overrideButton = document.createElement("button");
+      overrideButton.type = "button";
+      overrideButton.className = "looped-him-override-button";
+      overrideButton.textContent = "HIM ADMIN OVERRIDE // BYPASS WORTHINESS";
+      overrideButton.addEventListener("click", () => {
+        if (!himAdminEntry) return;
+        loopedMemoryVerificationPending = false;
+        overrideButton.disabled = true;
+        response.textContent = "HIM ADMIN OVERRIDE ACCEPTED // WORTHINESS CHECK BYPASSED.";
+        recordLoopedLog("HIM ADMIN OVERRIDE // WORTHINESS CHECK BYPASSED", "ADMIN");
+        window.setTimeout(showPuppetChoice, 350);
+      });
+      response.appendChild(document.createElement("br"));
+      response.appendChild(overrideButton);
+      recordLoopedLog("WORTHINESS VERIFICATION REQUESTED // HIM ADMIN OVERRIDE AVAILABLE", "CMD");
+    } else if (!loopedMemoryChallengeVerified || !loopedMemoryVerificationSequence) {
       response.textContent = "VERIFY WORTHINESS DENIED // COMPLETE THE MEMORY CUBE TEST FIRST. ADMIN BYPASS DOES NOT GENERATE A VERIFICATION RECORD.";
     } else {
       loopedMemoryVerificationPending = true;
