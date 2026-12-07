@@ -6856,7 +6856,8 @@ function stopPuppetMazeTimers(){
 function startPuppetMazeAnalysisCountdown(duration){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="analyze"||puppetMazeMinimized)return;
  if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
- const remaining=Math.max(0,Number(duration)||5000);
+ const requested=Number(duration);
+ const remaining=Math.max(0,Number.isFinite(requested)?requested:5000);
  puppetMazeAnalysisRemaining=remaining;
  puppetMazeAnalysisDeadline=Date.now()+remaining;
  const update=()=>{
