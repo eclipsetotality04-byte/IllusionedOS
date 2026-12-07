@@ -3860,11 +3860,11 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <!-- Audio assets committed beside index.html in the repository root. -->
 <audio id="heartbeatAudio" src="./Heart%20Beat%20%5BSOUND%20EFFECT%5D.mp3" preload="auto" loop></audio>
 <audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
-<audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
-<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="auto" loop></audio>
-<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="auto"></audio>
-<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="auto"></audio>
-<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
+<audio id="backgroundAudio" src="The Weirdos.mp3" preload="none" loop></audio>
+<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="none" loop></audio>
+<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="none"></audio>
+<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="none"></audio>
+<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="none" loop></audio>
 <button class="audio-fallback" id="audioFallback" type="button" hidden>ENABLE AUDIO</button>
 
 <script>
@@ -4050,11 +4050,13 @@ const brainfuckPrograms = brainfuckMessages.map((message, index) => ({
 }));
 
 function preloadAudioAssetsForBoot() {
-  // Explicitly start loading every soundtrack while the firmware screen is visible.
-  document.querySelectorAll('audio[src]').forEach(audio => {
-    audio.preload = 'auto';
-    audio.load();
-  });
+  // Only prioritize the short firmware track. Large background, Desktop 2,
+  // memory-result, and termination tracks load when their feature is actually used.
+  const bootAudio = $("bootAudio");
+  if (bootAudio) {
+    bootAudio.preload = "auto";
+    bootAudio.load();
+  }
 }
 
 function safePlay(audioElement, label) {
