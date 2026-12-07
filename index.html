@@ -2718,6 +2718,64 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   overflow: hidden;
   pointer-events: none;
 }
+
+#spreadBrainfuckLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; perspective:900px; }
+.spread-brainfuck-block {
+  position:absolute; box-sizing:border-box; width:min(82vw,1120px); max-height:48vh; overflow:hidden;
+  padding:10px 13px 13px; border:1px solid rgba(0,0,255,.88);
+  background:linear-gradient(115deg,rgba(0,0,16,.92),rgba(0,0,85,.48),rgba(0,0,12,.9));
+  color:#0000FF; box-shadow:0 0 14px rgba(0,0,255,.42),inset 0 0 22px rgba(0,0,255,.17);
+  opacity:.94; transform-origin:center; animation:spreadBrainfuckPhaseTwo .34s steps(2,end) infinite;
+  user-select:none; will-change:transform,opacity,filter;
+}
+.spread-brainfuck-block::before,.spread-brainfuck-block::after {
+  content:""; position:absolute; left:0; right:0; height:2px; pointer-events:none;
+  background:rgba(255,255,255,.82); opacity:.55;
+}
+.spread-brainfuck-block::before { top:18%; }
+.spread-brainfuck-block::after { bottom:27%; background:#0000FF; opacity:.8; }
+.spread-brainfuck-heading {
+  display:block; margin-bottom:6px; color:#fff;
+  font:700 clamp(9px,1vw,13px)/1.3 "Roboto Mono",monospace; letter-spacing:.14em;
+  text-shadow:0 0 9px #0000FF;
+}
+.spread-brainfuck-code {
+  display:block; color:#0000FF; font:300 clamp(10px,1.2vw,16px)/1.35 "Roboto Mono",monospace;
+  letter-spacing:.075em; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-all;
+  text-shadow:0 0 7px rgba(0,0,255,.9);
+}
+.spread-brainfuck-code .spread-code-flash { color:#fff; text-shadow:0 0 7px #fff,0 0 17px rgba(255,255,255,.9); }
+.spread-brainfuck-block.phase-three {
+  width:min(94vw,1420px); max-height:66vh; padding:13px 16px 16px; border-width:2px;
+  box-shadow:0 0 22px rgba(0,0,255,.78),inset 0 0 34px rgba(0,0,255,.3);
+  opacity:.98; animation:spreadBrainfuckPhaseThree .105s steps(2,end) infinite;
+}
+.spread-brainfuck-block.phase-three .spread-brainfuck-heading { font-size:clamp(11px,1.4vw,17px); margin-bottom:8px; }
+.spread-brainfuck-block.phase-three .spread-brainfuck-code { font-size:clamp(12px,1.65vw,22px); line-height:1.28; letter-spacing:.09em; }
+@keyframes spreadBrainfuckPhaseTwo {
+  0%,100% { transform:translate3d(0,0,0) skewX(0deg); filter:contrast(1.1); clip-path:inset(0 0 0 0); }
+  18% { transform:translate3d(5px,-2px,0) skewX(-1deg); clip-path:inset(3% 0 7% 0); }
+  20% { transform:translate3d(-4px,2px,0) skewX(1.5deg); filter:contrast(1.8) brightness(1.25); clip-path:inset(0 0 0 0); }
+  62% { transform:translate3d(2px,0,0) skewX(0deg); }
+  64% { transform:translate3d(-7px,1px,0) skewX(-2deg); clip-path:inset(17% 0 34% 0); }
+}
+@keyframes spreadBrainfuckPhaseThree {
+  0%,100% { transform:translate3d(0,0,0) skewX(0deg) scale(1); filter:contrast(1.2) brightness(1); clip-path:inset(0 0 0 0); }
+  10% { transform:translate3d(12px,-5px,0) skewX(-3deg) scale(1.015); filter:contrast(2) brightness(1.4); clip-path:inset(8% 0 58% 0); }
+  12% { transform:translate3d(-14px,3px,0) skewX(3deg) scale(.99); filter:contrast(1.8) brightness(.8); clip-path:inset(0 0 0 0); }
+  28% { transform:translate3d(3px,0,0) skewX(0deg); clip-path:inset(48% 0 12% 0); }
+  30% { transform:translate3d(-9px,-2px,0) skewX(-2deg); filter:contrast(2.3) brightness(1.5); clip-path:inset(0 0 0 0); }
+  58% { transform:translate3d(7px,4px,0) skewX(2deg) scale(1.02); clip-path:inset(12% 0 46% 0); }
+  60% { transform:translate3d(-4px,0,0) skewX(-1deg); filter:contrast(1.5) brightness(.88); clip-path:inset(0 0 0 0); }
+  82% { transform:translate3d(15px,-3px,0) skewX(4deg); clip-path:inset(65% 0 8% 0); }
+}
+@media(max-width:600px) {
+  .spread-brainfuck-block { width:94vw; max-height:44vh; padding:7px 8px 9px; }
+  .spread-brainfuck-code { font-size:9px; line-height:1.35; }
+  .spread-brainfuck-block.phase-three { width:98vw; max-height:60vh; padding:9px 10px 11px; }
+  .spread-brainfuck-block.phase-three .spread-brainfuck-code { font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { .spread-brainfuck-block { animation-duration:.5s !important; animation-iteration-count:1 !important; } }
 .spread-word {
   position: absolute;
   display: block;
@@ -6345,6 +6403,7 @@ let spreadCorruptionStarted = false;
 let spreadCorruptionFinished = false;
 let spreadCorruptionPhase = 0;
 let spreadSpawnInterval = null;
+let spreadBrainfuckInterval = null;
 let spreadImageInterval = null;
 let spreadAppDamageInterval = null;
 let spreadPhaseTwoTimeout = null;
@@ -6417,7 +6476,7 @@ function ensureSpreadOverlay() {
   overlay = document.createElement("div");
   overlay.id = "spreadCorruptionOverlay";
   overlay.setAttribute("aria-hidden", "true");
-  overlay.innerHTML = '<div id="spreadWordLayer"></div>';
+  overlay.innerHTML = '<div id="spreadWordLayer"></div><div id="spreadBrainfuckLayer"></div>';
   document.body.appendChild(overlay);
   overlay.addEventListener("pointerdown", event => {
     if (spreadCorruptionPhase < 3) return;
