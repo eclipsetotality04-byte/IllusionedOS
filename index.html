@@ -5044,7 +5044,9 @@ function focusTaskbarWindow(windowId) {
     $("secureBoardWindow").style.zIndex = "199";
   } else if (windowId === "secureFolder" && $("secureFolderOverlay").classList.contains("active")) {
     $("secureFolderWindow").classList.remove("is-minimized");
-    $("secureFolderWindow").style.zIndex = "197";
+    // Raise the overlay stacking context itself above the image viewer.
+    $("secureFolderOverlay").style.zIndex = "197";
+    $("secureFolderWindow").style.zIndex = "";
   }
   activeTaskbarWindow = windowId;
   renderTaskbarWindowButtons();
@@ -5695,6 +5697,8 @@ function closeSecureFolderWindow() {
   closeSecurePuzzleDocument();
   $("secureFolderOverlay").classList.remove("active");
   $("secureFolderOverlay").setAttribute("aria-hidden", "true");
+  $("secureFolderOverlay").style.zIndex = "";
+  $("secureFolderWindow").style.zIndex = "";
   $("secureFolderLauncher").setAttribute("aria-expanded", "false");
   activeTaskbarWindow = $("secureBoardOverlay").classList.contains("active") ? "secureBoard" : null;
   renderTaskbarWindowButtons();
