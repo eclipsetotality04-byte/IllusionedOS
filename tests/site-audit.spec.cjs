@@ -36,6 +36,9 @@ async function enterHim(page) {
   if (adminState.adminSkipHidden) {
     throw new Error("HIM memory bypass was not exposed: " + JSON.stringify(adminState));
   }
+  await expect(page.locator("#loopedBootScreen")).toBeVisible();
+  await expect(page.locator("#loopedMemoryGame")).toBeVisible();
+  await expect(page.locator("#loopedMemoryAdminSkip")).toBeVisible();
   await page.locator("#loopedMemoryAdminSkip").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/, { timeout: 15000 });
   await expect(page.locator("#loopedMemoryGame")).not.toHaveClass(/active/);
