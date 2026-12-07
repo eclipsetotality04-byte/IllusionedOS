@@ -4493,6 +4493,25 @@ function formatLocalClockTime() {
   return (hours % 12 || 12) + ":" + minutes + (hours >= 12 ? " PM" : " AM");
 }
 
+function showSpreadClockChoicePrompt(period) {
+  if ($("spreadClockChoicePrompt") || spreadWarningShown || spreadCorruptionStarted || spreadCorruptionFinished) return;
+  const prompt = document.createElement("section");
+  prompt.id = "spreadClockChoicePrompt";
+  prompt.className = "spread-warning";
+  prompt.setAttribute("role","alertdialog");
+  prompt.setAttribute("aria-modal","true");
+  prompt.setAttribute("aria-labelledby","spreadClockChoiceTitle");
+  prompt.innerHTML = '<div class="spread-warning-titlebar"><span id="spreadClockChoiceTitle">03:13 ' + period + ' // SYSTEM EVENT</span><span>AWAITING RESPONSE</span></div><div class="spread-warning-content"><div class="spread-warning-copy"><h2 class="spread-warning-heading">SPREAD.EXE IS READY</h2><p class="spread-warning-time">LOCAL TIME // 03:13 ' + period + '</p><p>SPREAD.EXE has requested permission to begin execution.</p><p class="spread-warning-emphasis">The sequence contains intense visual effects and may cause browser lag or an unresponsive tab.</p></div></div><div class="spread-warning-actions"><button type="button" id="spreadClockChoiceNo">NO</button><button type="button" id="spreadClockChoiceProceed">PROCEED</button></div>';
+  document.body.appendChild(prompt);
+  const close = () => prompt.remove();
+  $("spreadClockChoiceNo").addEventListener("click",close,{once:true});
+  $("spreadClockChoiceProceed").addEventListener("click",() => {
+    close();
+    showSpreadInspectionWarning("REAL-TIME CLOCK // 03:13 " + period);
+  },{once:true});
+  $("spreadClockChoiceNo").focus();
+}
+
 const spreadClockPromptedSlots = new Set();
 function checkSpreadClockActivation(now = new Date()) {
   if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown || document.visibilityState === "hidden") return;
@@ -4508,8 +4527,7 @@ function checkSpreadClockActivation(now = new Date()) {
   if (spreadClockPromptedSlots.has(slotKey)) return;
   spreadClockPromptedSlots.add(slotKey);
 
-  const accepted = window.confirm("03:13 " + period + "\n\nSPREAD.EXE IS READY.\n\nDo you want to activate the sequence?");
-  if (accepted) showSpreadInspectionWarning("REAL-TIME CLOCK // 03:13 " + period);
+  showSpreadClockChoicePrompt(period);
 }
 function updateTaskbarClock() {
   const clock = $("taskbarClock");
@@ -5193,19 +5211,22 @@ makePanelDraggable($("secureFolderWindow"), $("secureFolderTitlebar"));
 
 let activeStickyNoteDrag = null;
 
-// Mobile-friendly SPREAD activation: press and hold an empty Desktop 1 area
-// for 3.13 seconds. Interactive controls and movable notes are excluded.
+// Mobile SPREAD activation: hold only the Start button's icon for 3.13 seconds.
 let spreadLongPressTimer = null;
 let spreadLongPressPointerId = null;
-$("payloadScreen").addEventListener("pointerdown", event => {
-  if (sessionEnded || spreadCorruptionStarted || spreadCorruptionFinished || event.button !== 0) return;
-  if (event.target.closest("button, a, input, textarea, select, .movable-sticky-note, .window, .app-window")) return;
+let suppressStartIconClick = false;
+const startButtonIcon = $("taskbarStartButton").querySelector("img");
+startButtonIcon.addEventListener("pointerdown", event => {
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+  if (sessionEnded || spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown) return;
   if (spreadLongPressTimer !== null) window.clearTimeout(spreadLongPressTimer);
   spreadLongPressPointerId = event.pointerId;
+  suppressStartIconClick = false;
   spreadLongPressTimer = window.setTimeout(() => {
     spreadLongPressTimer = null;
     spreadLongPressPointerId = null;
-    showSpreadInspectionWarning("DESKTOP LONG-PRESS // 3.13 SECONDS");
+    suppressStartIconClick = true;
+    showSpreadInspectionWarning("START ICON LONG-PRESS // 3.13 SECONDS");
   },3130);
 });
 const cancelSpreadLongPress = event => {
@@ -5216,6 +5237,12 @@ const cancelSpreadLongPress = event => {
 };
 document.addEventListener("pointerup", cancelSpreadLongPress);
 document.addEventListener("pointercancel", cancelSpreadLongPress);
+$("taskbarStartButton").addEventListener("click", event => {
+  if (!suppressStartIconClick) return;
+  suppressStartIconClick = false;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+});
 
 $("payloadScreen").addEventListener("click", event => {
   const removeButton = event.target.closest(".note-remove-button");
