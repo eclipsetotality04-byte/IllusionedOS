@@ -3196,7 +3196,13 @@ body.spread-phase-three #loopedDesktop {
 
 
 #puppetChoiceOverlay,#puppetTerminalOverlay{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,28px);overflow:auto;background:#000;color:#fff;font-family:"Roboto Mono",monospace}
+.puppet-choice-status{min-height:20px;margin-top:22px;color:#777;font:9px/1.5 "Roboto Mono",monospace;letter-spacing:.12em}
+#puppetChoiceOverlay{z-index:2147482000;background:#000}
+#puppetTerminalOverlay{z-index:2147482001;background:rgba(0,0,0,.32)}
 #puppetChoiceOverlay[hidden],#puppetTerminalOverlay[hidden]{display:none!important}
+.puppet-yes-label.is-permanent{display:inline-block;color:#0000FF;text-shadow:1px 0 #0000FF,-1px 0 #0000FF,0 0 9px rgba(0,0,255,.9);animation:puppetBlueForever 2.8s steps(2,end) infinite}
+@keyframes puppetBlueForever{0%,100%{color:#0000FF;transform:translateX(0);clip-path:inset(0);opacity:1}17%{color:#0000FF;transform:translateX(-1.5px);clip-path:inset(0 0 28% 0);opacity:.88}19%{color:#0000FF;transform:translateX(1px);clip-path:inset(35% 0 0 0);opacity:1}52%{color:#0000FF;transform:translateX(0);clip-path:inset(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.puppet-yes-label.is-permanent{animation:none;color:#0000FF}}
 .puppet-choice-screen{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:min(760px,100%);min-height:min(680px,calc(100dvh - 48px));padding:clamp(34px,8vh,82px) 16px clamp(18px,5vh,44px);text-align:center}
 .puppet-choice-question{margin:0;color:#fff;font:400 clamp(17px,3vw,25px)/1.6 "Roboto Mono",monospace}
 .puppet-choice-options{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(360px,100%)}
@@ -3901,9 +3907,10 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
   <div class="puppet-choice-screen">
     <h1 class="puppet-choice-question">will you be my puppet?</h1>
     <div class="puppet-choice-options">
-      <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. Yes</button>
+      <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. <span class="puppet-yes-label is-permanent">Yes</span></button>
       <button id="puppetChoiceNo" class="puppet-choice-button" type="button">2. No</button>
     </div>
+    <div id="puppetChoiceStatus" class="puppet-choice-status" aria-live="polite">PATH 01 // STANDING BY</div>
   </div>
 </section>
 <section id="puppetTerminalOverlay" hidden aria-hidden="true" aria-label="Puppet session terminal">
@@ -6558,10 +6565,10 @@ loopedTerminalInput.addEventListener("keydown", event => {
 });
 
 function openPuppetTerminal(){
-  const choice=$("puppetChoiceOverlay"),terminal=$("puppetTerminalOverlay");
-  if(choice){choice.hidden=true;choice.setAttribute("aria-hidden","true");}
+  const terminal=$("puppetTerminalOverlay");
   if(!terminal)return;
-  terminal.hidden=false;terminal.setAttribute("aria-hidden","false");
+  terminal.hidden=false;
+  terminal.setAttribute("aria-hidden","false");
   $("puppetTerminalInput").focus();
 }
 function showPuppetChoice(){
@@ -6569,17 +6576,20 @@ function showPuppetChoice(){
   if(!overlay||!yes||!no||!overlay.hidden)return;
   yes.disabled=false;no.disabled=false;no.textContent="2. No";no.classList.remove("is-glitching");
   overlay.hidden=false;overlay.setAttribute("aria-hidden","false");yes.focus();
-  yes.onclick=()=>{yes.disabled=true;no.disabled=true;openPuppetTerminal();};
+  yes.onclick=()=>{
+    $("puppetChoiceStatus").textContent="PATH 01 // STANDING BY";
+    yes.classList.add("is-path-standby");
+  };
   no.onclick=()=>{
-    yes.disabled=true;no.disabled=true;no.classList.add("is-glitching");no.textContent="2. Y̸e̷s̶";
+    no.disabled=true;
+    no.classList.add("is-glitching");
+    no.textContent="2. Y̸e̷s̶";
     window.setTimeout(()=>{
       no.classList.remove("is-glitching");
-      no.textContent="2. Yes";
-      no.classList.add("is-yes-glitching");
-      window.setTimeout(()=>{
-        no.classList.remove("is-yes-glitching");
-        openPuppetTerminal();
-      },560);
+      no.innerHTML='2. <span class="puppet-yes-label is-permanent">Yes</span>';
+      no.disabled=false;
+      no.onclick=()=>startPuppetMazeMinigame();
+      $("puppetChoiceStatus").textContent="PATH 02 // READY";
     },760);
   };
 }
