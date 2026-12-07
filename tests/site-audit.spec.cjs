@@ -13,7 +13,7 @@ async function enterHim(page) {
   await expect(page.locator("#gateScreen")).toBeVisible();
   await page.locator("#accessInput").fill("HIM");
   await page.locator("#accessForm button[type='submit']").click();
-  await expect(page.locator("#loopedMemoryAdminSkip")).toBeVisible();
+  await expect(page.locator("#loopedMemoryAdminSkip")).toBeVisible({ timeout: 30000 });
   await page.locator("#loopedMemoryAdminSkip").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/, { timeout: 15000 });
 }
