@@ -151,8 +151,9 @@ test("Desktop 1 windows, Spectrogram, credentials, Secure Board, and folder cont
   await page.locator("#closeImageButton").click();
   await page.locator("#secureFolderLauncher").click();
   await expect(page.locator("#secureFolderOverlay")).toHaveClass(/active/);
-  const folderZ = Number(await page.locator("#secureFolderWindow").evaluate(element => getComputedStyle(element).zIndex));
-  expect(folderZ).toBeGreaterThan(190);
+  const folderOverlayZ = Number(await page.locator("#secureFolderOverlay").evaluate(element => getComputedStyle(element).zIndex));
+  const imageViewerZ = Number(await page.locator("#imageWrap").evaluate(element => getComputedStyle(element).zIndex));
+  expect(folderOverlayZ).toBeGreaterThan(imageViewerZ);
   await page.locator('[data-folder-puzzle="1"]').click();
   await expect(page.locator("#securePuzzleDocumentOverlay")).toHaveClass(/active/);
   await page.locator("#securePuzzleDocumentClose").click();
