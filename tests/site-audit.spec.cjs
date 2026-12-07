@@ -140,6 +140,12 @@ test("Desktop 1 windows, Spectrogram, credentials, Secure Board, and folder cont
   await page.locator("#imageLauncher").click();
   await page.locator("#illusionaryTrigger").click();
   await expect(page.locator("#nodeCredentialOverlay")).toHaveClass(/active/);
+  await page.locator("#nodeCredentialMinimize").click();
+  await expect(page.locator("#nodeCredentialWindow")).toHaveClass(/is-minimized/);
+  await expect.poll(() => page.evaluate(() => sessionTimerPaused)).toBe(false);
+  await page.locator('#taskbarOpenWindows [data-window="credentials"]').click();
+  await expect(page.locator("#nodeCredentialWindow")).not.toHaveClass(/is-minimized/);
+  await expect.poll(() => page.evaluate(() => sessionTimerPaused)).toBe(true);
   await page.locator("#skipNodeCredentials").click();
   await expect(page.locator("#puppetProtocolOverlay")).toHaveClass(/active/);
   await page.locator("#skipMessageRetrieval").click();
