@@ -3377,7 +3377,9 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 const ACCESS_CODE = "0x49";
 const LOOPED_ILLUSION_CODE = "TG9vcGVkX0lsbHVzaW9u";
 const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
+const HIM_ADMIN_PASSCODE = "HIM";
 let loopedAdminEntry = false;
+let himAdminEntry = false;
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 const VIGENERE_MESSAGE = "there is no help.";
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
@@ -5222,7 +5224,8 @@ function runLoopedMemoryCubeChallenge() {
   const failureAudio = $("loopedMemoryFailureAudio");
   const adminSkip = $("loopedMemoryAdminSkip");
   adminSkip.hidden = !loopedAdminEntry;
-  $("loopedMemoryRequirement").textContent = loopedAdminEntry ? "MEMORY SYNC: OPTIONAL // ADMIN" : "MEMORY SYNC: REQUIRED";
+  adminSkip.textContent = himAdminEntry ? "ADMIN OVERRIDE // SKIP ALL PUZZLES" : "ADMIN OVERRIDE // SKIP MEMORY CHECK";
+  $("loopedMemoryRequirement").textContent = loopedAdminEntry ? (himAdminEntry ? "PUZZLE ACCESS: OPTIONAL // HIM ADMIN" : "MEMORY SYNC: OPTIONAL // ADMIN") : "MEMORY SYNC: REQUIRED";
   const playResultSound = (audioToPlay, otherAudio, label) => {
     stopAudio(otherAudio);
     safePlay(audioToPlay, label);
@@ -5278,7 +5281,7 @@ function runLoopedMemoryCubeChallenge() {
       clearLights();
       setInputEnabled(false);
       roundLabel.textContent = "BYPASSED";
-      status.textContent = "ADMIN OVERRIDE ACCEPTED // MEMORY CUBE CHECKPOINT BYPASSED";
+      status.textContent = himAdminEntry ? "HIM ADMIN OVERRIDE ACCEPTED // ALL PUZZLE CHECKPOINTS BYPASSED" : "ADMIN OVERRIDE ACCEPTED // MEMORY CUBE CHECKPOINT BYPASSED";
       form.removeEventListener("submit", onSubmit);
       adminSkip.removeEventListener("click", skipChallenge);
       adminSkip.hidden = true;
@@ -6163,14 +6166,16 @@ $("accessForm").addEventListener("submit", event => {
   const isPrimaryEntry = suppliedCode === ACCESS_CODE.toUpperCase();
   const isLoopedEntry = suppliedCode === LOOPED_ILLUSION_CODE.toUpperCase();
   const isPersonalTerminalEntry = suppliedCode === PERSONAL_TERMINAL_PASSCODE.toUpperCase();
-  const isSecondaryDesktopEntry = isLoopedEntry || isPersonalTerminalEntry;
-  loopedAdminEntry = isPersonalTerminalEntry;
+  const isHimAdminEntry = suppliedCode === HIM_ADMIN_PASSCODE;
+  const isSecondaryDesktopEntry = isLoopedEntry || isPersonalTerminalEntry || isHimAdminEntry;
+  loopedAdminEntry = isPersonalTerminalEntry || isHimAdminEntry;
+  himAdminEntry = isHimAdminEntry;
   if (isPrimaryEntry || isSecondaryDesktopEntry) {
     // The Base64 code and the backup passcode share the exact same Desktop 2 boot path.
     startupSecondaryEntry = isSecondaryDesktopEntry ? "desktop" : null;
-    $("accessError").textContent = isSecondaryDesktopEntry
-      ? "SECONDARY DESKTOP CREDENTIAL ACCEPTED"
-      : "ACCESS GRANTED";
+    $("accessError").textContent = isHimAdminEntry
+      ? "HIM ADMIN CREDENTIAL ACCEPTED // DUAL ENVIRONMENT INITIALIZING"
+      : (isSecondaryDesktopEntry ? "SECONDARY DESKTOP CREDENTIAL ACCEPTED" : "ACCESS GRANTED");
     stopAuthorizationHeartbeat();
     const expiredAudio = $("terminationAudio");
     stopAudio(expiredAudio);
