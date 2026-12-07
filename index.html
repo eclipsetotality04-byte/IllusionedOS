@@ -6702,6 +6702,8 @@ updateMeetingNoteDate();
 let spreadCorruptionStarted = false;
 let spreadCorruptionFinished = false;
 let spreadWarningShown = false;
+let spreadLaunchPending = false;
+let spreadLaunchCountdownInterval = null;
 let spreadPendingReason = "";
 let spreadCorruptionPhase = 0;
 let spreadSpawnInterval = null;
@@ -6780,6 +6782,41 @@ function spreadLog(message) {
   }
 }
 
+function warmSpreadExecutionAssets() {
+  const imageTasks = Array.from(document.images).map(image => {
+    if (image.loading === "lazy") image.loading = "eager";
+    if (image.complete && typeof image.decode === "function") {
+      return image.decode().catch(() => {});
+    }
+    return new Promise(resolve => {
+      const finish = () => {
+        image.removeEventListener("load", finish);
+        image.removeEventListener("error", finish);
+        if (typeof image.decode === "function") {
+          image.decode().catch(() => {}).then(resolve);
+        } else {
+          resolve();
+        }
+      };
+      image.addEventListener("load", finish, {once:true});
+      image.addEventListener("error", finish, {once:true});
+    });
+  });
+
+  const fontTask = document.fonts && document.fonts.ready
+    ? document.fonts.ready.catch(() => {})
+    : Promise.resolve();
+
+  try {
+    spreadCorruptionAudio.load();
+  } catch (error) {
+    // The sequence can still proceed if audio preloading is unavailable.
+  }
+
+  // Asset preparation runs during the fixed five-second preflight window.
+  Promise.allSettled([...imageTasks, fontTask]);
+}
+
 function showSpreadInspectionWarning(reason) {
   if (spreadWarningShown || spreadCorruptionStarted || spreadCorruptionFinished) return;
   spreadWarningShown = true;
@@ -6811,7 +6848,7 @@ function showSpreadInspectionWarning(reason) {
   copy.className = "spread-warning-copy";
   const heading = document.createElement("h2");
   heading.className = "spread-warning-heading";
-  heading.textContent = "SPREAD.EXE HAS STARTED";
+  heading.textContent = "SPREAD.EXE IS READY";
   const arrivalTime = document.createElement("p");
   arrivalTime.className = "spread-warning-time";
   arrivalTime.textContent = "ARRIVAL TIME // 03:13 AM";
@@ -6842,8 +6879,41 @@ function showSpreadInspectionWarning(reason) {
   proceed.textContent = "PROCEED";
   restart.addEventListener("click",() => window.location.reload());
   proceed.addEventListener("click",() => {
-    warning.remove();
-    startSpreadCorruption(spreadPendingReason);
+    if (spreadLaunchPending || spreadCorruptionStarted || spreadCorruptionFinished) return;
+    spreadLaunchPending = true;
+    proceed.disabled = true;
+    proceed.textContent = "INITIALIZING...";
+    state.textContent = "LOADING";
+    heading.textContent = "INITIALIZING SPREAD.EXE";
+    description.textContent = "Loading page images, interface details, fonts, and SPREAD audio resources. Execution begins after the five-second initialization window.";
+    note.textContent = "PREPARING LOCAL FILES AND VISUAL LAYERS...";
+    const countdown = document.createElement("p");
+    countdown.id = "spreadWarningCountdown";
+    countdown.className = "spread-warning-time";
+    countdown.setAttribute("role","status");
+    countdown.setAttribute("aria-live","off");
+    let secondsRemaining = 5;
+    countdown.textContent = "INITIALIZATION // " + secondsRemaining + " SECONDS";
+    copy.appendChild(countdown);
+
+    warmSpreadExecutionAssets();
+    spreadLog("SPREAD.EXE PREFLIGHT // LOADING LOCAL DETAILS // 5 SECONDS");
+
+    spreadLaunchCountdownInterval = window.setInterval(() => {
+      secondsRemaining -= 1;
+      if (secondsRemaining > 0) {
+        countdown.textContent = "INITIALIZATION // " + secondsRemaining + " SECONDS";
+        return;
+      }
+
+      window.clearInterval(spreadLaunchCountdownInterval);
+      spreadLaunchCountdownInterval = null;
+      spreadLaunchPending = false;
+      countdown.textContent = "INITIALIZATION COMPLETE // STARTING";
+      spreadLog("SPREAD.EXE PREFLIGHT COMPLETE // EXECUTION AUTHORIZED");
+      warning.remove();
+      startSpreadCorruption(spreadPendingReason);
+    },1000);
   });
   actions.append(restart,proceed);
   warning.append(titlebar,content,actions);
