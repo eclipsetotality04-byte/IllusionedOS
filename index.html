@@ -4875,12 +4875,13 @@ $("spectrogramGateExit").addEventListener("click", closeSpectrogramGate);
 $("spectrogramGateForm").addEventListener("submit",event=>{
   event.preventDefault();
   const entered=$("spectrogramGateInput").value.trim().replace(/[\\s–—]+/g,"-");
-  if(entered==="3-31-313"){
+  const compactCode=entered.replace(/[^0-9]/g,"");
+  if(compactCode==="331313"){
     closeSpectrogramGate();
     showSpreadInspectionWarning("SPECTROGRAM INSPECTOR // SEQUENCE 3-31-313");
     return;
   }
-  if(entered==="3-6-9-12"){
+  if(compactCode==="36912"){
     spectrogramAccessGranted=true;
     closeSpectrogramGate();
     openSpectrogramInspector();
