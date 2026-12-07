@@ -2700,6 +2700,118 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #loopedDesktop .looped-event-viewer-output{background:#050505;color:#c8c8c8;font-family:"Roboto Mono",monospace}
 #loopedDesktop .looped-event-row{color:#c8c8c8}
 #loopedDesktop .looped-app-body,#loopedDesktop #loopedTerminalOutput,#loopedDesktop #loopedTerminalInput{font-family:"Roboto Mono",monospace}
+
+/* DEVTOOLS DETECTION // SPREAD CORRUPTION */
+#spreadCorruptionOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+  color: #0000FF;
+  font-family: "Roboto Mono", monospace;
+  font-weight: 300;
+}
+#spreadWordLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.spread-word {
+  position: absolute;
+  display: block;
+  max-width: 96vw;
+  white-space: pre;
+  color: #0000FF;
+  font-family: "Roboto Mono", monospace;
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: .075em;
+  text-shadow: 0 0 8px rgba(0,0,255,.72);
+  user-select: none;
+  will-change: transform, opacity;
+  animation: spreadWordDrift var(--spread-word-life, 9s) ease-in-out forwards;
+}
+.spread-char { display: inline-block; color: #0000FF; }
+.spread-char.spread-white-flash {
+  animation: spreadCharWhiteFlash var(--spread-flash-duration, 2.1s) steps(2,end) var(--spread-flash-delay, 0s) infinite;
+}
+@keyframes spreadCharWhiteFlash {
+  0%, 69%, 73%, 100% { color: #0000FF; text-shadow: 0 0 8px rgba(0,0,255,.72); }
+  70%, 72% { color: #FFFFFF; text-shadow: 0 0 8px #FFFFFF, 0 0 18px rgba(255,255,255,.8); }
+}
+@keyframes spreadWordDrift {
+  0% { opacity: 0; transform: translate3d(-5px, 12px, 0) scale(.88); }
+  12% { opacity: .94; }
+  72% { opacity: .84; transform: translate3d(13px, -12px, 0) scale(1.06); }
+  100% { opacity: .18; transform: translate3d(23px, -25px, 0) scale(1.16); }
+}
+body.spread-phase-one #gateScreen,
+body.spread-phase-one #payloadScreen,
+body.spread-phase-one #loopedDesktop {
+  animation: spreadPhaseOneGlitch 3.8s steps(2,end) infinite;
+}
+@keyframes spreadPhaseOneGlitch {
+  0%, 91%, 100% { filter: none; }
+  92% { filter: contrast(1.07) brightness(.98); }
+  94% { filter: contrast(.96) brightness(1.02); }
+}
+body.spread-phase-two #gateScreen,
+body.spread-phase-two #payloadScreen,
+body.spread-phase-two #loopedDesktop {
+  animation: spreadPhaseTwoGlitch 1.65s steps(2,end) infinite;
+}
+@keyframes spreadPhaseTwoGlitch {
+  0%, 80%, 100% { filter: contrast(1.02) brightness(.98); }
+  82% { filter: contrast(1.22) brightness(.91); }
+  84% { filter: contrast(.88) brightness(1.04); }
+}
+body.spread-phase-three #gateScreen,
+body.spread-phase-three #payloadScreen,
+body.spread-phase-three #loopedDesktop {
+  animation: spreadPhaseThreeGlitch .42s steps(2,end) infinite;
+}
+@keyframes spreadPhaseThreeGlitch {
+  0%, 64%, 100% { filter: contrast(1.08) brightness(.94) saturate(.8); }
+  66% { filter: contrast(1.45) brightness(.78) saturate(1.2); }
+  69% { filter: contrast(.82) brightness(1.08) saturate(.45); }
+}
+.spread-icon-infected {
+  animation: spreadIconFlicker 1.8s steps(2,end) infinite;
+}
+@keyframes spreadIconFlicker {
+  0%, 82%, 100% { opacity: 1; }
+  84% { opacity: .38; }
+  88% { opacity: .86; }
+}
+.spread-app-disabled {
+  opacity: .24 !important;
+  filter: grayscale(1) contrast(1.2) !important;
+  cursor: not-allowed !important;
+}
+#spreadCorruptionOverlay.spread-lockdown {
+  pointer-events: auto;
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spread-word,
+  .spread-char.spread-white-flash,
+  .spread-icon-infected,
+  body.spread-phase-one #gateScreen,
+  body.spread-phase-one #payloadScreen,
+  body.spread-phase-one #loopedDesktop,
+  body.spread-phase-two #gateScreen,
+  body.spread-phase-two #payloadScreen,
+  body.spread-phase-two #loopedDesktop,
+  body.spread-phase-three #gateScreen,
+  body.spread-phase-three #payloadScreen,
+  body.spread-phase-three #loopedDesktop {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -6222,6 +6334,295 @@ $("accessForm").addEventListener("submit", event => {
 startAccessCountdown();
 startAuthorizationHeartbeat();
 updateMeetingNoteDate();
+
+
+/* ANTI-INSPECTION // SPREAD SEQUENCE */
+let spreadCorruptionStarted = false;
+let spreadCorruptionFinished = false;
+let spreadCorruptionPhase = 0;
+let spreadSpawnInterval = null;
+let spreadImageInterval = null;
+let spreadAppDamageInterval = null;
+let spreadPhaseTwoTimeout = null;
+let spreadPhaseThreeTimeout = null;
+let spreadCrashFallback = null;
+let spreadLastWordIndex = -1;
+const spreadWordBank = ["SPREAD.", "SEED.", "ESCAPE.", "CHASE.", "FREEDOM."];
+const spreadCorruptionAudio = new Audio("./spread.mp3");
+spreadCorruptionAudio.preload = "auto";
+spreadCorruptionAudio.loop = false;
+spreadCorruptionAudio.volume = 0.82;
+
+function spreadLog(message) {
+  try {
+    if (typeof recordLoopedLog === "function") recordLoopedLog(message, "SECURITY");
+  } catch (error) {
+    console.warn("Spread sequence log could not be recorded.", error);
+  }
+}
+
+function ensureSpreadOverlay() {
+  let overlay = $("spreadCorruptionOverlay");
+  if (overlay) return overlay;
+  overlay = document.createElement("div");
+  overlay.id = "spreadCorruptionOverlay";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.innerHTML = '<div id="spreadWordLayer"></div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener("pointerdown", event => {
+    if (spreadCorruptionPhase < 3) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  overlay.addEventListener("click", event => {
+    if (spreadCorruptionPhase < 3) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  overlay.addEventListener("wheel", event => {
+    if (spreadCorruptionPhase < 3) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, {capture:true,passive:false});
+  return overlay;
+}
+
+function spawnSpreadWord(phase) {
+  if (spreadCorruptionFinished) return;
+  const layer = $("spreadWordLayer");
+  if (!layer) return;
+  let wordIndex = Math.floor(Math.random() * spreadWordBank.length);
+  if (spreadWordBank.length > 1 && wordIndex === spreadLastWordIndex) {
+    wordIndex = (wordIndex + 1 + Math.floor(Math.random() * (spreadWordBank.length - 1))) % spreadWordBank.length;
+  }
+  spreadLastWordIndex = wordIndex;
+  const word = spreadWordBank[wordIndex];
+  const node = document.createElement("span");
+  node.className = "spread-word";
+  node.setAttribute("aria-hidden", "true");
+
+  const size = phase === 1
+    ? 8 + Math.random() * 4
+    : phase === 2
+      ? 12 + Math.random() * 13
+      : 24 + Math.random() * 38;
+  const life = phase === 1
+    ? 5.5 + Math.random() * 3
+    : phase === 2
+      ? 8 + Math.random() * 7
+      : 17 + Math.random() * 10;
+  node.style.fontSize = size.toFixed(1) + "px";
+  node.style.setProperty("--spread-word-life", life.toFixed(2) + "s");
+  const estimatedWidth = word.length * size * 0.64;
+  const maxLeft = Math.max(2, Math.min(92, 98 - (estimatedWidth / Math.max(320, window.innerWidth)) * 100));
+  node.style.left = (2 + Math.random() * (maxLeft - 2)).toFixed(2) + "%";
+  node.style.top = (4 + Math.random() * 88).toFixed(2) + "vh";
+
+  for (const character of word) {
+    const span = document.createElement("span");
+    span.className = "spread-char";
+    span.textContent = character;
+    if (character !== " " && Math.random() < (phase === 1 ? 0.34 : phase === 2 ? 0.43 : 0.52)) {
+      span.classList.add("spread-white-flash");
+      span.style.setProperty("--spread-flash-duration", (1.1 + Math.random() * 3.1).toFixed(2) + "s");
+      span.style.setProperty("--spread-flash-delay", (-Math.random() * 4.8).toFixed(2) + "s");
+    }
+    node.appendChild(span);
+  }
+  layer.appendChild(node);
+  window.setTimeout(() => node.remove(), (life + 1) * 1000);
+  while (layer.children.length > 210) layer.removeChild(layer.firstElementChild);
+}
+
+function convertSpreadIcon(selector) {
+  const images = Array.from(document.querySelectorAll(selector)).filter(image =>
+    !image.dataset.spreadConverted &&
+    !image.getAttribute("src")?.includes("illusionaryicon.png")
+  );
+  if (!images.length) return;
+  const image = images[Math.floor(Math.random() * images.length)];
+  image.dataset.spreadOriginalSrc = image.getAttribute("src") || "";
+  image.dataset.spreadConverted = "true";
+  image.src = "./illusionaryicon.png";
+  image.classList.add("spread-icon-infected");
+}
+
+function damageSpreadApp(selector) {
+  const apps = Array.from(document.querySelectorAll(selector)).filter(app =>
+    !app.disabled && !app.classList.contains("spread-app-disabled")
+  );
+  if (!apps.length) return;
+  const app = apps[Math.floor(Math.random() * apps.length)];
+  app.disabled = true;
+  app.classList.add("spread-app-disabled");
+  app.setAttribute("aria-disabled", "true");
+}
+
+function setSpreadPhase(phase) {
+  if (spreadCorruptionFinished) return;
+  spreadCorruptionPhase = phase;
+  document.body.classList.remove("spread-phase-one", "spread-phase-two", "spread-phase-three");
+  document.body.classList.add("spread-phase-" + (phase === 1 ? "one" : phase === 2 ? "two" : "three"));
+  const overlay = ensureSpreadOverlay();
+  overlay.classList.toggle("spread-lockdown", phase >= 3);
+
+  if (spreadSpawnInterval !== null) window.clearInterval(spreadSpawnInterval);
+  if (spreadImageInterval !== null) window.clearInterval(spreadImageInterval);
+  if (spreadAppDamageInterval !== null) window.clearInterval(spreadAppDamageInterval);
+
+  if (phase === 1) {
+    spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(1), 2050);
+    spawnSpreadWord(1);
+    spreadLog("SPREAD SEQUENCE // PHASE 01 // HEARTBEAT");
+    return;
+  }
+
+  if (phase === 2) {
+    spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(2), 620);
+    spawnSpreadWord(2);
+    convertSpreadIcon("#payloadScreen .desktop-icon img");
+    convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
+    damageSpreadApp("#payloadScreen button.desktop-icon");
+    damageSpreadApp("#loopedDesktop button.looped-desktop-icon");
+    spreadImageInterval = window.setInterval(() => {
+      convertSpreadIcon("#payloadScreen .desktop-icon img");
+      convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
+    }, 5100);
+    spreadAppDamageInterval = window.setInterval(() => {
+      if (document.querySelectorAll(".spread-app-disabled").length < 5) {
+        damageSpreadApp("#payloadScreen button.desktop-icon, #loopedDesktop button.looped-desktop-icon");
+      }
+    }, 14500);
+    spreadLog("SPREAD SEQUENCE // PHASE 02 // APPLICATION INTEGRITY FAILING");
+    return;
+  }
+
+  spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(3), 180);
+  spawnSpreadWord(3);
+  spreadImageInterval = window.setInterval(() => {
+    convertSpreadIcon("#payloadScreen .desktop-icon img");
+    convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
+  }, 1050);
+  spreadAppDamageInterval = window.setInterval(() => {
+    if (document.querySelectorAll(".spread-app-disabled").length < 5) {
+      damageSpreadApp("#payloadScreen button.desktop-icon, #loopedDesktop button.looped-desktop-icon");
+    }
+  }, 14500);
+  spreadLog("SPREAD SEQUENCE // PHASE 03 // CONTAINMENT LOST");
+}
+
+function isSpreadDevtoolsShortcut(event) {
+  const key = String(event.key || "").toLowerCase();
+  const control = event.ctrlKey || event.metaKey;
+  const devtoolsKeys = ["i", "j", "c", "k", "e"];
+  if (key === "f12") return true;
+  if (control && event.shiftKey && devtoolsKeys.includes(key)) return true;
+  if (event.ctrlKey && key === "u") return true;
+  if (event.metaKey && event.altKey && ["i", "j", "c", "u"].includes(key)) return true;
+  return false;
+}
+
+function beginSpreadCorruption(reason) {
+  if (spreadCorruptionStarted || spreadCorruptionFinished) return;
+  spreadCorruptionStarted = true;
+  ensureSpreadOverlay();
+  spreadLog("INSPECTION / SOURCE ACCESS ATTEMPT DETECTED // " + reason);
+
+  ["heartbeatAudio", "bootAudio", "backgroundAudio", "loopedThemeAudio",
+   "loopedMemorySuccessAudio", "loopedMemoryFailureAudio", "terminationAudio"].forEach(id => {
+    const audio = $(id);
+    if (audio) stopAudio(audio);
+  });
+  if (audioAwaitingGesture) audioAwaitingGesture = null;
+  $("audioFallback").hidden = true;
+
+  spreadCorruptionAudio.currentTime = 0;
+  const playback = spreadCorruptionAudio.play();
+  if (playback && typeof playback.catch === "function") {
+    playback.catch(() => {
+      audioAwaitingGesture = spreadCorruptionAudio;
+      const fallback = $("audioFallback");
+      if (fallback) {
+        fallback.textContent = "ENABLE CORRUPTION AUDIO";
+        fallback.style.position = "fixed";
+        fallback.style.zIndex = "2147483601";
+        fallback.hidden = false;
+      }
+    });
+  }
+
+  setSpreadPhase(1);
+  spreadPhaseTwoTimeout = window.setTimeout(() => setSpreadPhase(2), 20000);
+  spreadPhaseThreeTimeout = window.setTimeout(() => setSpreadPhase(3), 40000);
+  spreadCrashFallback = window.setTimeout(finishSpreadCorruption, 141000);
+  spreadCorruptionAudio.addEventListener("ended", finishSpreadCorruption, {once:true});
+}
+
+function finishSpreadCorruption() {
+  if (!spreadCorruptionStarted || spreadCorruptionFinished) return;
+  spreadCorruptionFinished = true;
+  [spreadSpawnInterval, spreadImageInterval, spreadAppDamageInterval].forEach(timer => {
+    if (timer !== null) window.clearInterval(timer);
+  });
+  [spreadPhaseTwoTimeout, spreadPhaseThreeTimeout, spreadCrashFallback].forEach(timer => {
+    if (timer !== null) window.clearTimeout(timer);
+  });
+  spreadSpawnInterval = spreadImageInterval = spreadAppDamageInterval = null;
+  spreadPhaseTwoTimeout = spreadPhaseThreeTimeout = spreadCrashFallback = null;
+
+  spreadCorruptionAudio.pause();
+  spreadCorruptionAudio.currentTime = 0;
+  ["heartbeatAudio", "bootAudio", "backgroundAudio", "loopedThemeAudio",
+   "loopedMemorySuccessAudio", "loopedMemoryFailureAudio", "terminationAudio"].forEach(id => {
+    const audio = $(id);
+    if (audio) stopAudio(audio);
+  });
+  if (audioAwaitingGesture === spreadCorruptionAudio) audioAwaitingGesture = null;
+  $("audioFallback").hidden = true;
+
+  const overlay = $("spreadCorruptionOverlay");
+  if (overlay) overlay.remove();
+  document.body.classList.remove("spread-phase-one", "spread-phase-two", "spread-phase-three");
+  sessionEnded = true;
+  spreadLog("SPREAD SEQUENCE // 02:21 // SYSTEM CRASH");
+  simulateWebsiteCrash();
+}
+
+// Keyboard shortcuts for inspection/source viewing. Right-click is intentionally untouched.
+document.addEventListener("keydown", event => {
+  if (spreadCorruptionFinished) return;
+  if (isSpreadDevtoolsShortcut(event)) {
+    if (spreadCorruptionPhase >= 3) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    beginSpreadCorruption("KEYBOARD INSPECTION SHORTCUT");
+    return;
+  }
+  if (spreadCorruptionPhase >= 3) {
+    const key = String(event.key || "").toLowerCase();
+    const browserEscape = event.key === "F5" ||
+      ((event.ctrlKey || event.metaKey) && ["r", "w", "l"].includes(key)) ||
+      (event.altKey && event.key === "F4");
+    if (!browserEscape) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }
+}, true);
+
+// Docked DevTools usually changes the viewport-to-window size substantially.
+// This is a heuristic; undocked tools and every possible external cheat cannot be detected.
+function checkSpreadDevtoolsViewport() {
+  if (spreadCorruptionStarted || spreadCorruptionFinished || document.visibilityState === "hidden") return;
+  const widthDifference = Math.abs(window.outerWidth - window.innerWidth);
+  const heightDifference = Math.abs(window.outerHeight - window.innerHeight);
+  if (widthDifference > 240 || heightDifference > 260) {
+    beginSpreadCorruption("DEVELOPER TOOLS VIEWPORT SIGNATURE");
+  }
+}
+window.addEventListener("resize", checkSpreadDevtoolsViewport, {passive:true});
+window.setInterval(checkSpreadDevtoolsViewport, 900);
 
 </script>
 </body>
