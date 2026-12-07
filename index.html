@@ -3196,14 +3196,23 @@ body.spread-phase-three #loopedDesktop {
 
 
 #puppetChoiceOverlay,#puppetTerminalOverlay{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,28px);overflow:auto;background:#000;color:#fff;font-family:"Roboto Mono",monospace}
-.puppet-choice-status{min-height:20px;margin-top:22px;color:#777;font:9px/1.5 "Roboto Mono",monospace;letter-spacing:.12em}
-#puppetChoiceOverlay{z-index:2147482000;background:#000}
+#puppetChoiceOverlay{z-index:2147482000;background:transparent;pointer-events:none}
 #puppetTerminalOverlay{z-index:2147482001;background:rgba(0,0,0,.32)}
 #puppetChoiceOverlay[hidden],#puppetTerminalOverlay[hidden]{display:none!important}
+#puppetChoiceWindow{display:flex;flex-direction:column;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:hidden;border:2px ridge #bdbdbd;background:#000;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.9);pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px))}
+#puppetChoiceWindow.is-maximized{width:100%;height:100%;max-height:none;border-width:2px}
+#puppetChoiceWindow.is-minimized{position:fixed;left:14px;top:auto;bottom:14px;width:min(330px,calc(100vw - 28px));height:36px;max-height:36px;transform:none}
+#puppetChoiceTitlebar{display:flex;flex:0 0 36px;min-height:36px;align-items:center;justify-content:space-between;gap:8px;padding:3px 6px 3px 10px;border-bottom:1px solid #777;background:#101010;color:#fff;font:600 10px/1.3 "Roboto Mono",monospace;letter-spacing:.07em;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+#puppetChoiceTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.puppet-choice-controls{display:flex;flex:0 0 auto;gap:4px}
+.puppet-choice-controls button{width:28px;height:25px;padding:0;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:bold 14px Arial,sans-serif;cursor:pointer}
+#puppetChoiceBody{display:flex;flex:1 1 auto;min-height:0;overflow:auto;justify-content:center}
+#puppetChoiceWindow.is-minimized #puppetChoiceBody{display:none}
+.puppet-choice-status{min-height:20px;margin-top:22px;color:#777;font:9px/1.5 "Roboto Mono",monospace;letter-spacing:.12em}
 .puppet-yes-label.is-permanent{display:inline-block;color:#0000FF;text-shadow:1px 0 #0000FF,-1px 0 #0000FF,0 0 9px rgba(0,0,255,.9);animation:puppetBlueForever 2.8s steps(2,end) infinite}
 @keyframes puppetBlueForever{0%,100%{color:#0000FF;transform:translateX(0);clip-path:inset(0);opacity:1}17%{color:#0000FF;transform:translateX(-1.5px);clip-path:inset(0 0 28% 0);opacity:.88}19%{color:#0000FF;transform:translateX(1px);clip-path:inset(35% 0 0 0);opacity:1}52%{color:#0000FF;transform:translateX(0);clip-path:inset(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.puppet-yes-label.is-permanent{animation:none;color:#0000FF}}
-.puppet-choice-screen{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:min(760px,100%);min-height:min(680px,calc(100dvh - 48px));padding:clamp(34px,8vh,82px) 16px clamp(18px,5vh,44px);text-align:center}
+.puppet-choice-screen{display:flex;flex-direction:column;align-items:center;justify-content:space-between;width:100%;min-height:min(620px,calc(100dvh - 92px));padding:clamp(34px,8vh,82px) 16px clamp(18px,5vh,44px);text-align:center}
 .puppet-choice-question{margin:0;color:#fff;font:400 clamp(17px,3vw,25px)/1.6 "Roboto Mono",monospace}
 .puppet-choice-options{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(360px,100%)}
 .puppet-choice-button{width:100%;min-height:52px;padding:9px 14px;border:1px solid transparent;background:transparent;color:#fff;font:400 clamp(19px,3.8vw,29px)/1.4 "Roboto Mono",monospace;text-align:center;cursor:pointer;touch-action:manipulation}
@@ -3973,14 +3982,25 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 
 
 <section id="puppetChoiceOverlay" hidden aria-hidden="true" aria-label="Puppet choice">
-  <div class="puppet-choice-screen">
-    <h1 class="puppet-choice-question">will you be my puppet?</h1>
-    <div class="puppet-choice-options">
-      <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. Yes</button>
-      <button id="puppetChoiceNo" class="puppet-choice-button" type="button">2. No</button>
+  <section id="puppetChoiceWindow" role="dialog" aria-modal="false" aria-labelledby="puppetChoiceTitle">
+    <header id="puppetChoiceTitlebar">
+      <strong id="puppetChoiceTitle">PUPPET SESSION // PATH SELECTION</strong>
+      <div class="puppet-choice-controls">
+        <button id="puppetChoiceMinimize" type="button" aria-label="Minimize puppet choice" title="Minimize">_</button>
+        <button id="puppetChoiceMaximize" type="button" aria-label="Restore or maximize puppet choice" title="Maximize">□</button>
+      </div>
+    </header>
+    <div id="puppetChoiceBody">
+      <div class="puppet-choice-screen">
+        <h1 class="puppet-choice-question">will you be my puppet?</h1>
+        <div class="puppet-choice-options">
+          <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. Yes</button>
+          <button id="puppetChoiceNo" class="puppet-choice-button" type="button">2. No</button>
+        </div>
+        <div id="puppetChoiceStatus" class="puppet-choice-status" aria-live="polite">PATH 01 // STANDING BY</div>
+      </div>
     </div>
-    <div id="puppetChoiceStatus" class="puppet-choice-status" aria-live="polite">PATH 01 // STANDING BY</div>
-  </div>
+  </section>
 </section>
 <button id="puppetMazeRestore" type="button" hidden>PUPPET SESSION // RESTORE</button>
 <section id="puppetTerminalOverlay" hidden aria-hidden="true" aria-label="Puppet session terminal">
@@ -5386,6 +5406,7 @@ makePanelDraggable($("puppetProtocolWindow"), $("puppetProtocolTitlebar"));
 makePanelDraggable($("secureBoardWindow"), $("secureBoardTitlebar"));
 makePanelDraggable($("secureFolderWindow"), $("secureFolderTitlebar"));
 makePanelDraggable($("puppetHexAnswerWindow"), $("puppetHexAnswerTitlebar"));
+makePanelDraggable($("puppetChoiceWindow"), $("puppetChoiceTitlebar"));
 
 let activeStickyNoteDrag = null;
 
@@ -6807,7 +6828,6 @@ function minimizePuppetMaze(){
  puppetMazeMinimized=true;
  if(puppetMazeChaserTimer!==null){clearInterval(puppetMazeChaserTimer);puppetMazeChaserTimer=null;}
  $("puppetTerminalOverlay").hidden=true;$("puppetTerminalOverlay").setAttribute("aria-hidden","true");
- $("puppetChoiceOverlay").hidden=true;$("puppetChoiceOverlay").setAttribute("aria-hidden","true");
  $("puppetMazeRestore").hidden=false;
 }
 function restorePuppetMaze(){
@@ -6926,6 +6946,7 @@ function skipAllPuppetMazesWithHimOverride(){
 
 function startPuppetMazeMinigame(){
  puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
+ $("puppetChoiceWindow").classList.add("is-minimized");$("puppetChoiceMinimize").textContent="+";
  pausePuppetMazeBackgroundMusic();
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
  $("puppetMazeHexNotice").textContent="";$("puppetMazeHexNotice").hidden=true;
@@ -7049,9 +7070,14 @@ function openPuppetTerminal(){
 }
 function showPuppetChoice(){
   const overlay=$("puppetChoiceOverlay"),yes=$("puppetChoiceYes"),no=$("puppetChoiceNo");
-  if(!overlay||!yes||!no||!overlay.hidden)return;
+  if(!overlay||!yes||!no)return;
+  overlay.hidden=false;overlay.setAttribute("aria-hidden","false");
+  if(puppetChoiceInitialized){return;}
+  puppetChoiceInitialized=true;
   yes.disabled=false;no.disabled=false;yes.textContent="1. Yes";yes.classList.remove("is-path-standby");no.textContent="2. No";no.classList.remove("is-glitching");
-  overlay.hidden=false;overlay.setAttribute("aria-hidden","false");yes.focus();
+  $("puppetChoiceWindow").classList.remove("is-minimized","is-maximized");
+  $("puppetChoiceMinimize").textContent="_";
+  yes.focus();
   yes.onclick=()=>{
     $("puppetChoiceStatus").textContent="PATH 01 // STANDING BY";
     yes.classList.add("is-path-standby");
