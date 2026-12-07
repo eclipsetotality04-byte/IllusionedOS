@@ -7689,6 +7689,16 @@ document.addEventListener("keydown", event => {
 // This is a heuristic; undocked tools and every possible external cheat cannot be detected.
 function checkSpreadDevtoolsViewport() {
   if (spreadCorruptionStarted || spreadCorruptionFinished || document.visibilityState === "hidden") return;
+
+  // Mobile browser chrome, virtual keyboards, and orientation changes can
+  // produce large viewport deltas that resemble docked desktop DevTools.
+  // Keep this heuristic desktop-only; mobile users can still trigger the
+  // sequence through supported keyboard shortcuts where available.
+  const isTouchFirstDevice =
+    (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+    (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+  if (isTouchFirstDevice) return;
+
   const widthDifference = Math.abs(window.outerWidth - window.innerWidth);
   const heightDifference = Math.abs(window.outerHeight - window.innerHeight);
   if (widthDifference > 240 || heightDifference > 260) {
