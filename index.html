@@ -3229,7 +3229,12 @@ body.spread-phase-three #loopedDesktop {
 #puppetTerminalOverlay .puppet-maze-panel[hidden]{display:none!important}
 #puppetTerminalBody.maze-active #puppetTerminalOutput,#puppetTerminalBody.maze-active #puppetTerminalForm{display:none!important}
 #puppetMazePanel{display:flex;flex-direction:column;gap:10px;width:100%;color:#fff;font:11px/1.6 "Roboto Mono",monospace}
-.puppet-maze-topline{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #555;padding:2px 0 8px;color:#fff;font-size:10px;letter-spacing:.08em}
+.puppet-maze-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #555;padding:2px 0 8px;color:#fff;font-size:10px;letter-spacing:.08em}
+#puppetMazeMinimize{flex:0 0 auto;min-width:30px;height:25px;border:1px solid #777;border-radius:0;background:#090909;color:#fff;font:16px/1 "Roboto Mono",monospace;cursor:pointer}
+#puppetMazeMinimize:hover,#puppetMazeMinimize:focus-visible{outline:1px solid #fff;outline-offset:2px}
+#puppetMazeRestore{position:fixed;right:18px;bottom:18px;z-index:2147483000;padding:12px 15px;border:2px ridge #bdbdbd;border-radius:0;background:#050505;color:#fff;font:11px/1.4 "Roboto Mono",monospace;letter-spacing:.06em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.8)}
+#puppetMazeRestore:hover,#puppetMazeRestore:focus-visible{outline:1px solid #0000FF;outline-offset:3px;color:#0000FF}
+#puppetMazeRestore[hidden]{display:none!important}
 #puppetMazePhase{color:#aaa;white-space:nowrap}
 .puppet-maze-instructions{margin:0;color:#c8c8c8;font-size:10px}
 #puppetMazeCanvas{display:block;width:min(100%,580px);height:auto;max-height:48dvh;margin:0 auto;border:3px ridge #bdbdbd;background:#000;image-rendering:pixelated;touch-action:none}
@@ -6711,6 +6716,9 @@ function puppetMazeCaught(){
  setTimeout(resetPuppetTerminalAfterMazeCatch,900);
 }
 function resetPuppetTerminalAfterMazeCatch(){
+ puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
+ $("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");
+ $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  stopPuppetMazeTimers();const audio=$("puppetMazeAudio");if(audio){audio.pause();audio.currentTime=0;}
  resumePuppetMazeBackgroundMusic();
  puppetMazeState=null;puppetMazeRunActive=false;$("puppetMazePanel").hidden=true;$("puppetTerminalBody").classList.remove("maze-active");
@@ -6738,6 +6746,7 @@ function movePuppetMazePlayer(dir){
 }
 function skipAllPuppetMazesWithHimOverride(){
  if(!himAdminEntry||!puppetMazeRunActive)return;
+ puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;$("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");$("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  stopPuppetMazeTimers();
  const audio=$("puppetMazeAudio");
  if(audio){audio.pause();try{audio.currentTime=0;}catch(error){}}
@@ -6814,6 +6823,8 @@ document.addEventListener("keydown",event=>{
 puppetMazeChaserImage=new Image();puppetMazeChaserImage.src="./illusionaryicon.png";
 puppetMazeChaserImage.addEventListener("load",()=>{if(puppetMazeRunActive)drawPuppetMaze();});
 
+$("puppetMazeMinimize").addEventListener("click",minimizePuppetMaze);
+$("puppetMazeRestore").addEventListener("click",restorePuppetMaze);
 function openPuppetTerminal(){
   const terminal=$("puppetTerminalOverlay");
   if(!terminal)return;
