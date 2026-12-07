@@ -2720,6 +2720,45 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 
 #spreadBrainfuckLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; perspective:900px; }
+
+#spreadFinalScreen {
+  position:fixed;
+  inset:0;
+  z-index:2147483647;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:100vw;
+  width:100dvw;
+  height:100vh;
+  height:100dvh;
+  padding:24px;
+  overflow:hidden;
+  background:#000;
+  color:#0000FF;
+  font-family:"Roboto Mono",monospace;
+  pointer-events:auto;
+}
+#spreadFinalMessage {
+  color:#0000FF;
+  font:300 clamp(14px,2.2vw,22px)/1.6 "Roboto Mono",monospace;
+  letter-spacing:.08em;
+  text-align:center;
+  white-space:pre-wrap;
+  text-shadow:0 0 8px rgba(0,0,255,.7);
+}
+#spreadFinalMessage::after {
+  content:"";
+  display:inline-block;
+  width:.65em;
+  height:1em;
+  margin-left:.12em;
+  vertical-align:-.13em;
+  background:#0000FF;
+  animation:spreadFinalCursor .85s steps(2,end) infinite;
+}
+@keyframes spreadFinalCursor { 0%,48%{opacity:1} 49%,100%{opacity:0} }
 .spread-brainfuck-block {
   position:absolute; box-sizing:border-box; width:min(82vw,1120px); max-height:48vh; overflow:hidden;
   padding:10px 13px 13px; border:1px solid rgba(0,0,255,.88);
@@ -6409,6 +6448,9 @@ let spreadAppDamageInterval = null;
 let spreadPhaseTwoTimeout = null;
 let spreadPhaseThreeTimeout = null;
 let spreadCrashFallback = null;
+let spreadEndingTimeout = null;
+let spreadTypingInterval = null;
+let spreadEndingPending = false;
 let spreadLastWordIndex = -1;
 const spreadWordBank = ["SPREAD.", "SEED.", "ESCAPE.", "CHASE.", "FREEDOM."];
 const spreadCorruptionAudio = new Audio("./spread.mp3");
@@ -6733,38 +6775,74 @@ function beginSpreadCorruption(reason) {
   setSpreadPhase(1);
   spreadPhaseTwoTimeout = window.setTimeout(() => setSpreadPhase(2), 20000);
   spreadPhaseThreeTimeout = window.setTimeout(() => setSpreadPhase(3), 40000);
-  spreadCrashFallback = window.setTimeout(finishSpreadCorruption, 141000);
+  // The soundtrack is the clock for this ending: never cut it off with a fixed timeout.
+  spreadCrashFallback = null;
   spreadCorruptionAudio.addEventListener("ended", finishSpreadCorruption, {once:true});
 }
 
 function finishSpreadCorruption() {
-  if (!spreadCorruptionStarted || spreadCorruptionFinished) return;
+  if (!spreadCorruptionStarted || spreadCorruptionFinished || spreadEndingPending) return;
+  spreadEndingPending = true;
+  spreadLog("SPREAD AUDIO COMPLETE // FINAL MESSAGE IN 5 SECONDS");
+  // Keep the final corruption visuals running briefly after the track ends.
+  spreadEndingTimeout = window.setTimeout(showSpreadFinalScreen, 5000);
+}
+
+function showSpreadFinalScreen() {
+  if (spreadCorruptionFinished) return;
   spreadCorruptionFinished = true;
+
   [spreadSpawnInterval, spreadBrainfuckInterval, spreadImageInterval, spreadAppDamageInterval].forEach(timer => {
     if (timer !== null) window.clearInterval(timer);
   });
   [spreadPhaseTwoTimeout, spreadPhaseThreeTimeout, spreadCrashFallback].forEach(timer => {
     if (timer !== null) window.clearTimeout(timer);
   });
+  if (spreadTypingInterval !== null) window.clearInterval(spreadTypingInterval);
   spreadSpawnInterval = spreadBrainfuckInterval = spreadImageInterval = spreadAppDamageInterval = null;
   spreadPhaseTwoTimeout = spreadPhaseThreeTimeout = spreadCrashFallback = null;
+  spreadEndingTimeout = null;
+  spreadTypingInterval = null;
 
-  spreadCorruptionAudio.pause();
-  spreadCorruptionAudio.currentTime = 0;
   ["heartbeatAudio", "bootAudio", "backgroundAudio", "loopedThemeAudio",
    "loopedMemorySuccessAudio", "loopedMemoryFailureAudio", "terminationAudio"].forEach(id => {
     const audio = $(id);
     if (audio) stopAudio(audio);
   });
+  if (spreadCorruptionAudio) spreadCorruptionAudio.pause();
   if (audioAwaitingGesture === spreadCorruptionAudio) audioAwaitingGesture = null;
-  $("audioFallback").hidden = true;
+  const fallback = $("audioFallback");
+  if (fallback) fallback.hidden = true;
 
   const overlay = $("spreadCorruptionOverlay");
   if (overlay) overlay.remove();
   document.body.classList.remove("spread-phase-one", "spread-phase-two", "spread-phase-three");
+
+  const finalScreen = document.createElement("div");
+  finalScreen.id = "spreadFinalScreen";
+  finalScreen.setAttribute("role", "status");
+  finalScreen.setAttribute("aria-live", "polite");
+  const message = document.createElement("span");
+  message.id = "spreadFinalMessage";
+  message.textContent = "";
+  finalScreen.appendChild(message);
+  document.body.appendChild(finalScreen);
+
+  document.title = "I HEAR YOUR THOUGHTS";
   sessionEnded = true;
-  spreadLog("SPREAD SEQUENCE // 02:21 // SYSTEM CRASH");
-  simulateWebsiteCrash();
+  spreadLog("SPREAD SEQUENCE // FINAL MESSAGE");
+
+  const finalText = "i hear your thoughts.";
+  let characterIndex = 0;
+  spreadTypingInterval = window.setInterval(() => {
+    characterIndex += 1;
+    message.textContent = finalText.slice(0, characterIndex);
+    if (characterIndex >= finalText.length) {
+      window.clearInterval(spreadTypingInterval);
+      spreadTypingInterval = null;
+      spreadLog("SPREAD SEQUENCE // FINAL MESSAGE COMPLETE");
+    }
+  }, 155);
 }
 
 // Keyboard shortcuts for inspection/source viewing. Right-click is intentionally untouched.
