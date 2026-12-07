@@ -4542,7 +4542,15 @@ function closeStartMenu() {
   $("startMenu").setAttribute("aria-hidden", "true");
   $("taskbarStartButton").setAttribute("aria-expanded", "false");
 }
+let helpOpenCountForSpread = 0;
 function openHelpWindow() {
+  if (!spreadCorruptionStarted && !spreadCorruptionFinished) {
+    helpOpenCountForSpread += 1;
+    if (helpOpenCountForSpread >= 7) {
+      helpOpenCountForSpread = 0;
+      showSpreadInspectionWarning("HELP OPENED SEVEN TIMES");
+    }
+  }
   closeStartMenu();
   closeDocumentsWindow();
   closeImageViewer();
@@ -4830,6 +4838,11 @@ $("spectrogramGateExit").addEventListener("click", closeSpectrogramGate);
 $("spectrogramGateForm").addEventListener("submit",event=>{
   event.preventDefault();
   const entered=$("spectrogramGateInput").value.trim().replace(/[\\s–—]+/g,"-");
+  if(entered==="3-31-313"){
+    closeSpectrogramGate();
+    showSpreadInspectionWarning("SPECTROGRAM INSPECTOR // SEQUENCE 3-31-313");
+    return;
+  }
   if(entered==="3-6-9-12"){
     spectrogramAccessGranted=true;
     closeSpectrogramGate();
@@ -6471,6 +6484,10 @@ loopedTerminalForm.addEventListener("submit", async event => {
       output.scrollTop = output.scrollHeight;
       return;
     }
+  }
+  else if (normalized === "spread.exe") {
+    showSpreadInspectionWarning("COMMAND TERMINAL // SPREAD.EXE");
+    response.textContent = "SPREAD.EXE // EXECUTION WARNING REQUESTED";
   }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename";
