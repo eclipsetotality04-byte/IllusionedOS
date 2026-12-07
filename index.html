@@ -4011,7 +4011,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
       <section id="puppetMazePanel" class="puppet-maze-panel" hidden aria-label="Five-stage maze challenge">
         <div class="puppet-maze-topline"><span id="puppetMazeStage">MAZE 01 / 05</span><span id="puppetMazePhase">ANALYZE // 05</span><button id="puppetMazeMinimize" type="button" aria-label="Minimize maze and return to desktop">_</button></div>
         <p class="puppet-maze-instructions">GUIDE THE BLUE DOT TO THE EXIT. THE FOLLOWER MOVES AFTER THE FIVE-SECOND PREVIEW.</p>
-        <div id="puppetMazeCountdown" class="puppet-maze-countdown" role="status" aria-live="polite">FOLLOWER RELEASE IN 05</div>
+        <div id="puppetMazeCountdown" class="puppet-maze-countdown" role="status" aria-live="polite">ILLUSION RELEASE IN 05</div>
         <canvas id="puppetMazeCanvas" width="352" height="352" role="img" aria-label="Maze board"></canvas>
         <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
         <div id="puppetMazeStatus" role="status" aria-live="polite">BOARD LOADING...</div>
@@ -6823,6 +6823,33 @@ function stopPuppetMazeTimers(){
  puppetMazeAnalysisTimer=puppetMazeChaserTimer=null;
  puppetMazeAnalysisRemaining=0;puppetMazeAnalysisDeadline=0;
 }
+function startPuppetMazeAnalysisCountdown(duration){
+ if(!puppetMazeState||puppetMazeState.phase!=="analyze"||puppetMazeMinimized)return;
+ if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
+ const remaining=Math.max(0,Number(duration)||5000);
+ puppetMazeAnalysisRemaining=remaining;
+ puppetMazeAnalysisDeadline=Date.now()+remaining;
+ const update=()=>{
+  if(!puppetMazeState||puppetMazeState.phase!=="analyze"){
+   if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
+   puppetMazeAnalysisTimer=null;return;
+  }
+  puppetMazeAnalysisRemaining=Math.max(0,puppetMazeAnalysisDeadline-Date.now());
+  const seconds=Math.ceil(puppetMazeAnalysisRemaining/1000);
+  $("puppetMazeCountdown").textContent="ILLUSION RELEASE IN "+String(seconds).padStart(2,"0");
+  if(puppetMazeAnalysisRemaining<=0){
+   clearInterval(puppetMazeAnalysisTimer);puppetMazeAnalysisTimer=null;
+   puppetMazeAnalysisRemaining=0;puppetMazeAnalysisDeadline=0;
+   puppetMazeState.phase="playing";
+   $("puppetMazePhase").textContent="ILLUSIONS ACTIVE";
+   $("puppetMazeCountdown").textContent="ILLUSIONS RELEASED";
+   $("puppetMazeStatus").textContent="MOVE NOW // THE ILLUSIONS ARE APPROACHING.";
+   startPuppetMazeChaserLoop();
+  }
+ };
+ update();
+ if(puppetMazeState&&puppetMazeState.phase==="analyze")puppetMazeAnalysisTimer=setInterval(update,100);
+}
 function startPuppetMazeChaserLoop(){
  if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized||puppetMazeChaserTimer!==null)return;
  puppetMazeChaserTimer=setInterval(()=>{
@@ -6832,8 +6859,27 @@ function startPuppetMazeChaserLoop(){
   const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===4?557:puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===4?320:puppetMazeStageIndex===2?368:552);
   const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration*.8));
   if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
-  puppetMazeState.chasers.forEach(chaser=>{const path=puppetMazePath(puppetMazeState.grid,chaser,puppetMazeState.player);if(path.length>1){chaser.x=path[1].x;chaser.y=path[1].y;}});
-  drawPuppetMaze();if(puppetMazeState.chasers.some(chaser=>chaser.x===puppetMazeState.player.x&&chaser.y===puppetMazeState.player.y))puppetMazeCaught();
+  const chasers=puppetMazeState.chasers;
+  const occupied=new Set(chasers.map(chaser=>chaser.x+","+chaser.y));
+  const planned=[];
+  chasers.forEach((chaser,index)=>{
+   const path=puppetMazePath(puppetMazeState.grid,chaser,puppetMazeState.player);
+   let next=path.length>1?path[1]:{x:chaser.x,y:chaser.y};
+   const nextKey=next.x+","+next.y;
+   const otherOccupies=chasers.some((other,j)=>j!==index&&other.x===next.x&&other.y===next.y);
+   const alreadyPlanned=planned.some(p=>p.x===next.x&&p.y===next.y);
+   const swaps=planned.some(p=>p.fromX===next.x&&p.fromY===next.y&&p.x===chaser.x&&p.y===chaser.y);
+   if(otherOccupies||alreadyPlanned||swaps||occupied.has(nextKey)&&!(next.x===chaser.x&&next.y===chaser.y)){
+    const alternatives=[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dy])=>({x:chaser.x+dx,y:chaser.y+dy}))
+     .filter(p=>p.y>=0&&p.y<puppetMazeState.grid.length&&p.x>=0&&p.x<puppetMazeState.grid[0].length&&puppetMazeState.grid[p.y][p.x]!=="#"&&!occupied.has(p.x+","+p.y)&&!planned.some(q=>q.x===p.x&&q.y===p.y))
+     .map(p=>({ ...p,d:puppetMazePath(puppetMazeState.grid,p,puppetMazeState.player).length }));
+    alternatives.sort((a,b)=>a.d-b.d);
+    next=alternatives.length?{x:alternatives[0].x,y:alternatives[0].y}:{x:chaser.x,y:chaser.y};
+   }
+   planned.push({x:next.x,y:next.y,fromX:chaser.x,fromY:chaser.y});
+  });
+  planned.forEach((p,i)=>{chasers[i].x=p.x;chasers[i].y=p.y;});
+  drawPuppetMaze();if(chasers.some(chaser=>chaser.x===puppetMazeState.player.x&&chaser.y===puppetMazeState.player.y))puppetMazeCaught();
  },100);
 }
 function minimizePuppetMaze(){
@@ -6907,7 +6953,7 @@ function startPuppetMazeStage(index){
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
  $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 05";
  Array.from(document.querySelectorAll(".puppet-maze-progress i")).forEach((el,i)=>el.classList.toggle("is-complete",i<index));
- $("puppetMazePhase").textContent="ANALYZE // 05";$("puppetMazeCountdown").hidden=false;$("puppetMazeCountdown").textContent="FOLLOWER RELEASE IN 05";$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE FOLLOWER IS WAITING.";drawPuppetMaze();
+ $("puppetMazePhase").textContent="ANALYZE // 05";$("puppetMazeCountdown").hidden=false;$("puppetMazeCountdown").textContent="ILLUSION RELEASE IN 05";$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE FOLLOWER IS WAITING.";drawPuppetMaze();
  puppetMazeAnalysisRemaining=previewDuration;
  startPuppetMazeAnalysisCountdown(previewDuration);
 }
