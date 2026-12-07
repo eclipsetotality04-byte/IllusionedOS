@@ -7032,7 +7032,7 @@ function puppetMazeCompleteStage(){
  },1000);
 }
 function movePuppetMazePlayer(dir){
- if(sessionEnded||!puppetMazeRunActive||!puppetMazeState||puppetMazeState.phase!=="playing")return;
+ if(sessionEnded||puppetMazeMinimized||!puppetMazeRunActive||!puppetMazeState||puppetMazeState.phase!=="playing")return;
  const vectors={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]},v=vectors[dir];if(!v)return;
  const n={x:puppetMazeState.player.x+v[0],y:puppetMazeState.player.y+v[1]};
  if(n.y<0||n.y>=puppetMazeState.grid.length||n.x<0||n.x>=puppetMazeState.grid[0].length||puppetMazeState.grid[n.y][n.x]==="#")return;
@@ -7133,7 +7133,7 @@ $("puppetMazeCanvas").addEventListener("pointercancel",event=>{
  if(puppetMazeSwipeStart&&event.pointerId===puppetMazeSwipeStart.pointerId)puppetMazeSwipeStart=null;
 });
 document.addEventListener("keydown",event=>{
- if(!puppetMazeRunActive||!puppetMazeState||puppetMazeState.phase!=="playing")return;
+ if(puppetMazeMinimized||!puppetMazeRunActive||!puppetMazeState||puppetMazeState.phase!=="playing")return;
  const target=event.target;if(target&&/INPUT|TEXTAREA|SELECT/.test(target.tagName))return;
  const keys={ArrowUp:"up",w:"up",ArrowRight:"right",d:"right",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left"};
  const dir=keys[event.key]||keys[String(event.key).toLowerCase()];if(!dir)return;event.preventDefault();movePuppetMazePlayer(dir);
