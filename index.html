@@ -7092,7 +7092,7 @@ function syncSpreadClockMirror() {
 
   const bounds = clock.getBoundingClientRect();
   const style = window.getComputedStyle(clock);
-  mirror.textContent = clock.textContent || formatLocalClockTime();
+  mirror.textContent = window.spreadClockDisplay || clock.textContent || formatLocalClockTime();
   mirror.style.display = "flex";
   mirror.style.left = bounds.left + "px";
   mirror.style.top = bounds.top + "px";
@@ -7653,9 +7653,11 @@ function isSpreadDevtoolsShortcut(event) {
 function startSpreadCorruption(reason) {
   if (spreadCorruptionStarted || spreadCorruptionFinished) return;
   spreadCorruptionStarted = true;
+  const spreadLocalPeriod = new Date().getHours() >= 12 ? "PM" : "AM";
+  window.spreadClockDisplay = "3:13 " + spreadLocalPeriod;
   ensureSpreadOverlay();
   spreadLog("INSPECTION / SOURCE ACCESS ATTEMPT DETECTED // " + reason);
-  spreadLog("SPREAD.EXE ARRIVED // 03:13 AM");
+  spreadLog("SPREAD.EXE ARRIVED // " + window.spreadClockDisplay);
 
   enforceSpreadAudioLockdown();
 
