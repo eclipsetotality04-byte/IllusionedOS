@@ -5888,6 +5888,7 @@ let loopedMemoryChallengeVerified = false;
 let loopedMemoryVerificationPending = false;
 let loopedLogSequence = 0;
 let loopedEventSequence = 0;
+let loopedLogRecorderInitialized = false;
 let loopedLastHeartbeatAt = 0;
 
 function loopedLogTime(date = new Date()) {
@@ -5944,24 +5945,30 @@ function updateLoopedLogUptime() {
 }
 function startLoopedLogRecorder() {
   if (loopedLogInterval !== null) window.clearInterval(loopedLogInterval);
-  const output = $("loopedLogsOutput");
-  if (output) output.textContent = "";
-  const eventOutput = $("loopedEventViewerOutput");
-  if (eventOutput) eventOutput.textContent = "";
-  loopedEventSequence = 0;
-  if ($("loopedEventViewerCount")) $("loopedEventViewerCount").textContent = "0000 EVENTS";
-  loopedLogSequence = 0;
-  loopedLogStartedAt = Date.now();
-  loopedLastHeartbeatAt = loopedLogStartedAt;
+  const resumed = loopedLogRecorderInitialized;
+  if (!resumed) {
+    const output = $("loopedLogsOutput");
+    if (output) output.textContent = "";
+    const eventOutput = $("loopedEventViewerOutput");
+    if (eventOutput) eventOutput.textContent = "";
+    loopedEventSequence = 0;
+    if ($("loopedEventViewerCount")) $("loopedEventViewerCount").textContent = "0000 EVENTS";
+    loopedLogSequence = 0;
+    loopedLogStartedAt = Date.now();
+    loopedLogRecorderInitialized = true;
+    recordLoopedLog("SECONDARY FIRMWARE REVISION 1.11 M // INITIALIZED", "BOOT");
+    recordLoopedLog("PERSONNEL IDENTIFIED // " + (loopedAdminEntry ? "ILLUSIONARY" : "PUPPET"), "AUTH");
+    recordLoopedLog("ACCESS TIER " + (loopedAdminEntry ? "212121" : "1616") + " // SESSION CLEARANCE ACCEPTED", "AUTH");
+    recordLoopedLog("SESSION 02 // ISOLATED ENVIRONMENT ONLINE", "EVENT");
+    recordLoopedLog("LIVE EVENT CAPTURE // ENABLED", "INFO");
+    recordLoopedLog("EVENT VIEWER // SESSION HISTORY LINKED", "INFO");
+  } else {
+    recordLoopedLog("SESSION 02 // EVENT CAPTURE RESUMED", "EVENT");
+  }
+  loopedLastHeartbeatAt = Date.now();
   $("loopedLogsMonitor").classList.remove("is-stopped");
   $("loopedLogsRecordState").textContent = "REC // LIVE";
   updateLoopedLogUptime();
-  recordLoopedLog("SECONDARY FIRMWARE REVISION 1.11 M // INITIALIZED", "BOOT");
-  recordLoopedLog("PERSONNEL IDENTIFIED // PUPPET", "AUTH");
-  recordLoopedLog("ACCESS TIER 1616 // SESSION CLEARANCE ACCEPTED", "AUTH");
-  recordLoopedLog("SESSION 02 // ISOLATED ENVIRONMENT ONLINE", "EVENT");
-  recordLoopedLog("LIVE EVENT CAPTURE // ENABLED", "INFO");
-  recordLoopedLog("EVENT VIEWER // SESSION HISTORY LINKED", "INFO");
   loopedLogInterval = window.setInterval(() => {
     updateLoopedLogUptime();
     if (Date.now() - loopedLastHeartbeatAt >= 10000) {
@@ -5971,13 +5978,13 @@ function startLoopedLogRecorder() {
   }, 1000);
 }
 function stopLoopedLogRecorder() {
+  const wasRecording = loopedLogInterval !== null;
   if (loopedLogInterval !== null) window.clearInterval(loopedLogInterval);
   loopedLogInterval = null;
-  if (loopedLogStartedAt) recordLoopedLog("LIVE EVENT CAPTURE // CLOSED", "EVENT");
+  if (wasRecording) recordLoopedLog("LIVE EVENT CAPTURE // CLOSED", "EVENT");
   $("loopedLogsMonitor").classList.add("is-stopped");
   $("loopedLogsRecordState").textContent = "RECORDER STOPPED";
   updateLoopedLogUptime();
-  loopedLogStartedAt = null;
 }
 async function runLoopedPrimaryBootSequence() {
   const target = $("loopedPrimaryBootText");
