@@ -3395,7 +3395,7 @@ WHAT IS THE SEQUENCE?</div>
     </div>
     <div id="imageContent">
       <div id="imageStage">
-        <img id="recoveredImage" src="./blf.png" alt="blf.png">
+        <img id="recoveredImage" data-src="./blf.png" alt="blf.png" decoding="async">
         <button id="illusionaryTrigger" type="button" aria-label="Open Puppet Link node credential window" title="Puppet Link">
           <img id="illusionaryIcon" src="./illusionaryicon.png?v=illusionary-20261206" alt="">
         </button>
@@ -4622,12 +4622,19 @@ function terminateSession() {
 $("imageLauncher").addEventListener("click", () => {
   if (sessionEnded) return;
   const imageWrap = $("imageWrap");
+  const recoveredImage = $("recoveredImage");
   imageWrap.classList.add("is-open");
   imageWrap.classList.remove("is-minimized");
   imageWrap.style.zIndex = "180";
   $("imageLauncher").setAttribute("aria-expanded", "true");
   activeTaskbarWindow = "image";
   renderTaskbarWindowButtons();
+
+  // blf.png is a large asset, so defer its download until the viewer is opened.
+  if (recoveredImage && !recoveredImage.getAttribute("src") && recoveredImage.dataset.src) {
+    recoveredImage.loading = "eager";
+    recoveredImage.src = recoveredImage.dataset.src;
+  }
   requestAnimationFrame(fitRecoveredImage);
 });
 
