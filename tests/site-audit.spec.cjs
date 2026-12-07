@@ -81,6 +81,26 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(scripts[0][1], /Number\.isFinite\(requested\)\?requested:5000/, "zero-second maze preview must not restart");
 });
 
+test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto(SITE_URL);
+  await expect(page.locator("#gateScreen")).toBeVisible();
+  await page.locator("#accessInput").fill("0x49");
+  await page.locator("#accessForm button[type='submit']").click();
+  await expect(page.locator("#accessError")).toContainText("ACCESS GRANTED");
+  await expect(page.locator("#bootScreen")).toHaveCSS("display", "flex");
+  await expect(page.locator("#payloadScreen")).toHaveCSS("display", "none");
+  await page.waitForFunction(() => document.querySelector("#payloadScreen").style.display === "block", { timeout: 25000 });
+  await expect(page.locator("#bootScreen")).toHaveCSS("display", "none");
+  await expect(page.locator("#payloadScreen")).toHaveCSS("display", "block");
+  await expect(page.locator("#returnToLoopedDesktop")).toBeHidden();
+  const timerState = await page.evaluate(() => ({ ended: sessionEnded, paused: sessionTimerPaused, startedAt: sessionTimerStartedAt }));
+  expect(timerState.ended).toBe(false);
+  expect(timerState.paused).toBe(false);
+  expect(timerState.startedAt).not.toBeNull();
+  expect(errors).toEqual([]);
+});
+
 test("HIM entry, Desktop 2 apps, focus, minimize, and return continuity", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
