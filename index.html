@@ -2834,6 +2834,34 @@ body.spread-phase-four #loopedDesktop {
   61% { opacity:.92; transform:translate(-2px,1px) scale(1.08); clip-path:inset(12% 0 22% 0); }
   100% { opacity:0; transform:translate(3px,-2px) scale(.8); clip-path:inset(0); }
 }
+.movable-sticky-note.spread-poem-corrupted > :not(.sticky-note-controls):not(.spread-poem-sequence) {
+  display:none !important;
+}
+.spread-poem-sequence {
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:16px 2px 2px;
+  color:#0000FF;
+  font:500 clamp(7px,.68vw,9px)/1.55 "Roboto Mono",monospace;
+  letter-spacing:.015em;
+  text-align:left;
+  overflow-wrap:anywhere;
+  text-shadow:0 0 5px rgba(0,0,255,.24);
+  pointer-events:none;
+}
+.spread-poem-sequence-line { display:block; }
+#vigenereStickyNote .spread-poem-sequence {
+  padding-top:5px;
+  font-size:clamp(7px,.62vw,8px);
+  text-align:center;
+}
+@media(max-width:600px) {
+  .spread-poem-sequence { gap:3px; padding-top:13px; font-size:7px; line-height:1.45; }
+  #vigenereStickyNote .spread-poem-sequence { padding-top:3px; font-size:6px; }
+}
 
 #spreadBrainfuckLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; perspective:900px; }
 
@@ -6663,6 +6691,8 @@ let spreadSpawnInterval = null;
 let spreadCipherInterval = null;
 let spreadImageInterval = null;
 let spreadNoteBitInterval = null;
+let spreadPoemNoteInterval = null;
+let spreadStickyPoemSequenceIndex = 0;
 let spreadPixelBitInterval = null;
 let spreadAppDamageInterval = null;
 let spreadPhaseTwoTimeout = null;
@@ -6964,6 +6994,61 @@ function encodeSpreadRailFence(value, railCount) {
   return rails.flat().join("");
 }
 
+const spreadStickyPoemSequences = [
+  [
+    "THAT M⬜RROR THAT LOOKS V⬜VID?",
+    "IT’S ACTUALLY SOMETHING THAT STARES B⬜CK LIVID.",
+    "GLASS TO GLASS PERCEPT⬜ON, TH█T'S P█RALL█L."
+  ],
+  [
+    "You think people would [AUDIO MISSING] to your pleas?",
+    "No they won't, it shall be a lesson.",
+    "Everyone has a reason why they met you,"
+  ],
+  [
+    "There will be people that ch█se,",
+    "Just like how you once chased them.",
+    "Let them chase after your supplem█nts,"
+  ]
+];
+
+function applySpreadStickyPoemSequence(sequenceOffset) {
+  const notes = Array.from(document.querySelectorAll("#payloadScreen .movable-sticky-note"));
+  if (!notes.length) return;
+
+  notes.forEach((note,index) => {
+    const sequence = spreadStickyPoemSequences[(sequenceOffset + index) % spreadStickyPoemSequences.length];
+    let poem = note.querySelector(".spread-poem-sequence");
+    if (!poem) {
+      poem = document.createElement("div");
+      poem.className = "spread-poem-sequence";
+      poem.setAttribute("aria-hidden","true");
+      note.appendChild(poem);
+    }
+    poem.replaceChildren();
+    sequence.forEach(line => {
+      const lineNode = document.createElement("span");
+      lineNode.className = "spread-poem-sequence-line";
+      lineNode.textContent = line;
+      poem.appendChild(lineNode);
+    });
+    note.classList.add("spread-poem-corrupted");
+  });
+}
+
+function startSpreadStickyPoemCorruption(phase) {
+  if (phase < 2 || spreadCorruptionFinished) return;
+  spreadStickyPoemSequenceIndex = (phase - 2) % spreadStickyPoemSequences.length;
+  applySpreadStickyPoemSequence(spreadStickyPoemSequenceIndex);
+  if (spreadPoemNoteInterval !== null) window.clearInterval(spreadPoemNoteInterval);
+
+  const rotationRate = phase === 2 ? 7200 : phase === 3 ? 4700 : 2900;
+  spreadPoemNoteInterval = window.setInterval(() => {
+    spreadStickyPoemSequenceIndex = (spreadStickyPoemSequenceIndex + 1) % spreadStickyPoemSequences.length;
+    applySpreadStickyPoemSequence(spreadStickyPoemSequenceIndex);
+  },rotationRate);
+}
+
 const spreadPoemCipherSources = ["mirrorPoem","stringsPoem","disillusionedPoem"].flatMap(key => {
   const file = myDocumentFiles[key];
   if (!file || typeof file.content !== "string") return [];
@@ -7160,9 +7245,11 @@ function setSpreadPhase(phase) {
   if (spreadImageInterval !== null) window.clearInterval(spreadImageInterval);
   if (spreadAppDamageInterval !== null) window.clearInterval(spreadAppDamageInterval);
   if (spreadNoteBitInterval !== null) window.clearInterval(spreadNoteBitInterval);
+  if (spreadPoemNoteInterval !== null) window.clearInterval(spreadPoemNoteInterval);
   if (spreadPixelBitInterval !== null) window.clearInterval(spreadPixelBitInterval);
   spreadCipherInterval = null;
   spreadNoteBitInterval = null;
+  spreadPoemNoteInterval = null;
   spreadPixelBitInterval = null;
   const cipherLayer = $("spreadCipherLayer");
   if (cipherLayer) cipherLayer.replaceChildren();
@@ -7184,6 +7271,7 @@ function setSpreadPhase(phase) {
   }
 
   if (phase === 2) {
+    startSpreadStickyPoemCorruption(2);
     spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(2),620);
     spawnSpreadWord(2);
     spawnSpreadStickyNoteBits(2);
@@ -7206,6 +7294,7 @@ function setSpreadPhase(phase) {
   }
 
   if (phase === 3) {
+    startSpreadStickyPoemCorruption(3);
     spawnSpreadStickyNoteBits(3);
     spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(3),600);
     spawnSpreadCipherBlock(3);
@@ -7215,6 +7304,7 @@ function setSpreadPhase(phase) {
   }
 
   // LAYER 04 // SPREAD // 01:00 ONWARDS: message bursts sit above the overwhelming ciphers.
+  startSpreadStickyPoemCorruption(4);
   spawnSpreadStickyNoteBits(4);
   spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(4),260);
   for (let index = 0; index < 6; index += 1) spawnSpreadCipherBlock(4);
@@ -7293,14 +7383,14 @@ function showSpreadFinalScreen() {
   if (spreadCorruptionFinished) return;
   spreadCorruptionFinished = true;
 
-  [spreadSpawnInterval, spreadCipherInterval, spreadImageInterval, spreadAppDamageInterval, spreadNoteBitInterval, spreadPixelBitInterval].forEach(timer => {
+  [spreadSpawnInterval, spreadCipherInterval, spreadImageInterval, spreadAppDamageInterval, spreadNoteBitInterval, spreadPoemNoteInterval, spreadPixelBitInterval].forEach(timer => {
     if (timer !== null) window.clearInterval(timer);
   });
   [spreadPhaseTwoTimeout, spreadPhaseThreeTimeout, spreadPhaseFourTimeout, spreadCrashFallback].forEach(timer => {
     if (timer !== null) window.clearTimeout(timer);
   });
   if (spreadTypingInterval !== null) window.clearInterval(spreadTypingInterval);
-  spreadSpawnInterval = spreadCipherInterval = spreadImageInterval = spreadAppDamageInterval = spreadNoteBitInterval = spreadPixelBitInterval = null;
+  spreadSpawnInterval = spreadCipherInterval = spreadImageInterval = spreadAppDamageInterval = spreadNoteBitInterval = spreadPoemNoteInterval = spreadPixelBitInterval = null;
   spreadPhaseTwoTimeout = spreadPhaseThreeTimeout = spreadPhaseFourTimeout = spreadCrashFallback = null;
   spreadEndingTimeout = null;
   spreadTypingInterval = null;
