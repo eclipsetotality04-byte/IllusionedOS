@@ -5174,6 +5174,30 @@ makePanelDraggable($("secureFolderWindow"), $("secureFolderTitlebar"));
 
 let activeStickyNoteDrag = null;
 
+// Mobile-friendly SPREAD activation: press and hold an empty Desktop 1 area
+// for 3.13 seconds. Interactive controls and movable notes are excluded.
+let spreadLongPressTimer = null;
+let spreadLongPressPointerId = null;
+$("payloadScreen").addEventListener("pointerdown", event => {
+  if (sessionEnded || spreadCorruptionStarted || spreadCorruptionFinished || event.button !== 0) return;
+  if (event.target.closest("button, a, input, textarea, select, .movable-sticky-note, .window, .app-window")) return;
+  if (spreadLongPressTimer !== null) window.clearTimeout(spreadLongPressTimer);
+  spreadLongPressPointerId = event.pointerId;
+  spreadLongPressTimer = window.setTimeout(() => {
+    spreadLongPressTimer = null;
+    spreadLongPressPointerId = null;
+    showSpreadInspectionWarning("DESKTOP LONG-PRESS // 3.13 SECONDS");
+  },3130);
+});
+const cancelSpreadLongPress = event => {
+  if (spreadLongPressPointerId === null || (event && event.pointerId !== spreadLongPressPointerId)) return;
+  if (spreadLongPressTimer !== null) window.clearTimeout(spreadLongPressTimer);
+  spreadLongPressTimer = null;
+  spreadLongPressPointerId = null;
+};
+document.addEventListener("pointerup", cancelSpreadLongPress);
+document.addEventListener("pointercancel", cancelSpreadLongPress);
+
 $("payloadScreen").addEventListener("click", event => {
   const removeButton = event.target.closest(".note-remove-button");
   if (!removeButton) return;
