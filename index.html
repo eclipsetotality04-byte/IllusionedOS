@@ -7068,6 +7068,20 @@ function openPuppetTerminal(){
   terminal.setAttribute("aria-hidden","false");
   $("puppetTerminalInput").focus();
 }
+$("puppetChoiceMinimize").addEventListener("click",()=>{
+ const panel=$("puppetChoiceWindow");
+ const minimized=panel.classList.toggle("is-minimized");
+ $("puppetChoiceMinimize").textContent=minimized?"+":"_";
+});
+$("puppetChoiceMaximize").addEventListener("click",()=>{
+ const panel=$("puppetChoiceWindow");
+ const maximized=!panel.classList.contains("is-maximized");
+ panel.classList.toggle("is-maximized",maximized);
+ panel.classList.remove("is-minimized");
+ $("puppetChoiceMinimize").textContent="_";
+ if(maximized){panel.style.setProperty("--drag-x","0px");panel.style.setProperty("--drag-y","0px");}
+});
+let puppetChoiceInitialized=false;
 function showPuppetChoice(){
   const overlay=$("puppetChoiceOverlay"),yes=$("puppetChoiceYes"),no=$("puppetChoiceNo");
   if(!overlay||!yes||!no)return;
