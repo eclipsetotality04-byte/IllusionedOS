@@ -9,7 +9,7 @@ const SITE_URL = process.env.SITE_URL || "http://127.0.0.1:4173/";
 test.setTimeout(90000);
 
 async function enterHim(page) {
-  await page.goto(SITE_URL);
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
   await expect(page.locator("#gateScreen")).toBeVisible();
   await page.locator("#accessInput").fill("HIM");
   await page.locator("#accessForm button[type='submit']").click();
@@ -83,7 +83,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
 test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
   const errors = watchPageErrors(page);
-  await page.goto(SITE_URL);
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
   await expect(page.locator("#gateScreen")).toBeVisible();
   await page.locator("#accessInput").fill("0x49");
   await page.locator("#accessForm button[type='submit']").click();
