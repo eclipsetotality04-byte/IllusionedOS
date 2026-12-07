@@ -3969,8 +3969,8 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
         <canvas id="puppetMazeCanvas" width="352" height="352" role="img" aria-label="Maze board"></canvas>
         <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
         <div id="puppetMazeStatus" role="status" aria-live="polite">BOARD LOADING...</div>
-        <button id="puppetMazeAdminSkip" class="puppet-maze-admin-skip" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ALL 3 MAZES</button>
-        <div class="puppet-maze-progress"><i></i><i></i><i></i></div>
+        <button id="puppetMazeAdminSkip" class="puppet-maze-admin-skip" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ALL 5 MAZES</button>
+        <div class="puppet-maze-progress"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="puppet-maze-controls" aria-label="Maze movement controls">
           <button type="button" data-puppet-maze-dir="up" aria-label="Move up">↑</button>
           <button type="button" data-puppet-maze-dir="left" aria-label="Move left">←</button>
@@ -6670,13 +6670,12 @@ function puppetMazePath(grid,start,goal){
 }
 function drawPuppetMaze(){
  if(!puppetMazeState)return;const canvas=$("puppetMazeCanvas"),ctx=canvas.getContext("2d");
- const {grid,player,chaser,exit}=puppetMazeState,cell=32;
+ const {grid,player,chasers,exit}=puppetMazeState,cell=32;
  canvas.width=grid[0].length*cell;canvas.height=grid.length*cell;ctx.imageSmoothingEnabled=false;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);
  grid.forEach((row,y)=>row.forEach((tile,x)=>{ctx.fillStyle=tile==="#"?"#777":"#090909";ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2);}));
  ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.strokeRect(exit.x*cell+5,exit.y*cell+5,cell-10,cell-10);
  ctx.beginPath();ctx.arc(player.x*cell+cell/2,player.y*cell+cell/2,cell*.24,0,Math.PI*2);ctx.fillStyle="#0000FF";ctx.fill();ctx.stroke();
- if(puppetMazeChaserImage&&puppetMazeChaserImage.complete&&puppetMazeChaserImage.naturalWidth)ctx.drawImage(puppetMazeChaserImage,chaser.x*cell+2,chaser.y*cell+2,cell-4,cell-4);
- else{ctx.fillStyle="#aaa";ctx.fillRect(chaser.x*cell+6,chaser.y*cell+6,cell-12,cell-12);}
+ chasers.forEach(chaser=>{if(puppetMazeChaserImage&&puppetMazeChaserImage.complete&&puppetMazeChaserImage.naturalWidth)ctx.drawImage(puppetMazeChaserImage,chaser.x*cell+2,chaser.y*cell+2,cell-4,cell-4);else{ctx.fillStyle="#aaa";ctx.fillRect(chaser.x*cell+6,chaser.y*cell+6,cell-12,cell-12);}});
 }
 function stopPuppetMazeTimers(){
  if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
@@ -6689,11 +6688,11 @@ function startPuppetMazeChaserLoop(){
   if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized)return;
   const audio=$("puppetMazeAudio"),progress=audio&&Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
   const acceleration=puppetMazeState.touchFriendly?90:190;
-  const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===2?368:552);
+  const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===4?557:puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===4?320:puppetMazeStageIndex===2?368:552);
   const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration*.8));
   if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
-  const path=puppetMazePath(puppetMazeState.grid,puppetMazeState.chaser,puppetMazeState.player);if(path.length>1)puppetMazeState.chaser=path[1];
-  drawPuppetMaze();if(puppetMazeState.chaser.x===puppetMazeState.player.x&&puppetMazeState.chaser.y===puppetMazeState.player.y)puppetMazeCaught();
+  puppetMazeState.chasers.forEach(chaser=>{const path=puppetMazePath(puppetMazeState.grid,chaser,puppetMazeState.player);if(path.length>1){chaser.x=path[1].x;chaser.y=path[1].y;}});
+  drawPuppetMaze();if(puppetMazeState.chasers.some(chaser=>chaser.x===puppetMazeState.player.x&&chaser.y===puppetMazeState.player.y))puppetMazeCaught();
  },100);
 }
 function minimizePuppetMaze(){
@@ -6716,12 +6715,16 @@ function startPuppetMazeStage(index){
  const desktopCfg=[
   {c:11,r:11,seeds:[7139,7140,7141],t:1800,open:.48},
   {c:11,r:11,seeds:[331313,331314,331315],t:1960,open:.55},
-  {c:19,r:15,seeds:[36912,36913,36914],t:680,open:.34}
+  {c:19,r:15,seeds:[36912,36913,36914],t:680,open:.34},
+  {c:19,r:15,seeds:[48121,48122,48123],t:650,open:.36},
+  {c:21,r:17,seeds:[59341,59342,59343],t:590,open:.38}
  ];
  const touchCfg=[
   {c:9,r:9,seeds:[7139,7140,7141],t:2900,open:.48},
   {c:9,r:9,seeds:[331313,331314,331315],t:2160,open:.55},
-  {c:13,r:11,seeds:[36912,36913,36914],t:1267,open:.34}
+  {c:13,r:11,seeds:[36912,36913,36914],t:1267,open:.34},
+  {c:13,r:11,seeds:[48121,48122,48123],t:1200,open:.36},
+  {c:15,r:13,seeds:[59341,59342,59343],t:1080,open:.38}
  ];
  const cfg=(touchFriendly?touchCfg:desktopCfg)[index];
  const patternIndex=Math.floor(Math.random()*3),grid=makePuppetMaze(cfg.c,cfg.r,cfg.seeds[patternIndex]);
@@ -6736,11 +6739,12 @@ function startPuppetMazeStage(index){
  }
  const previewDuration=touchFriendly?8000:5000;
  const playerStart={x:1,y:1},chaserStart=index===1?{x:1,y:cfg.r-2}:{x:cfg.c-2,y:1};
+ const chasers=[chaserStart];if(index>=3)chasers.push({x:cfg.c-2,y:cfg.r-2});
  const exit=choosePuppetMazeExit(grid,playerStart);
- puppetMazeState={grid,player:playerStart,chaser:chaserStart,exit,phase:"analyze",baseChase:Math.round(cfg.t*.8),lastChaseAt:0,touchFriendly};
+ puppetMazeState={grid,player:playerStart,chasers,exit,phase:"analyze",baseChase:Math.round(cfg.t*.8/(index===4?1.15:1)),lastChaseAt:0,touchFriendly};
  $("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");$("puppetMazeRestart").hidden=true;
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
- $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 03";
+ $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 05";
  Array.from(document.querySelectorAll(".puppet-maze-progress i")).forEach((el,i)=>el.classList.toggle("is-complete",i<index));
  $("puppetMazePhase").textContent="ANALYZE // "+String(Math.ceil(previewDuration/1000)).padStart(2,"0");$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE FOLLOWER IS WAITING.";drawPuppetMaze();
  const deadline=Date.now()+previewDuration;
@@ -6770,9 +6774,9 @@ function resetPuppetTerminalAfterMazeCatch(){
 function puppetMazeCompleteStage(){
  if(!puppetMazeState||puppetMazeState.phase!=="playing")return;puppetMazeState.phase="complete";stopPuppetMazeTimers();
  $("puppetMazeStatus").textContent="EXIT REACHED // MAZE "+String(puppetMazeStageIndex+1).padStart(2,"0")+" CLEARED.";
- if(puppetMazeStageIndex>=2){puppetMazeRunActive=false;$("puppetMazePhase").textContent="SEQUENCE COMPLETE";
+ if(puppetMazeStageIndex>=4){puppetMazeRunActive=false;$("puppetMazePhase").textContent="SEQUENCE COMPLETE";
   document.querySelectorAll(".puppet-maze-progress i").forEach(el=>el.classList.add("is-complete"));
-  $("puppetMazeStatus").textContent="ALL THREE MAZES CLEARED // FOLLOWER DISCONNECTED.";
+  $("puppetMazeStatus").textContent="ALL FIVE MAZES CLEARED // FOLLOWERS DISCONNECTED.";
   $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES\\n746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
   $("puppetMazeHexNotice").hidden=false;
   $("puppetMazeRestart").hidden=false;$("puppetMazeAudio").pause();resumePuppetMazeBackgroundMusic();return;
@@ -6785,7 +6789,7 @@ function movePuppetMazePlayer(dir){
  const n={x:puppetMazeState.player.x+v[0],y:puppetMazeState.player.y+v[1]};
  if(n.y<0||n.y>=puppetMazeState.grid.length||n.x<0||n.x>=puppetMazeState.grid[0].length||puppetMazeState.grid[n.y][n.x]==="#")return;
  puppetMazeState.player=n;drawPuppetMaze();
- if(n.x===puppetMazeState.chaser.x&&n.y===puppetMazeState.chaser.y){puppetMazeCaught();return;}
+ if(puppetMazeState.chasers.some(chaser=>n.x===chaser.x&&n.y===chaser.y)){puppetMazeCaught();return;}
  if(n.x===puppetMazeState.exit.x&&n.y===puppetMazeState.exit.y)puppetMazeCompleteStage();
 }
 function skipAllPuppetMazesWithHimOverride(){
@@ -6801,7 +6805,7 @@ function skipAllPuppetMazesWithHimOverride(){
  puppetMazeStageIndex=3;
  $("puppetMazePanel").hidden=true;
  $("puppetTerminalBody").classList.remove("maze-active");
- $("puppetTerminalOutput").textContent="HIM ADMIN OVERRIDE ACCEPTED // ALL THREE MAZES SKIPPED.\\nPUPPET SESSION ROUTE CLEARED.";
+ $("puppetTerminalOutput").textContent="HIM ADMIN OVERRIDE ACCEPTED // ALL FIVE MAZES SKIPPED.\\nPUPPET SESSION ROUTE CLEARED.";
  $("puppetTerminalForm").hidden=false;
  $("puppetTerminalInput").value="";
  $("puppetTerminalInput").placeholder="enter command...";
