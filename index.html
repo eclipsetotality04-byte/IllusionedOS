@@ -6678,7 +6678,8 @@ function startPuppetMazeChaserLoop(){
  puppetMazeChaserTimer=setInterval(()=>{
   if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized)return;
   const audio=$("puppetMazeAudio"),progress=audio&&Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
-  const acceleration=puppetMazeState.touchFriendly?90:190,minimumDelay=puppetMazeState.touchFriendly?1200:690;
+  const acceleration=puppetMazeState.touchFriendly?90:190;
+  const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===2?800:1200):(puppetMazeStageIndex===2?460:690);
   const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration));
   if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
   const path=puppetMazePath(puppetMazeState.grid,puppetMazeState.chaser,puppetMazeState.player);if(path.length>1)puppetMazeState.chaser=path[1];
@@ -6702,11 +6703,26 @@ function restorePuppetMaze(){
 function startPuppetMazeStage(index){
  stopPuppetMazeTimers();puppetMazeStageIndex=index;
  const touchFriendly=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||(navigator.maxTouchPoints||0)>0;
- const desktopCfg=[{c:11,r:11,s:7139,t:1450},{c:11,r:11,s:331313,t:2450},{c:19,r:15,s:36912,t:1020}];
- const touchCfg=[{c:9,r:9,s:7139,t:2300},{c:9,r:9,s:331313,t:2700},{c:13,r:11,s:36912,t:1900}];
- const cfg=(touchFriendly?touchCfg:desktopCfg)[index],grid=makePuppetMaze(cfg.c,cfg.r,cfg.s);
- if(index===1){let shortcutSeed=331313;const shortcutRandom=()=>{shortcutSeed=(shortcutSeed*1664525+1013904223)>>>0;return shortcutSeed/4294967296;};
-  for(let y=1;y<cfg.r-1;y++)for(let x=1;x<cfg.c-1;x++){if(grid[y][x]!=="#"||shortcutRandom()>.38)continue;if((grid[y][x-1]==="."&&grid[y][x+1]===".")||(grid[y-1][x]==="."&&grid[y+1][x]==="."))grid[y][x]=".";}
+ const desktopCfg=[
+  {c:11,r:11,seeds:[7139,7140,7141],t:1800,open:.48},
+  {c:11,r:11,seeds:[331313,331314,331315],t:1960,open:.55},
+  {c:19,r:15,seeds:[36912,36913,36914],t:680,open:.34}
+ ];
+ const touchCfg=[
+  {c:9,r:9,seeds:[7139,7140,7141],t:2900,open:.48},
+  {c:9,r:9,seeds:[331313,331314,331315],t:2160,open:.55},
+  {c:13,r:11,seeds:[36912,36913,36914],t:1267,open:.34}
+ ];
+ const cfg=(touchFriendly?touchCfg:desktopCfg)[index];
+ const patternIndex=Math.floor(Math.random()*3),grid=makePuppetMaze(cfg.c,cfg.r,cfg.seeds[patternIndex]);
+ let openingSeed=(cfg.seeds[patternIndex]^0x5f3759df)>>>0;
+ const openingRandom=()=>{openingSeed=(openingSeed*1664525+1013904223)>>>0;return openingSeed/4294967296;};
+ for(let y=1;y<cfg.r-1;y++)for(let x=1;x<cfg.c-1;x++){
+  if(grid[y][x]!=="#"||openingRandom()>cfg.open)continue;
+  const horizontal=grid[y][x-1]==="."&&grid[y][x+1]===".";
+  const vertical=grid[y-1][x]==="."&&grid[y+1][x]===".";
+  const corner=(grid[y-1][x]==="."||grid[y+1][x]===".")&&(grid[y][x-1]==="."||grid[y][x+1]===".");
+  if(horizontal||vertical||corner)grid[y][x]=".";
  }
  const previewDuration=touchFriendly?8000:5000;
  const chaserStart=index===1?{x:1,y:cfg.r-2}:{x:cfg.c-2,y:1};
