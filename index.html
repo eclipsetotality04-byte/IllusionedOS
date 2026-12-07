@@ -7276,15 +7276,13 @@ function spawnSpreadGlobalPixelBits(phase) {
     window.setTimeout(() => bit.remove(), blueSettings.lifeMax + 100);
   }
 
-  const activeWhite = layer.querySelectorAll(".spread-global-pixel-bit");
-  while (activeWhite.length > whiteSettings.cap) {
+  while (layer.querySelectorAll(".spread-global-pixel-bit").length > whiteSettings.cap) {
     const oldestWhite = layer.querySelector(".spread-global-pixel-bit");
     if (!oldestWhite) break;
     oldestWhite.remove();
   }
 
-  const activeBlue = layer.querySelectorAll(".spread-blue-pixel-bit");
-  while (activeBlue.length > blueSettings.cap) {
+  while (layer.querySelectorAll(".spread-blue-pixel-bit").length > blueSettings.cap) {
     const oldestBlue = layer.querySelector(".spread-blue-pixel-bit");
     if (!oldestBlue) break;
     oldestBlue.remove();
