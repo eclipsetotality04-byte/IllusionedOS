@@ -4461,6 +4461,16 @@ async function runBootSequence() {
   stopAuthorizationHeartbeat();
   $("audioFallback").hidden = true;
   $("gateScreen").style.display = "none";
+  if (himAdminEntry) {
+    // HIM bypasses the primary firmware POST and uses the standard desktop
+    // handoff so the desktop clock, streams, and return link still initialize.
+    stopAudio($("bootAudio"));
+    $("bootScreen").style.display = "none";
+    $("bootText").style.display = "none";
+    $("payloadScreen").style.display = "block";
+    revealDesktop();
+    return;
+  }
   $("bootScreen").style.display = "flex";
   // The outer screen and the inner boot text both need to be shown.
   // The inner .boot starts hidden so it does not appear before authorization.
@@ -6161,24 +6171,31 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("loopedPrimaryBootText").textContent = "";
   $("loopedBootText").textContent = "";
   $("loopedCrashText").textContent = "PRIMARY ENVIRONMENT LOST\nRECOVERING SECONDARY SESSION...";
-  $("loopedPrimaryBootStage").classList.toggle("active", !primaryBootAlreadyShown);
+  const skipHimBoot = himAdminEntry;
+  $("loopedPrimaryBootStage").classList.toggle("active", !skipHimBoot && !primaryBootAlreadyShown);
   $("loopedSecondaryBootStage").classList.remove("active");
   $("loopedCrashStage").classList.remove("active");
-  $("loopedBootScreen").classList.remove("is-corrupting");
-  $("loopedBootScreen").classList.add("active");
-  $("loopedBootScreen").setAttribute("aria-hidden", "false");
-  $("loopedTaskbarActive").textContent = "FIRMWARE INITIALIZING // SESSION 02";
+  $("loopedBootScreen").classList.remove("is-corrupting", "is-blanking");
+  $("loopedBootScreen").classList.toggle("active", !skipHimBoot);
+  $("loopedBootScreen").setAttribute("aria-hidden", skipHimBoot ? "true" : "false");
+  $("loopedTaskbarActive").textContent = skipHimBoot
+    ? "HIM ADMIN // FIRMWARE BYPASSED"
+    : "FIRMWARE INITIALIZING // SESSION 02";
 
   try {
-    // When entering from the original desktop, replay its boot sequence first.
-    // Fresh-site direct credentials have already shown this exact boot screen.
-    if (!primaryBootAlreadyShown) await runLoopedPrimaryBootSequence();
+    if (!skipHimBoot) {
+      // When entering from the original desktop, replay its boot sequence first.
+      // Fresh-site direct credentials have already shown this exact boot screen.
+      if (!primaryBootAlreadyShown) await runLoopedPrimaryBootSequence();
 
-    // The original desktop then corrupts, fails, and hands control to Session 02.
-    await runLoopedCrashTransition();
+      // The original desktop then corrupts, fails, and hands control to Session 02.
+      await runLoopedCrashTransition();
 
-    $("loopedSecondaryBootStage").classList.add("active");
-    await runLoopedSecondaryBootSequence();
+      $("loopedSecondaryBootStage").classList.add("active");
+      await runLoopedSecondaryBootSequence();
+    } else {
+      stopAudio($("bootAudio"));
+    }
 
     // The memory checkpoint must be cleared before Session 02 becomes accessible.
     $("loopedMemoryGame").classList.add("active");
