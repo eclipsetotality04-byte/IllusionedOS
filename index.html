@@ -2800,18 +2800,27 @@ body.spread-phase-four #loopedDesktop {
 }
 #spreadNoteBitLayer { position:absolute; inset:0; z-index:6; overflow:hidden; pointer-events:none; }
 #spreadPixelBitLayer { position:absolute; inset:0; z-index:7; overflow:hidden; pointer-events:none; }
-.spread-global-pixel-bit {
+.spread-global-pixel-bit,
+.spread-blue-pixel-bit {
   position:absolute;
   display:block;
   padding:0;
   border:0;
   border-radius:0;
-  background:#fff;
   opacity:0;
-  box-shadow:0 0 5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.28);
-  animation:spreadGlobalPixelFlicker var(--spread-pixel-life,.55s) steps(2,end) forwards;
   pointer-events:none;
   contain:strict;
+}
+.spread-global-pixel-bit {
+  background:#fff;
+  box-shadow:0 0 5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.28);
+  animation:spreadGlobalPixelFlicker var(--spread-pixel-life,.55s) steps(2,end) forwards;
+}
+.spread-blue-pixel-bit {
+  z-index:2;
+  background:#0000FF;
+  box-shadow:0 0 9px rgba(0,0,255,.9),0 0 24px rgba(0,0,255,.58);
+  animation:spreadBluePixelFlicker var(--spread-blue-pixel-life,.8s) steps(2,end) forwards;
 }
 @keyframes spreadGlobalPixelFlicker {
   0% { opacity:0; clip-path:inset(45% 0 45% 0); transform:scale(.72); }
@@ -2819,6 +2828,14 @@ body.spread-phase-four #loopedDesktop {
   39% { opacity:.22; clip-path:inset(0 28% 0 0); }
   57% { opacity:1; clip-path:inset(0); transform:scale(1.06); }
   100% { opacity:0; clip-path:inset(35% 0 35% 0); transform:scale(.82); }
+}
+@keyframes spreadBluePixelFlicker {
+  0% { opacity:0; clip-path:inset(48% 0 48% 0); }
+  16% { opacity:.94; clip-path:inset(0); }
+  31% { opacity:.3; clip-path:inset(0 18% 0 0); }
+  48% { opacity:.9; clip-path:inset(0); }
+  73% { opacity:.58; clip-path:inset(12% 0 5% 0); }
+  100% { opacity:0; clip-path:inset(0 0 38% 0); }
 }
 .spread-note-bit {
   position:absolute;
@@ -7181,9 +7198,8 @@ function spawnSpreadGlobalPixelBits(phase) {
   const layer = $("spreadPixelBitLayer");
   if (!layer) return;
 
-  // Corruption now spreads in broad pixel clusters instead of isolated specks.
-  // Individual tiles retain the requested 2–6px and 8–20px size bands.
-  const settings = {
+  // White fragments retain their two original size bands and clustered layout.
+  const whiteSettings = {
     1: {clusters:1, minPerCluster:3, maxPerCluster:5, largeChance:0.08, spreadX:7, spreadY:9, cap:72, lifeMin:380, lifeMax:700},
     2: {clusters:2, minPerCluster:5, maxPerCluster:8, largeChance:0.24, spreadX:15, spreadY:18, cap:136, lifeMin:360, lifeMax:760},
     3: {clusters:4, minPerCluster:7, maxPerCluster:11, largeChance:0.48, spreadX:25, spreadY:28, cap:224, lifeMin:320, lifeMax:800},
@@ -7192,14 +7208,14 @@ function spawnSpreadGlobalPixelBits(phase) {
 
   const mobile = window.matchMedia && window.matchMedia("(max-width: 600px)").matches;
   const mobileFactor = mobile ? 0.78 : 1;
-  const anchors = Array.from({length:settings.clusters}, () => ({
+  const anchors = Array.from({length:whiteSettings.clusters}, () => ({
     x: Math.random() * 100,
     y: Math.random() * 100
   }));
 
   anchors.forEach(anchor => {
     const count = Math.max(2, Math.round(
-      (settings.minPerCluster + Math.random() * (settings.maxPerCluster - settings.minPerCluster)) * mobileFactor
+      (whiteSettings.minPerCluster + Math.random() * (whiteSettings.maxPerCluster - whiteSettings.minPerCluster)) * mobileFactor
     ));
 
     for (let index = 0; index < count; index += 1) {
@@ -7207,11 +7223,11 @@ function spawnSpreadGlobalPixelBits(phase) {
       bit.className = "spread-global-pixel-bit";
       bit.setAttribute("aria-hidden", "true");
 
-      const large = Math.random() < settings.largeChance;
+      const large = Math.random() < whiteSettings.largeChance;
       const width = large ? 8 + Math.random() * 12 : 2 + Math.random() * 4;
       const height = large ? 8 + Math.random() * 12 : 2 + Math.random() * 4;
-      const offsetX = (Math.random() - 0.5) * settings.spreadX;
-      const offsetY = (Math.random() - 0.5) * settings.spreadY;
+      const offsetX = (Math.random() - 0.5) * whiteSettings.spreadX;
+      const offsetY = (Math.random() - 0.5) * whiteSettings.spreadY;
 
       bit.style.left = Math.max(0,Math.min(100,anchor.x + offsetX)).toFixed(2) + "%";
       bit.style.top = Math.max(0,Math.min(100,anchor.y + offsetY)).toFixed(2) + "%";
@@ -7219,15 +7235,59 @@ function spawnSpreadGlobalPixelBits(phase) {
       bit.style.height = height.toFixed(1) + "px";
       bit.style.setProperty(
         "--spread-pixel-life",
-        (settings.lifeMin + Math.random() * (settings.lifeMax - settings.lifeMin)).toFixed(0) + "ms"
+        (whiteSettings.lifeMin + Math.random() * (whiteSettings.lifeMax - whiteSettings.lifeMin)).toFixed(0) + "ms"
       );
       layer.appendChild(bit);
-      window.setTimeout(() => bit.remove(), settings.lifeMax + 80);
+      window.setTimeout(() => bit.remove(), whiteSettings.lifeMax + 80);
     }
   });
 
-  while (layer.children.length > settings.cap) {
-    layer.firstElementChild.remove();
+  // Blue corruption is deliberately much larger: each width and height is
+  // randomized independently from 1 to 500px. The block is centered on a
+  // random screen point so it can bleed well beyond its anchor and overlap
+  // neighboring regions instead of staying inside a tiny local cluster.
+  const blueSettings = {
+    1: {min:1, max:2, cap:24, lifeMin:600, lifeMax:900},
+    2: {min:2, max:4, cap:48, lifeMin:620, lifeMax:1050},
+    3: {min:3, max:6, cap:82, lifeMin:650, lifeMax:1200},
+    4: {min:5, max:9, cap:120, lifeMin:700, lifeMax:1450}
+  }[phase] || {min:5, max:9, cap:120, lifeMin:700, lifeMax:1450};
+
+  const blueCount = blueSettings.min + Math.floor(Math.random() * (blueSettings.max - blueSettings.min + 1));
+  for (let index = 0; index < blueCount; index += 1) {
+    const bit = document.createElement("i");
+    bit.className = "spread-blue-pixel-bit";
+    bit.setAttribute("aria-hidden", "true");
+
+    const width = 1 + Math.floor(Math.random() * 500);
+    const height = 1 + Math.floor(Math.random() * 500);
+    const anchorX = Math.random() * window.innerWidth;
+    const anchorY = Math.random() * window.innerHeight;
+
+    bit.style.left = (anchorX - width / 2).toFixed(1) + "px";
+    bit.style.top = (anchorY - height / 2).toFixed(1) + "px";
+    bit.style.width = width + "px";
+    bit.style.height = height + "px";
+    bit.style.setProperty(
+      "--spread-blue-pixel-life",
+      (blueSettings.lifeMin + Math.random() * (blueSettings.lifeMax - blueSettings.lifeMin)).toFixed(0) + "ms"
+    );
+    layer.appendChild(bit);
+    window.setTimeout(() => bit.remove(), blueSettings.lifeMax + 100);
+  }
+
+  const activeWhite = layer.querySelectorAll(".spread-global-pixel-bit");
+  while (activeWhite.length > whiteSettings.cap) {
+    const oldestWhite = layer.querySelector(".spread-global-pixel-bit");
+    if (!oldestWhite) break;
+    oldestWhite.remove();
+  }
+
+  const activeBlue = layer.querySelectorAll(".spread-blue-pixel-bit");
+  while (activeBlue.length > blueSettings.cap) {
+    const oldestBlue = layer.querySelector(".spread-blue-pixel-bit");
+    if (!oldestBlue) break;
+    oldestBlue.remove();
   }
 }
 
