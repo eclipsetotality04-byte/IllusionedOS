@@ -6727,6 +6727,7 @@ let puppetMazeAnalysisRemaining=0,puppetMazeAnalysisDeadline=0;
 let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null;
 let puppetMazeMinimized=false;
 let puppetMazeResumeGodrace=false;
+let puppetMazeWasPlayingWhenMinimized=false;
 function pausePuppetMazeBackgroundMusic(){
  const godrace=$("loopedThemeAudio");puppetMazeResumeGodrace=!!godrace&&!godrace.paused;if(godrace)godrace.pause();
 }
@@ -6838,6 +6839,10 @@ function startPuppetMazeChaserLoop(){
 function minimizePuppetMaze(){
  puppetMazeMinimized=true;
  resumeSessionTimer();
+ const mazeAudio=$("puppetMazeAudio");
+ puppetMazeWasPlayingWhenMinimized=!!mazeAudio&&!mazeAudio.paused;
+ if(mazeAudio)mazeAudio.pause();
+ if(puppetMazeRunActive)resumePuppetMazeBackgroundMusic();
  if(puppetMazeState&&puppetMazeState.phase==="analyze"){
   puppetMazeAnalysisRemaining=Math.max(0,puppetMazeAnalysisDeadline-Date.now());
   if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
@@ -6850,6 +6855,15 @@ function minimizePuppetMaze(){
 function restorePuppetMaze(){
  puppetMazeMinimized=false;
  pauseSessionTimer();
+ if(puppetMazeRunActive){
+  pausePuppetMazeBackgroundMusic();
+  const mazeAudio=$("puppetMazeAudio");
+  if(mazeAudio&&puppetMazeWasPlayingWhenMinimized){
+   const playback=mazeAudio.play();
+   if(playback&&playback.catch)playback.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});
+  }
+ }
+ puppetMazeWasPlayingWhenMinimized=false;
  $("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");
  $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  $("puppetMazeRestore").hidden=true;
