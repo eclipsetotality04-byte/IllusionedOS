@@ -8,6 +8,11 @@ const SITE_URL = process.env.SITE_URL || "http://127.0.0.1:4173/";
 
 test.setTimeout(90000);
 
+test.beforeEach(async ({ page }) => {
+  page.setDefaultTimeout(7000);
+  page.setDefaultNavigationTimeout(20000);
+});
+
 async function enterHim(page) {
   await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
   await expect(page.locator("#gateScreen")).toBeVisible();
