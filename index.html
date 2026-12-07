@@ -3951,23 +3951,20 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
   <div class="puppet-choice-screen">
     <h1 class="puppet-choice-question">will you be my puppet?</h1>
     <div class="puppet-choice-options">
-      <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. <span class="puppet-yes-label is-permanent">Yes</span></button>
+      <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. Yes</button>
       <button id="puppetChoiceNo" class="puppet-choice-button" type="button">2. No</button>
     </div>
     <div id="puppetChoiceStatus" class="puppet-choice-status" aria-live="polite">PATH 01 // STANDING BY</div>
   </div>
 </section>
+<button id="puppetMazeRestore" type="button" hidden>PUPPET SESSION // RESTORE</button>
 <section id="puppetTerminalOverlay" hidden aria-hidden="true" aria-label="Puppet session terminal">
   <section id="puppetTerminalWindow" role="dialog" aria-modal="true" aria-labelledby="puppetTerminalTitle">
     <header id="puppetTerminalTitlebar"><span id="puppetTerminalTitle">PUPPET SESSION // COMMAND TERMINAL</span><span>SESSION 03</span></header>
     <div id="puppetTerminalBody">
-      <div id="puppetTerminalImagePlaceholder" role="img" aria-label="Image placeholder awaiting an image">
-        <svg viewBox="0 0 96 72" fill="none" aria-hidden="true"><rect x="5" y="5" width="86" height="62" stroke="currentColor" stroke-width="1.5"/><circle cx="67" cy="25" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M12 58L34 36L47 49L58 39L84 62" stroke="currentColor" stroke-width="1.5"/><path d="M10 10L86 62M86 10L10 62" stroke="currentColor" stroke-width=".7" opacity=".35"/></svg>
-        <span>IMAGE PLACEHOLDER // AWAITING PAYLOAD</span>
-      </div>
       
       <section id="puppetMazePanel" class="puppet-maze-panel" hidden aria-label="Three maze challenge">
-        <div class="puppet-maze-topline"><span id="puppetMazeStage">MAZE 01 / 03</span><span id="puppetMazePhase">ANALYZE // 05</span></div>
+        <div class="puppet-maze-topline"><span id="puppetMazeStage">MAZE 01 / 03</span><span id="puppetMazePhase">ANALYZE // 05</span><button id="puppetMazeMinimize" type="button" aria-label="Minimize maze and return to desktop">_</button></div>
         <p class="puppet-maze-instructions">GUIDE THE BLUE DOT TO THE EXIT. THE FOLLOWER MOVES AFTER THE FIVE-SECOND PREVIEW.</p>
         <canvas id="puppetMazeCanvas" width="352" height="352" role="img" aria-label="Maze board"></canvas>
         <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
@@ -6630,6 +6627,7 @@ loopedTerminalInput.addEventListener("keydown", event => {
 
 let puppetMazeState=null,puppetMazeAnalysisTimer=null,puppetMazeChaserTimer=null;
 let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null;
+let puppetMazeMinimized=false;
 let puppetMazeResumeGodrace=false;
 function pausePuppetMazeBackgroundMusic(){
  const godrace=$("loopedThemeAudio");puppetMazeResumeGodrace=!!godrace&&!godrace.paused;if(godrace)godrace.pause();
@@ -6675,6 +6673,32 @@ function stopPuppetMazeTimers(){
  if(puppetMazeChaserTimer!==null)clearInterval(puppetMazeChaserTimer);
  puppetMazeAnalysisTimer=puppetMazeChaserTimer=null;
 }
+function startPuppetMazeChaserLoop(){
+ if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized||puppetMazeChaserTimer!==null)return;
+ puppetMazeChaserTimer=setInterval(()=>{
+  if(!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized)return;
+  const audio=$("puppetMazeAudio"),progress=audio&&Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
+  const acceleration=puppetMazeState.touchFriendly?90:190,minimumDelay=puppetMazeState.touchFriendly?1200:690;
+  const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration));
+  if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
+  const path=puppetMazePath(puppetMazeState.grid,puppetMazeState.chaser,puppetMazeState.player);if(path.length>1)puppetMazeState.chaser=path[1];
+  drawPuppetMaze();if(puppetMazeState.chaser.x===puppetMazeState.player.x&&puppetMazeState.chaser.y===puppetMazeState.player.y)puppetMazeCaught();
+ },100);
+}
+function minimizePuppetMaze(){
+ if(!puppetMazeRunActive)return;puppetMazeMinimized=true;
+ if(puppetMazeChaserTimer!==null){clearInterval(puppetMazeChaserTimer);puppetMazeChaserTimer=null;}
+ $("puppetTerminalOverlay").hidden=true;$("puppetTerminalOverlay").setAttribute("aria-hidden","true");
+ $("puppetChoiceOverlay").hidden=true;$("puppetChoiceOverlay").setAttribute("aria-hidden","true");
+ $("puppetMazeRestore").hidden=false;
+}
+function restorePuppetMaze(){
+ if(!puppetMazeRunActive)return;puppetMazeMinimized=false;
+ $("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");
+ $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
+ $("puppetMazeRestore").hidden=true;
+ if(puppetMazeState&&puppetMazeState.phase==="playing")startPuppetMazeChaserLoop();
+}
 function startPuppetMazeStage(index){
  stopPuppetMazeTimers();puppetMazeStageIndex=index;
  const touchFriendly=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||(navigator.maxTouchPoints||0)>0;
@@ -6698,16 +6722,7 @@ function startPuppetMazeStage(index){
   $("puppetMazePhase").textContent=remaining>0?"ANALYZE // 0"+sec:"FOLLOWER ACTIVE";if(remaining>0)return;
   clearInterval(puppetMazeAnalysisTimer);puppetMazeAnalysisTimer=null;if(!puppetMazeState)return;
   puppetMazeState.phase="playing";puppetMazeState.lastChaseAt=Date.now();$("puppetMazeStatus").textContent="MOVE // REACH THE EXIT BEFORE IT REACHES YOU.";
-  puppetMazeChaserTimer=setInterval(()=>{
-   if(!puppetMazeState||puppetMazeState.phase!=="playing")return;
-   const audio=$("puppetMazeAudio"),progress=audio&&Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
-   const acceleration=puppetMazeState.touchFriendly?90:190;
-   const minimumDelay=puppetMazeState.touchFriendly?1200:690;
-   const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration));
-   if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
-   const path=puppetMazePath(puppetMazeState.grid,puppetMazeState.chaser,puppetMazeState.player);if(path.length>1)puppetMazeState.chaser=path[1];
-   drawPuppetMaze();if(puppetMazeState.chaser.x===puppetMazeState.player.x&&puppetMazeState.chaser.y===puppetMazeState.player.y)puppetMazeCaught();
-  },100);
+  startPuppetMazeChaserLoop();
  },100);
 }
 function puppetMazeCaught(){
@@ -6766,6 +6781,7 @@ function skipAllPuppetMazesWithHimOverride(){
 }
 
 function startPuppetMazeMinigame(){
+ puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
  pausePuppetMazeBackgroundMusic();
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
  $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES\\n746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
@@ -6820,7 +6836,7 @@ document.addEventListener("keydown",event=>{
  const keys={ArrowUp:"up",w:"up",ArrowRight:"right",d:"right",ArrowDown:"down",s:"down",ArrowLeft:"left",a:"left"};
  const dir=keys[event.key]||keys[String(event.key).toLowerCase()];if(!dir)return;event.preventDefault();movePuppetMazePlayer(dir);
 });
-puppetMazeChaserImage=new Image();puppetMazeChaserImage.src="./illusionaryicon.png";
+puppetMazeChaserImage=new Image();puppetMazeChaserImage.src="./illusionaryicon.png?v=illusionary-20261207";
 puppetMazeChaserImage.addEventListener("load",()=>{if(puppetMazeRunActive)drawPuppetMaze();});
 
 $("puppetMazeMinimize").addEventListener("click",minimizePuppetMaze);
@@ -6835,7 +6851,7 @@ function openPuppetTerminal(){
 function showPuppetChoice(){
   const overlay=$("puppetChoiceOverlay"),yes=$("puppetChoiceYes"),no=$("puppetChoiceNo");
   if(!overlay||!yes||!no||!overlay.hidden)return;
-  yes.disabled=false;no.disabled=false;no.textContent="2. No";no.classList.remove("is-glitching");
+  yes.disabled=false;no.disabled=false;yes.textContent="1. Yes";yes.classList.remove("is-path-standby");no.textContent="2. No";no.classList.remove("is-glitching");
   overlay.hidden=false;overlay.setAttribute("aria-hidden","false");yes.focus();
   yes.onclick=()=>{
     $("puppetChoiceStatus").textContent="PATH 01 // STANDING BY";
@@ -6844,7 +6860,7 @@ function showPuppetChoice(){
   no.onclick=()=>{
     no.disabled=true;
     no.classList.add("is-glitching");
-    no.textContent="2. Y̸e̷s̶";
+    no.textContent="2. █̷█̶█̸█̷█̶";
     window.setTimeout(()=>{
       no.classList.remove("is-glitching");
       no.innerHTML='2. <span class="puppet-yes-label is-permanent">Yes</span>';
