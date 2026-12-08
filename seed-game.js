@@ -461,7 +461,7 @@
               </div>
             </section>
             <section id="seedRecallError" class="seed-recall-error" hidden aria-live="polite" aria-labelledby="seedRecallTitle">
-              <p class="seed-kicker">POST-SYNCHRONIZATION // MEMORY INTEGRITY CHECK</p>
+              <p class="seed-kicker">FINAL MINIGAME // REPEAT THE SIGNAL</p>
               <div class="seed-recall-meta"><span id="seedRecallCode">RECALL ERROR 01 // PATTERN MEMORY</span><span id="seedRecallCount">01 / 02</span></div>
               <h2 id="seedRecallTitle" class="seed-heading">REPEAT THE SIGNAL.</h2>
               <p id="seedRecallCopy" class="seed-copy">Observe the color sequence. When it ends, repeat it in the same order.</p>
@@ -1166,6 +1166,27 @@
     recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
     recallPlayback=false;
   }
+  function ensureRecallRuntime(){
+    if(!startedAt||finished||!overlay||overlay.hidden||byId("seedGame").hidden)return;
+    if(ticker===null) ticker=window.setInterval(tick,500);
+    if(!backgroundSpreadActive)startSeedBackgroundSpread();
+    if(backgroundSpreadActive)updateSeedBackgroundSpread(elapsedMs);
+    if(wordTimer===null||pixelTimer===null)startEffects(currentEffectLayer||2);
+    if(pngCorruptionTimer===null)startSeedPngCorruption();
+    if(ambientMessageTimeout===null&&ambientTypingTimer===null&&!ambientMessageNode)startAmbientMessages();
+    if(audio){
+      audio.loop=true;
+      if(audio.paused){
+        const playback=audio.play();
+        if(playback&&typeof playback.catch==="function")playback.catch(()=>{
+          audioFailed=true;
+          const description=byId("seedLayerDescription");
+          if(description&&!finished)description.textContent="AUDIO UNAVAILABLE // GAMEPLAY CONTINUES WITHOUT SOUND.";
+        });
+      }
+    }
+    tick();
+  }
   function beginRecallErrorSequence(){
     clearDuplicateFrequencyPanel();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
@@ -1173,12 +1194,14 @@
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=true;
     byId("seedRecallError").hidden=false;
     syncHimSkipControls();
-    byId("seedLayerLabel").textContent="SYSTEM STATUS // RECALL FAILURE";
-    byId("seedLayerDescription").textContent="FREQUENCY ACCEPTED // MEMORY INTEGRITY UNVERIFIED. SESSION CLOCK AND SPREAD REMAIN ACTIVE.";
+    byId("seedLayerLabel").textContent="FINAL MINIGAME // REPEAT THE SIGNAL";
+    byId("seedLayerDescription").textContent="SESSION CLOCK ACTIVE // ROOTS AUDIO LOOPING // SPREAD.EXE CONTINUES.";
+    ensureRecallRuntime();
     renderRecallErrorStage();
-    logAdmin("SEED.EXE // FINAL FREQUENCY ACCEPTED // TWO-ROUND RECALL TEST STARTED // TIMER, ROOTS AUDIO AND SPREAD EFFECTS CONTINUE");
+    logAdmin("SEED.EXE // FINAL MINIGAME STARTED // TIMER, TEXT, CORRUPTION, SPREAD AND ROOTS AUDIO REMAIN ACTIVE");
   }
   function renderRecallErrorStage(){
+    ensureRecallRuntime();
     syncHimSkipControls();
     clearRecallTimers();recallInput=[];
     const length=RECALL_LENGTHS[currentRecallStage];
@@ -1236,10 +1259,11 @@
       byId("seedRecallColors").querySelectorAll("button").forEach(button=>button.disabled=true);
       byId("seedRecallStatus").textContent="PATTERN ACCEPTED // MEMORY MATCH";
       byId("seedRecallCue").className="seed-recall-cue is-accepted";byId("seedRecallCue").textContent="MATCH";
+      if(currentRecallStage===RECALL_LENGTHS.length-1)stopTicker();
       const timer=window.setTimeout(()=>{
         currentRecallStage++;
         if(currentRecallStage>=RECALL_LENGTHS.length){
-          logAdmin("SEED.EXE // BOTH RANDOM RECALL PATTERNS ACCEPTED");
+          logAdmin("SEED.EXE // BOTH RANDOM RECALL PATTERNS ACCEPTED // SESSION CLOCK STOPPED ON PLAYER SUCCESS");
           completeGame();return;
         }
         renderRecallErrorStage();
