@@ -243,7 +243,26 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
 
     await page.locator("#loopedHimWorthinessOverride").tap();
     await expect(page.locator("#puppetChoiceOverlay")).toBeVisible();
+    await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
+    await expect(page.locator("#puppetChoiceWindow")).toBeVisible();
     await expect(page.locator("#loopedHimWorthinessOverride")).toHaveCount(0);
+
+    const choiceHitTest = await page.locator("#puppetChoiceWindow").evaluate(windowElement => {
+      const rect = windowElement.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const hit = document.elementFromPoint(x,y);
+      return {
+        visible: rect.width > 0 && rect.height > 0,
+        topmost: !!hit && (hit === windowElement || windowElement.contains(hit)),
+        terminalHidden: document.querySelector("#puppetTerminalOverlay").hidden,
+        overlayZ: Number(getComputedStyle(document.querySelector("#puppetChoiceOverlay")).zIndex)
+      };
+    });
+    expect(choiceHitTest.visible).toBe(true);
+    expect(choiceHitTest.topmost).toBe(true);
+    expect(choiceHitTest.terminalHidden).toBe(true);
+    expect(choiceHitTest.overlayZ).toBeGreaterThan(2147482001);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

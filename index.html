@@ -7561,7 +7561,15 @@ function showPuppetChoice(){
   const overlay=$("puppetChoiceOverlay"),yes=$("puppetChoiceYes"),no=$("puppetChoiceNo");
   if(!overlay||!yes||!no)return;
   pauseSessionTimer();
+  // The command terminal sits at a higher stacking level. Hide it before
+  // revealing the choice panel, otherwise it covers the successful handoff.
+  const terminalOverlay=$("puppetTerminalOverlay");
+  if(terminalOverlay){
+    terminalOverlay.hidden=true;
+    terminalOverlay.setAttribute("aria-hidden","true");
+  }
   overlay.hidden=false;overlay.setAttribute("aria-hidden","false");
+  overlay.style.zIndex="2147482002";
   if(puppetChoiceInitialized){return;}
   puppetChoiceInitialized=true;
   yes.disabled=false;no.disabled=false;yes.textContent="1. Yes";yes.classList.remove("is-path-standby");no.textContent="2. No";no.classList.remove("is-glitching");
