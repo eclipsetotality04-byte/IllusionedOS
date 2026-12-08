@@ -9536,8 +9536,16 @@ loopedTerminalForm.addEventListener("submit", async event => {
       overrideButton.id = "loopedHimWorthinessOverride";
       overrideButton.className = "looped-him-override-button";
       overrideButton.textContent = "HIM ADMIN OVERRIDE // BYPASS WORTHINESS";
-      overrideButton.addEventListener("click", () => {
-        if (!himAdminEntry || overrideButton.disabled) return;
+      const activateWorthinessOverride = event => {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        // iOS Safari may omit the synthesized click for controls inside
+        // draggable secondary-desktop windows. Guard both event paths so
+        // pointerup and click can never activate the override twice.
+        if (!himAdminEntry || overrideButton.disabled || overrideButton.dataset.activated === "true") return;
+        overrideButton.dataset.activated = "true";
         loopedMemoryVerificationPending = false;
         overrideButton.disabled = true;
         actionBar.hidden = true;
@@ -9545,7 +9553,12 @@ loopedTerminalForm.addEventListener("submit", async event => {
         response.textContent = "HIM ADMIN OVERRIDE ACCEPTED // WORTHINESS CHECK BYPASSED.";
         recordLoopedLog("HIM ADMIN OVERRIDE // WORTHINESS CHECK BYPASSED", "ADMIN");
         window.setTimeout(showPuppetChoice, 350);
-      });
+      };
+      overrideButton.addEventListener("click", activateWorthinessOverride);
+      overrideButton.addEventListener("pointerup", event => {
+        if (event.pointerType !== "touch") return;
+        activateWorthinessOverride(event);
+      }, { passive: false });
       actionBar.appendChild(overrideButton);
       actionBar.hidden = false;
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED // HIM ADMIN OVERRIDE AVAILABLE", "CMD");
