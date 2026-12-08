@@ -104,32 +104,72 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
  .seed-corruption-word,.seed-corruption-pixel{display:none}
 }
 
-/* The echo tuner is a separate panel with its own randomized control. */
-#seedFrequencyPanels{display:block}
-#seedFrequencyPanels>#seedFrequencyPanel{width:min(560px,100%);margin:16px auto}
-.seed-duplicate-label{margin:0 0 8px;color:#aaaaff;font-size:9px;font-weight:700;letter-spacing:.14em}
-#seedFrequencyPanel.is-echo-source{border-color:#7777aa;box-shadow:0 0 12px rgba(0,0,255,.08)}
-#seedFrequencyPanel.is-echo-source .seed-channel-status{color:#8181b8}
+/* A duplicate SEED process opens in its own independent application window. */
+#seedProgramOverlay.is-echo-active{
+  display:grid;
+  grid-template-columns:minmax(0,min(820px,calc(100vw - 410px))) minmax(280px,340px);
+  align-items:center;
+  align-content:center;
+  justify-content:center;
+  gap:16px;
+  overflow:auto;
+  padding:14px;
+}
+#seedProgramOverlay.is-echo-active #seedProgramWindow{
+  width:100%;
+  max-width:820px;
+  max-height:min(90dvh,820px);
+}
+.seed-echo-program-window{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  max-height:min(78dvh,680px);
+  min-height:250px;
+  overflow:hidden;
+  border:1px solid #0000FF;
+  background:#05050d;
+  color:#e7e7ff;
+  box-shadow:0 0 34px rgba(0,0,255,.42),0 0 0 1px #000;
+  transition:transform .338s cubic-bezier(.2,.72,.24,1);
+}
+.seed-echo-titlebar{
+  position:relative;
+  z-index:7;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  min-height:40px;
+  padding:6px 10px;
+  border-bottom:1px solid #0000FF;
+  background:#080820;
+  color:#fff;
+  letter-spacing:.1em;
+  font-size:10px;
+}
+.seed-echo-titlebar strong{font-size:10px;color:#fff}
+.seed-echo-window-status{color:#aaaaff;font-size:8px;white-space:nowrap}
+.seed-echo-window-body{
+  min-height:0;
+  overflow:auto;
+  padding:clamp(12px,2.4vw,20px);
+  background:rgba(3,3,12,.96);
+}
 .seed-echo-independent-panel{
   box-sizing:border-box;
-  width:min(560px,100%);
-  margin:16px auto;
-  padding:clamp(14px,2.6vw,22px);
-  border:1px solid #0000FF;
-  background:rgba(5,5,23,.98);
-  color:#e7e7ff;
-  box-shadow:0 0 32px rgba(0,0,255,.42),inset 0 0 18px rgba(0,0,255,.08);
-}
-.seed-echo-independent-panel.is-floating{
-  transition:left .338s cubic-bezier(.2,.72,.24,1),top .338s cubic-bezier(.2,.72,.24,1);
-  z-index:30;
+  width:100%;
   margin:0;
-  max-width:calc(100vw - 24px);
-  overflow:auto;
-  background:rgba(3,3,18,.99);
-  border:1px solid #5555ff;
-  box-shadow:0 0 38px rgba(0,0,255,.68),0 0 0 1px rgba(0,0,255,.25);
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#e7e7ff;
 }
+.seed-duplicate-label{margin:0 0 10px;color:#aaaaff;font-size:9px;font-weight:700;letter-spacing:.14em}
+#seedFrequencyPanel.is-echo-source{border-color:#7777aa;box-shadow:0 0 12px rgba(0,0,255,.08)}
+#seedFrequencyPanel.is-echo-source .seed-channel-status{color:#8181b8}
 .seed-echo-independent-panel .seed-channel-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .seed-echo-independent-panel .seed-frequency-wave{height:48px;margin:10px 0}
 .seed-echo-independent-panel .seed-range-row{display:flex;align-items:center;gap:10px}
@@ -137,8 +177,21 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
 .seed-echo-independent-panel .seed-readout{white-space:nowrap}
 .seed-echo-independent-panel .seed-scan-button{width:100%;margin-top:12px}
 .seed-echo-independent-panel .seed-channel-status{color:#c7c7ff}
-.seed-echo-independent-panel.is-inline{position:relative;margin:18px auto 12px}
-@media(max-width:620px){
- .seed-echo-independent-panel.is-inline{padding:14px 11px}
- .seed-echo-independent-panel.is-floating{max-width:calc(100vw - 24px)}
+@media(max-width:1099px){
+  #seedProgramOverlay.is-echo-active{
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;
+    justify-items:center;
+    overflow-y:auto;
+    gap:14px;
+  }
+  #seedProgramOverlay.is-echo-active #seedProgramWindow{
+    width:min(820px,100%);
+    max-width:100%;
+  }
+  .seed-echo-program-window{
+    width:min(560px,100%);
+    max-height:min(70dvh,540px);
+  }
+  .seed-echo-window-body{padding:14px 11px}
 }

@@ -40,7 +40,7 @@
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
-  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect(),freeX=Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
+  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const echoActive=!!byId("seedEchoProgramWindow"),bounds=panel.getBoundingClientRect(),freeX=echoActive?14:Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=echoActive?16:Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
   function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);}
   function resetSeedPanelPosition(){const panel=byId("seedProgramWindow");if(!panel)return;panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");panel.dataset.seedScreenPosition="center";}
   function markNewSpreadNodes(layerId,before){
@@ -402,10 +402,10 @@
   }
 
   function clearDuplicateFrequencyPanel(){
-    const duplicate=byId("seedFrequencyPanelDuplicate");
-    if(duplicate){
-      if(duplicate._seedResizeHandler)window.removeEventListener("resize",duplicate._seedResizeHandler);
-      duplicate.remove();
+    const echoWindow=byId("seedEchoProgramWindow");
+    if(echoWindow){
+      if(echoWindow._seedResizeHandler)window.removeEventListener("resize",echoWindow._seedResizeHandler);
+      echoWindow.remove();
     }
     const source=byId("seedFrequencyPanel");
     if(source){
@@ -415,6 +415,7 @@
       if(range)range.disabled=false;
       if(scan)scan.disabled=false;
     }
+    overlay?.classList.remove("is-echo-active");
     echoSolvePending=false;
   }
 
@@ -429,81 +430,52 @@
   }
 
   function positionDuplicateFrequencyPanel(panel){
-    if(!panel||!echoSolvePending||!overlay||overlay.hidden)return;
-    const sourceWindow=byId("seedProgramWindow");
-    const host=byId("seedFrequencyPanels");
-    if(!sourceWindow||!host)return;
+    const echoWindow=byId("seedEchoProgramWindow");
+    if(!panel||!echoWindow||!echoSolvePending||!overlay||overlay.hidden)return;
 
-    const windowBounds=sourceWindow.getBoundingClientRect();
-    const sideSpace=Math.max(0,(window.innerWidth-windowBounds.width)/2-18);
-    const panelWidth=Math.min(310,Math.max(220,Math.floor(sideSpace-8)));
-    const canFloat=window.innerWidth>=1240&&sideSpace>=panelWidth+12&&window.innerHeight>=500;
-
-    if(!canFloat){
-      panel.classList.remove("is-floating");
-      panel.classList.add("is-inline");
-      panel.style.position="relative";
-      panel.style.left="auto";
-      panel.style.top="auto";
-      panel.style.width="min(560px,100%)";
-      panel.style.maxHeight="none";
-      panel.style.visibility="visible";
-      if(panel.parentElement!==host.parentElement||panel.previousElementSibling!==host){
-        host.after(panel);
-      }
-      return;
+    // Desktop: independently order the echo window on either side of the main SEED window.
+    // Smaller screens: keep it as a second, vertically stacked application window.
+    if(window.innerWidth>=1100){
+      echoWindow.style.order=Math.random()<.5?"-1":"1";
+      echoWindow.style.alignSelf=Math.random()<.5?"start":"center";
+      echoWindow.style.transform="translate3d(0,"+Math.round((Math.random()-.5)*28)+"px,0)";
+    }else{
+      echoWindow.style.order="1";
+      echoWindow.style.alignSelf="stretch";
+      echoWindow.style.transform="translate3d(0,"+Math.round((Math.random()-.5)*12)+"px,0)";
     }
-
-    if(panel.parentElement!==overlay)overlay.appendChild(panel);
-    panel.classList.remove("is-inline");
-    panel.classList.add("is-floating");
-    panel.style.position="absolute";
-    panel.style.width=panelWidth+"px";
-    panel.style.maxHeight="min(72vh,540px)";
-    panel.style.visibility="hidden";
-    panel.style.left="0px";
-    panel.style.top="0px";
-
-    const panelBounds=panel.getBoundingClientRect();
-    const leftAvailable=windowBounds.left-panelWidth-12>=12;
-    const rightAvailable=windowBounds.right+panelWidth+12<=window.innerWidth-12;
-    const sides=[];
-    if(leftAvailable)sides.push("left");
-    if(rightAvailable)sides.push("right");
-
-    if(!sides.length){
-      panel.classList.remove("is-floating");
-      panel.classList.add("is-inline");
-      panel.style.position="relative";
-      panel.style.left="auto";
-      panel.style.top="auto";
-      panel.style.width="min(560px,100%)";
-      panel.style.maxHeight="none";
-      panel.style.visibility="visible";
-      host.after(panel);
-      return;
-    }
-
-    const side=sides[Math.floor(Math.random()*sides.length)];
-    const left=side==="left"?windowBounds.left-panelBounds.width-12:windowBounds.right+12;
-    const maxTop=Math.max(12,window.innerHeight-panelBounds.height-12);
-    const top=12+Math.random()*Math.max(0,maxTop-12);
-    panel.style.left=Math.round(left)+"px";
-    panel.style.top=Math.round(top)+"px";
-    panel.style.visibility="visible";
-    panel.dataset.seedScreenPosition=side.toUpperCase()+"-"+Math.round(top);
+    echoWindow.dataset.seedWindowPosition=echoWindow.style.order==="-1"?"LEFT":"RIGHT";
   }
 
   function spawnDuplicateFrequencyPanel(){
     const source=byId("seedFrequencyPanel"),host=byId("seedFrequencyPanels");
     const reference=getCurrentFrequencyReference();
-    if(!source||!host||!reference||byId("seedFrequencyPanelDuplicate"))return false;
+    if(!source||!host||!reference||byId("seedEchoProgramWindow"))return false;
 
-    // Build a new, independent panel instead of cloning the original tuner.
-    const duplicate=document.createElement("section");
-    duplicate.id="seedFrequencyPanelDuplicate";
-    duplicate.className="seed-echo-independent-panel";
-    duplicate.setAttribute("aria-label","Independent duplicate frequency tuner");
+    // Create a second SEED.EXE window shell, not a card inside the original window.
+    const echoWindow=document.createElement("section");
+    echoWindow.id="seedEchoProgramWindow";
+    echoWindow.className="seed-echo-program-window";
+    echoWindow.setAttribute("role","dialog");
+    echoWindow.setAttribute("aria-modal","false");
+    echoWindow.setAttribute("aria-label","SEED.EXE duplicate window");
+
+    const titlebar=document.createElement("header");
+    titlebar.className="seed-echo-titlebar";
+    const title=document.createElement("strong");
+    title.textContent="SEED.EXE // ECHO INSTANCE";
+    const windowStatus=document.createElement("span");
+    windowStatus.className="seed-echo-window-status";
+    windowStatus.textContent="PROCESS 02 // ACTIVE";
+    titlebar.append(title,windowStatus);
+
+    const body=document.createElement("div");
+    body.className="seed-echo-window-body";
+
+    const panel=document.createElement("section");
+    panel.id="seedFrequencyPanelDuplicate";
+    panel.className="seed-echo-independent-panel";
+    panel.setAttribute("aria-label","Independent duplicate frequency tuner");
 
     const label=document.createElement("p");
     label.className="seed-duplicate-label";
@@ -511,13 +483,13 @@
 
     const head=document.createElement("div");
     head.className="seed-channel-head";
-    const title=document.createElement("strong");
-    title.className="seed-channel-name";
-    title.textContent="ECHO FREQUENCY";
+    const channelTitle=document.createElement("strong");
+    channelTitle.className="seed-channel-name";
+    channelTitle.textContent="ECHO FREQUENCY";
     const count=document.createElement("span");
     count.className="seed-channel-count";
-    count.textContent="SECOND PANEL";
-    head.append(title,count);
+    count.textContent="SECOND WINDOW";
+    head.append(channelTitle,count);
 
     const help=document.createElement("p");
     help.className="seed-channel-help";
@@ -538,6 +510,7 @@
     range.step="1";
     range.value=String(randomEchoStartingFrequency(reference));
     range.setAttribute("aria-label","Adjust independent echo frequency");
+
     const readout=document.createElement("output");
     readout.className="seed-readout";
     readout.id="seedFrequencyReadoutDuplicate";
@@ -558,18 +531,21 @@
     status.setAttribute("aria-live","polite");
     status.textContent="ECHO SIGNAL READY // FIND ITS OWN FREQUENCY.";
 
-    duplicate.append(label,head,help,wave,rangeRow,scan,status);
-    overlay.appendChild(duplicate);
+    panel.append(label,head,help,wave,rangeRow,scan,status);
+    body.appendChild(panel);
+    echoWindow.append(titlebar,body);
+    overlay.appendChild(echoWindow);
+    overlay.classList.add("is-echo-active");
 
     range.addEventListener("input",()=>{
       readout.textContent=range.value+" HZ";
-      updateFrequencyWave(duplicate);
+      updateFrequencyWave(panel);
     });
     scan.addEventListener("click",checkDuplicateFrequency);
 
-    duplicate._seedResizeHandler=()=>positionDuplicateFrequencyPanel(duplicate);
-    window.addEventListener("resize",duplicate._seedResizeHandler,{passive:true});
-    positionDuplicateFrequencyPanel(duplicate);
+    echoWindow._seedResizeHandler=()=>positionDuplicateFrequencyPanel(panel);
+    window.addEventListener("resize",echoWindow._seedResizeHandler,{passive:true});
+    positionDuplicateFrequencyPanel(panel);
 
     source.classList.add("is-echo-source");
     const sourceRange=source.querySelector("#seedFrequencyRange");
@@ -577,9 +553,9 @@
     if(sourceRange)sourceRange.disabled=true;
     if(sourceScan)sourceScan.disabled=true;
     const sourceStatus=source.querySelector("#seedFrequencyStatus");
-    if(sourceStatus)sourceStatus.textContent="SOURCE MATCH ACCEPTED // ORIGINAL TUNER LOCKED.";
-    byId("seedStageCopy").textContent="The original tuner is locked. A separate echo panel has appeared elsewhere; its starting frequency is randomized. Match the echo panel to remove it.";
-    updateFrequencyWave(duplicate);
+    if(sourceStatus)sourceStatus.textContent="SOURCE MATCH ACCEPTED // ORIGINAL WINDOW LOCKED.";
+    byId("seedStageCopy").textContent="The original SEED.EXE window is locked. A second SEED.EXE window has opened separately; its frequency is randomized. Match the echo instance to close it.";
+    updateFrequencyWave(panel);
     return true;
   }
 
