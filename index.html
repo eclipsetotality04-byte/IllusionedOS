@@ -6925,16 +6925,34 @@ function choosePuppetMazePlayerSpawn(grid){
  return {...choices[Math.floor(Math.random()*choices.length)]};
 }
 function choosePuppetMazeExit(grid,start){
- const width=grid[0].length,height=grid.length;
- const opposite={x:start.x===1?width-2:1,y:start.y===1?height-2:1};
- if(grid[opposite.y]&&grid[opposite.y][opposite.x]!=="#"&&puppetMazePath(grid,start,opposite).length)return opposite;
- const queue=[{x:start.x,y:start.y,d:0}],seen=new Set([start.x+","+start.y]),candidates=[];let head=0,maxDistance=0;
- while(head<queue.length){const p=queue[head++];maxDistance=Math.max(maxDistance,p.d);candidates.push(p);
-  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(y<0||y>=grid.length||x<0||x>=grid[0].length||grid[y][x]==="#"||seen.has(k))continue;seen.add(k);queue.push({x,y,d:p.d+1});}
+ const height=grid.length,width=grid[0].length;
+ const startKey=start.x+","+start.y;
+ const queue=[{x:start.x,y:start.y,d:0}],distances=new Map([[startKey,0]]);
+ let head=0,maxDistance=0;
+ // Measure shortest-path distance to every reachable floor tile. The exit is
+ // randomized only among tiles in the far end of that distance map.
+ while(head<queue.length){
+  const point=queue[head++];
+  maxDistance=Math.max(maxDistance,point.d);
+  for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const x=point.x+dx,y=point.y+dy,key=x+","+y;
+   if(y<0||y>=height||x<0||x>=width||grid[y][x]==="#"||distances.has(key))continue;
+   const distance=point.d+1;
+   distances.set(key,distance);
+   queue.push({x,y,d:distance});
+  }
  }
- const distant=candidates.filter(p=>p.d>=maxDistance*.58&&(p.x!==start.x||p.y!==start.y));
- const pool=distant.length?distant:candidates.filter(p=>p.d>0);
- const picked=pool[Math.floor(Math.random()*pool.length)]||{x:grid[0].length-2,y:grid.length-2};
+ const minimumDistance=Math.min(maxDistance,Math.max(6,Math.ceil(maxDistance*.55)));
+ const distant=[];
+ for(const [key,distance] of distances){
+  if(key===startKey||distance<minimumDistance)continue;
+  const [x,y]=key.split(",").map(Number);
+  distant.push({x,y,d:distance});
+ }
+ // If a very compact maze has no candidate beyond the preferred threshold,
+ // fall back only to its farthest reachable tiles, never to a nearby tile.
+ const pool=distant.length?distant:queue.filter(point=>point.d===maxDistance&&point.d>0);
+ const picked=pool[Math.floor(Math.random()*pool.length)]||{x:start.x,y:start.y};
  return {x:picked.x,y:picked.y};
 }
 function choosePuppetMazeChaserSpawns(grid,player,exit,count){

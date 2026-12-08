@@ -541,29 +541,51 @@ test("the regular RUN crash screen still displays its Morse message", async ({ p
 
 
 
-test("maze corner spawns, opposite exits, 10-second 25-percent illusion buff, and Stage 4–5 trap previews work", async ({ page }) => {
+test("maze corner spawns, random distant exits, 10-second 25-percent illusion buff, and Stage 4–5 trap previews work", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(() => startPuppetMazeMinigame());
   const cornerRuns = await page.evaluate(() => {
-    const starts = new Set(), results = [];
-    for (let i=0;i<64;i+=1) {
+    const starts = new Set(), exits = new Set(), results = [];
+    for (let i=0;i<96;i+=1) {
       startPuppetMazeStage(2);
-      const state=puppetMazeState,width=state.grid[0].length,height=state.grid.length;
+      const state=puppetMazeState;
       starts.add(state.player.x+","+state.player.y);
+      exits.add(state.exit.x+","+state.exit.y);
+      const distanceQueue=[{x:state.player.x,y:state.player.y,d:0}];
+      const visited=new Map([[state.player.x+","+state.player.y,0]]);
+      let queueIndex=0,maxDistance=0;
+      while(queueIndex<distanceQueue.length){
+        const point=distanceQueue[queueIndex++];
+        maxDistance=Math.max(maxDistance,point.d);
+        for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+          const x=point.x+dx,y=point.y+dy,key=x+","+y;
+          if(y<0||y>=state.grid.length||x<0||x>=state.grid[0].length||
+            state.grid[y][x]==="#"||visited.has(key))continue;
+          visited.set(key,point.d+1);distanceQueue.push({x,y,d:point.d+1});
+        }
+      }
+      const minimumDistance=Math.min(maxDistance,Math.max(6,Math.ceil(maxDistance*.55)));
+      const path=puppetMazePath(state.grid,state.player,state.exit);
       results.push({
         playerOpen:state.grid[state.player.y][state.player.x]!=="#",
-        exit:state.exit.x+","+state.exit.y,
-        expectedExit:(state.player.x===1?width-2:1)+","+(state.player.y===1?height-2:1),
         exitOpen:state.grid[state.exit.y][state.exit.x]!=="#",
-        pathExists:puppetMazePath(state.grid,state.player,state.exit).length>1
+        pathExists:path.length>1,
+        exitDistance:path.length-1,
+        minimumDistance,
+        maxDistance,
+        notPlayer:state.exit.x!==state.player.x||state.exit.y!==state.player.y
       });
       stopPuppetMazeTimers();
     }
-    return {starts:[...starts],results};
+    return {starts:[...starts],exits:[...exits],results};
   });
   expect(cornerRuns.starts.length).toBeGreaterThanOrEqual(3);
-  expect(cornerRuns.results.every(result=>result.playerOpen&&result.exitOpen&&result.pathExists&&result.exit===result.expectedExit)).toBe(true);
+  expect(cornerRuns.exits.length).toBeGreaterThan(3);
+  expect(cornerRuns.results.every(result=>
+    result.playerOpen&&result.exitOpen&&result.pathExists&&result.notPlayer&&
+    result.exitDistance>=result.minimumDistance
+  )).toBe(true);
 
   const buffChecks=await page.evaluate(()=>{
     const result=[];
