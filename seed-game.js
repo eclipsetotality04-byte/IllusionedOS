@@ -10,9 +10,33 @@
   ];
   const BASE_FINAL_TARGETS = [36,52,67,81,94];
   const FILE_POOLS = {
-    system:[{id:"seed-manifest",name:"seed_manifest.dat"},{id:"kernel-map",name:"kernel_map.sys"},{id:"core-index",name:"core_index.tbl"},{id:"node-registry",name:"node_registry.idx"},{id:"boot-map",name:"boot_sequence.map"}],
-    archive:[{id:"meeting-record",name:"meeting_0318.old"},{id:"voice-fragment",name:"voice_fragment.wav"},{id:"operator-note",name:"operator_note.txt"},{id:"transcript-record",name:"transcript_0421.old"},{id:"echo-log",name:"echo_log.rec"}],
-    quarantine:[{id:"spread-trace",name:"spread_trace.tmp"},{id:"unknown-cache",name:"unknown_cache.bin"},{id:"damaged-payload",name:"damaged_payload.tmp"},{id:"null-record",name:"null_record.tmp"},{id:"corrupted-cache",name:"corrupted_cache.sys"}]
+    system:[
+      {id:"seed-manifest",name:"seed_manifest.dat",hints:["BOOT RECORD // THE FILE THAT DEFINES THE INITIAL LOAD","SYSTEM MANIFEST // CHECK THE ROOT OF EXECUTION"]},
+      {id:"kernel-map",name:"kernel_map.sys",hints:["KERNEL ROUTING // MAPS THE CORE PATHS","CORE ROUTE TABLE // FOLLOW THE SYSTEM PATH"]},
+      {id:"core-index",name:"core_index.tbl",hints:["CORE INDEX // A TABLE OF VERIFIED SYSTEM ENTRIES","SYSTEM TABLE // THE INDEX BELONGS WITH THE CORE"]},
+      {id:"node-registry",name:"node_registry.idx",hints:["NODE REGISTRY // TRUSTED MACHINE ENTRIES","REGISTERED NODES // SYSTEM-LEVEL DIRECTORY"]},
+      {id:"boot-map",name:"boot_sequence.map",hints:["BOOT SEQUENCE // THE ORDER OF STARTUP EVENTS","STARTUP MAP // REQUIRED BEFORE THE INTERFACE LOADS"]},
+      {id:"driver-catalog",name:"driver_catalog.sys",hints:["DEVICE DRIVER LIST // SIGNED COMPONENTS ONLY","HARDWARE INTERFACE CATALOG // TRUSTED SYSTEM DATA"]},
+      {id:"process-table",name:"process_table.tbl",hints:["ACTIVE PROCESS DIRECTORY // CORE RUNTIME DATA","PROCESS TABLE // TRACKS SYSTEM EXECUTION"]}
+    ],
+    archive:[
+      {id:"meeting-record",name:"meeting_0318.old",hints:["MEETING RECORD // A PRESERVED EVENT FROM THE PAST","HISTORICAL SESSION // READ-ONLY DISCUSSION"]},
+      {id:"voice-fragment",name:"voice_fragment.wav",hints:["RECOVERED VOICE // AUDIO FROM AN EARLIER SESSION","SOUND RECORD // PRESERVE THE ORIGINAL SPEECH"]},
+      {id:"operator-note",name:"operator_note.txt",hints:["OPERATOR'S WRITTEN NOTE // RETAINED HISTORY","PERSONAL RECORD // A NOTE FROM THE PREVIOUS OPERATOR"]},
+      {id:"transcript-record",name:"transcript_0421.old",hints:["TRANSCRIBED SESSION // HISTORICAL TEXT","PAST CONVERSATION // THE WRITTEN RECORD"]},
+      {id:"echo-log",name:"echo_log.rec",hints:["RECORDED ECHO // RETAINED SIGNAL HISTORY","SIGNAL RECORDING // ARCHIVE THE REMNANT"]},
+      {id:"incident-report",name:"incident_0712.report",hints:["PAST INCIDENT // DOCUMENTED EVENT","HISTORICAL REPORT // KEEP THE ORIGINAL ACCOUNT"]},
+      {id:"operator-diary",name:"operator_diary.log",hints:["OPERATOR'S PERSONAL LOG // A RECORD OF PAST DAYS","DIARY ENTRY // PRESERVED ACCOUNT, NOT EXECUTABLE DATA"]}
+    ],
+    quarantine:[
+      {id:"spread-trace",name:"spread_trace.tmp",hints:["UNVERIFIED SPREAD TRACE // TEMPORARY AND UNTRUSTED","UNKNOWN PROCESS TRACE // ISOLATE BEFORE OPENING"]},
+      {id:"unknown-cache",name:"unknown_cache.bin",hints:["CACHE WITH NO VERIFIED SOURCE // UNKNOWN BINARY","UNIDENTIFIED CACHE // INTEGRITY NOT CONFIRMED"]},
+      {id:"damaged-payload",name:"damaged_payload.tmp",hints:["INCOMPLETE PAYLOAD // VALIDATION FAILED","DAMAGED TEMPORARY DATA // SOURCE CANNOT BE VERIFIED"]},
+      {id:"null-record",name:"null_record.tmp",hints:["NULL RECORD // EMPTY OR INVALID DATA","UNRESOLVED RECORD // FAILED VALIDATION"]},
+      {id:"corrupted-cache",name:"corrupted_cache.sys",hints:["CORRUPTED SYSTEM CACHE // ISOLATE IT","DAMAGED CACHE // SYSTEM SIGNATURE IS INVALID"]},
+      {id:"orphan-fragment",name:"orphan_fragment.bin",hints:["ORPHANED BINARY // NO VERIFIED PARENT RECORD","UNATTACHED DATA FRAGMENT // UNKNOWN ORIGIN"]},
+      {id:"ghost-process",name:"ghost_process.tmp",hints:["UNREGISTERED PROCESS TRACE // TEMPORARY DATA","PROCESS WITH NO TRUSTED ENTRY // QUARANTINE IT"]}
+    ]
   };
   const FOLDER_CLUES = {
     system:["CORE INDEX // VERIFIED SYSTEM RECORD","BOOT STRUCTURE // SIGNED BY SYSTEM","NODE TABLE // REQUIRED FOR STARTUP","REGISTRY MAP // TRUSTED CORE DATA","EXECUTION MAP // VERIFIED SOURCE"],
@@ -39,7 +63,7 @@
   function hasHimAccess(){return typeof himAdminEntry!=="undefined"&&himAdminEntry===true;}
 
   function shuffle(items){const shuffled=items.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;}
-  function buildSessionFiles(){const chosen=[];["system","archive"].forEach(category=>{shuffle(FILE_POOLS[category]).slice(0,2).forEach(file=>{const clues=FOLDER_CLUES[category];chosen.push({...file,clue:clues[Math.floor(Math.random()*clues.length)],destination:category});});});const file=shuffle(FILE_POOLS.quarantine)[0],clues=FOLDER_CLUES.quarantine;chosen.push({...file,clue:clues[Math.floor(Math.random()*clues.length)],destination:"quarantine"});return shuffle(chosen);}
+  function buildSessionFiles(){return shuffle(Object.entries(FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})))).slice(0,5).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));}
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
@@ -817,8 +841,8 @@
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
     byId("seedStageKicker").textContent="LAYER 2 // ARCHIVE RECONSTRUCTION";
     byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
-    byId("seedStageCopy").textContent="Each run contains a different set and order of records. Read each clue, then choose its destination.";
-    byId("seedFileStatus").textContent="FILE SORT // SELECT THE FIRST RECORD.";
+    byId("seedStageCopy").textContent="Five records are selected from a larger archive each run. Read the hint attached to each file, then choose its destination.";
+    byId("seedFileStatus").textContent="FILE SORT // 5 RANDOM RECORDS // SELECT A FILE, READ ITS HINT, THEN CHOOSE A FOLDER.";
     logAdmin("SEED.EXE // FIVE PRIMARY FREQUENCIES STABILIZED // ARCHIVE SORT ENABLED");
   }
 
