@@ -73,6 +73,12 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /wordRate=layer===1\?2050:620/, "SEED text corruption should increase in Layer 2");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
+  assert.match(seedGame, /INTERFERENCE_INTERVAL_MS = 20000/, "SEED progress interference must recur every 20 seconds");
+  assert.match(seedGame, /function buildSessionFiles/, "SEED archive contents must be randomized for each run");
+  assert.match(seedGame, /function startSeedBackgroundSpread/, "SEED must launch the bounded SPREAD background sequence");
+  assert.match(seedGame, /spawnSpreadGlobalPixelBits\(backgroundSpreadLayer\)/, "SEED background must reuse SPREAD pixel effects");
+  assert.match(seedStyles, /\.seed-frequency-wave/, "SEED frequency tuners must render animated waveforms");
+  assert.match(seedStyles, /max-height:84dvh;width:min\(92vw,820px\)/, "SEED panel should retain room to reposition on mobile");
 
   const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
   const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
@@ -1491,6 +1497,50 @@ test("SPREAD visual effects layer above newer SEED panels without intercepting e
   expect(errors).toEqual([]);
 });
 
+
+test("SEED.EXE randomizes archive contents and runs only bounded SPREAD visuals behind its panel", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+
+  const launchSeed = async () => {
+    await page.locator("#loopedTerminalInput").fill("seed.exe");
+    await page.locator("#loopedTerminalInput").press("Enter");
+    await expect(page.locator("#seedPreflight")).toBeVisible();
+    await page.locator("#seedPreflightProceed").click();
+    await expect(page.locator("#seedGame")).toBeVisible();
+  };
+
+  await launchSeed();
+  const firstRun = await page.evaluate(() => {
+    const spread = document.querySelector("#spreadCorruptionOverlay");
+    const seed = document.querySelector("#seedProgramOverlay");
+    return {
+      files: Array.from(document.querySelectorAll("#seedFileGrid [data-seed-file]")).map(node => node.dataset.seedFile),
+      spreadZ: spread ? Number(getComputedStyle(spread).zIndex) : null,
+      seedZ: Number(getComputedStyle(seed).zIndex),
+      spreadWords: spread?.querySelectorAll("#spreadWordLayer .spread-word").length || 0,
+      spreadPixels: spread?.querySelectorAll("#spreadPixelBitLayer .spread-global-pixel-bit, #spreadPixelBitLayer .spread-blue-pixel-bit").length || 0,
+      pointerEvents: spread ? getComputedStyle(spread).pointerEvents : null
+    };
+  });
+  expect(firstRun.files).toHaveLength(5);
+  expect(new Set(firstRun.files).size).toBe(5);
+  expect(firstRun.spreadZ).toBeLessThan(firstRun.seedZ);
+  expect(firstRun.spreadWords + firstRun.spreadPixels).toBeGreaterThan(0);
+  expect(firstRun.pointerEvents).toBe("none");
+  await page.locator("#seedGameExit").click();
+  await expect(page.locator("#seedProgramOverlay")).toBeHidden();
+  await expect(page.locator("#spreadCorruptionOverlay")).toHaveCount(0);
+
+  await launchSeed();
+  const secondOrder = await page.locator("#seedFileGrid [data-seed-file]").evaluateAll(nodes => nodes.map(node => node.dataset.seedFile));
+  expect(secondOrder).toHaveLength(5);
+  expect(secondOrder).not.toEqual(firstRun.files);
+  await page.locator("#seedGameExit").click();
+  expect(errors).toEqual([]);
+});
+
 test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed frequency game", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
@@ -1531,8 +1581,10 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
     }, value);
     await page.locator("#seedFrequencyCheck").click();
   };
+  const initialPanelPosition = await page.locator("#seedProgramWindow").getAttribute("data-seed-screen-position");
   await setActiveFrequency(47);
   await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 02");
+  await expect.poll(() => page.locator("#seedProgramWindow").getAttribute("data-seed-screen-position")).not.toBe(initialPanelPosition);
   await setActiveFrequency(62);
   await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 03");
   await expect(page.locator("#seedMatchCount")).toHaveText("MATCH 1 / 2");
