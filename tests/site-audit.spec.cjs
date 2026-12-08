@@ -313,6 +313,71 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   expect(errors).toEqual([]);
 });
 
+
+test("Stages 3–5 deploy five-second Warning.png traps and trap contact shows smiley failure screen", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => startPuppetMazeMinigame());
+  await page.waitForFunction(() => puppetMazeTrapImage && puppetMazeTrapImage.complete && puppetMazeTrapImage.naturalWidth > 0);
+  const checks = await page.evaluate(() => {
+    const out = [];
+    for (let index = 0; index < 5; index += 1) {
+      startPuppetMazeStage(index); puppetMazeState.phase = "playing";
+      const started = Date.now(), chaser = puppetMazeState.chasers[0];
+      const trap = placePuppetMazeTrap(chaser.x,chaser.y);
+      out.push({placed:Boolean(trap),lifetime:trap?trap.expiresAt-started:0,image:puppetMazeTrapImage.src.split("/").pop()});
+    }
+    return out;
+  });
+  expect(checks.map(item=>item.placed)).toEqual([false,false,true,true,true]);
+  for(const item of checks.slice(2)){
+    expect(item.lifetime).toBeGreaterThanOrEqual(4990);
+    expect(item.lifetime).toBeLessThanOrEqual(5000);
+    expect(item.image).toBe("Warning.png");
+  }
+  const expired = await page.evaluate(() => {
+    puppetMazeState.traps[0].expiresAt=Date.now()+10;
+    return activePuppetMazeTraps(Date.now()+20).length;
+  });
+  expect(expired).toBe(0);
+  await page.evaluate(() => {
+    startPuppetMazeStage(2);puppetMazeState.phase="playing";puppetMazeState.baseChase=0;
+    puppetMazeState.chasers[0].nextTrapAt=0;puppetMazeState.lastChaseAt=0;startPuppetMazeChaserLoop();
+  });
+  await page.waitForFunction(()=>puppetMazeState&&puppetMazeState.traps.length>0,{timeout:5000});
+  await page.evaluate(()=>stopPuppetMazeTimers());
+  const direction=await page.evaluate(()=>{
+    startPuppetMazeStage(2);puppetMazeState.phase="playing";
+    const options=[["up",0,-1],["right",1,0],["down",0,1],["left",-1,0]];
+    const valid=options.find(([dir,dx,dy])=>{
+      const x=puppetMazeState.player.x+dx,y=puppetMazeState.player.y+dy;
+      return y>=0&&y<puppetMazeState.grid.length&&x>=0&&x<puppetMazeState.grid[0].length&&
+        puppetMazeState.grid[y][x]!=="#"&&
+        !puppetMazeState.chasers.some(c=>c.x===x&&c.y===y)&&
+        !(puppetMazeState.exit.x===x&&puppetMazeState.exit.y===y);
+    });
+    if(!valid)return null;
+    return placePuppetMazeTrap(puppetMazeState.player.x+valid[1],puppetMazeState.player.y+valid[2])?valid[0]:null;
+  });
+  expect(direction).not.toBeNull();
+  await page.locator('[data-puppet-maze-dir="'+direction+'"]').click();
+  await expect(page.locator("#crashScreen")).toHaveClass(/active/,{timeout:5000});
+  await expect(page.locator("#mazeFailureImage")).toBeVisible();
+  await expect(page.locator("#crashMorseMessage")).toBeHidden();
+  await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
+  await expect.poll(()=>page.evaluate(()=>sessionEnded)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("the regular RUN crash screen still displays its Morse message", async ({ page }) => {
+  await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+  await page.evaluate(()=>document.querySelector("#runScreen").classList.add("active"));
+  await page.locator("#runSymbol").click();
+  await expect(page.locator("#crashScreen")).toHaveClass(/active/);
+  await expect(page.locator("#crashMorseMessage")).toBeVisible();
+  await expect(page.locator("#mazeFailureImage")).toBeHidden();
+});
+
 test("mobile maze direction buttons move once and pause while minimized", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },

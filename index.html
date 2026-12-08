@@ -1863,6 +1863,39 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   text-align: center;
   text-shadow: 0 0 10px rgba(0,0,255,.55);
 }
+.crash-fail-image {
+  position: relative; z-index:1; display:block;
+  width:min(78vw,68vh,620px); max-width:100%; max-height:78dvh;
+  object-fit:contain; image-rendering:auto;
+  filter:drop-shadow(0 0 24px rgba(0,0,255,.52));
+  animation:mazeFailImageFlicker 160ms steps(2,end) 5;
+}
+.crash-fail-image[hidden]{display:none!important}
+#crashScreen.maze-failure{z-index:2147483647;animation:mazeFailureFlash .22s steps(2,end) 2}
+#crashScreen.maze-failure:before{
+ opacity:.9;
+ background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,255,.22) 3px,transparent 4px),
+ linear-gradient(90deg,transparent 0 11%,rgba(0,0,255,.2) 11.5% 12%,transparent 12.5% 68%,rgba(255,255,255,.12) 69% 70%,transparent 70.5%);
+ animation:loopedCrashBars .11s steps(2,end) infinite;
+}
+#crashScreen.maze-failure .crash-message{display:none}
+body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
+@keyframes mazeSiteCorruption{
+ 0%,100%{filter:none;transform:translate(0,0) skew(0)}
+ 18%{filter:contrast(3) saturate(4);transform:translateX(-8px) skewX(2deg)}
+ 42%{filter:invert(.88) hue-rotate(175deg);transform:translateX(7px) skewX(-3deg)}
+ 67%{filter:contrast(2.3) saturate(3);transform:translateX(-4px)}
+}
+@keyframes mazeFailureFlash{0%,100%{opacity:1;filter:none}35%{opacity:.22;filter:invert(1) contrast(3)}58%{opacity:1;filter:contrast(2)}}
+@keyframes mazeFailImageFlicker{
+ 0%,100%{opacity:1;transform:translate(0,0)}
+ 25%{opacity:.35;transform:translateX(-4px)}
+ 50%{opacity:1;transform:translateX(3px)}
+ 75%{opacity:.65;transform:translateX(-2px)}
+}
+@media(prefers-reduced-motion:reduce){
+ body.maze-failure-corrupted,#crashScreen.maze-failure,#crashScreen.maze-failure:before,.crash-fail-image{animation:none!important}
+}
 @media (max-width: 600px) {
   #taskbar {
     height: calc(46px + env(safe-area-inset-bottom, 0px));
@@ -3949,8 +3982,9 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
   </button>
 </section>
 
-<section id="crashScreen" aria-live="assertive" aria-label="Simulated system crash">
-  <div class="crash-message">-.-- --- ..- / .-- . .-. . / .- .-.. .-- .- -.-- ... / .. -. ... .. -.. . / -- -.-- / .. .-.. .-.. ..- ... .. --- -. .-.-.-</div>
+<section id="crashScreen" aria-live="assertive" aria-label="Simulated system crash" aria-hidden="true">
+  <div class="crash-message" id="crashMorseMessage">-.-- --- ..- / .-- . .-. . / .- .-.. .-- .- -.-- ... / .. -. ... .. -.. . / -- -.-- / .. .-.. .-.. ..- ... .. --- -. .-.-.-</div>
+  <img id="mazeFailureImage" class="crash-fail-image" src="./smiley_fail.png" alt="Blue smiley failure symbol" hidden>
 </section>
 
 <section id="terminationScreen" aria-live="assertive" aria-label="System terminated">
@@ -4832,8 +4866,13 @@ function launchRunMode() {
   document.title = "THERE IS NO ESCAPE — illusionedOS";
 }
 function simulateWebsiteCrash() {
+  document.body.classList.remove("maze-failure-corrupted");
   $("runScreen").classList.remove("active");
+  $("crashScreen").classList.remove("maze-failure");
+  $("crashMorseMessage").hidden = false;
+  $("mazeFailureImage").hidden = true;
   $("crashScreen").classList.add("active");
+  $("crashScreen").setAttribute("aria-hidden","false");
   document.title = "SYSTEM FAILURE — illusionedOS";
 }
 
@@ -6761,8 +6800,8 @@ loopedTerminalInput.addEventListener("keydown", event => {
 let puppetMazeState=null,puppetMazeAnalysisTimer=null,puppetMazeChaserTimer=null;
 let puppetMazeAnalysisRemaining=0,puppetMazeAnalysisDeadline=0;
 let puppetMazeTransitionTimer=null,puppetMazeCatchTimer=null,puppetMazeCatchResetPending=false;
-let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null;
-let puppetMazeMinimized=false;
+let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null,puppetMazeTrapImage=null;
+let puppetMazeMinimized=false,puppetMazeMinimizedAt=0;
 let puppetMazeResumeGodrace=false;
 let puppetMazeWasPlayingWhenMinimized=false;
 function pausePuppetMazeBackgroundMusic(){
@@ -6845,11 +6884,37 @@ function puppetMazePath(grid,start,goal){
  while(k!==null){const [x,y]=k.split(",").map(Number);path.push({x,y});k=prev.get(k);}
  return path.reverse();
 }
+function loadPuppetMazeTrapImage(){
+ if(puppetMazeTrapImage)return;
+ const image=new Image();image.onload=()=>{if(puppetMazeState)drawPuppetMaze();};
+ image.src="./Warning.png";puppetMazeTrapImage=image;
+}
+function activePuppetMazeTraps(now=Date.now()){
+ if(!puppetMazeState)return [];
+ puppetMazeState.traps=(puppetMazeState.traps||[]).filter(trap=>trap.expiresAt>now);
+ return puppetMazeState.traps;
+}
+function placePuppetMazeTrap(x,y){
+ if(!puppetMazeState||puppetMazeStageIndex<2)return null;
+ const {grid,player,exit}=puppetMazeState;
+ if(y<0||y>=grid.length||x<0||x>=grid[0].length||grid[y][x]==="#"||
+    (player.x===x&&player.y===y)||(exit.x===x&&exit.y===y))return null;
+ const now=Date.now(),traps=activePuppetMazeTraps(now);
+ let trap=traps.find(item=>item.x===x&&item.y===y);
+ if(trap){trap.placedAt=now;trap.expiresAt=now+5000;return trap;}
+ trap={x,y,placedAt:now,expiresAt:now+5000};traps.push(trap);return trap;
+}
+function puppetMazeHasTrapAt(x,y){return activePuppetMazeTraps().some(trap=>trap.x===x&&trap.y===y);}
 function drawPuppetMaze(){
  if(!puppetMazeState)return;const canvas=$("puppetMazeCanvas"),ctx=canvas.getContext("2d");
  const {grid,player,chasers,exit}=puppetMazeState,cell=32;
  canvas.width=grid[0].length*cell;canvas.height=grid.length*cell;ctx.imageSmoothingEnabled=false;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);
  grid.forEach((row,y)=>row.forEach((tile,x)=>{ctx.fillStyle=tile==="#"?"#777":"#090909";ctx.fillRect(x*cell+1,y*cell+1,cell-2,cell-2);}));
+ activePuppetMazeTraps().forEach(trap=>{
+  const px=trap.x*cell+4,py=trap.y*cell+4,size=cell-8;
+  if(puppetMazeTrapImage&&puppetMazeTrapImage.complete&&puppetMazeTrapImage.naturalWidth)ctx.drawImage(puppetMazeTrapImage,px,py,size,size);
+  else{ctx.fillStyle="#ffd400";ctx.beginPath();ctx.moveTo(px+size/2,py);ctx.lineTo(px+size,py+size);ctx.lineTo(px,py+size);ctx.closePath();ctx.fill();ctx.fillStyle="#000";ctx.font="bold 18px monospace";ctx.textAlign="center";ctx.fillText("!",px+size/2,py+size*.78);}
+ });
  ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.strokeRect(exit.x*cell+5,exit.y*cell+5,cell-10,cell-10);
  ctx.beginPath();ctx.arc(player.x*cell+cell/2,player.y*cell+cell/2,cell*.24,0,Math.PI*2);ctx.fillStyle="#0000FF";ctx.fill();ctx.stroke();
  chasers.forEach(chaser=>{if(puppetMazeChaserImage&&puppetMazeChaserImage.complete&&puppetMazeChaserImage.naturalWidth)ctx.drawImage(puppetMazeChaserImage,chaser.x*cell+2,chaser.y*cell+2,cell-4,cell-4);else{ctx.fillStyle="#aaa";ctx.fillRect(chaser.x*cell+6,chaser.y*cell+6,cell-12,cell-12);}});
@@ -6919,11 +6984,18 @@ function startPuppetMazeChaserLoop(){
    }
    planned.push({x:next.x,y:next.y,fromX:chaser.x,fromY:chaser.y});
   });
-  planned.forEach((p,i)=>{chasers[i].x=p.x;chasers[i].y=p.y;});
+  planned.forEach((p,i)=>{
+   const chaser=chasers[i];
+   if((p.x!==chaser.x||p.y!==chaser.y)&&puppetMazeStageIndex>=2&&Date.now()>=(chaser.nextTrapAt||0)){
+    placePuppetMazeTrap(chaser.x,chaser.y);chaser.nextTrapAt=Date.now()+2000;
+   }
+   chaser.x=p.x;chaser.y=p.y;
+  });
   drawPuppetMaze();if(chasers.some(chaser=>chaser.x===puppetMazeState.player.x&&chaser.y===puppetMazeState.player.y))puppetMazeCaught();
  },100);
 }
 function minimizePuppetMaze(){
+ if(!puppetMazeMinimized)puppetMazeMinimizedAt=Date.now();
  puppetMazeMinimized=true;
  resumeSessionTimer();
  const mazeAudio=$("puppetMazeAudio");
@@ -6940,7 +7012,9 @@ function minimizePuppetMaze(){
  $("puppetMazeRestore").hidden=false;
 }
 function restorePuppetMaze(){
- puppetMazeMinimized=false;
+ const hiddenDuration=puppetMazeMinimizedAt?Math.max(0,Date.now()-puppetMazeMinimizedAt):0;
+ if(puppetMazeState&&hiddenDuration)(puppetMazeState.traps||[]).forEach(trap=>{trap.expiresAt+=hiddenDuration;trap.placedAt+=hiddenDuration;});
+ puppetMazeMinimizedAt=0;puppetMazeMinimized=false;
  pauseSessionTimer();
  if(puppetMazeRunActive){
   pausePuppetMazeBackgroundMusic();
@@ -6992,7 +7066,9 @@ function startPuppetMazeStage(index){
  const playerStart={x:1,y:1};
  const exit=choosePuppetMazeExit(grid,playerStart);
  const chasers=choosePuppetMazeChaserSpawns(grid,playerStart,exit,index>=3?2:1);
- puppetMazeState={grid,player:playerStart,chasers,exit,phase:"analyze",baseChase:Math.round(cfg.t*.8/(index===4?1.15:1)),lastChaseAt:0,touchFriendly};
+ puppetMazeMinimizedAt=0;
+ puppetMazeState={grid,player:playerStart,chasers,exit,traps:[],phase:"analyze",baseChase:Math.round(cfg.t*.8/(index===4?1.15:1)),lastChaseAt:0,touchFriendly};
+ loadPuppetMazeTrapImage();
  $("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");$("puppetMazeRestart").hidden=true;
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
  $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 05";
@@ -7001,16 +7077,25 @@ function startPuppetMazeStage(index){
  puppetMazeAnalysisRemaining=previewDuration;
  startPuppetMazeAnalysisCountdown(previewDuration);
 }
+function triggerPuppetMazeFailure(){
+ if($("crashScreen").classList.contains("active"))return;
+ sessionEnded=true;sessionTimerPaused=false;sessionTimerStartedAt=null;
+ puppetMazeRunActive=false;puppetMazeMinimized=false;puppetMazeMinimizedAt=0;
+ stopPuppetMazeTimers();
+ document.querySelectorAll("audio").forEach(audio=>{audio.pause();try{audio.currentTime=0;}catch(error){}});
+ $("runScreen").classList.remove("active");
+ $("crashMorseMessage").hidden=true;$("mazeFailureImage").hidden=false;
+ $("crashScreen").classList.add("maze-failure","active");
+ $("crashScreen").setAttribute("aria-hidden","false");
+ document.body.classList.remove("maze-failure-corrupted");
+ document.title="SIGNAL FAILURE — illusionedOS";
+}
 function puppetMazeCaught(){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;
  puppetMazeState.phase="caught";puppetMazeRunActive=false;stopPuppetMazeTimers();
- $("puppetMazePhase").textContent="SIGNAL LOST";$("puppetMazeStatus").textContent="CAUGHT // PUPPET SESSION TERMINATED.";
- puppetMazeCatchTimer=setTimeout(()=>{
-  puppetMazeCatchTimer=null;
-  if(sessionEnded)return;
-  if(puppetMazeMinimized){puppetMazeCatchResetPending=true;return;}
-  resetPuppetTerminalAfterMazeCatch();
- },900);
+ $("puppetMazePhase").textContent="SIGNAL LOST";$("puppetMazeStatus").textContent="CAUGHT // SYSTEM CORRUPTION DETECTED.";
+ document.body.classList.add("maze-failure-corrupted");
+ puppetMazeCatchTimer=setTimeout(()=>{puppetMazeCatchTimer=null;triggerPuppetMazeFailure();},660);
 }
 function resetPuppetTerminalAfterMazeCatch(){
  if(sessionEnded)return;
@@ -7048,6 +7133,7 @@ function movePuppetMazePlayer(dir){
  if(n.y<0||n.y>=puppetMazeState.grid.length||n.x<0||n.x>=puppetMazeState.grid[0].length||puppetMazeState.grid[n.y][n.x]==="#")return;
  puppetMazeState.player=n;drawPuppetMaze();
  if(puppetMazeState.chasers.some(chaser=>n.x===chaser.x&&n.y===chaser.y)){puppetMazeCaught();return;}
+ if(puppetMazeHasTrapAt(n.x,n.y)){puppetMazeCaught();return;}
  if(n.x===puppetMazeState.exit.x&&n.y===puppetMazeState.exit.y)puppetMazeCompleteStage();
 }
 function skipAllPuppetMazesWithHimOverride(){
