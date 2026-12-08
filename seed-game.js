@@ -403,7 +403,7 @@
           <section id="seedPreflight" class="seed-warning-box" aria-labelledby="seedWarningHeading">
             <p class="seed-kicker">EXECUTION PERMISSION // PRE-FLIGHT CHECK</p>
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
-            <p class="seed-copy">SEED.EXE will attempt to restore the site's signal balance through frequency alignment and archive sorting.</p>
+            <p class="seed-copy">IllusionedOS is failing, SEED.EXE is attempting to terminate the site. Repair the signal balance through frequency alignment, sorting, and memory recalls.</p>
             <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
