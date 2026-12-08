@@ -3905,6 +3905,22 @@ WHAT IS THE SEQUENCE?</div>
       </div>
       <dl id="recyclingBinPropertiesDetails" class="recycling-bin-properties-details"></dl>
       <p id="recyclingBinPropertiesRestriction" class="recycling-bin-properties-restriction" hidden></p>
+      <div class="recycling-bin-dialog-actions">
+        <button type="button" id="recyclingBinRestoreAttempt" hidden>RESTORE</button>
+      </div>
+    </section>
+  </div>
+  <div id="recyclingBinRestoreConfirmOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+    <section id="recyclingBinRestoreConfirmWindow" class="recycling-bin-dialog recycling-bin-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="recyclingBinRestoreConfirmTitle">
+      <header class="recycling-bin-dialog-titlebar">
+        <strong id="recyclingBinRestoreConfirmTitle">SYSTEM WARNING</strong>
+        <button type="button" class="recycling-bin-dialog-close" data-recycle-restore-cancel aria-label="Close confirmation">×</button>
+      </header>
+      <p id="recyclingBinRestoreConfirmMessage">Are you sure you want to restore this file?</p>
+      <div class="recycling-bin-dialog-actions">
+        <button type="button" data-recycle-restore-cancel>NO</button>
+        <button type="button" id="recyclingBinRestoreConfirm">YES</button>
+      </div>
     </section>
   </div>
   <div id="recyclingBinEmptyConfirmOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
@@ -5700,12 +5716,33 @@ function showRecycleBinProperties() {
   const restriction = $("recyclingBinPropertiesRestriction");
   restriction.hidden = !file.restricted;
   restriction.textContent = file.restricted ? "RESTORE AND DELETE OPERATIONS ARE DISABLED FOR THIS ITEM." : "";
+  $("recyclingBinRestoreAttempt").hidden = !file.restricted;
   $("recyclingBinPropertiesOverlay").classList.add("active");
   $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "false");
 }
 function closeRecycleBinProperties() {
   $("recyclingBinPropertiesOverlay").classList.remove("active");
   $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "true");
+}
+function openRecycleBinRestoreConfirmation() {
+  const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
+  if (!file || !file.restricted) return;
+  $("recyclingBinRestoreConfirmOverlay").classList.add("active");
+  $("recyclingBinRestoreConfirmOverlay").setAttribute("aria-hidden", "false");
+}
+function closeRecycleBinRestoreConfirmation() {
+  $("recyclingBinRestoreConfirmOverlay").classList.remove("active");
+  $("recyclingBinRestoreConfirmOverlay").setAttribute("aria-hidden", "true");
+}
+function confirmRecycleBinRestore() {
+  const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
+  if (!file || !file.restricted) {
+    closeRecycleBinRestoreConfirmation();
+    return;
+  }
+  closeRecycleBinRestoreConfirmation();
+  $("recyclingBinPropertiesRestriction").textContent =
+    "SYSTEM WARNING // RESTORE DENIED. THIS FILE IS PROTECTED AND CANNOT BE RESTORED.";
 }
 function openRecycleBinEmptyConfirmation() {
   if (!recycleBinFiles.length) return;
@@ -5825,6 +5862,12 @@ document.querySelectorAll("[data-recycle-sort-direction]").forEach(button => {
   });
 });
 document.querySelectorAll("[data-recycle-properties]").forEach(button => { button.addEventListener("click", showRecycleBinProperties); });
+$("recyclingBinRestoreAttempt").addEventListener("click", openRecycleBinRestoreConfirmation);
+document.querySelectorAll("[data-recycle-restore-cancel]").forEach(button => button.addEventListener("click", closeRecycleBinRestoreConfirmation));
+$("recyclingBinRestoreConfirm").addEventListener("click", confirmRecycleBinRestore);
+$("recyclingBinRestoreConfirmOverlay").addEventListener("click", event => {
+  if (event.target === $("recyclingBinRestoreConfirmOverlay")) closeRecycleBinRestoreConfirmation();
+});
 document.querySelectorAll("[data-recycle-properties-close]").forEach(button => { button.addEventListener("click", closeRecycleBinProperties); });
 $("recyclingBinPropertiesOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinPropertiesOverlay")) closeRecycleBinProperties();

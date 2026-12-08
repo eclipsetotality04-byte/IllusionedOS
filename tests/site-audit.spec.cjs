@@ -1295,6 +1295,14 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
   await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("C:\\SYSTEM\\UNKNOWN");
   await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("BLOCKED // RESTRICTED ITEM");
   await expect(page.locator("#recyclingBinPropertiesRestriction")).toContainText("RESTORE AND DELETE OPERATIONS ARE DISABLED");
+  await expect(page.locator("#recyclingBinRestoreAttempt")).toBeVisible();
+  await page.locator("#recyclingBinRestoreAttempt").click();
+  const restoreWarning = page.locator("#recyclingBinRestoreConfirmOverlay");
+  await expect(restoreWarning).toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinRestoreConfirmMessage")).toHaveText("Are you sure you want to restore this file?");
+  await page.locator("#recyclingBinRestoreConfirm").click();
+  await expect(restoreWarning).not.toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinPropertiesRestriction")).toContainText("SYSTEM WARNING // RESTORE DENIED");
   await page.locator("[data-recycle-properties-close]").click();
   await expect(properties).not.toHaveClass(/active/);
 
