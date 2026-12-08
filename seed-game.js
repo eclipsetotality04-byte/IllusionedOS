@@ -334,7 +334,7 @@
     byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedResult").hidden=true;
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     renderFiles();renderActiveFrequency();updateLayer(0);
-    if(!audio){audio=new Audio("./seed.mp3");audio.preload="auto";audio.loop=false;audio.volume=.62;}
+    if(!audio){audio=new Audio("./roots(seed%20replacement).mp3");audio.preload="auto";audio.loop=false;audio.volume=.62;}
     audio.pause();audio.currentTime=0;audioFailed=false;
     audio.playbackRate=Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1.25,Math.max(.75,audio.duration/(GAME_DURATION_MS/1000))):.9;
     try{audio.preservesPitch=true;}catch(error){}
