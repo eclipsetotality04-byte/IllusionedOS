@@ -1347,6 +1347,10 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
   await secondaryWindow.locator('[data-recycle-bin-file-id="recycle-auto-record"]').dblclick();
   await expect(page.locator("#recyclingBinOpenFileOverlay")).toHaveClass(/active/);
   await expect(page.locator("#recyclingBinOpenFileTitle")).toContainText("meeting_0318.old");
+  const meetingRecord = page.locator("#recyclingBinOpenFileContent");
+  await expect(meetingRecord).toContainText("SPREAD.EXE // STATUS REVIEW");
+  await expect(meetingRecord).toContainText("No automatic execution.");
+  await expect(meetingRecord).toContainText("[WARNING: 3 DISCUSSION SEGMENTS MISSING]");
   await page.locator("#recyclingBinOpenFileDone").click();
 
   await secondaryWindow.locator("[data-recycle-empty]").click();
