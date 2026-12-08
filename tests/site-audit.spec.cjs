@@ -68,6 +68,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
   const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
   assert.equal(missingTypes.length, 0, "every button must declare its type");
+  assert.doesNotMatch(html, /audioFallback|audio-fallback|ENABLE AUDIO/, "audio fallback prompt must not be present");
+  assert.doesNotMatch(html, /<audio\b[^>]*preload="none"/i, "site audio must use eager preload");
   assert.match(html, /<canvas id="puppetMazeCanvas"\s+width="352"\s+height="352"/, "maze canvas ID must remain a standalone HTML attribute");
 
   const localRefs = new Set();
@@ -144,6 +146,34 @@ test("all three access terminal credentials authorize and the maze canvas remain
     expect(errors).toEqual([]);
     await page.close();
   }
+});
+
+
+test("all audio assets preload immediately and blocked autoplay never creates a prompt", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+  const state = await page.evaluate(() => ({
+    audioPromptExists: !!document.querySelector("#audioFallback"),
+    audioElements: [...document.querySelectorAll("audio[src]")].map(audio => ({
+      id:audio.id,preload:audio.preload
+    })),
+    warmupStarted:audioAssetsWarmupStarted,
+    spreadPreload:spreadCorruptionAudio.preload,
+    puzzle3WarmupStarted:!!puzzle3AudioBytesPromise
+  }));
+  expect(state.audioPromptExists).toBe(false);
+  expect(state.audioElements.length).toBeGreaterThanOrEqual(7);
+  expect(state.audioElements.every(audio => audio.preload === "auto")).toBe(true);
+  expect(state.warmupStarted).toBe(true);
+  expect(state.spreadPreload).toBe("auto");
+  expect(state.puzzle3WarmupStarted).toBe(true);
+  await page.evaluate(() => {
+    const audio=document.querySelector("#loopedThemeAudio");
+    audio.play=()=>Promise.reject(new DOMException("Autoplay blocked","NotAllowedError"));
+    safePlay(audio,"Browser audio rejection regression");
+  });
+  await expect(page.locator("#audioFallback")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {

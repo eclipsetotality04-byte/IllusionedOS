@@ -1113,23 +1113,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   z-index: 100;
   animation: none;
 }
-.audio-fallback {
-  position: fixed;
-  top: auto;
-  right: 14px;
-  bottom: 58px;
-  z-index: 150;
-  padding: 10px 12px;
-  border: 1px solid var(--blue);
-  border-radius: 0;
-  background: #000;
-  color: var(--blue);
-  font: 10px "Roboto Mono", monospace;
-  letter-spacing: .08em;
-  cursor: pointer;
-  box-shadow: 0 0 14px rgba(0,0,255,.2);
-}
-.audio-fallback[hidden] { display: none; }
+
+
 
 
 /* SPECTROGRAM ACCESS GATE */
@@ -3511,7 +3496,7 @@ WHAT IS THE SEQUENCE?</div>
         <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramLoadPuzzle" type="button" hidden>LOAD PUZZLE 03 AUDIO</button><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
         <div id="spectrogramStatus" aria-live="polite">WAITING FOR AUDIO INPUT...</div>
         <div id="spectrogramCanvasWrap"><div id="spectrogramStage"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas><div id="spectrogramInspectMarkers" data-loaded="false" aria-label="Five spectrogram inspection points"><button type="button" data-inspect="0"><span class="spectrogram-marker-number">01</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="1" disabled><span class="spectrogram-marker-number">02</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="2" disabled><span class="spectrogram-marker-number">03</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="3" disabled><span class="spectrogram-marker-number">04</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="4" disabled><span class="spectrogram-marker-number">05</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button></div></div></div><div id="spectrogramPuzzle" data-loaded="false" aria-label="Recover the five hex fragments"><div id="spectrogramPuzzleStatus">INSPECT REGION 01 TO BEGIN RECOVERY.</div><div id="spectrogramPuzzleRows"><div class="spectrogram-puzzle-row" data-row="0"><span>01</span><input class="spectrogram-fragment" aria-label="Fragment 1" readonly placeholder="INSPECT TO REVEAL"><input class="spectrogram-answer" aria-label="Enter fragment 1" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="1" hidden><span>02</span><input class="spectrogram-fragment" aria-label="Fragment 2" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 2" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="2" hidden><span>03</span><input class="spectrogram-fragment" aria-label="Fragment 3" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 3" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="3" hidden><span>04</span><input class="spectrogram-fragment" aria-label="Fragment 4" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 4" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="4" hidden><span>05</span><input class="spectrogram-fragment" aria-label="Fragment 5" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 5" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div></div><div id="spectrogramRecovered" hidden>RECOVERED STRING: <span></span></div></div>
-        <audio id="spectrogramAudio" controls preload="none"></audio>
+        <audio id="spectrogramAudio" controls preload="auto"></audio>
         <div id="spectrogramHint">LOAD AN AUDIO FILE TO INSPECT ITS FREQUENCY CONTENT. BRIGHTER PIXELS INDICATE STRONGER FREQUENCY ENERGY.</div>
       </div>
     </section>
@@ -4058,12 +4043,12 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <!-- Audio assets committed beside index.html in the repository root. -->
 <audio id="heartbeatAudio" src="./Heart%20Beat%20%5BSOUND%20EFFECT%5D.mp3" preload="auto" loop></audio>
 <audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
-<audio id="backgroundAudio" src="The Weirdos.mp3" preload="none" loop></audio>
-<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="none" loop></audio>
-<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="none"></audio>
-<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="none"></audio>
-<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="none" loop></audio>
-<button class="audio-fallback" id="audioFallback" type="button" hidden>ENABLE AUDIO</button>
+<audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
+<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="auto" loop></audio>
+<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="auto"></audio>
+<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="auto"></audio>
+<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
+
 
 
 <section id="puppetChoiceOverlay" hidden aria-hidden="true" aria-label="Puppet choice">
@@ -4134,7 +4119,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
           </section>
         </div>
         <button id="puppetMazeRestart" type="button" hidden>PLAY AGAIN</button>
-        <audio id="puppetMazeAudio" src="./fatality.mp3" preload="none" loop></audio>
+        <audio id="puppetMazeAudio" src="./fatality.mp3" preload="auto" loop></audio>
       </section>
       <div id="puppetTerminalOutput" role="log" aria-live="polite">CONNECTION ESTABLISHED.
 PUPPET SESSION INITIALIZED.
@@ -4201,11 +4186,7 @@ function stopAuthorizationHeartbeat() {
     heartbeat.currentTime = 0;
   }
   heartbeatPlayPending = false;
-  if (audioAwaitingGesture === heartbeat) {
-    audioAwaitingGesture = null;
-    const fallback = $("audioFallback");
-    if (fallback) fallback.hidden = true;
-  }
+
 }
 
 function startAuthorizationHeartbeat() {
@@ -4221,8 +4202,7 @@ function startAuthorizationHeartbeat() {
   try {
     playAttempt = heartbeat.play();
   } catch (error) {
-    audioAwaitingGesture = heartbeat;
-    $("audioFallback").hidden = false;
+    heartbeatPlayPending = false;
     return;
   }
 
@@ -4235,10 +4215,6 @@ function startAuthorizationHeartbeat() {
       }
     }).catch(() => {
       heartbeatPlayPending = false;
-      if (!bootStarted && Date.now() < ACCESS_COUNTDOWN_DEADLINE) {
-        audioAwaitingGesture = heartbeat;
-        $("audioFallback").hidden = false;
-      }
     });
   }
 }
@@ -4326,7 +4302,9 @@ let sessionTimerPaused = false;
 let clockDriftEnabled = false;
 let taskbarClockInterval = null;
 let vigenereRotationTimeout = null;
-let audioAwaitingGesture = null;
+let audioAssetsWarmupStarted = false;
+let puzzle3AudioBytesPromise = null;
+let audioPlaybackPrimed = false;
 
 const brainfuckMessages = [
   "YOU ARE JUST A PAWN",
@@ -4352,27 +4330,59 @@ const brainfuckPrograms = brainfuckMessages.map((message, index) => ({
   code: encodeBrainfuck(message)
 }));
 
-function preloadAudioAssetsForBoot() {
-  // Only prioritize the short firmware track. Large background, Desktop 2,
-  // memory-result, and termination tracks load when their feature is actually used.
-  const bootAudio = $("bootAudio");
-  if (bootAudio) {
-    bootAudio.preload = "auto";
-    bootAudio.load();
+function warmPuzzle3AudioAsset() {
+  if (!puzzle3AudioBytesPromise) {
+    puzzle3AudioBytesPromise = fetch("./puzzle3_corrupted_half.mp3", {cache:"force-cache"})
+      .then(response => {
+        if (!response.ok) throw new Error("PUZZLE 03 AUDIO NOT FOUND // " + response.status);
+        return response.arrayBuffer();
+      })
+      .catch(error => {
+        console.warn("Archived spectrogram audio preload failed.", error);
+        puzzle3AudioBytesPromise = null;
+        return null;
+      });
   }
+  return puzzle3AudioBytesPromise;
+}
+
+function preloadAllAudioAssets() {
+  if (audioAssetsWarmupStarted) return;
+  audioAssetsWarmupStarted = true;
+  const mediaAssets = Array.from(document.querySelectorAll("audio[src]"));
+  if (typeof spreadCorruptionAudio !== "undefined" &&
+      spreadCorruptionAudio instanceof HTMLMediaElement &&
+      !mediaAssets.includes(spreadCorruptionAudio)) {
+    mediaAssets.push(spreadCorruptionAudio);
+  }
+  mediaAssets.forEach(audio => {
+    audio.preload = "auto";
+    try { audio.load(); } catch (error) {
+      console.warn("Audio preload could not start for " + (audio.currentSrc || audio.src), error);
+    }
+  });
+  // This clip is decoded by Spectrogram Inspector rather than played directly.
+  warmPuzzle3AudioAsset();
+}
+
+function preloadAudioAssetsForBoot() {
+  preloadAllAudioAssets();
 }
 
 function safePlay(audioElement, label) {
-  if (!audioElement || spreadAudioLockActive) return;
-  audioElement.currentTime = 0;
-  const promise = audioElement.play();
-  if (promise && typeof promise.catch === "function") {
-    promise.catch(() => {
-      console.warn(`${label} could not play automatically. A tap may be required by the browser.`);
-      audioAwaitingGesture = audioElement;
-      const fallback = $("audioFallback");
-      if (fallback) fallback.hidden = false;
-    });
+  if (!audioElement || spreadAudioLockActive) return null;
+  try {
+    audioElement.currentTime = 0;
+    const promise = audioElement.play();
+    if (promise && typeof promise.catch === "function") {
+      promise.catch(error => {
+        console.warn(`${label} playback was blocked by browser policy.`, error);
+      });
+    }
+    return promise;
+  } catch (error) {
+    console.warn(`${label} playback could not start.`, error);
+    return null;
   }
 }
 function stopAudio(audioElement) {
@@ -4470,12 +4480,8 @@ function startLoopedTheme() {
   if (loopedThemeAudioGraphReady) audio.volume = 1;
   const attempt = audio.play();
   if (attempt && typeof attempt.catch === "function") {
-    attempt.then(() => {
-      if (audioAwaitingGesture === audio) audioAwaitingGesture = null;
-    }).catch(() => {
-      audioAwaitingGesture = audio;
-      $("audioFallback").textContent = "ENABLE DESKTOP 2 AUDIO";
-      $("audioFallback").hidden = false;
+    attempt.catch(error => {
+      console.warn("Desktop 2 soundtrack playback was blocked by browser policy.", error);
     });
   }
 }
@@ -4484,11 +4490,7 @@ function stopLoopedTheme() {
   const audio = $("loopedThemeAudio");
   if (!audio) return;
   stopAudio(audio);
-  if (audioAwaitingGesture === audio) {
-    audioAwaitingGesture = null;
-    $("audioFallback").hidden = true;
-    $("audioFallback").textContent = "ENABLE AUDIO";
-  }
+
 }
 
 function wait(ms) {
@@ -4635,7 +4637,6 @@ async function runBootSequence() {
   if (bootStarted) return;
   bootStarted = true;
   stopAuthorizationHeartbeat();
-  $("audioFallback").hidden = true;
   $("gateScreen").style.display = "none";
   if (himAdminEntry) {
     // HIM bypasses the primary firmware POST and uses the standard desktop
@@ -5379,9 +5380,9 @@ $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
   $("spectrogramStatus").textContent="LOADING ARCHIVED AUDIO...";
   let audioContext;
   try{
-    const response=await fetch("./puzzle3_corrupted_half.mp3");
-    if(!response.ok)throw new Error("PUZZLE 03 AUDIO NOT FOUND // "+response.status);
-    const bytes=await response.arrayBuffer(),AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    const bytes=await warmPuzzle3AudioAsset();
+    if(!bytes)throw new Error("PUZZLE 03 AUDIO PRELOAD UNAVAILABLE.");
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass)throw new Error("Web Audio is unavailable in this browser.");
     audioContext=new AudioContextClass();
     const buffer=await audioContext.decodeAudioData(bytes.slice(0));
@@ -7929,28 +7930,18 @@ $("payloadScreen").addEventListener("click", event => {
   }
 });
 
-$("audioFallback").addEventListener("click", async () => {
-  if (!audioAwaitingGesture) return;
-  const audioToResume = audioAwaitingGesture;
-  try {
-    await audioToResume.play();
-    audioAwaitingGesture = null;
-    $("audioFallback").hidden = true;
-  } catch (error) {
-    $("audioFallback").textContent = "AUDIO STILL BLOCKED";
-  }
-});
+function primeAudioPlaybackFromGesture() {
+  if (audioPlaybackPrimed) return;
+  audioPlaybackPrimed = true;
+  const context = prepareLoopedThemeAudio();
+  if (context && context.state === "suspended") context.resume().catch(() => {});
+  if (!bootStarted) startAuthorizationHeartbeat();
+}
 
-// Browsers may block audio until the visitor interacts with the page.
-// Retry while the authorization panel remains visible.
-document.addEventListener("pointerdown", () => {
-  if (!bootStarted) startAuthorizationHeartbeat();
-  // Resume the secondary soundtrack's audio graph while a user gesture is active.
-  prepareLoopedThemeAudio();
-}, { passive: true });
-document.addEventListener("keydown", () => {
-  if (!bootStarted) startAuthorizationHeartbeat();
-});
+// Audio is attempted automatically; the first ordinary interaction resumes the
+// browser audio context and retries the gate soundtrack without displaying a prompt.
+document.addEventListener("pointerdown", primeAudioPlaybackFromGesture, {passive:true});
+document.addEventListener("keydown", primeAudioPlaybackFromGesture);
 
 $("accessForm").addEventListener("submit", event => {
   event.preventDefault();
@@ -7972,8 +7963,7 @@ $("accessForm").addEventListener("submit", event => {
     stopAuthorizationHeartbeat();
     const expiredAudio = $("terminationAudio");
     stopAudio(expiredAudio);
-    if (audioAwaitingGesture === expiredAudio) audioAwaitingGesture = null;
-    $("audioFallback").hidden = true;
+
     if (accessCountdownInterval !== null) {
       window.clearInterval(accessCountdownInterval);
       accessCountdownInterval = null;
@@ -8072,9 +8062,6 @@ function enforceSpreadAudioLockdown() {
     loopedThemeAudioContext.suspend().catch(() => {});
   }
 
-  if (audioAwaitingGesture) audioAwaitingGesture = null;
-  const fallback = $("audioFallback");
-  if (fallback) fallback.hidden = true;
 }
 
 function spreadLog(message) {
@@ -8822,15 +8809,8 @@ function startSpreadCorruption(reason) {
   spreadCorruptionAudio.currentTime = 0;
   const playback = spreadCorruptionAudio.play();
   if (playback && typeof playback.catch === "function") {
-    playback.catch(() => {
-      audioAwaitingGesture = spreadCorruptionAudio;
-      const fallback = $("audioFallback");
-      if (fallback) {
-        fallback.textContent = "ENABLE CORRUPTION AUDIO";
-        fallback.style.position = "fixed";
-        fallback.style.zIndex = "2147483601";
-        fallback.hidden = false;
-      }
+    playback.catch(error => {
+      console.warn("SPREAD soundtrack playback was blocked by browser policy.", error);
     });
   }
 
@@ -8874,9 +8854,6 @@ function showSpreadFinalScreen() {
     if (audio) stopAudio(audio);
   });
   if (spreadCorruptionAudio) spreadCorruptionAudio.pause();
-  if (audioAwaitingGesture === spreadCorruptionAudio) audioAwaitingGesture = null;
-  const fallback = $("audioFallback");
-  if (fallback) fallback.hidden = true;
 
   const overlay = $("spreadCorruptionOverlay");
   if (overlay) overlay.remove();
@@ -8954,6 +8931,9 @@ function checkSpreadDevtoolsViewport() {
 }
 window.addEventListener("resize", checkSpreadDevtoolsViewport, {passive:true});
 window.setInterval(checkSpreadDevtoolsViewport, 900);
+
+// Request all audio/effect files on initial page load; no audio-enable overlay is used.
+preloadAllAudioAssets();
 
 </script>
 </body>
