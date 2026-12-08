@@ -268,18 +268,16 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await expect(page.locator("#testKeyWindow")).not.toHaveClass(/is-minimized/);
     await expect(page.locator("#puppetPathYesAnswer1")).toBeVisible();
     await expect(page.locator("#puppetPathYesAnswer2")).toBeVisible();
-    await expect(page.locator("#puppetPathMazeAnswer")).toBeVisible();
+    await expect(page.locator("#puppetPathMazeAnswer")).toHaveCount(0);
+    await expect(page.locator("#puppetPathAnswerSection .secure-board-answer")).toHaveCount(2);
     await expect(page.locator("label[for='puppetPathYesAnswer1']")).toHaveAttribute("data-glitch","KEY #1 :");
     await expect(page.locator("label[for='puppetPathYesAnswer2']")).toHaveAttribute("data-glitch","KEY #2 :");
-    await expect(page.locator("label[for='puppetPathMazeAnswer']")).toHaveAttribute("data-glitch","MAZE COMPLETION ANSWER // KEY #2 :");
     await expect(page.locator("#puppetPathYesAnswer1")).toHaveAttribute("placeholder","ENTER KEY #1");
     await expect(page.locator("#puppetPathYesAnswer2")).toHaveAttribute("placeholder","ENTER KEY #2");
-    await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("placeholder","AUTO-FILLED FROM KEY #2");
-    await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("readonly", "");
     await page.locator("#puppetPathYesAnswer1").fill("FIRST KEY VALUE");
     await page.locator("#puppetPathYesAnswer2").fill("not the maze answer");
     await page.evaluate(() => {
-      document.querySelector("#puppetPathMazeAnswer").value="the lemniscate once burdened itself by being necessary";
+      puppetMazeHexAnswerValue="the lemniscate once burdened itself by being necessary";
       updateTestKeyCompletion();
     });
     await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
@@ -325,7 +323,6 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
         document.querySelector("#puppetPathAnswerHeading"),
         document.querySelector("label[for='puppetPathYesAnswer1']"),
         document.querySelector("label[for='puppetPathYesAnswer2']"),
-        document.querySelector("label[for='puppetPathMazeAnswer']")
       ];
       const originalRandom = Math.random;
       Math.random = () => 0;
@@ -592,7 +589,6 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   const pathAnswerFields = await page.evaluate(() => {
     const first = document.querySelector("#puppetPathYesAnswer1");
     const second = document.querySelector("#puppetPathYesAnswer2");
-    const maze = document.querySelector("#puppetPathMazeAnswer");
     first.value = "FIRST YES ANSWER";
     second.value = "SECOND YES ANSWER";
     return {
@@ -600,8 +596,7 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
       secondPresent: Boolean(second),
       firstEditable: !first.readOnly,
       secondEditable: !second.readOnly,
-      mazeReadOnly: maze.readOnly,
-      mazeInitiallyEmpty: maze.value === ""
+      mazeFieldAbsent: !document.querySelector("#puppetPathMazeAnswer")
     };
   });
   expect(pathAnswerFields).toEqual({
@@ -609,8 +604,7 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
     secondPresent: true,
     firstEditable: true,
     secondEditable: true,
-    mazeReadOnly: true,
-    mazeInitiallyEmpty: true
+    mazeFieldAbsent: true
   });
   await page.evaluate(() => startPuppetMazeMinigame());
   await expect(page.locator("#puppetMazeCountdown")).toContainText("ILLUSION RELEASE IN 05");
@@ -706,11 +700,11 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await page.locator("#puppetHexAnswerInput").fill("not the recovered message");
   await page.locator("#puppetHexAnswerConfirm").click();
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("ANSWER MISMATCH");
-  await expect(page.locator("#puppetPathMazeAnswer")).toHaveValue("");
+  await expect.poll(() => page.evaluate(() => puppetMazeHexAnswerValue)).toBe("");
   await page.locator("#puppetHexAnswerInput").fill("the lemniscate once burdened itself by being necessary");
   await page.locator("#puppetHexAnswerConfirm").click();
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("HEX MESSAGE ACCEPTED");
-  await expect(page.locator("#puppetPathMazeAnswer")).toHaveValue("the lemniscate once burdened itself by being necessary");
+  await expect.poll(() => page.evaluate(() => puppetMazeHexAnswerValue)).toBe("the lemniscate once burdened itself by being necessary");
   await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
   await expect(page.locator("#testKeyOverlay")).toBeHidden();
   expect(errors).toEqual([]);

@@ -565,7 +565,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #puppetPathAnswerSection{width:min(780px,100%);margin:24px auto 14px;padding:14px;border:1px solid #555;background:#030303}
 #puppetPathAnswerHeading{margin:0 0 12px;color:#bdbdff;font-size:12px;font-weight:500;letter-spacing:.1em}
 #puppetPathAnswerStatus{min-height:20px;margin-top:4px;color:#aaa;font-size:10px;line-height:1.6;overflow-wrap:anywhere}
-#puppetPathMazeAnswer[readonly]{color:#aaa;border-style:solid;border-color:#666;background:#050505}
 #secureBoardConfirm{min-width:120px;min-height:33px;margin-top:3px;padding:4px 18px;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:13px "Roboto Mono",monospace;cursor:pointer}
 #secureBoardConfirm:active{border-style:inset}
 #secureBoardRestart{display:block;min-height:34px;margin:12px auto 0;padding:6px 18px;border:2px outset #eee;border-radius:0;background:#17175a;color:#fff;font:12px "Roboto Mono",monospace;cursor:pointer;}
@@ -4139,10 +4138,6 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
             <label for="puppetPathYesAnswer2" class="secure-glitch" data-glitch="KEY #2 :">KEY #2 :</label>
             <input id="puppetPathYesAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER KEY #2">
           </div>
-          <div class="secure-board-answer">
-            <label for="puppetPathMazeAnswer" class="secure-glitch" data-glitch="MAZE COMPLETION ANSWER // KEY #2 :">MAZE COMPLETION ANSWER // KEY #2 :</label>
-            <input id="puppetPathMazeAnswer" type="text" readonly aria-readonly="true" autocomplete="off" placeholder="AUTO-FILLED FROM KEY #2">
-          </div>
           <div id="puppetPathAnswerStatus" role="status" aria-live="polite" hidden></div>
         </section>
     </div>
@@ -5093,6 +5088,7 @@ function terminateSession() {
   // End active and deferred Puppet Maze tasks with the session itself.
   stopPuppetMazeTimers();
   puppetMazeState = null;
+  puppetMazeHexAnswerValue = "";
   puppetMazeRunActive = false;
   puppetMazeMinimized = false;
   puppetMazeWasPlayingWhenMinimized = false;
@@ -6993,6 +6989,7 @@ loopedTerminalInput.addEventListener("keydown", event => {
 
 
 let puppetMazeState=null,puppetMazeAnalysisTimer=null,puppetMazeChaserTimer=null;
+let puppetMazeHexAnswerValue="";
 let puppetMazeAnalysisRemaining=0,puppetMazeAnalysisDeadline=0;
 let puppetMazeTransitionTimer=null,puppetMazeCatchTimer=null,puppetMazeCatchResetPending=false;
 let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null,puppetMazeTrapImage=null;
@@ -7538,7 +7535,7 @@ function startPuppetMazeMinigame(){
   $("testKeyWindow").classList.add("is-minimized");
   $("testKeyWindow").classList.remove("is-maximized");
  }
- $("puppetPathMazeAnswer").value="";
+ puppetMazeHexAnswerValue="";
  resetTestKeyProceedFlow();
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
@@ -7653,7 +7650,7 @@ $("puppetHexAnswerConfirm").addEventListener("click",()=>{
  if(normalize(input.value)===normalize(expected)){
   status.textContent="ANSWER KEY 02 VERIFIED // HEX MESSAGE ACCEPTED.";
   status.style.color="#fff";
-  $("puppetPathMazeAnswer").value=input.value.trim();
+  puppetMazeHexAnswerValue=input.value.trim();
   updateTestKeyCompletion();
  }else{
   status.textContent="ANSWER MISMATCH // DECODE THE HEX STRING AND TRY AGAIN.";
@@ -7776,7 +7773,7 @@ function resetTestKeyProceedFlow(){
 function testKeyAnswersMatch(){
   const keyOne=$("puppetPathYesAnswer1").value.trim();
   const keyTwo=$("puppetPathYesAnswer2").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
-  const mazeAnswer=$("puppetPathMazeAnswer").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  const mazeAnswer=puppetMazeHexAnswerValue.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
   return Boolean(keyOne&&keyTwo&&mazeAnswer&&keyTwo===mazeAnswer);
 }
 
