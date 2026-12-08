@@ -385,3 +385,21 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 #seedRecallCopy{max-width:560px;min-height:4.8em;line-height:1.8}
 #seedRecallStatus{margin:24px 0;color:rgba(0,0,255,.72);font-size:11px;letter-spacing:.1em}
 @media(max-width:700px){.seed-recall-error{margin:14px 0;padding:18px 14px;min-height:0}.seed-recall-meta{font-size:9px;letter-spacing:.08em}#seedRecallCopy{min-height:0}}
+
+/* Randomized color-recall sequence minigame. */
+.seed-recall-cue{width:clamp(110px,22vw,150px);height:clamp(90px,17vw,118px);margin:22px auto 12px;display:grid;place-items:center;border:1px solid rgba(110,130,255,.42);background:rgba(0,0,20,.55);color:rgba(190,200,255,.72);font-size:12px;font-weight:800;letter-spacing:.2em;transition:background .12s,border-color .12s,box-shadow .12s}
+.seed-recall-cue.is-white{background:#f4f4f4;color:#111;border-color:#fff;box-shadow:0 0 24px rgba(255,255,255,.45)}
+.seed-recall-cue.is-blue{background:#1759ed;color:#fff;border-color:#70a0ff;box-shadow:0 0 24px rgba(35,100,255,.55)}
+.seed-recall-cue.is-yellow{background:#f3d52b;color:#171300;border-color:#fff08a;box-shadow:0 0 24px rgba(255,220,30,.48)}
+.seed-recall-cue.is-red{background:#d52b35;color:#fff;border-color:#ff858b;box-shadow:0 0 24px rgba(255,35,50,.5)}
+.seed-recall-cue.is-accepted{background:rgba(65,190,130,.22);color:#8fffc0;border-color:#8fffc0}
+.seed-recall-progress{text-align:center;color:rgba(160,180,255,.78);font-size:11px;letter-spacing:.14em}
+.seed-recall-colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:430px;margin:18px auto}
+.recall-color{min-width:0;min-height:64px;border:2px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer;touch-action:manipulation;transition:transform .1s,filter .1s,opacity .1s}
+.recall-color:active:not(:disabled){transform:scale(.94);filter:brightness(1.2)}
+.recall-color:disabled{cursor:default;opacity:.45}
+.recall-white{background:#f4f4f4;border-color:#fff}
+.recall-blue{background:#1759ed;border-color:#70a0ff}
+.recall-yellow{background:#f3d52b;border-color:#fff08a}
+.recall-red{background:#d52b35;border-color:#ff858b}
+@media(max-width:520px){.seed-recall-colors{gap:8px}.recall-color{min-height:58px}.seed-recall-cue{margin:16px auto 10px}}

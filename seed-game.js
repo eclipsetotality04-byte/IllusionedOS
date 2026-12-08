@@ -345,11 +345,19 @@
             </section>
             <section id="seedRecallError" class="seed-recall-error" hidden aria-live="polite" aria-labelledby="seedRecallTitle">
               <p class="seed-kicker">POST-SYNCHRONIZATION // MEMORY INTEGRITY CHECK</p>
-              <div class="seed-recall-meta"><span id="seedRecallCode">RECALL ERROR 01 // ROOM MEMORY</span><span id="seedRecallCount">01 / 03</span></div>
-              <h2 id="seedRecallTitle" class="seed-heading">THIS PLACE WAS ALREADY HERE.</h2>
-              <p id="seedRecallCopy" class="seed-copy">A room with no windows. A chair facing the wall. The signal was present before the terminal was switched on.</p>
-              <p id="seedRecallStatus" class="seed-channel-status" role="status">MEMORY FRAGMENT // LOCATION UNRESOLVED</p>
-              <div class="seed-actions"><button id="seedRecallContinue" class="seed-button" type="button">CONTINUE</button></div>
+              <div class="seed-recall-meta"><span id="seedRecallCode">RECALL ERROR 01 // PATTERN MEMORY</span><span id="seedRecallCount">01 / 03</span></div>
+              <h2 id="seedRecallTitle" class="seed-heading">REPEAT THE SIGNAL.</h2>
+              <p id="seedRecallCopy" class="seed-copy">Observe the color sequence. When it ends, repeat it in the same order.</p>
+              <div id="seedRecallCue" class="seed-recall-cue" aria-live="off">READY</div>
+              <p id="seedRecallProgress" class="seed-recall-progress">INPUT // 00 / 03</p>
+              <div id="seedRecallColors" class="seed-recall-colors" aria-label="Color sequence controls">
+                <button type="button" data-recall-color="white" class="recall-color recall-white" aria-label="White" disabled></button>
+                <button type="button" data-recall-color="blue" class="recall-color recall-blue" aria-label="Blue" disabled></button>
+                <button type="button" data-recall-color="yellow" class="recall-color recall-yellow" aria-label="Yellow" disabled></button>
+                <button type="button" data-recall-color="red" class="recall-color recall-red" aria-label="Red" disabled></button>
+              </div>
+              <p id="seedRecallStatus" class="seed-channel-status" role="status">SEQUENCE LENGTH // 03 // PREPARING PLAYBACK</p>
+              <div class="seed-actions"><button id="seedRecallReplay" class="seed-button secondary" type="button" disabled>REPLAY SEQUENCE</button></div>
             </section>
             <section id="seedResult" hidden aria-live="polite">
               <p class="seed-kicker">BALANCE RESTORED // EXECUTION COMPLETE</p>
@@ -370,7 +378,7 @@
     byId("seedGameExit").addEventListener("click",closeProgram);
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
     byId("seedPreflightProceed").addEventListener("click",beginGame);
-    byId("seedRecallContinue").addEventListener("click",advanceRecallErrorSequence);
+    byId("seedRecallReplay").addEventListener("click",playRecallSequence);
     byId("seedFrequencyCheck").addEventListener("click",checkActiveFrequency);
     byId("seedCopyReward").addEventListener("click",copyReward);
     byId("seedReturnTerminal").addEventListener("click",closeProgram);
@@ -380,6 +388,7 @@
     });
     overlay.addEventListener("click",event=>{
       const target=event.target;if(!(target instanceof Element))return;
+      const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallColor);return;}
       const fileButton=target.closest("[data-seed-file]");if(fileButton)selectFile(fileButton.dataset.seedFile);
       const folderButton=target.closest("[data-seed-folder]");if(folderButton)placeSelectedFile(folderButton.dataset.seedFolder);
     });
@@ -470,7 +479,7 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;}
-    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;
+    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;createSessionData();
   }
@@ -1004,43 +1013,95 @@
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
   function stopAudio(){if(!audio)return;audio.pause();audio.currentTime=0;}
 
-  const RECALL_ERROR_STAGES=[
-    {code:"RECALL ERROR 01 // ROOM MEMORY",title:"THIS PLACE WAS ALREADY HERE.",copy:"A room with no windows. A chair facing the wall. The signal was present before the terminal was switched on.",status:"MEMORY FRAGMENT // LOCATION UNRESOLVED"},
-    {code:"RECALL ERROR 02 // VOICE MEMORY",title:"THE VOICE USED YOUR NAME.",copy:"The recording contains two voices. The archive identifies both as the same source. One of them keeps asking who arrived first.",status:"MEMORY FRAGMENT // SOURCE COLLISION"},
-    {code:"RECALL ERROR 03 // IDENTITY MEMORY",title:"YOU WERE NOT THE ONE LISTENING.",copy:"The final record is dated before this session began. Its author field contains your recovery key. Recall cannot be verified.",status:"MEMORY FRAGMENT // OWNER MISMATCH"}
+  const RECALL_COLORS=[
+    {id:"white",label:"WHITE"},{id:"blue",label:"BLUE"},
+    {id:"yellow",label:"YELLOW"},{id:"red",label:"RED"}
   ];
+  const RECALL_LENGTHS=[3,5,7];
+  let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false;
 
+  function clearRecallTimers(){
+    recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
+    recallPlayback=false;
+  }
   function beginRecallErrorSequence(){
     clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
-    currentStage="recall";currentRecallStage=0;
+    clearRecallTimers();currentStage="recall";currentRecallStage=0;
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=true;
     byId("seedRecallError").hidden=false;
     byId("seedLayerLabel").textContent="SYSTEM STATUS // RECALL FAILURE";
     byId("seedLayerDescription").textContent="FREQUENCY ACCEPTED // MEMORY INTEGRITY UNVERIFIED.";
     renderRecallErrorStage();
-    logAdmin("SEED.EXE // FINAL FREQUENCY ACCEPTED // RECALL ERROR SEQUENCE STARTED");
+    logAdmin("SEED.EXE // FINAL FREQUENCY ACCEPTED // RANDOM RECALL TEST STARTED");
   }
-
   function renderRecallErrorStage(){
-    const stage=RECALL_ERROR_STAGES[currentRecallStage];if(!stage)return;
+    clearRecallTimers();recallInput=[];
+    const length=RECALL_LENGTHS[currentRecallStage];
+    recallSequence=Array.from({length},()=>RECALL_COLORS[Math.floor(Math.random()*RECALL_COLORS.length)].id);
     byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / 03";
-    byId("seedRecallCode").textContent=stage.code;
-    byId("seedRecallTitle").textContent=stage.title;
-    byId("seedRecallCopy").textContent=stage.copy;
-    byId("seedRecallStatus").textContent=stage.status;
-    byId("seedRecallContinue").textContent=currentRecallStage===2?"ACCEPT MEMORY FRAGMENT":"CONTINUE";
+    byId("seedRecallCode").textContent="RECALL ERROR 0"+(currentRecallStage+1)+" // PATTERN MEMORY";
+    byId("seedRecallTitle").textContent=["REPEAT THE SIGNAL.","RECONSTRUCT THE PATTERN.","FINAL MEMORY CHECK."][currentRecallStage];
+    byId("seedRecallCopy").textContent=["Observe the color sequence. When it ends, repeat it in the same order.","The signal has changed. Memorize the new sequence, then repeat it.","Final sequence detected. One last reconstruction is required."][currentRecallStage];
+    byId("seedRecallStatus").textContent="SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
+    byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
+    byId("seedRecallCue").className="seed-recall-cue";
+    byId("seedRecallCue").textContent="READY";
+    byId("seedRecallColors").querySelectorAll("button").forEach(button=>{button.disabled=true;button.classList.remove("is-active");});
+    const replay=byId("seedRecallReplay");if(replay)replay.disabled=true;
+    playRecallSequence();
   }
-
-  function advanceRecallErrorSequence(){
-    if(currentStage!=="recall"||finished)return;
-    currentRecallStage++;
-    if(currentRecallStage>=RECALL_ERROR_STAGES.length){
-      logAdmin("SEED.EXE // RECALL ERROR SEQUENCE COMPLETE // MEMORY ACCEPTED");
-      completeGame();return;
+  function playRecallSequence(){
+    clearRecallTimers();recallPlayback=true;recallInput=[];
+    const cue=byId("seedRecallCue"),buttons=byId("seedRecallColors").querySelectorAll("button");
+    buttons.forEach(button=>{button.disabled=true;button.classList.remove("is-active");});
+    if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=true;
+    byId("seedRecallStatus").textContent="OBSERVE // SIGNAL PLAYBACK";
+    const steps=recallSequence.length;
+    recallSequence.forEach((color,index)=>{
+      const showTimer=window.setTimeout(()=>{
+        cue.className="seed-recall-cue is-"+color;
+        cue.textContent=RECALL_COLORS.find(item=>item.id===color).label;
+      },index*850);
+      const hideTimer=window.setTimeout(()=>{
+        cue.className="seed-recall-cue";cue.textContent="—";
+      },index*850+560);
+      recallTimers.push(showTimer,hideTimer);
+    });
+    const finishTimer=window.setTimeout(()=>{
+      recallPlayback=false;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
+      buttons.forEach(button=>button.disabled=false);
+      if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=false;
+      byId("seedRecallStatus").textContent="REPEAT THE COLORS IN ORDER.";
+    },steps*850+100);
+    recallTimers.push(finishTimer);
+  }
+  function handleRecallColor(color){
+    if(currentStage!=="recall"||finished||recallPlayback||recallInput.length>=recallSequence.length)return;
+    const expected=recallSequence[recallInput.length];
+    if(color!==expected){
+      recallInput=[];byId("seedRecallProgress").textContent="INPUT // 00 / "+String(recallSequence.length).padStart(2,"0");
+      byId("seedRecallStatus").textContent="PATTERN MISMATCH // REPLAYING SIGNAL";
+      byId("seedRecallCue").className="seed-recall-cue";byId("seedRecallCue").textContent="RETRY";
+      byId("seedRecallColors").querySelectorAll("button").forEach(button=>button.disabled=true);
+      const timer=window.setTimeout(playRecallSequence,850);recallTimers.push(timer);return;
     }
-    renderRecallErrorStage();
+    recallInput.push(color);
+    byId("seedRecallProgress").textContent="INPUT // "+String(recallInput.length).padStart(2,"0")+" / "+String(recallSequence.length).padStart(2,"0");
+    if(recallInput.length===recallSequence.length){
+      byId("seedRecallColors").querySelectorAll("button").forEach(button=>button.disabled=true);
+      byId("seedRecallStatus").textContent="PATTERN ACCEPTED // MEMORY MATCH";
+      byId("seedRecallCue").className="seed-recall-cue is-accepted";byId("seedRecallCue").textContent="MATCH";
+      const timer=window.setTimeout(()=>{
+        currentRecallStage++;
+        if(currentRecallStage>=RECALL_LENGTHS.length){
+          logAdmin("SEED.EXE // ALL THREE RANDOM RECALL PATTERNS ACCEPTED");
+          completeGame();return;
+        }
+        renderRecallErrorStage();
+      },950);recallTimers.push(timer);
+    }
   }
 
   function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
