@@ -223,9 +223,7 @@
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
             <p class="seed-copy">SEED.EXE will attempt to restore the site's signal balance through frequency alignment and archive sorting.</p>
             <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
-            <p class="seed-warning-line">AUDIO NOTICE: The local soundtrack <strong>seed.mp3</strong> will play during the session. Audio starts only after you select PROCEED.</p>
-            <p class="seed-warning-line">SESSION LENGTH: 03:30. Frequencies appear one at a time, followed by archive sorting and final synchronization.</p>
-            <p class="seed-warning-line">SYSTEM NOTICE: SPREAD.EXE runs over the SEED scene. Its visual layers intensify at 1:30, 3:00, and 3:20. Archive mistakes trigger the maze failure screen; an expired timer triggers the SPREAD final message.</p>
+            <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
             <div class="seed-actions">
               <button id="seedPreflightCancel" class="seed-button secondary" type="button">CANCEL</button>

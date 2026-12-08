@@ -110,3 +110,24 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
  .seed-corruption-word,.seed-corruption-pixel{animation:none!important}
  .seed-corruption-word,.seed-corruption-pixel{display:none}
 }
+
+/* Keep SPREAD's phase distortion directly on the final tuner, not only its parent overlay. */
+body.spread-phase-one #seedFrequencyPanel{animation:seedFinalPhaseOne 3.8s steps(2,end) infinite}
+body.spread-phase-two #seedFrequencyPanel{animation:seedFinalPhaseTwo 1.65s steps(2,end) infinite}
+body.spread-phase-three #seedFrequencyPanel{animation:seedFinalPhaseThree .42s steps(2,end) infinite}
+body.spread-phase-four #seedFrequencyPanel{animation:seedFinalPhaseFour .18s steps(2,end) infinite}
+@keyframes seedFinalPhaseOne{0%,100%{transform:translate(0,0);filter:none}35%{transform:translate(2px,-1px);filter:contrast(1.12)}70%{transform:translate(-2px,1px);filter:hue-rotate(8deg)}}
+@keyframes seedFinalPhaseTwo{0%,100%{transform:translate(0,0);filter:contrast(1)}25%{transform:translate(4px,-2px);filter:contrast(1.35) hue-rotate(18deg)}55%{transform:translate(-4px,2px);filter:brightness(1.18)}80%{transform:translate(2px,1px);filter:contrast(1.5)}}
+@keyframes seedFinalPhaseThree{0%,100%{transform:translate(0,0) skewX(0);filter:contrast(1.1)}25%{transform:translate(7px,-3px) skewX(2deg);filter:contrast(1.8) hue-rotate(35deg)}50%{transform:translate(-6px,3px) skewX(-2deg);filter:brightness(1.4) contrast(2)}75%{transform:translate(3px,-2px);filter:invert(.12) contrast(1.7)}}
+@keyframes seedFinalPhaseFour{0%,100%{transform:translate(0,0) skewX(0);filter:contrast(1.4)}20%{transform:translate(9px,-4px) skewX(4deg);filter:brightness(1.7) contrast(2.4) hue-rotate(65deg)}45%{transform:translate(-8px,4px) skewX(-4deg);filter:invert(.2) contrast(2.2)}70%{transform:translate(5px,-3px);filter:brightness(1.8) contrast(2.5)}}
+body.spread-phase-three #seedFrequencyWave,
+body.spread-phase-four #seedFrequencyWave{filter:contrast(1.8) brightness(1.5);animation:seedWaveBreakdown .16s steps(2,end) infinite}
+@keyframes seedWaveBreakdown{0%,100%{transform:scaleY(var(--seed-wave-scale,1)) translateX(0)}35%{transform:scaleY(var(--seed-wave-scale,1)) translateX(5px)}70%{transform:scaleY(var(--seed-wave-scale,1)) translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){
+ body.spread-phase-one #seedFrequencyPanel,
+ body.spread-phase-two #seedFrequencyPanel,
+ body.spread-phase-three #seedFrequencyPanel,
+ body.spread-phase-four #seedFrequencyPanel,
+ body.spread-phase-three #seedFrequencyWave,
+ body.spread-phase-four #seedFrequencyWave{animation:none!important}
+}
