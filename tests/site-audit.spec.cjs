@@ -74,6 +74,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
   assert.match(seedGame, /INTERFERENCE_INTERVAL_MS = 20000/, "SEED progress interference must recur every 20 seconds");
+  assert.match(seedGame, /BACKGROUND_SPREAD_LAYER_THREE_AT_MS = GAME_DURATION_MS - 30000/, "SEED Layer 3 must begin in the final 30 seconds");
+  assert.match(seedGame, /BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000/, "SEED Layer 4 must begin in the final 10 seconds");
+  assert.match(seedGame, /function failSortingGame/, "An incorrect archive destination must trigger the maze-style failure");
+  assert.match(seedGame, /showSpreadFinalScreen\(\)/, "SEED timeout must use SPREAD's final message screen");
+  assert.match(seedStyles, /body\.spread-phase-four #seedProgramOverlay/, "SEED Layer 4 must use a stronger final visual treatment");
   assert.match(seedGame, /function buildSessionFiles/, "SEED archive contents must be randomized for each run");
   assert.match(seedGame, /function startSeedBackgroundSpread/, "SEED must launch the bounded SPREAD background sequence");
   assert.match(seedGame, /spawnSpreadGlobalPixelBits\(backgroundSpreadLayer\)/, "SEED background must reuse SPREAD pixel effects");
@@ -1498,7 +1503,7 @@ test("SPREAD visual effects layer above newer SEED panels without intercepting e
 });
 
 
-test("SEED.EXE randomizes archive contents and runs only bounded SPREAD visuals behind its panel", async ({ page }) => {
+test("SEED.EXE randomizes archive contents and runs SPREAD visuals above the panel without blocking controls", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
@@ -1526,7 +1531,7 @@ test("SEED.EXE randomizes archive contents and runs only bounded SPREAD visuals 
   });
   expect(firstRun.files).toHaveLength(5);
   expect(new Set(firstRun.files).size).toBe(5);
-  expect(firstRun.spreadZ).toBeLessThan(firstRun.seedZ);
+  expect(firstRun.spreadZ).toBeGreaterThan(firstRun.seedZ);
   expect(firstRun.spreadWords + firstRun.spreadPixels).toBeGreaterThan(0);
   expect(firstRun.pointerEvents).toBe("none");
   await page.locator("#seedGameExit").click();
@@ -1538,6 +1543,104 @@ test("SEED.EXE randomizes archive contents and runs only bounded SPREAD visuals 
   expect(secondOrder).toHaveLength(5);
   expect(secondOrder).not.toEqual(firstRun.files);
   await page.locator("#seedGameExit").click();
+  expect(errors).toEqual([]);
+});
+
+
+test("SEED runs SPREAD Layers 3 and 4 during the final 30 and 10 seconds", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.locator("#seedPreflightProceed").click();
+  await expect(page.locator("#seedGame")).toBeVisible();
+
+  await page.evaluate(() => {
+    const nativeNow = performance.now.bind(performance);
+    const start = nativeNow();
+    Object.defineProperty(performance, "now", { configurable: true, value: () => start + 180500 });
+  });
+  await expect.poll(() => page.locator("#seedProgramOverlay").getAttribute("data-seed-spread-layer")).toBe("3");
+  await expect(page.locator("body")).toHaveClass(/spread-phase-three/);
+  await expect(page.locator("#spreadCipherLayer .spread-cipher-block")).not.toHaveCount(0);
+  await expect(page.locator("#spreadCorruptionOverlay")).toHaveCSS("pointer-events", "none");
+
+  await page.evaluate(() => {
+    const current = performance.now();
+    Object.defineProperty(performance, "now", { configurable: true, value: () => current + 20000 });
+  });
+  await expect.poll(() => page.locator("#seedProgramOverlay").getAttribute("data-seed-spread-layer")).toBe("4");
+  await expect(page.locator("body")).toHaveClass(/spread-phase-four/);
+  await expect(page.locator("#spreadCipherLayer .spread-cipher-block.phase-four")).not.toHaveCount(0);
+  await page.locator("#seedGameExit").click();
+  await expect(page.locator("#spreadCorruptionOverlay")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("an incorrect SEED archive destination shows the maze crash screen and retries SEED", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.locator("#seedPreflightProceed").click();
+
+  const setActiveFrequency = async value => {
+    await page.locator("#seedFrequencyRange").evaluate((input, nextValue) => {
+      input.value = String(nextValue);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, value);
+    await page.locator("#seedFrequencyCheck").click();
+  };
+  for (const value of [47,62,39,76,54,83,68,32,71,91]) await setActiveFrequency(value);
+  await expect(page.locator("#seedStageTitle")).toHaveText("SIGNALS HELD");
+
+  await page.evaluate(() => {
+    const nativeNow = performance.now.bind(performance);
+    const start = nativeNow();
+    Object.defineProperty(performance, "now", { configurable: true, value: () => start + 90050 });
+  });
+  await expect(page.locator("#seedFileSort")).toBeVisible();
+
+  const firstFile = page.locator("#seedFileGrid .seed-file").first();
+  const fileId = await firstFile.getAttribute("data-seed-file");
+  const systemIds = ["seed-manifest","kernel-map","core-index","node-registry","boot-map"];
+  const destination = systemIds.includes(fileId) ? "archive" : "system";
+  await firstFile.click();
+  await page.locator('[data-seed-folder="' + destination + '"]').click();
+  await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
+  await expect(page.locator("#mazeFailureImage")).toBeVisible();
+  await expect(page.locator("#mazeFailureActions")).toBeVisible();
+
+  await page.locator("#mazeFailureRetry").click();
+  await expect(page.locator("#crashScreen")).not.toHaveClass(/active/);
+  await expect(page.locator("#seedProgramOverlay")).toBeVisible();
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await expect(page.locator("#seedGame")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("SEED timer expiry displays SPREAD's 'i hear your thoughts' final screen", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.locator("#seedPreflightProceed").click();
+  await expect(page.locator("#seedGame")).toBeVisible();
+
+  await page.evaluate(() => {
+    const nativeNow = performance.now.bind(performance);
+    const start = nativeNow();
+    Object.defineProperty(performance, "now", { configurable: true, value: () => start + 210100 });
+  });
+  await expect(page.locator("#spreadFinalScreen")).toBeVisible();
+  await expect(page.locator("#seedProgramOverlay")).toBeHidden();
+  await expect(page.locator("#spreadFinalMessage")).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

@@ -22,6 +22,8 @@
   const INTERFERENCE_INTERVAL_MS = 20000;
   const INTERFERENCE_HOLD_MS = 1750;
   const BACKGROUND_SPREAD_LAYER_TWO_AT_MS = LAYER_TWO_AT_MS;
+  const BACKGROUND_SPREAD_LAYER_THREE_AT_MS = GAME_DURATION_MS - 30000;
+  const BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0;
@@ -29,7 +31,7 @@
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
-  let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadLayerTimer=null,backgroundSpreadOriginalStyles=null;
+  let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadCipherTimer=null,backgroundSpreadNoteTimer=null,backgroundSpreadOriginalStyles=null;
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
   function hasHimAccess(){return typeof himAdminEntry!=="undefined"&&himAdminEntry===true;}
 
@@ -41,12 +43,160 @@
   function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect();const freeX=Math.max(0,(window.innerWidth-bounds.width)/2-14),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-14),positions=[[-.7,-.48],[.7,.48],[.7,-.48],[-.7,.48],[.18,-.2],[-.18,.2]],[xFactor,yFactor]=positions[panelMoveIndex%positions.length];panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition=String((panelMoveIndex-1)%positions.length+1);}
   function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},90);}
   function resetSeedPanelPosition(){const panel=byId("seedProgramWindow");if(!panel)return;panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");panel.dataset.seedScreenPosition="center";}
-  function markNewSpreadNodes(layerId,before){const layer=document.getElementById(layerId);if(!layer)return;Array.from(layer.children).forEach(node=>{if(!before.has(node))node.dataset.seedBackgroundEffect="true";});}
-  function spawnSeedBackgroundWord(){if(!backgroundSpreadActive||typeof spawnSpreadWord!=="function")return;const layer=document.getElementById("spreadWordLayer"),before=new Set(layer?Array.from(layer.children):[]);spawnSpreadWord(backgroundSpreadLayer);markNewSpreadNodes("spreadWordLayer",before);}
-  function spawnSeedBackgroundPixels(){if(!backgroundSpreadActive||typeof spawnSpreadGlobalPixelBits!=="function")return;const layer=document.getElementById("spreadPixelBitLayer"),before=new Set(layer?Array.from(layer.children):[]);spawnSpreadGlobalPixelBits(backgroundSpreadLayer);markNewSpreadNodes("spreadPixelBitLayer",before);}
-  function runSeedBackgroundSpreadLayer(layer){if(!backgroundSpreadActive)return;if(backgroundSpreadWordTimer!==null)window.clearInterval(backgroundSpreadWordTimer);if(backgroundSpreadPixelTimer!==null)window.clearInterval(backgroundSpreadPixelTimer);backgroundSpreadWordTimer=backgroundSpreadPixelTimer=null;backgroundSpreadLayer=layer;spawnSeedBackgroundWord();spawnSeedBackgroundPixels();backgroundSpreadWordTimer=window.setInterval(spawnSeedBackgroundWord,layer===1?2050:820);backgroundSpreadPixelTimer=window.setInterval(spawnSeedBackgroundPixels,layer===1?1120:780);logAdmin("SEED.EXE // SPREAD BACKGROUND LAYER "+layer+" ACTIVE");}
-  function startSeedBackgroundSpread(){if(backgroundSpreadActive||typeof ensureSpreadOverlay!=="function"||typeof spawnSpreadWord!=="function"||typeof spawnSpreadGlobalPixelBits!=="function")return;if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return;if(typeof spreadCorruptionFinished!=="undefined"&&spreadCorruptionFinished)return;const existing=document.getElementById("spreadCorruptionOverlay");backgroundSpreadCreatedOverlay=!existing;backgroundSpreadOverlay=ensureSpreadOverlay();backgroundSpreadOriginalStyles={zIndex:backgroundSpreadOverlay.style.zIndex,opacity:backgroundSpreadOverlay.style.opacity,pointerEvents:backgroundSpreadOverlay.style.pointerEvents};backgroundSpreadOverlay.style.zIndex="2147483290";backgroundSpreadOverlay.style.opacity=".94";backgroundSpreadOverlay.style.pointerEvents="none";backgroundSpreadActive=true;overlay.classList.add("seed-spread-background-active");runSeedBackgroundSpreadLayer(1);backgroundSpreadLayerTimer=window.setTimeout(()=>runSeedBackgroundSpreadLayer(2),BACKGROUND_SPREAD_LAYER_TWO_AT_MS);}
-  function stopSeedBackgroundSpread(){if(backgroundSpreadWordTimer!==null)window.clearInterval(backgroundSpreadWordTimer);if(backgroundSpreadPixelTimer!==null)window.clearInterval(backgroundSpreadPixelTimer);if(backgroundSpreadLayerTimer!==null)window.clearTimeout(backgroundSpreadLayerTimer);backgroundSpreadWordTimer=backgroundSpreadPixelTimer=backgroundSpreadLayerTimer=null;if(backgroundSpreadOverlay){if(backgroundSpreadCreatedOverlay)backgroundSpreadOverlay.remove();else{backgroundSpreadOverlay.querySelectorAll("[data-seed-background-effect='true']").forEach(node=>node.remove());if(backgroundSpreadOriginalStyles){backgroundSpreadOverlay.style.zIndex=backgroundSpreadOriginalStyles.zIndex;backgroundSpreadOverlay.style.opacity=backgroundSpreadOriginalStyles.opacity;backgroundSpreadOverlay.style.pointerEvents=backgroundSpreadOriginalStyles.pointerEvents;}}}backgroundSpreadOverlay=null;backgroundSpreadCreatedOverlay=false;backgroundSpreadActive=false;backgroundSpreadLayer=0;backgroundSpreadOriginalStyles=null;if(overlay)overlay.classList.remove("seed-spread-background-active");}
+  function markNewSpreadNodes(layerId,before){
+    const layer=document.getElementById(layerId);
+    if(!layer)return;
+    Array.from(layer.children).forEach(node=>{
+      if(!before.has(node))node.dataset.seedBackgroundEffect="true";
+    });
+  }
+
+  function spawnSeedBackgroundWord(){
+    if(!backgroundSpreadActive||typeof spawnSpreadWord!=="function")return;
+    const layer=document.getElementById("spreadWordLayer");
+    const before=new Set(layer?Array.from(layer.children):[]);
+    spawnSpreadWord(backgroundSpreadLayer);
+    markNewSpreadNodes("spreadWordLayer",before);
+  }
+
+  function spawnSeedBackgroundPixels(){
+    if(!backgroundSpreadActive||typeof spawnSpreadGlobalPixelBits!=="function")return;
+    const layer=document.getElementById("spreadPixelBitLayer");
+    const before=new Set(layer?Array.from(layer.children):[]);
+    spawnSpreadGlobalPixelBits(backgroundSpreadLayer);
+    markNewSpreadNodes("spreadPixelBitLayer",before);
+  }
+
+  function spawnSeedBackgroundCipher(phase){
+    if(!backgroundSpreadActive||typeof spawnSpreadCipherBlock!=="function")return;
+    const layer=document.getElementById("spreadCipherLayer");
+    const before=new Set(layer?Array.from(layer.children):[]);
+    spawnSpreadCipherBlock(phase);
+    markNewSpreadNodes("spreadCipherLayer",before);
+  }
+
+  function spawnSeedBackgroundNotes(phase){
+    if(!backgroundSpreadActive||typeof spawnSpreadStickyNoteBits!=="function")return;
+    const layer=document.getElementById("spreadNoteBitLayer");
+    const before=new Set(layer?Array.from(layer.children):[]);
+    spawnSpreadStickyNoteBits(phase);
+    markNewSpreadNodes("spreadNoteBitLayer",before);
+  }
+
+  function applySeedSpreadPhaseClass(phase){
+    const names={1:"one",2:"two",3:"three",4:"four"};
+    document.body.classList.remove("spread-phase-one","spread-phase-two","spread-phase-three","spread-phase-four");
+    document.body.classList.add("spread-phase-"+names[phase]);
+    if(backgroundSpreadOverlay){
+      backgroundSpreadOverlay.style.zIndex="2147483645";
+      backgroundSpreadOverlay.style.opacity="1";
+      backgroundSpreadOverlay.style.pointerEvents="none";
+      backgroundSpreadOverlay.classList.remove("spread-lockdown");
+    }
+    if(overlay)overlay.dataset.seedSpreadLayer=String(phase);
+    const labels={
+      1:["LAYER 1 // SEED SIGNAL","INITIAL SPREAD // FREQUENCY RECOVERY IN PROGRESS."],
+      2:["LAYER 2 // SPREAD PATTERN","SECONDARY SPREAD // ARCHIVE AND FINAL SIGNAL ACTIVE."],
+      3:["LAYER 3 // SIGNAL BREAKDOWN","CIPHER FLOOD // SYSTEM DISTORTION INCREASING."],
+      4:["LAYER 4 // TOTAL SPREAD","FINAL TEN SECONDS // SIGNAL COLLAPSE IMMINENT."]
+    };
+    byId("seedLayerLabel").textContent=labels[phase][0];
+    byId("seedLayerDescription").textContent=labels[phase][1];
+  }
+
+  function runSeedBackgroundSpreadLayer(phase){
+    if(!backgroundSpreadActive)return;
+    [backgroundSpreadWordTimer,backgroundSpreadPixelTimer,backgroundSpreadCipherTimer,backgroundSpreadNoteTimer].forEach(timer=>{
+      if(timer!==null)window.clearInterval(timer);
+    });
+    backgroundSpreadWordTimer=backgroundSpreadPixelTimer=backgroundSpreadCipherTimer=backgroundSpreadNoteTimer=null;
+    backgroundSpreadLayer=phase;
+    applySeedSpreadPhaseClass(phase);
+
+    spawnSeedBackgroundWord();
+    spawnSeedBackgroundPixels();
+    if(phase>=2)spawnSeedBackgroundNotes(phase);
+    if(phase===3)spawnSeedBackgroundCipher(3);
+    if(phase===4){
+      for(let index=0;index<6;index++)spawnSeedBackgroundCipher(4);
+      for(let index=0;index<2;index++)spawnSeedBackgroundWord();
+    }
+
+    const rates={
+      1:{word:2050,pixel:1120,note:0,cipher:0},
+      2:{word:620,pixel:780,note:850,cipher:0},
+      3:{word:620,pixel:450,note:600,cipher:3200},
+      4:{word:620,pixel:240,note:260,cipher:280}
+    }[phase];
+    backgroundSpreadWordTimer=window.setInterval(spawnSeedBackgroundWord,rates.word);
+    backgroundSpreadPixelTimer=window.setInterval(spawnSeedBackgroundPixels,rates.pixel);
+    if(rates.note)backgroundSpreadNoteTimer=window.setInterval(()=>spawnSeedBackgroundNotes(phase),rates.note);
+    if(rates.cipher){
+      backgroundSpreadCipherTimer=window.setInterval(()=>{
+        spawnSeedBackgroundCipher(phase);
+        if(phase===4&&Math.random()<.42)spawnSeedBackgroundCipher(4);
+      },rates.cipher);
+    }
+    logAdmin("SEED.EXE // SPREAD VISUAL LAYER "+phase+" ACTIVE");
+  }
+
+  function updateSeedBackgroundSpread(milliseconds){
+    if(!backgroundSpreadActive||dataEstablished)return;
+    const phase=milliseconds>=BACKGROUND_SPREAD_LAYER_FOUR_AT_MS?4:
+      milliseconds>=BACKGROUND_SPREAD_LAYER_THREE_AT_MS?3:
+      milliseconds>=BACKGROUND_SPREAD_LAYER_TWO_AT_MS?2:1;
+    if(phase!==backgroundSpreadLayer)runSeedBackgroundSpreadLayer(phase);
+  }
+
+  function startSeedBackgroundSpread(){
+    if(backgroundSpreadActive||typeof ensureSpreadOverlay!=="function"||
+       typeof spawnSpreadWord!=="function"||typeof spawnSpreadGlobalPixelBits!=="function")return;
+    if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return;
+    if(typeof spreadCorruptionFinished!=="undefined"&&spreadCorruptionFinished)return;
+    const existing=document.getElementById("spreadCorruptionOverlay");
+    backgroundSpreadCreatedOverlay=!existing;
+    backgroundSpreadOverlay=ensureSpreadOverlay();
+    backgroundSpreadOriginalStyles={
+      zIndex:backgroundSpreadOverlay.style.zIndex,
+      opacity:backgroundSpreadOverlay.style.opacity,
+      pointerEvents:backgroundSpreadOverlay.style.pointerEvents
+    };
+    backgroundSpreadActive=true;
+    overlay.classList.add("seed-spread-background-active");
+    backgroundSpreadOverlay.classList.remove("spread-lockdown");
+    runSeedBackgroundSpreadLayer(1);
+  }
+
+  function stopSeedBackgroundSpread(){
+    [backgroundSpreadWordTimer,backgroundSpreadPixelTimer,backgroundSpreadCipherTimer,backgroundSpreadNoteTimer].forEach(timer=>{
+      if(timer!==null)window.clearInterval(timer);
+    });
+    backgroundSpreadWordTimer=backgroundSpreadPixelTimer=backgroundSpreadCipherTimer=backgroundSpreadNoteTimer=null;
+    if(backgroundSpreadOverlay){
+      if(backgroundSpreadCreatedOverlay){
+        backgroundSpreadOverlay.remove();
+      }else{
+        backgroundSpreadOverlay.querySelectorAll("[data-seed-background-effect='true']").forEach(node=>node.remove());
+        if(backgroundSpreadOriginalStyles){
+          backgroundSpreadOverlay.style.zIndex=backgroundSpreadOriginalStyles.zIndex;
+          backgroundSpreadOverlay.style.opacity=backgroundSpreadOriginalStyles.opacity;
+          backgroundSpreadOverlay.style.pointerEvents=backgroundSpreadOriginalStyles.pointerEvents;
+        }
+      }
+    }
+    document.body.classList.remove("spread-phase-one","spread-phase-two","spread-phase-three","spread-phase-four");
+    backgroundSpreadOverlay=null;
+    backgroundSpreadCreatedOverlay=false;
+    backgroundSpreadActive=false;
+    backgroundSpreadLayer=0;
+    backgroundSpreadOriginalStyles=null;
+    if(overlay){
+      overlay.classList.remove("seed-spread-background-active");
+      delete overlay.dataset.seedSpreadLayer;
+    }
+  }
+
+
   function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){byId("seedFrequencyRange").disabled=false;byId("seedFrequencyCheck").disabled=false;byId("seedFrequencyWave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
   function shiftActiveFrequency(){let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const direction=Math.random()<.5?-1:1,distance=6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;const range=byId("seedFrequencyRange");range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));byId("seedFrequencyReadout").textContent=range.value+" HZ";byId("seedFrequencyStatus").textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave();byId("seedFrequencyWave")?.classList.add("is-interference");window.setTimeout(()=>byId("seedFrequencyWave")?.classList.remove("is-interference"),900);return true;}
   function triggerProgressInterference(){if(finished||dataEstablished||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const jam=Math.random()<.48;if(!jam&&shiftActiveFrequency())return;const range=byId("seedFrequencyRange"),scan=byId("seedFrequencyCheck");range.disabled=true;scan.disabled=true;byId("seedFrequencyStatus").textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";byId("seedFrequencyWave")?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||!(currentStage==="channels"||currentStage==="final"))return;range.disabled=false;scan.disabled=false;byId("seedFrequencyWave")?.classList.remove("is-interference");byId("seedFrequencyStatus").textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
@@ -73,7 +223,7 @@
             <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
             <p class="seed-warning-line">AUDIO NOTICE: The local soundtrack <strong>seed.mp3</strong> will play during the session. Audio starts only after you select PROCEED.</p>
             <p class="seed-warning-line">SESSION LENGTH: 03:30. Frequencies appear one at a time, followed by archive sorting and final synchronization.</p>
-            <p class="seed-warning-line">SYSTEM NOTICE: SPREAD.EXE runs behind this panel using only its first two visual layers. It may briefly interrupt a tuner or archive action about every 20 seconds.</p>
+            <p class="seed-warning-line">SYSTEM NOTICE: SPREAD.EXE runs over the SEED scene. Its visual layers intensify at 1:30, 3:00, and 3:20. Archive mistakes trigger the maze failure screen; an expired timer triggers the SPREAD final message.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
             <div class="seed-actions">
               <button id="seedPreflightCancel" class="seed-button secondary" type="button">CANCEL</button>
@@ -177,7 +327,7 @@
     if(audio){audio.pause();audio.currentTime=0;}
     elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
-    nextInterferenceAt=INTERFERENCE_INTERVAL_MS;createSessionData();
+    nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;createSessionData();
   }
 
   function beginGame(){
@@ -295,10 +445,44 @@
     const file=files.find(item=>item.id===id);if(file)byId("seedFileStatus").textContent="SELECTED: "+file.name+" // CHOOSE A DESTINATION.";
   }
 
+  function failSortingGame(){
+    if(finished)return;
+    finished=true;
+    stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
+    if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
+    panelMoveTimeout=null;resetSeedPanelPosition();
+    if(overlay)overlay.hidden=true;
+    window.seedSortFailurePending=true;
+    logAdmin("SEED.EXE // INVALID ARCHIVE DESTINATION // MAZE FAILURE SCREEN");
+    if(typeof triggerPuppetMazeFailure==="function"){
+      triggerPuppetMazeFailure();
+    }else{
+      window.seedSortFailurePending=false;
+      if(typeof showSpreadFinalScreen==="function")showSpreadFinalScreen();
+    }
+  }
+
+  function retrySeedAfterSortFailure(){
+    window.seedSortFailurePending=false;
+    resetGameState();
+    byId("seedPreflight").hidden=false;
+    byId("seedGame").hidden=true;
+    byId("seedResult").hidden=true;
+    byId("seedCopyReward").hidden=false;
+    byId("seedPreflightProceed").disabled=false;
+    byId("seedPreflightCancel").disabled=false;
+    overlay.hidden=false;
+    if(typeof pauseSessionTimer==="function")pauseSessionTimer();
+    if(typeof pausePuppetMazeBackgroundMusic==="function")pausePuppetMazeBackgroundMusic();
+    byId("seedPreflightProceed").focus();
+    logAdmin("SEED.EXE // RETRY AFTER ARCHIVE SORT FAILURE");
+  }
+  window.retrySeedAfterSortFailure=retrySeedAfterSortFailure;
+
   function placeSelectedFile(folder){
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="SELECT A FILE BEFORE CHOOSING A FOLDER.";return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
-    if(file.destination!==folder){byId("seedFileStatus").textContent="DESTINATION REJECTED // CHECK THE FILE ORIGIN.";return;}
+    if(file.destination!==folder){failSortingGame();return;}
     sortedFiles.add(file.id);
     const button=byId("seedFile-"+file.id);button.classList.add("is-sorted");button.setAttribute("aria-pressed","false");button.disabled=true;
     byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";selectedFile=null;
@@ -385,6 +569,7 @@
     byId("seedGameClock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
+    updateSeedBackgroundSpread(elapsedMs);
     if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+INTERFERENCE_INTERVAL_MS;triggerProgressInterference();}
     if(elapsedMs>=GAME_DURATION_MS)failGame();
   }
@@ -404,19 +589,26 @@
   }
 
   function failGame(){
-    finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
-    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=false;
-    byId("seedResultTitle").textContent="TIME LIMIT REACHED";
-    byId("seedResultCopy").textContent="The site's balance remains unresolved. Restart SEED.EXE to try again.";
-    byId("seedRewardCode").textContent="NO CODE GENERATED";byId("seedCopyReward").hidden=true;
-    const actions=byId("seedReturnTerminal").parentElement,retry=document.createElement("button");
-    retry.type="button";retry.id="seedRetry";retry.className="seed-button";retry.textContent="RETRY SEQUENCE";
-    retry.addEventListener("click",()=>{
-      resetGameState();byId("seedResult").hidden=true;byId("seedCopyReward").hidden=false;retry.remove();
-      byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
-      byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;
-    });
-    actions.prepend(retry);logAdmin("SEED.EXE // TIME LIMIT REACHED // RETRY AVAILABLE");
+    if(finished)return;
+    finished=true;
+    stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
+    if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
+    panelMoveTimeout=null;resetSeedPanelPosition();
+    if(overlay)overlay.hidden=true;
+    window.seedSortFailurePending=false;
+    logAdmin("SEED.EXE // TIMER EXPIRED // SPREAD FINAL MESSAGE");
+    if(typeof showSpreadFinalScreen==="function"){
+      showSpreadFinalScreen();
+      return;
+    }
+    const finalScreen=document.createElement("div");
+    finalScreen.id="spreadFinalScreen";
+    const message=document.createElement("span");
+    message.id="spreadFinalMessage";
+    message.textContent="i hear your thoughts.";
+    finalScreen.appendChild(message);
+    document.body.appendChild(finalScreen);
+    document.title="I HEAR YOUR THOUGHTS";
   }
 
   async function copyReward(){

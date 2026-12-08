@@ -16,6 +16,21 @@
 #seedProgramOverlay[data-spread-layer="2"] #seedProgramWindow{animation:seedLayerTwoGlitch 1.65s steps(2,end) infinite}
 @keyframes seedLayerOneGlitch{0%,91%,100%{filter:none}92%{filter:contrast(1.07) brightness(.98)}94%{filter:contrast(.96) brightness(1.02)}}
 @keyframes seedLayerTwoGlitch{0%,80%,100%{filter:contrast(1.02) brightness(.98)}82%{filter:contrast(1.16) brightness(.94)}84%{filter:contrast(.93) brightness(1.02)}}
+
+body.spread-phase-one #seedProgramOverlay{animation:spreadPhaseOneGlitch 3.8s steps(2,end) infinite}
+body.spread-phase-two #seedProgramOverlay{animation:spreadPhaseTwoGlitch 1.65s steps(2,end) infinite}
+body.spread-phase-three #seedProgramOverlay{animation:spreadPhaseThreeGlitch .42s steps(2,end) infinite}
+body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .18s steps(2,end) infinite}
+#seedProgramOverlay[data-seed-spread-layer="3"]{border-color:#5555ff;box-shadow:0 0 45px rgba(0,0,255,.75)}
+#seedProgramOverlay[data-seed-spread-layer="4"]{border-color:#fff;box-shadow:0 0 70px rgba(0,0,255,.95)}
+@keyframes seedSpreadPhaseFourGlitch{
+  0%,100%{filter:contrast(1.28) saturate(1.18) brightness(.94);clip-path:inset(0)}
+  18%{filter:contrast(2.2) saturate(1.8) brightness(1.2);clip-path:inset(0 0 14% 0)}
+  20%{filter:invert(.16) contrast(1.8) brightness(.88);clip-path:inset(5% 0 0 0)}
+  42%{filter:contrast(2.35) saturate(.65) brightness(1.12);clip-path:inset(0 8% 0 0)}
+  44%{filter:contrast(1.45) brightness(.78);clip-path:inset(0)}
+  76%{filter:contrast(2) brightness(1.16);clip-path:inset(18% 0 5% 0)}
+}
 .seed-kicker{margin:0 0 7px;color:#6c6cff;font-size:9px;letter-spacing:.16em}
 .seed-heading{margin:0 0 8px;color:#fff;font-size:clamp(18px,3vw,25px);letter-spacing:.12em}
 .seed-copy{max-width:760px;margin:0 0 14px;color:#c3c3d8;line-height:1.7}
@@ -82,6 +97,7 @@
  #seedProgressFill,#seedMatchProgress,.seed-frequency-wave{transition:none}
  #seedProgramWindow{transition:none!important}
  .seed-wave-path{animation:none!important}
+ body.spread-phase-three #seedProgramOverlay,body.spread-phase-four #seedProgramOverlay{animation:none!important}
  #seedProgramOverlay[data-spread-layer="1"] #seedProgramWindow,
  #seedProgramOverlay[data-spread-layer="2"] #seedProgramWindow,
  .seed-corruption-word,.seed-corruption-pixel{animation:none!important}

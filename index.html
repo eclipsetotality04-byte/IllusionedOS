@@ -8535,6 +8535,8 @@ function triggerPuppetMazeFailure(){
 }
 function retryPuppetMazeAfterFailure(){
  if(!$("crashScreen").classList.contains("maze-failure"))return;
+ const isSeedSortFailure=window.seedSortFailurePending===true;
+ if(isSeedSortFailure)window.seedSortFailurePending=false;
  const resumeThemeAfterRetry=puppetMazeResumeGodrace;
  $("crashScreen").classList.remove("maze-failure","active");
  $("crashScreen").setAttribute("aria-hidden","true");
@@ -8546,6 +8548,10 @@ function retryPuppetMazeAfterFailure(){
  sessionEnded=false;sessionTimerPaused=true;sessionTimerStartedAt=null;
  puppetMazeRunActive=false;puppetMazeMinimized=false;puppetMazeMinimizedAt=0;
  puppetMazeCatchResetPending=false;
+ if(isSeedSortFailure&&typeof window.retrySeedAfterSortFailure==="function"){
+  window.retrySeedAfterSortFailure();
+  return;
+ }
  startPuppetMazeMinigame();
  if(resumeThemeAfterRetry)puppetMazeResumeGodrace=true;
 }
