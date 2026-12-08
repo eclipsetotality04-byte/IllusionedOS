@@ -8952,6 +8952,7 @@ let testKeyHasOpened=false;
 function openTestKeyPanel(){
   const overlay=$("testKeyOverlay"),panel=$("testKeyWindow");
   if(!overlay||!panel||sessionEnded||spreadCorruptionFinished)return;
+  if(typeof window.applySeedRecoveryCodeToTestKey==="function")window.applySeedRecoveryCodeToTestKey();
   overlay.classList.add("active");
   overlay.setAttribute("aria-hidden","false");
   if(!testKeyHasOpened){
@@ -10478,6 +10479,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261208-five-recall-rounds-spread-shutdown-17"></script>
+<script src="./seed-game.js?v=20261208-balance-audio-key-autofill-18"></script>
 </body>
 </html>

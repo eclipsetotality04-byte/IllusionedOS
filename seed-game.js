@@ -51,6 +51,8 @@
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
+  let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false;
+  const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
@@ -608,10 +610,11 @@
   }
 
   function resetGameState(){
+    stopBalanceRestoredMusic();cancelSeedAudioFade();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
-    if(audio){audio.pause();audio.currentTime=0;}
+    if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
     elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
@@ -1154,7 +1157,78 @@
   }
 
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
-  function stopAudio(){if(!audio)return;audio.pause();audio.currentTime=0;}
+  function stopAudio(){if(!audio)return;cancelSeedAudioFade();audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
+
+  function cancelSeedAudioFade(){
+    if(seedAudioFadeTimer!==null)window.clearInterval(seedAudioFadeTimer);
+    seedAudioFadeTimer=null;
+  }
+  function stopBalanceRestoredMusic(){
+    if(balanceMusicFadeTimer!==null)window.clearInterval(balanceMusicFadeTimer);
+    balanceMusicFadeTimer=null;
+    if(balanceRestoredAudio){
+      balanceRestoredAudio.pause();
+      balanceRestoredAudio.currentTime=0;
+      balanceRestoredAudio.volume=0;
+    }
+  }
+  function playBalanceRestoredMusic(){
+    stopBalanceRestoredMusic();
+    if(!balanceRestoredAudio){
+      const source=new URL("./OminousMusicByKvbii.mp3?v=20261208-balance-panel-01",document.baseURI).href;
+      balanceRestoredAudio=new Audio(source);
+      balanceRestoredAudio.preload="auto";
+      balanceRestoredAudio.loop=true;
+    }
+    balanceRestoredAudio.volume=0;
+    const playback=balanceRestoredAudio.play();
+    if(playback&&typeof playback.catch==="function")playback.catch(()=>{
+      logAdmin("BALANCE RESTORED // OMINOUS MUSIC PLAYBACK BLOCKED BY BROWSER POLICY");
+    });
+    const started=performance.now(),duration=1600;
+    balanceMusicFadeTimer=window.setInterval(()=>{
+      const progress=Math.min(1,(performance.now()-started)/duration);
+      if(balanceRestoredAudio)balanceRestoredAudio.volume=BALANCE_MUSIC_VOLUME*progress;
+      if(progress>=1){
+        if(balanceMusicFadeTimer!==null)window.clearInterval(balanceMusicFadeTimer);
+        balanceMusicFadeTimer=null;
+      }
+    },40);
+  }
+  function fadeSeedAudioIntoBalanceMusic(){
+    cancelSeedAudioFade();
+    if(!audio){
+      playBalanceRestoredMusic();
+      return;
+    }
+    const startVolume=audio.volume;
+    if(audio.paused||startVolume<=0){
+      audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;
+      playBalanceRestoredMusic();
+      return;
+    }
+    const started=performance.now(),duration=2200;
+    seedAudioFadeTimer=window.setInterval(()=>{
+      const progress=Math.min(1,(performance.now()-started)/duration);
+      audio.volume=Math.max(0,startVolume*(1-progress));
+      if(progress>=1){
+        cancelSeedAudioFade();
+        audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;
+        playBalanceRestoredMusic();
+      }
+    },40);
+  }
+  function syncSeedRecoveryCodeToTestKey(){
+    if(!recoveryCodeGenerated)return false;
+    const keyOne=document.getElementById("puppetPathYesAnswer1");
+    if(!keyOne)return false;
+    keyOne.value=CODE_REWARD;
+    keyOne.defaultValue=CODE_REWARD;
+    keyOne.setAttribute("value",CODE_REWARD);
+    keyOne.dispatchEvent(new Event("input",{bubbles:true}));
+    return true;
+  }
+  window.applySeedRecoveryCodeToTestKey=syncSeedRecoveryCodeToTestKey;
 
   const RECALL_COLORS=[
     {id:"white",label:"WHITE"},{id:"blue",label:"BLUE"},
@@ -1284,15 +1358,16 @@
   }
 
   function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
-    finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
+    finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();cancelSeedAudioFade();stopBalanceRestoredMusic();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
     byId("seedResultCopy").textContent=himSkippedStages.length?
       "SEED.EXE execution completed. HIM ADMIN OVERRIDE bypassed "+himSkippedStages.length+" stage(s). One recovery code generated.":
       "Five frequencies stabilized. Five records placed. Final synchronization accepted. One recovery code generated.";
     byId("seedRewardCode").textContent=CODE_REWARD;
-    const keyOne=document.getElementById("puppetPathYesAnswer1");
-    if(keyOne){keyOne.value=CODE_REWARD;keyOne.dispatchEvent(new Event("input",{bubbles:true}));}
+    recoveryCodeGenerated=true;
+    syncSeedRecoveryCodeToTestKey();
+    fadeSeedAudioIntoBalanceMusic();
     byId("seedLayerLabel").textContent="SYSTEM STATUS // BALANCED";
     byId("seedLayerDescription").textContent="SEED.EXE // PROCESS COMPLETE.";
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
@@ -1301,6 +1376,7 @@
   function failGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
+    stopBalanceRestoredMusic();cancelSeedAudioFade();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;resetSeedPanelPosition();
@@ -1336,6 +1412,7 @@
   function terminateSeedProgramForSpread(reason="INSPECTION DETECTED"){
     if(!overlay)return false;
     const wasVisible=!overlay.hidden;
+    stopBalanceRestoredMusic();cancelSeedAudioFade();
     clearRecallTimers();
     clearDuplicateFrequencyPanel();
     closeHimSkipPrompt(false);
@@ -1358,7 +1435,7 @@
     return wasVisible;
   }
 
-  function closeProgram(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function closeProgram(){stopBalanceRestoredMusic();cancelSeedAudioFade();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
