@@ -369,3 +369,9 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   0%,69%,73%,100%{color:#0000FF;opacity:1}
   70%,72%{color:#fff;opacity:.82}
 }
+
+/* Slowly typed messages appear around the SEED window during execution. */
+#seedAmbientTextLayer{position:absolute;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.seed-ambient-message{position:absolute;display:block;width:min(34vw,420px);max-height:24vh;overflow:hidden;color:rgba(0,0,255,.52);font-size:clamp(10px,1.05vw,14px);font-weight:600;line-height:1.65;letter-spacing:.08em;text-shadow:0 0 7px rgba(0,0,255,.58);overflow-wrap:anywhere;white-space:normal;animation:seedAmbientFlicker 2.8s steps(2,end) infinite}
+@keyframes seedAmbientFlicker{0%,88%,100%{opacity:.52}89%,93%{opacity:.2}91%,95%{opacity:.7}}
+@media(max-width:700px){.seed-ambient-message{width:min(88vw,420px);font-size:11px;max-height:15vh;opacity:.38}}

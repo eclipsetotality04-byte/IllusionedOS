@@ -25,12 +25,14 @@
   const BACKGROUND_SPREAD_LAYER_THREE_AT_MS = GAME_DURATION_MS - 30000;
   const BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
+  const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
   let seedResumePrimaryBackgroundAudio=false,seedResumeLoopedAudioContext=false;
+  let ambientMessageTimeout=null,ambientTypingTimer=null,ambientMessageNode=null,lastAmbientMessageIndex=-1;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
   let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadCipherTimer=null,backgroundSpreadNoteTimer=null,backgroundSpreadOriginalStyles=null;
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
@@ -242,8 +244,8 @@
 
 
   function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
-  function shiftActiveFrequency(){let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),readout=panel?.querySelector(".seed-readout"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range)return false;const direction=Math.random()<.5?-1:1,distance=6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));if(readout)readout.textContent=range.value+" HZ";if(status)status.textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave(panel);wave?.classList.add("is-interference");window.setTimeout(()=>panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference"),900);return true;}
-  function triggerProgressInterference(){if(finished||dataEstablished||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),jam=Math.random()<.48;if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
+  function shiftActiveFrequency(){let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),readout=panel?.querySelector(".seed-readout"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range)return false;const direction=Math.random()<.5?-1:1,distance=currentStage==="final"?9+Math.floor(Math.random()*7):6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));if(readout)readout.textContent=range.value+" HZ";if(status)status.textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave(panel);wave?.classList.add("is-interference");window.setTimeout(()=>panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference"),900);return true;}
+  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
   function restoreNormalAfterData(){dataEstablished=true;clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;byId("seedLayerDescription").textContent="DATA ESTABLISHED // FINAL SYNCHRONIZATION STILL REQUIRED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // DATA ESTABLISHED";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD REMAINS ACTIVE UNTIL PROCESS COMPLETION");}
   
 
@@ -331,6 +333,7 @@
           </section>
         </div>
       </section>`;
+    const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
     byId("seedGameExit").addEventListener("click",closeProgram);
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
@@ -348,6 +351,39 @@
       const folderButton=target.closest("[data-seed-folder]");if(folderButton)placeSelectedFile(folderButton.dataset.seedFolder);
     });
   }
+
+  function stopAmbientMessages(){
+    if(ambientMessageTimeout!==null)window.clearTimeout(ambientMessageTimeout);
+    if(ambientTypingTimer!==null)window.clearInterval(ambientTypingTimer);
+    ambientMessageTimeout=ambientTypingTimer=null;
+    ambientMessageNode?.remove();ambientMessageNode=null;
+  }
+  function spawnAmbientMessage(){
+    if(document.hidden||!overlay||overlay.hidden||finished)return;
+    const host=byId("seedAmbientTextLayer");if(!host)return;
+    let index=Math.floor(Math.random()*AMBIENT_MESSAGES.length);
+    if(index===lastAmbientMessageIndex)index=(index+1+Math.floor(Math.random()*(AMBIENT_MESSAGES.length-1)))%AMBIENT_MESSAGES.length;
+    lastAmbientMessageIndex=index;
+    const message=AMBIENT_MESSAGES[index],node=document.createElement("span");
+    node.className="seed-ambient-message";
+    node.style.left=Math.random()<.5?"3%":"auto";
+    node.style.right=node.style.left==="auto"?"3%":"auto";
+    node.style.top=(8+Math.random()*78).toFixed(1)+"%";
+    host.replaceChildren(node);ambientMessageNode=node;
+    let character=0;
+    ambientTypingTimer=window.setInterval(()=>{
+      if(!node.isConnected){stopAmbientMessages();return;}
+      character++;node.textContent=message.slice(0,character);
+      if(character>=message.length){
+        window.clearInterval(ambientTypingTimer);ambientTypingTimer=null;
+        ambientMessageTimeout=window.setTimeout(()=>{
+          node.remove();ambientMessageNode=null;
+          ambientMessageTimeout=window.setTimeout(spawnAmbientMessage,1800+Math.random()*2600);
+        },2600+Math.random()*2200);
+      }
+    },105+Math.random()*55);
+  }
+  function startAmbientMessages(){stopAmbientMessages();ambientMessageTimeout=window.setTimeout(spawnAmbientMessage,1400);}
 
   function logAdmin(message){try{if(typeof recordLoopedLog==="function")recordLoopedLog(message,"ADMIN");}catch(error){}}
   function pauseSeedBackgroundAudio(){
@@ -423,7 +459,7 @@
       if(description&&!finished)description.textContent="AUDIO UNAVAILABLE // GAMEPLAY CONTINUES WITHOUT SOUND.";
     });
     startedAt=performance.now();elapsedMs=0;nextInterferenceAt=INTERFERENCE_INTERVAL_MS;
-    stopTicker();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();tick();
+    stopTicker();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
     logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED");
   }
 
@@ -850,7 +886,7 @@
 
   function startFinalSync(){
     restoreNormalAfterData();
-    currentStage="final";currentFinalIndex=0;byId("seedFileSort").hidden=true;
+    currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500;byId("seedFileSort").hidden=true;
     byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
     byId("seedStageTitle").textContent="RESTORE THE FIVE SIGNALS";
     byId("seedStageCopy").textContent="The records are established. Complete the final synchronization while corruption continues to spread.";
@@ -928,25 +964,27 @@
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
     updateSeedBackgroundSpread(elapsedMs);
-    if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+INTERFERENCE_INTERVAL_MS;triggerProgressInterference();}
+    if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
     if(elapsedMs>=GAME_DURATION_MS)failGame();
   }
 
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
   function stopAudio(){if(!audio)return;audio.pause();audio.currentTime=0;}
 
-  function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();
+  function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
     byId("seedResultCopy").textContent="Five frequencies stabilized. Five records placed. Final synchronization accepted. One recovery code generated.";
     byId("seedRewardCode").textContent=CODE_REWARD;
+    const keyOne=document.getElementById("puppetPathYesAnswer1");
+    if(keyOne){keyOne.value=CODE_REWARD;keyOne.dispatchEvent(new Event("input",{bubbles:true}));}
     byId("seedLayerLabel").textContent="SYSTEM STATUS // BALANCED";
     byId("seedLayerDescription").textContent="SEED.EXE // PROCESS COMPLETE.";
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();
+  function failGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
@@ -981,7 +1019,7 @@
     }catch(error){status.textContent="COPY BLOCKED // SELECT THE CODE ABOVE MANUALLY.";}
   }
 
-  function closeProgram(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();
+  function closeProgram(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
