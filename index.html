@@ -7078,8 +7078,8 @@ function applyPuppetMazeSurvivalBuff(now=Date.now()){
  if(!state||state.phase!=="playing"||puppetMazeStageIndex<2||state.speedBuffActive)return false;
  if(!Number.isFinite(state.playingStartedAt)||state.playingStartedAt<=0||now-state.playingStartedAt<=10000)return false;
  state.speedBuffActive=true;
- $("puppetMazeStatus").textContent="THREAT INCREASED // ILLUSION SPEED +15%.";
- $("puppetMazePhase").textContent="ILLUSIONS ACTIVE // +15%";
+ $("puppetMazeStatus").textContent="THREAT INCREASED // ILLUSION SPEED +25%.";
+ $("puppetMazePhase").textContent="ILLUSIONS ACTIVE // +25%";
  return true;
 }
 function getPuppetMazeChaserMoveDelay(progress=0){
@@ -7088,7 +7088,7 @@ function getPuppetMazeChaserMoveDelay(progress=0){
  const acceleration=state.touchFriendly?90:190;
  const minimumDelay=state.touchFriendly?(puppetMazeStageIndex===4?557:puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===4?320:puppetMazeStageIndex===2?368:552);
  const normalDelay=Math.max(minimumDelay,state.baseChase-Math.round(progress*acceleration*.8));
- return Math.max(1,Math.round(normalDelay*(state.speedBuffActive ? 0.85 : 1)));
+ return Math.max(1,Math.round(normalDelay/(state.speedBuffActive ? 1.25 : 1)));
 }
 
 function drawPuppetMaze(){

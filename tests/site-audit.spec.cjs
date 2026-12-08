@@ -541,7 +541,7 @@ test("the regular RUN crash screen still displays its Morse message", async ({ p
 
 
 
-test("maze corner spawns, opposite exits, 10-second illusion buff, and Stage 4–5 trap previews work", async ({ page }) => {
+test("maze corner spawns, opposite exits, 10-second 25-percent illusion buff, and Stage 4–5 trap previews work", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(() => startPuppetMazeMinigame());
@@ -582,7 +582,7 @@ test("maze corner spawns, opposite exits, 10-second illusion buff, and Stage 4�
   });
   expect(buffChecks.map(item=>item.buffed)).toEqual([false,false,true,true,true]);
   expect(buffChecks.every(item=>!item.atTenSeconds)).toBe(true);
-  expect(buffChecks.slice(2).every(item=>item.afterTenSeconds&&item.delayAfterBuff===Math.round(item.normalDelay*.85))).toBe(true);
+  expect(buffChecks.slice(2).every(item=>item.afterTenSeconds&&item.delayAfterBuff===Math.round(item.normalDelay/1.25))).toBe(true);
 
   const hints=await page.evaluate(()=>{
     const result=[];
