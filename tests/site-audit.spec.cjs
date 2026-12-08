@@ -254,12 +254,14 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
     return {
       count: state.chasers.length,
       unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size,
-      playerOverlap: state.chasers.some(chaser => chaser.x === state.player.x && chaser.y === state.player.y)
+      playerOverlap: state.chasers.some(chaser => chaser.x === state.player.x && chaser.y === state.player.y),
+      countdown: document.querySelector("#puppetMazeCountdown").textContent
     };
   });
   expect(twins.count).toBe(2);
   expect(twins.unique).toBe(2);
   expect(twins.playerOverlap).toBe(false);
+  expect(twins.countdown).toBe("ILLUSIONS RELEASE IN: 05");
 
   const zeroCountdown = await page.evaluate(() => {
     startPuppetMazeAnalysisCountdown(0);
@@ -271,10 +273,11 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
     startPuppetMazeStage(4);
     const state = puppetMazeState;
     startPuppetMazeAnalysisCountdown(0);
-    return { count: state.chasers.length, unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size };
+    return { count: state.chasers.length, unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size, countdown: document.querySelector("#puppetMazeCountdown").textContent };
   });
   expect(stageFive.count).toBe(2);
   expect(stageFive.unique).toBe(2);
+  expect(stageFive.countdown).toBe("ILLUSIONS RELEASE IN: 05");
   await page.evaluate(() => {
     puppetMazeState.phase = "playing";
     puppetMazeCompleteStage();
