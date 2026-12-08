@@ -514,6 +514,22 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .secure-folder-item{display:flex;flex:0 0 112px;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:108px;padding:7px 5px;border:1px solid transparent;border-radius:0;background:transparent;color:#fff;font:11px "Roboto Mono",monospace;text-align:center;cursor:pointer}
 .secure-folder-item img{display:block;width:64px;height:64px;object-fit:contain}
 .secure-folder-item:hover,.secure-folder-item:focus-visible{outline:none;border-color:#7777ff;background:rgba(0,0,120,.16)}
+#testKeyOverlay{position:fixed;inset:0 0 48px;z-index:2147482003;display:none;align-items:flex-start;justify-content:flex-start;padding:12px;background:transparent;pointer-events:none}
+#testKeyOverlay.active{display:flex}
+#testKeyWindow{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px));width:min(440px,calc(100vw - 28px));height:min(420px,calc(100dvh - 76px));max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#ededed;box-shadow:8px 9px 30px rgba(0,0,0,.9);font:13px/1.5 "Roboto Mono",monospace}
+#testKeyWindow.is-maximized{left:0;top:0;width:100%;height:100%;max-height:none;transform:none;border-width:2px}
+#testKeyWindow.is-minimized{left:7px;top:auto;bottom:6px;width:min(270px,calc(100vw - 14px));height:36px;max-height:36px;transform:none}
+#testKeyTitlebar{display:flex;flex:0 0 29px;min-height:29px;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 7px;background:#000080;color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+#testKeyTitle{display:flex;min-width:0;align-items:center;gap:7px;overflow:hidden;white-space:nowrap;font:700 14px/1 "Roboto Mono",monospace;letter-spacing:-.04em}
+.test-key-lock-icon{display:block;flex:0 0 18px;width:18px;height:18px;object-fit:contain}
+#testKeyBody{flex:1 1 auto;min-height:0;overflow:auto;padding:20px 18px 18px;background:#000;color:#eee}
+#testKeyBody #puppetPathAnswerSection{width:100%;margin:0;padding:0;border:0;background:transparent}
+#testKeyBody #puppetPathAnswerHeading{margin:0 0 16px;color:#bdbdbd;font-size:16px;font-weight:500;letter-spacing:.12em}
+#testKeyBody .secure-board-answer{margin-bottom:14px}
+#testKeyBody .secure-board-answer label{font-size:12px}
+#testKeyBody .secure-board-answer input{height:36px;font-size:12px}
+#testKeyBody #puppetPathAnswerStatus{margin-top:8px}
+#testKeyWindow.is-minimized #testKeyBody{display:none}
 #secureBoardOverlay{position:absolute;inset:0 0 48px;z-index:198;display:none;align-items:center;justify-content:center;padding:0;background:transparent;pointer-events:none}
 #secureBoardOverlay.active{display:flex}
 #secureBoardWindow{position:relative;display:flex;flex-direction:column;pointer-events:auto;transform:translate(var(--drag-x,0px),var(--drag-y,0px));width:min(1120px,calc(100vw - 24px));height:min(850px,calc(100dvh - 72px));max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#ededed;box-shadow:8px 9px 30px rgba(0,0,0,.9);font:13px/1.5 "Roboto Mono",monospace}
@@ -569,6 +585,16 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   .secure-folder-item{flex-basis:90px;min-height:92px;gap:5px;font-size:9px}
   .secure-folder-item img{width:56px;height:56px}
   #secureFolderWindow.is-minimized{left:5px;bottom:5px}
+  #testKeyOverlay{padding:0}
+  #testKeyWindow{left:6px;top:8px;width:calc(100vw - 12px);height:min(420px,calc(100dvh - 64px));border-width:2px}
+  #testKeyWindow.is-maximized{left:0;top:0;width:100%;height:100%}
+  #testKeyWindow.is-minimized{left:5px;top:auto;bottom:5px;width:min(270px,calc(100vw - 10px));height:36px}
+  #testKeyTitle{font-size:12px}
+  #testKeyBody{padding:15px 10px 18px;font-size:10px}
+  #testKeyBody #puppetPathAnswerHeading{font-size:15px}
+  #testKeyBody .secure-board-answer{margin-bottom:10px}
+  #testKeyBody .secure-board-answer label{font-size:10px}
+  #testKeyBody .secure-board-answer input{height:32px;font-size:11px}
   #secureBoardOverlay{padding:0}
   #secureBoardWindow.is-maximized{width:100%;height:100%;border-width:2px}
   #secureBoardTitlebar{flex-basis:29px;min-height:29px}
@@ -3682,22 +3708,7 @@ WHAT IS THE SEQUENCE?</div>
           <div class="secure-board-answer"><label for="secureBoardAnswer2">PUZZLE 02 ANSWER :</label><input id="secureBoardAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER CODE"></div>
           <div class="secure-board-answer"><label for="secureBoardAnswer3">PUZZLE 03 ANSWER :</label><input id="secureBoardAnswer3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER CODE"></div>
         </div>
-        <section id="puppetPathAnswerSection" aria-label="Puppet path answers">
-          <h3 id="puppetPathAnswerHeading">PUPPET PATH ANSWERS</h3>
-          <div class="secure-board-answer">
-            <label for="puppetPathYesAnswer1">1ST YES ANSWER :</label>
-            <input id="puppetPathYesAnswer1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER FIRST YES ANSWER">
-          </div>
-          <div class="secure-board-answer">
-            <label for="puppetPathYesAnswer2">2ND YES ANSWER :</label>
-            <input id="puppetPathYesAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER SECOND YES ANSWER">
-          </div>
-          <div class="secure-board-answer">
-            <label for="puppetPathMazeAnswer">MAZE COMPLETION ANSWER // AUTO-FILLED :</label>
-            <input id="puppetPathMazeAnswer" type="text" readonly aria-readonly="true" autocomplete="off" placeholder="AWAITING ANSWER KEY 02">
-          </div>
-          <div id="puppetPathAnswerStatus" role="status" aria-live="polite">PATH ANSWERS // AWAITING INPUT // MAZE ANSWER // AWAITING VERIFICATION.</div>
-        </section>
+
         <button id="secureBoardConfirm" type="button">CONFIRM</button>
         <button id="skipSecurePuzzles" class="test-skip-button" type="button">TEST OPTION // SKIP ALL 3 PUZZLES</button>
         <button id="secureBoardRestart" type="button" hidden>RESTART PROGRAM</button>
@@ -4085,6 +4096,36 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
 
 
+
+<section id="testKeyOverlay" aria-hidden="true" aria-label="Test-Key panel">
+  <section id="testKeyWindow" class="is-minimized" role="dialog" aria-modal="false" aria-labelledby="testKeyTitle">
+    <header id="testKeyTitlebar">
+      <strong id="testKeyTitle"><img class="test-key-lock-icon" src="./Locked.png" alt="">Test-Key</strong>
+      <div class="secure-board-controls">
+        <button id="testKeyMinimize" type="button" aria-label="Minimize Test-Key" title="Minimize">_</button>
+        <button id="testKeyMaximize" type="button" aria-label="Restore or maximize Test-Key" title="Restore or maximize">□</button>
+      </div>
+    </header>
+    <div id="testKeyBody">
+        <section id="puppetPathAnswerSection" aria-label="Puppet path answers">
+          <h3 id="puppetPathAnswerHeading">PUPPET PATH ANSWERS</h3>
+          <div class="secure-board-answer">
+            <label for="puppetPathYesAnswer1">1ST YES ANSWER :</label>
+            <input id="puppetPathYesAnswer1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER FIRST YES ANSWER">
+          </div>
+          <div class="secure-board-answer">
+            <label for="puppetPathYesAnswer2">2ND YES ANSWER :</label>
+            <input id="puppetPathYesAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER SECOND YES ANSWER">
+          </div>
+          <div class="secure-board-answer">
+            <label for="puppetPathMazeAnswer">MAZE COMPLETION ANSWER // AUTO-FILLED :</label>
+            <input id="puppetPathMazeAnswer" type="text" readonly aria-readonly="true" autocomplete="off" placeholder="AWAITING ANSWER KEY 02">
+          </div>
+          <div id="puppetPathAnswerStatus" role="status" aria-live="polite">PATH ANSWERS // AWAITING INPUT // MAZE ANSWER // AWAITING VERIFICATION.</div>
+        </section>
+    </div>
+  </section>
+</section>
 
 <section id="puppetChoiceOverlay" hidden aria-hidden="true" aria-label="Puppet choice">
   <section id="puppetChoiceWindow" role="dialog" aria-modal="false" aria-labelledby="puppetChoiceTitle">
@@ -5585,6 +5626,7 @@ makePanelDraggable($("imageWrap"), $("imageWindowBar"));
 makePanelDraggable($("nodeCredentialWindow"), $("nodeCredentialTitlebar"));
 makePanelDraggable($("puppetProtocolWindow"), $("puppetProtocolTitlebar"));
 makePanelDraggable($("secureBoardWindow"), $("secureBoardTitlebar"));
+makePanelDraggable($("testKeyWindow"), $("testKeyTitlebar"));
 makePanelDraggable($("secureFolderWindow"), $("secureFolderTitlebar"));
 makePanelDraggable($("puppetHexAnswerWindow"), $("puppetHexAnswerTitlebar"));
 makePanelDraggable($("puppetChoiceWindow"), $("puppetChoiceTitlebar"));
@@ -7455,6 +7497,10 @@ function startPuppetMazeMinigame(){
  $("puppetHexAnswerOverlay").classList.remove("active");$("puppetHexAnswerOverlay").setAttribute("aria-hidden","true");
  $("puppetHexAnswerWindow").classList.remove("is-minimized","is-maximized");$("puppetHexAnswerInput").value="";
  $("puppetHexAnswerStatus").textContent="ANSWER KEY 02 // AWAITING INPUT.";
+ if($("testKeyOverlay").classList.contains("active")){
+  $("testKeyWindow").classList.add("is-minimized");
+  $("testKeyWindow").classList.remove("is-maximized");
+ }
  $("puppetPathMazeAnswer").value="";
  $("puppetPathAnswerStatus").textContent="PATH ANSWERS // AWAITING INPUT // MAZE ANSWER // AWAITING VERIFICATION.";
  $("puppetPathAnswerStatus").style.color="#aaa";
@@ -7602,11 +7648,47 @@ $("puppetChoiceMaximize").addEventListener("click",()=>{
  $("puppetChoiceMinimize").textContent="_";
  if(maximized){panel.style.setProperty("--drag-x","0px");panel.style.setProperty("--drag-y","0px");}
 });
+let testKeyHasOpened=false;
+function openTestKeyPanel(){
+  const overlay=$("testKeyOverlay"),panel=$("testKeyWindow");
+  if(!overlay||!panel)return;
+  overlay.classList.add("active");
+  overlay.setAttribute("aria-hidden","false");
+  if(!testKeyHasOpened){
+    panel.classList.add("is-minimized");
+    panel.classList.remove("is-maximized");
+    testKeyHasOpened=true;
+  }
+}
+$("testKeyMinimize").addEventListener("click",()=>{
+  $("testKeyWindow").classList.add("is-minimized");
+  $("testKeyWindow").classList.remove("is-maximized");
+});
+$("testKeyMaximize").addEventListener("click",()=>{
+  const panel=$("testKeyWindow");
+  if(panel.classList.contains("is-minimized")){
+    panel.classList.remove("is-minimized");
+    return;
+  }
+  const maximize=!panel.classList.contains("is-maximized");
+  panel.classList.toggle("is-maximized",maximize);
+  if(maximize){
+    panel.style.setProperty("--drag-x","0px");
+    panel.style.setProperty("--drag-y","0px");
+  }
+});
+$("testKeyTitlebar").addEventListener("click",event=>{
+  if(event.target.closest("button"))return;
+  if($("testKeyWindow").classList.contains("is-minimized")){
+    $("testKeyWindow").classList.remove("is-minimized");
+  }
+});
 let puppetChoiceInitialized=false;
 function showPuppetChoice(){
   const overlay=$("puppetChoiceOverlay"),yes=$("puppetChoiceYes"),no=$("puppetChoiceNo");
   if(!overlay||!yes||!no)return;
   pauseSessionTimer();
+  openTestKeyPanel();
   // The command terminal sits at a higher stacking level. Hide it before
   // revealing the choice panel, otherwise it covers the successful handoff.
   const terminalOverlay=$("puppetTerminalOverlay");

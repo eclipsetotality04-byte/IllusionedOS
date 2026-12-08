@@ -241,7 +241,37 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     expect(buttonGeometry.pointerEvents).not.toBe("none");
     expect(buttonGeometry.touchAction).toBe("manipulation");
 
+    await expect(page.locator("#testKeyOverlay")).toBeHidden();
     await page.locator("#loopedHimWorthinessOverride").tap();
+    await expect(page.locator("#testKeyOverlay")).toBeVisible();
+    await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
+    await expect(page.locator("#testKeyTitle")).toContainText("Test-Key");
+    await expect(page.locator("#testKeyTitle img")).toHaveAttribute("src","./Locked.png");
+    const testKeyBar = await page.locator("#testKeyWindow").evaluate(panel => {
+      const rect=panel.getBoundingClientRect();
+      const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+      const image=panel.querySelector("img");
+      return {
+        width:rect.width,height:rect.height,bottom:rect.bottom,viewportHeight:innerHeight,
+        hitTarget:Boolean(hit&&(hit===panel||panel.contains(hit))),
+        pointerEvents:getComputedStyle(panel).pointerEvents,
+        lockLoaded:image.complete&&image.naturalWidth>0
+      };
+    });
+    expect(testKeyBar.width).toBeGreaterThan(200);
+    expect(testKeyBar.height).toBeGreaterThanOrEqual(29);
+    expect(testKeyBar.bottom).toBeLessThanOrEqual(testKeyBar.viewportHeight);
+    expect(testKeyBar.hitTarget).toBe(true);
+    expect(testKeyBar.pointerEvents).not.toBe("none");
+    expect(testKeyBar.lockLoaded).toBe(true);
+    await page.locator("#testKeyMaximize").tap();
+    await expect(page.locator("#testKeyWindow")).not.toHaveClass(/is-minimized/);
+    await expect(page.locator("#puppetPathYesAnswer1")).toBeVisible();
+    await expect(page.locator("#puppetPathYesAnswer2")).toBeVisible();
+    await expect(page.locator("#puppetPathMazeAnswer")).toBeVisible();
+    await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("readonly", "");
+    await page.locator("#testKeyMinimize").tap();
+    await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
     await expect(page.locator("#puppetChoiceOverlay")).toBeVisible();
     await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
     await expect(page.locator("#puppetChoiceWindow")).toBeVisible();
