@@ -383,14 +383,14 @@
     panel.hidden=true;
   }
 
-  function requireEchoSolve(){if(echoSolvePending){echoSolvePending=false;byId("seedFrequencyPanel").classList.remove("seed-duplicate-panel");return false;}if(Math.random()>=.35)return false;echoSolvePending=true;byId("seedFrequencyPanel").classList.add("seed-duplicate-panel");byId("seedFrequencyStatus").textContent="DUPLICATE PANEL DETECTED // SOLVE THE ECHO PANEL AGAIN.";queueSeedPanelMove();logAdmin("SEED.EXE // DUPLICATE PANEL SPAWNED // SECOND SOLVE REQUIRED");return true;}
+  function requireEchoSolve(solveKey){if(echoSolvePending){echoSolvePending=false;byId("seedFrequencyPanel").classList.remove("seed-duplicate-panel");return false;}const guaranteed=solveKey==="channel:1:0"||solveKey==="channel:3:0";if(!guaranteed&&Math.random()>=.35)return false;echoSolvePending=true;byId("seedFrequencyPanel").classList.add("seed-duplicate-panel");byId("seedFrequencyStatus").textContent=guaranteed?"GUARANTEED DUPLICATE PANEL // SOLVE THE ECHO PANEL AGAIN.":"DUPLICATE PANEL DETECTED // SOLVE THE ECHO PANEL AGAIN.";queueSeedPanelMove();logAdmin("SEED.EXE // "+(guaranteed?"GUARANTEED ":"")+"DUPLICATE PANEL SPAWNED // SECOND SOLVE REQUIRED");return true;}
   function checkActiveFrequency(){
     if(finished)return;
     const value=Number(byId("seedFrequencyRange").value);
     if(currentStage==="channels"){
       const channel=channels[currentChannelIndex];if(!channel)return;
       const target=channel.targets[currentMatchIndex],difference=value-target;
-      if(Math.abs(difference)<=channel.tolerance){if(requireEchoSolve())return;
+      if(Math.abs(difference)<=channel.tolerance){if(requireEchoSolve("channel:"+currentChannelIndex+":"+currentMatchIndex))return;
         currentMatchIndex++;
         let completedFrequency=false;
         if(currentMatchIndex>=channel.targets.length){completedFrequency=true;currentChannelIndex++;currentMatchIndex=0;if(currentChannelIndex>=channels.length){queueSeedPanelMove();allChannelsMatched();return;}}
@@ -401,7 +401,7 @@
     }
     if(currentStage==="final"){
       const target=finalTargets[currentFinalIndex],difference=value-target;
-      if(Math.abs(difference)<=2){if(requireEchoSolve())return;
+      if(Math.abs(difference)<=2){if(requireEchoSolve("final:"+currentFinalIndex))return;
         currentFinalIndex++;
         if(currentFinalIndex>=finalTargets.length){completeGame();return;}
         renderActiveFrequency();queueSeedPanelMove();return;

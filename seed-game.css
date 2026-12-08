@@ -1,12 +1,7 @@
 #seedProgramOverlay{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;box-sizing:border-box;padding:12px;background:rgba(0,0,0,.92);color:#e7e7ff;font:12px/1.55 "Roboto Mono",monospace}
 #seedProgramOverlay[hidden]{display:none!important}
 #seedProgramOverlay.seed-spread-background-active{background:rgba(0,0,0,.58)}
-#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:min(94dvh,820px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000;transform:translate3d(var(--seed-shift-x,0px),var(--seed-shift-y,0px),0);transition:transform .24s steps(2,end)}
-#seedFrequencyPanel.seed-duplicate-panel{position:relative;isolation:isolate;outline:1px solid #7777ff;box-shadow:0 0 0 8px rgba(0,0,255,.16),0 0 0 16px rgba(0,0,255,.08),0 0 35px rgba(0,0,255,.55);animation:seedDuplicateEcho .22s steps(2,end) infinite}
-#seedFrequencyPanel.seed-duplicate-panel:after{content:"DUPLICATE PANEL // SOLVE AGAIN";position:absolute;left:9px;right:9px;top:-25px;padding:4px 7px;border:1px solid #7777ff;background:#05051b;color:#fff;font:700 9px "Roboto Mono",monospace;letter-spacing:.1em;text-align:center}
-@keyframes seedDuplicateEcho{0%,100%{transform:translate(0,0)}35%{transform:translate(5px,-3px)}65%{transform:translate(-4px,2px)}}
-.seed-spread-png-fragment{position:fixed;z-index:2147483638;display:block;max-width:none;object-fit:cover;pointer-events:none;mix-blend-mode:screen;filter:brightness(1.7) contrast(2.4) saturate(1.8);image-rendering:pixelated;animation:seedPngFlicker .16s steps(2,end) infinite}
-@keyframes seedPngFlicker{0%,100%{transform:translate(0,0) skewX(0);filter:brightness(1.5) contrast(2.1)}35%{transform:translate(-3px,1px) skewX(5deg);filter:brightness(2.1) contrast(3)}70%{transform:translate(2px,-2px) skewX(-4deg);filter:brightness(1.3) contrast(2.8)}}
+#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:min(94dvh,820px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000;transform:translate3d(var(--seed-shift-x,0px),var(--seed-shift-y,0px),0);transition:transform .52s cubic-bezier(.2,.72,.24,1)}
 #seedProgramTitlebar{position:relative;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:6px 10px;border-bottom:1px solid #0000FF;background:#080820;color:#fff;letter-spacing:.12em;font-size:10px}
 #seedProgramTitlebar strong{color:#fff;font-size:11px}
 #seedProgramTitlebar button,#seedProgramOverlay button{font:inherit;letter-spacing:.05em;touch-action:manipulation}
@@ -101,33 +96,10 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
 @media(prefers-reduced-motion:reduce){
  #seedProgressFill,#seedMatchProgress,.seed-frequency-wave{transition:none}
  #seedProgramWindow{transition:none!important}
- #seedFrequencyPanel.seed-duplicate-panel{animation:none!important}
- .seed-spread-png-fragment{animation:none!important}
  .seed-wave-path{animation:none!important}
  body.spread-phase-three #seedProgramOverlay,body.spread-phase-four #seedProgramOverlay{animation:none!important}
  #seedProgramOverlay[data-spread-layer="1"] #seedProgramWindow,
  #seedProgramOverlay[data-spread-layer="2"] #seedProgramWindow,
  .seed-corruption-word,.seed-corruption-pixel{animation:none!important}
  .seed-corruption-word,.seed-corruption-pixel{display:none}
-}
-
-/* Keep SPREAD's phase distortion directly on the final tuner, not only its parent overlay. */
-body.spread-phase-one #seedFrequencyPanel{animation:seedFinalPhaseOne 3.8s steps(2,end) infinite}
-body.spread-phase-two #seedFrequencyPanel{animation:seedFinalPhaseTwo 1.65s steps(2,end) infinite}
-body.spread-phase-three #seedFrequencyPanel{animation:seedFinalPhaseThree .42s steps(2,end) infinite}
-body.spread-phase-four #seedFrequencyPanel{animation:seedFinalPhaseFour .18s steps(2,end) infinite}
-@keyframes seedFinalPhaseOne{0%,100%{transform:translate(0,0);filter:none}35%{transform:translate(2px,-1px);filter:contrast(1.12)}70%{transform:translate(-2px,1px);filter:hue-rotate(8deg)}}
-@keyframes seedFinalPhaseTwo{0%,100%{transform:translate(0,0);filter:contrast(1)}25%{transform:translate(4px,-2px);filter:contrast(1.35) hue-rotate(18deg)}55%{transform:translate(-4px,2px);filter:brightness(1.18)}80%{transform:translate(2px,1px);filter:contrast(1.5)}}
-@keyframes seedFinalPhaseThree{0%,100%{transform:translate(0,0) skewX(0);filter:contrast(1.1)}25%{transform:translate(7px,-3px) skewX(2deg);filter:contrast(1.8) hue-rotate(35deg)}50%{transform:translate(-6px,3px) skewX(-2deg);filter:brightness(1.4) contrast(2)}75%{transform:translate(3px,-2px);filter:invert(.12) contrast(1.7)}}
-@keyframes seedFinalPhaseFour{0%,100%{transform:translate(0,0) skewX(0);filter:contrast(1.4)}20%{transform:translate(9px,-4px) skewX(4deg);filter:brightness(1.7) contrast(2.4) hue-rotate(65deg)}45%{transform:translate(-8px,4px) skewX(-4deg);filter:invert(.2) contrast(2.2)}70%{transform:translate(5px,-3px);filter:brightness(1.8) contrast(2.5)}}
-body.spread-phase-three #seedFrequencyWave,
-body.spread-phase-four #seedFrequencyWave{filter:contrast(1.8) brightness(1.5);animation:seedWaveBreakdown .16s steps(2,end) infinite}
-@keyframes seedWaveBreakdown{0%,100%{transform:scaleY(var(--seed-wave-scale,1)) translateX(0)}35%{transform:scaleY(var(--seed-wave-scale,1)) translateX(5px)}70%{transform:scaleY(var(--seed-wave-scale,1)) translateX(-6px)}}
-@media(prefers-reduced-motion:reduce){
- body.spread-phase-one #seedFrequencyPanel,
- body.spread-phase-two #seedFrequencyPanel,
- body.spread-phase-three #seedFrequencyPanel,
- body.spread-phase-four #seedFrequencyPanel,
- body.spread-phase-three #seedFrequencyWave,
- body.spread-phase-four #seedFrequencyWave{animation:none!important}
 }
