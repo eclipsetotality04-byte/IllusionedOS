@@ -245,7 +245,7 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await page.locator("#loopedHimWorthinessOverride").tap();
     await expect(page.locator("#testKeyOverlay")).toBeVisible();
     await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
-    await expect(page.locator("#testKeyTitle")).toContainText("Test-Key");
+    await expect(page.locator("#testKeyTitleText")).toHaveAttribute("data-glitch","Test-Key");
     await expect(page.locator("#testKeyTitle img")).toHaveAttribute("src","./Locked.png");
     const testKeyBar = await page.locator("#testKeyWindow").evaluate(panel => {
       const rect=panel.getBoundingClientRect();
@@ -269,7 +269,32 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await expect(page.locator("#puppetPathYesAnswer1")).toBeVisible();
     await expect(page.locator("#puppetPathYesAnswer2")).toBeVisible();
     await expect(page.locator("#puppetPathMazeAnswer")).toBeVisible();
+    await expect(page.locator("label[for='puppetPathYesAnswer1']")).toHaveAttribute("data-glitch","KEY #1 :");
+    await expect(page.locator("label[for='puppetPathYesAnswer2']")).toHaveAttribute("data-glitch","KEY #2 :");
+    await expect(page.locator("label[for='puppetPathMazeAnswer']")).toHaveAttribute("data-glitch","MAZE COMPLETION ANSWER // KEY #2 :");
+    await expect(page.locator("#puppetPathYesAnswer1")).toHaveAttribute("placeholder","ENTER KEY #1");
+    await expect(page.locator("#puppetPathYesAnswer2")).toHaveAttribute("placeholder","ENTER KEY #2");
+    await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("placeholder","AUTO-FILLED FROM KEY #2");
     await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("readonly", "");
+    const glitchCheck = await page.evaluate(() => {
+      const targets = [
+        document.querySelector("#testKeyTitleText"),
+        document.querySelector("#puppetPathAnswerHeading"),
+        document.querySelector("label[for='puppetPathYesAnswer1']"),
+        document.querySelector("label[for='puppetPathYesAnswer2']"),
+        document.querySelector("label[for='puppetPathMazeAnswer']")
+      ];
+      const originalRandom = Math.random;
+      Math.random = () => 0;
+      try { scrambleSecureBoardLabels(); }
+      finally { Math.random = originalRandom; }
+      return targets.map(element => ({
+        hasSecureBoardGlitchClass: element.classList.contains("secure-glitch"),
+        sourceText: element.dataset.glitch,
+        scrambled: element.textContent !== element.dataset.glitch
+      }));
+    });
+    expect(glitchCheck.every(item => item.hasSecureBoardGlitchClass && item.sourceText && item.scrambled)).toBe(true);
     await page.locator("#testKeyMinimize").tap();
     await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
     await expect(page.locator("#puppetChoiceOverlay")).toBeVisible();

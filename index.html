@@ -4100,7 +4100,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <section id="testKeyOverlay" aria-hidden="true" aria-label="Test-Key panel">
   <section id="testKeyWindow" class="is-minimized" role="dialog" aria-modal="false" aria-labelledby="testKeyTitle">
     <header id="testKeyTitlebar">
-      <strong id="testKeyTitle"><img class="test-key-lock-icon" src="./Locked.png" alt="">Test-Key</strong>
+      <strong id="testKeyTitle"><img class="test-key-lock-icon" src="./Locked.png" alt=""><span id="testKeyTitleText" class="secure-glitch" data-glitch="Test-Key">Test-Key</span></strong>
       <div class="secure-board-controls">
         <button id="testKeyMinimize" type="button" aria-label="Minimize Test-Key" title="Minimize">_</button>
         <button id="testKeyMaximize" type="button" aria-label="Restore or maximize Test-Key" title="Restore or maximize">□</button>
@@ -4108,18 +4108,18 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
     </header>
     <div id="testKeyBody">
         <section id="puppetPathAnswerSection" aria-label="Puppet path answers">
-          <h3 id="puppetPathAnswerHeading">PUPPET PATH ANSWERS</h3>
+          <h3 id="puppetPathAnswerHeading" class="secure-glitch" data-glitch="TEST-KEY ANSWER RECORD">TEST-KEY ANSWER RECORD</h3>
           <div class="secure-board-answer">
-            <label for="puppetPathYesAnswer1">1ST YES ANSWER :</label>
-            <input id="puppetPathYesAnswer1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER FIRST YES ANSWER">
+            <label for="puppetPathYesAnswer1" class="secure-glitch" data-glitch="KEY #1 :">KEY #1 :</label>
+            <input id="puppetPathYesAnswer1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER KEY #1">
           </div>
           <div class="secure-board-answer">
-            <label for="puppetPathYesAnswer2">2ND YES ANSWER :</label>
-            <input id="puppetPathYesAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER SECOND YES ANSWER">
+            <label for="puppetPathYesAnswer2" class="secure-glitch" data-glitch="KEY #2 :">KEY #2 :</label>
+            <input id="puppetPathYesAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER KEY #2">
           </div>
           <div class="secure-board-answer">
-            <label for="puppetPathMazeAnswer">MAZE COMPLETION ANSWER // AUTO-FILLED :</label>
-            <input id="puppetPathMazeAnswer" type="text" readonly aria-readonly="true" autocomplete="off" placeholder="AWAITING ANSWER KEY 02">
+            <label for="puppetPathMazeAnswer" class="secure-glitch" data-glitch="MAZE COMPLETION ANSWER // KEY #2 :">MAZE COMPLETION ANSWER // KEY #2 :</label>
+            <input id="puppetPathMazeAnswer" type="text" readonly aria-readonly="true" autocomplete="off" placeholder="AUTO-FILLED FROM KEY #2">
           </div>
           <div id="puppetPathAnswerStatus" role="status" aria-live="polite">PATH ANSWERS // AWAITING INPUT // MAZE ANSWER // AWAITING VERIFICATION.</div>
         </section>
