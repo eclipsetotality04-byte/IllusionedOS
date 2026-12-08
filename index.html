@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A corrupted desktop hides a layered mystery inside IllusionedOS. Explore recovered records, fractured signals, and systems that do not behave as expected.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="illusionedOS — Access Terminal">
+<meta property="og:description" content="A corrupted desktop hides a layered mystery inside IllusionedOS.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M6%206h20v20H6z%22%20fill%3D%22none%22%20stroke%3D%22%230000ff%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%208v16M8%2016h16%22%20stroke%3D%22%230000ff%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -18,6 +25,19 @@
   --mono: "Roboto Mono", monospace;
 }
 * { box-sizing: border-box; }
+:where(button,input,textarea,select,a,[tabindex]):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 html, body { width: 100%; min-height: 100%; margin: 0; background: var(--black); }
 body {
   min-height: 100vh;
@@ -3829,8 +3849,7 @@ body.spread-phase-three #testKeyWindow {
 }
 #puppetTerminalBody.maze-complete #puppetMazePanel{order:0}
 #puppetTerminalBody.maze-complete #puppetTerminalOutput{order:1;flex:0 0 auto;min-height:36px}
-#puppetTerminalBody.maze-complete #puppetMazeMinimize,
-#puppetTerminalBody.maze-complete #puppetTerminalMinimize{display:none!important}
+#puppetTerminalBody.maze-complete #puppetMazeMinimize{display:none!important}
 @media(max-width:600px){
   #puppetTerminalBody.maze-complete #puppetTerminalForm{min-height:56px}
 }
@@ -3838,7 +3857,7 @@ body.spread-phase-three #testKeyWindow {
 /* Hidden maze controls must stay hidden despite their explicit button display style. */
 #puppetTerminalMinimize[hidden]{display:none!important}
 </style>
-  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-stage2-polish-20">
+  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-final-polish-21">
 </head>
 <body>
 <main class="screen" id="gateScreen">
@@ -10819,6 +10838,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261208-stage2-polish-20"></script>
+<script src="./seed-game.js?v=20261208-final-polish-21"></script>
 </body>
 </html>

@@ -652,7 +652,7 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
   await page.locator("#puppetTerminalInput").fill("replay maze");
   await page.locator("#puppetTerminalInput").press("Enter");
-  await expect(page.locator("#puppetTerminalOutput")).toContainText("REPLAY LOCKED // CLEAR ALL FIVE MAZE STAGES FIRST");
+  await expect(page.locator("#puppetTerminalOutput")).toContainText("REPLAY LOCKED // ACCESS DENIED.");
   await page.evaluate(() => startPuppetMazeMinigame());
   await expect(page.locator("#puppetMazeCountdown")).toContainText("ILLUSION RELEASE IN 05");
   await expect(page.locator("#puppetMazeStatus")).toContainText("THE ILLUSIONARY IS WAITING.");
@@ -1843,7 +1843,7 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
 
   await page.locator("#timeskipDateInput").fill(meetingDates.iso);
   await page.locator("#timeskipDateSubmit").click();
-  await expect(page.locator("#timeskipDateStatus")).toContainText("PUZZLE 03 UNLOCKED");
+  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // ACCESS RESTORED.");
   await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
 
   await page.evaluate(() => {
@@ -1877,4 +1877,17 @@ test("puzzle-facing copy avoids direct answer disclosures and redundant instruct
   expect(seedSource).not.toContain("Observe the three-color sequence. When it ends, repeat it in the same order.");
   expect(seedSource).toContain("FIVE RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.");
   expect(seedSource).toContain("A fragment returns.");
+});
+
+test("final site shell has share metadata, a theme icon, and current asset revisions", async ({ page }) => {
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded" });
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /corrupted desktop hides a layered mystery/i);
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261208-final-polish-21/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261208-final-polish-21/);
+  const focusStyle = await page.locator("style").first().textContent();
+  expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
+  expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
 });
