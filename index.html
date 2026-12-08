@@ -6997,7 +6997,7 @@ function startPuppetMazeStage(index){
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
  $("puppetMazeStage").textContent="MAZE "+String(index+1).padStart(2,"0")+" / 05";
  Array.from(document.querySelectorAll(".puppet-maze-progress i")).forEach((el,i)=>el.classList.toggle("is-complete",i<index));
- $("puppetMazePhase").textContent="ANALYZE // 05";$("puppetMazeCountdown").hidden=false;$("puppetMazeCountdown").textContent=puppetMazeStageIndex>=3?"ILLUSIONS RELEASE IN: 05":"ILLUSION RELEASE IN 05";$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE FOLLOWER IS WAITING.";drawPuppetMaze();
+ $("puppetMazePhase").textContent="ANALYZE // 05";$("puppetMazeCountdown").hidden=false;$("puppetMazeCountdown").textContent=puppetMazeStageIndex>=3?"ILLUSIONS RELEASE IN: 05":"ILLUSION RELEASE IN 05";$("puppetMazeStatus").textContent="ANALYZE THE BOARD // THE ILLUSIONARY IS WAITING.";drawPuppetMaze();
  puppetMazeAnalysisRemaining=previewDuration;
  startPuppetMazeAnalysisCountdown(previewDuration);
 }

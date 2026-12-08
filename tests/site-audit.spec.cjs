@@ -218,6 +218,7 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await enterHim(page);
   await page.evaluate(() => startPuppetMazeMinigame());
   await expect(page.locator("#puppetMazeCountdown")).toContainText("ILLUSION RELEASE IN 05");
+  await expect(page.locator("#puppetMazeStatus")).toContainText("THE ILLUSIONARY IS WAITING.");
   await page.waitForFunction(() => puppetMazeState && puppetMazeState.phase === "playing", { timeout: 7000 });
 
   const direction = await page.evaluate(() => {
