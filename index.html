@@ -10332,6 +10332,15 @@ function startSpreadCorruption(reason) {
 
   enforceSpreadAudioLockdown();
 
+  // Inspection-triggered SPREAD takes control of the screen and terminates
+  // the newer SEED windows, including the duplicate tuner and recall/override panels.
+  if (typeof window.terminateSeedProgramForSpread === "function") {
+    window.terminateSeedProgramForSpread("SPREAD.EXE // INSPECTION ACCESS");
+  } else {
+    const seedOverlay = document.getElementById("seedProgramOverlay");
+    if (seedOverlay) seedOverlay.hidden = true;
+  }
+
   spreadCorruptionAudio.currentTime = 0;
   const playback = spreadCorruptionAudio.play();
   if (playback && typeof playback.catch === "function") {
@@ -10361,6 +10370,12 @@ function finishSpreadCorruption() {
 function showSpreadFinalScreen() {
   if (spreadCorruptionFinished) return;
   shutdownTestKeyPanel("spread-finished");
+  if (typeof window.terminateSeedProgramForSpread === "function") {
+    window.terminateSeedProgramForSpread("SPREAD.EXE // FINAL SCREEN");
+  } else {
+    const seedOverlay = document.getElementById("seedProgramOverlay");
+    if (seedOverlay) seedOverlay.hidden = true;
+  }
   spreadCorruptionFinished = true;
 
   [spreadSpawnInterval, spreadCipherInterval, spreadImageInterval, spreadAppDamageInterval, spreadNoteBitInterval, spreadPoemNoteInterval, spreadPixelBitInterval].forEach(timer => {
@@ -10463,6 +10478,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261208-final-minigame-runtime-16"></script>
+<script src="./seed-game.js?v=20261208-five-recall-rounds-spread-shutdown-17"></script>
 </body>
 </html>

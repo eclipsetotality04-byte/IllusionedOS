@@ -592,6 +592,7 @@
   }
 
   function startSeedProgram(source="him"){
+    if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return false;
     if(source!=="record"&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
     previousFocus=document.activeElement;
@@ -611,7 +612,7 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;}
-    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();
+    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
@@ -1159,8 +1160,8 @@
     {id:"white",label:"WHITE"},{id:"blue",label:"BLUE"},
     {id:"yellow",label:"YELLOW"},{id:"red",label:"RED"}
   ];
-  const RECALL_LENGTHS=[3,5];
-  let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false;
+  const RECALL_LENGTHS=[3,3,3,3,3];
+  let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false,recallSeenSequences=new Set();
 
   function clearRecallTimers(){
     recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
@@ -1190,7 +1191,7 @@
   function beginRecallErrorSequence(){
     clearDuplicateFrequencyPanel();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
-    clearRecallTimers();currentStage="recall";currentRecallStage=0;
+    clearRecallTimers();currentStage="recall";currentRecallStage=0;recallSeenSequences.clear();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=true;
     byId("seedRecallError").hidden=false;
     syncHimSkipControls();
@@ -1205,11 +1206,22 @@
     syncHimSkipControls();
     clearRecallTimers();recallInput=[];
     const length=RECALL_LENGTHS[currentRecallStage];
-    recallSequence=Array.from({length},()=>RECALL_COLORS[Math.floor(Math.random()*RECALL_COLORS.length)].id);
-    byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / 02";
+    let candidateSequence="";
+    do{
+      candidateSequence=Array.from({length},()=>RECALL_COLORS[Math.floor(Math.random()*RECALL_COLORS.length)].id).join("|");
+    }while(recallSeenSequences.has(candidateSequence));
+    recallSeenSequences.add(candidateSequence);
+    recallSequence=candidateSequence.split("|");
+    byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / 05";
     byId("seedRecallCode").textContent="RECALL ERROR 0"+(currentRecallStage+1)+" // PATTERN MEMORY";
-    byId("seedRecallTitle").textContent=["REPEAT THE SIGNAL.","FINAL MEMORY CHECK."][currentRecallStage];
-    byId("seedRecallCopy").textContent=["Observe the color sequence. When it ends, repeat it in the same order.","Final sequence detected. One last reconstruction is required."][currentRecallStage];
+    byId("seedRecallTitle").textContent=["REPEAT THE SIGNAL.","RECOGNIZE THE PATTERN.","REBUILD THE SEQUENCE.","THE SIGNAL RETURNS.","FINAL MEMORY CHECK."][currentRecallStage];
+    byId("seedRecallCopy").textContent=[
+      "Observe the three-color sequence. When it ends, repeat it in the same order.",
+      "A new pattern has appeared. Memorize all three colors, then repeat them.",
+      "The signal has shifted. Reconstruct this randomized three-color sequence.",
+      "Another pattern detected. Repeat the colors in the exact order shown.",
+      "Final memory check. One last randomized three-color sequence remains."
+    ][currentRecallStage];
     byId("seedRecallStatus").textContent="SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
     byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
     byId("seedRecallCue").className="seed-recall-cue";
@@ -1263,7 +1275,7 @@
       const timer=window.setTimeout(()=>{
         currentRecallStage++;
         if(currentRecallStage>=RECALL_LENGTHS.length){
-          logAdmin("SEED.EXE // BOTH RANDOM RECALL PATTERNS ACCEPTED // SESSION CLOCK STOPPED ON PLAYER SUCCESS");
+          logAdmin("SEED.EXE // ALL FIVE RANDOM THREE-COLOR RECALL PATTERNS ACCEPTED // SESSION CLOCK STOPPED ON PLAYER SUCCESS");
           completeGame();return;
         }
         renderRecallErrorStage();
@@ -1321,6 +1333,31 @@
     }catch(error){status.textContent="COPY BLOCKED // SELECT THE CODE ABOVE MANUALLY.";}
   }
 
+  function terminateSeedProgramForSpread(reason="INSPECTION DETECTED"){
+    if(!overlay)return false;
+    const wasVisible=!overlay.hidden;
+    clearRecallTimers();
+    clearDuplicateFrequencyPanel();
+    closeHimSkipPrompt(false);
+    stopSeedPngCorruption();
+    stopAmbientMessages();
+    stopTicker();
+    stopEffects();
+    stopSeedBackgroundSpread();
+    clearInterference();
+    if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
+    panelMoveTimeout=null;
+    stopAudio();
+    resetSeedPanelPosition();
+    finished=true;
+    startedAt=0;
+    pendingHimSkip=null;
+    overlay.hidden=true;
+    overlay.setAttribute("aria-hidden","true");
+    logAdmin("SEED.EXE // ALL ACTIVE PANELS TERMINATED BY SPREAD.EXE // "+reason);
+    return wasVisible;
+  }
+
   function closeProgram(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
@@ -1331,5 +1368,6 @@
     if(previousFocus&&typeof previousFocus.focus==="function"){try{previousFocus.focus();}catch(error){}}
     logAdmin("SEED.EXE // SESSION CLOSED");
   }
+  window.terminateSeedProgramForSpread=terminateSeedProgramForSpread;
   window.startSeedProgram=startSeedProgram;
 })();
