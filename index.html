@@ -2973,6 +2973,13 @@ body.spread-phase-four #loopedDesktop {
 #spreadBrainfuckLayer { position:absolute; inset:0; overflow:hidden; pointer-events:none; perspective:900px; }
 
 /* SPREAD.EXE PRE-FLIGHT / PHOTOSENSITIVITY WARNING */
+#spreadPreflightInputShield {
+  position:fixed;inset:0;z-index:2147483647;display:block;
+  width:100vw;width:100dvw;height:100vh;height:100dvh;
+  margin:0;padding:0;border:0;background:transparent;
+  cursor:wait;touch-action:none;user-select:none;-webkit-user-select:none;
+  pointer-events:auto;
+}
 #spreadInspectionWarning {
   position:fixed;
   top:max(12px,env(safe-area-inset-top));
@@ -7871,7 +7878,43 @@ let spreadCorruptionStarted = false;
 let spreadCorruptionFinished = false;
 let spreadWarningShown = false;
 let spreadLaunchPending = false;
+let spreadPreflightInputLocked = false;
+let spreadPreflightInputShield = null;
 let spreadLaunchCountdownInterval = null;
+const spreadPreflightBlockedEvents = [
+  "keydown","keyup","keypress","beforeinput","input","change","submit",
+  "click","dblclick","pointerdown","pointerup","pointermove","mousedown","mouseup",
+  "touchstart","touchmove","touchend","contextmenu","dragstart","dragover","drop",
+  "wheel","copy","cut","paste","focusin"
+];
+function blockSpreadPreflightInput(event) {
+  if (!spreadPreflightInputLocked) return;
+  if (event.cancelable) event.preventDefault();
+  if (event.type === "focusin" && event.target instanceof HTMLElement) event.target.blur();
+  event.stopPropagation();
+  if (typeof event.stopImmediatePropagation === "function") event.stopImmediatePropagation();
+}
+function lockSpreadPreflightInput() {
+  if (spreadPreflightInputLocked) return;
+  spreadPreflightInputLocked = true;
+  document.documentElement.classList.add("spread-preflight-input-locked");
+  const shield = document.createElement("div");
+  shield.id = "spreadPreflightInputShield";
+  shield.setAttribute("aria-hidden","true");
+  shield.setAttribute("tabindex","-1");
+  document.body.appendChild(shield);
+  spreadPreflightInputShield = shield;
+  spreadPreflightBlockedEvents.forEach(type => window.addEventListener(type,blockSpreadPreflightInput,true));
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+}
+function releaseSpreadPreflightInputLock() {
+  if (!spreadPreflightInputLocked && !spreadPreflightInputShield) return;
+  spreadPreflightInputLocked = false;
+  spreadPreflightBlockedEvents.forEach(type => window.removeEventListener(type,blockSpreadPreflightInput,true));
+  if (spreadPreflightInputShield) spreadPreflightInputShield.remove();
+  spreadPreflightInputShield = null;
+  document.documentElement.classList.remove("spread-preflight-input-locked");
+}
 let spreadPendingReason = "";
 let spreadCorruptionPhase = 0;
 let spreadSpawnInterval = null;
@@ -8050,6 +8093,9 @@ function showSpreadInspectionWarning(reason) {
     if (spreadLaunchPending || spreadCorruptionStarted || spreadCorruptionFinished) return;
     spreadLaunchPending = true;
     proceed.disabled = true;
+    restart.disabled = true;
+    warning.setAttribute("aria-disabled","true");
+    lockSpreadPreflightInput();
     proceed.textContent = "INITIALIZING...";
     state.textContent = "LOADING";
     heading.textContent = "INITIALIZING SPREAD.EXE";
@@ -8080,6 +8126,7 @@ function showSpreadInspectionWarning(reason) {
       countdown.textContent = "INITIALIZATION COMPLETE // STARTING";
       spreadLog("SPREAD.EXE PREFLIGHT COMPLETE // EXECUTION AUTHORIZED");
       warning.remove();
+      releaseSpreadPreflightInputLock();
       startSpreadCorruption(spreadPendingReason);
     },1000);
   });
@@ -8670,6 +8717,7 @@ function isSpreadDevtoolsShortcut(event) {
 
 function startSpreadCorruption(reason) {
   if (spreadCorruptionStarted || spreadCorruptionFinished) return;
+  releaseSpreadPreflightInputLock();
   spreadCorruptionStarted = true;
   const spreadLocalPeriod = new Date().getHours() >= 12 ? "PM" : "AM";
   window.spreadClockDisplay = "3:13 " + spreadLocalPeriod;

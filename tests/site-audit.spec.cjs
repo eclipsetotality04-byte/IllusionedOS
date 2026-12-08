@@ -478,6 +478,67 @@ test("maze failure shows one shuffled message and offers retry or full restart",
   await navigation;
   await expect(page.locator("#gateScreen")).toBeVisible();
 });
+
+test("SPREAD.EXE preflight warmup blocks pointer and keyboard input until execution starts", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+  await page.evaluate(() => {
+    window.__spreadWarmupClickCount = 0;
+    window.__spreadWarmupKeyCount = 0;
+    const probe = document.createElement("button");
+    probe.id = "spreadWarmupInputProbe";
+    probe.type = "button";
+    probe.textContent = "UNDERLYING CONTROL";
+    probe.style.cssText = "position:fixed;top:4px;left:4px;z-index:1;opacity:.01";
+    probe.addEventListener("click",() => { window.__spreadWarmupClickCount += 1; });
+    document.body.appendChild(probe);
+    document.addEventListener("keydown",() => { window.__spreadWarmupKeyCount += 1; });
+    showSpreadInspectionWarning("AUTOMATED PREFLIGHT LOCK TEST");
+  });
+
+  await page.locator("#spreadWarningProceed").click();
+  await expect(page.locator("#spreadWarningCountdown")).toContainText("INITIALIZATION // 5 SECONDS");
+  const initialLock = await page.evaluate(() => ({
+    locked: spreadPreflightInputLocked,
+    shieldExists: Boolean(document.querySelector("#spreadPreflightInputShield")),
+    shieldCoversViewport: (() => {
+      const rect = document.querySelector("#spreadPreflightInputShield").getBoundingClientRect();
+      return rect.width >= innerWidth && rect.height >= innerHeight;
+    })(),
+    restartDisabled: document.querySelector("#spreadWarningRestart").disabled,
+    proceedDisabled: document.querySelector("#spreadWarningProceed").disabled
+  }));
+  expect(initialLock.locked).toBe(true);
+  expect(initialLock.shieldExists).toBe(true);
+  expect(initialLock.shieldCoversViewport).toBe(true);
+  expect(initialLock.restartDisabled).toBe(true);
+  expect(initialLock.proceedDisabled).toBe(true);
+
+  await page.locator("#spreadWarmupInputProbe").evaluate(button => button.click());
+  await page.keyboard.press("A");
+  const blocked = await page.evaluate(() => ({
+    clicks: window.__spreadWarmupClickCount,
+    keys: window.__spreadWarmupKeyCount,
+    locked: spreadPreflightInputLocked,
+    shieldPresent: Boolean(document.querySelector("#spreadPreflightInputShield"))
+  }));
+  expect(blocked.clicks).toBe(0);
+  expect(blocked.keys).toBe(0);
+  expect(blocked.locked).toBe(true);
+  expect(blocked.shieldPresent).toBe(true);
+
+  await page.waitForFunction(() => !spreadPreflightInputLocked, null, { timeout: 7500 });
+  const released = await page.evaluate(() => ({
+    locked: spreadPreflightInputLocked,
+    shieldPresent: Boolean(document.querySelector("#spreadPreflightInputShield")),
+    started: spreadCorruptionStarted
+  }));
+  expect(released.locked).toBe(false);
+  expect(released.shieldPresent).toBe(false);
+  expect(released.started).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("mobile maze direction buttons move once and pause while minimized", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
