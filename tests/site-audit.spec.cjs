@@ -68,6 +68,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
   const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
   assert.equal(missingTypes.length, 0, "every button must declare its type");
+  assert.match(html, /<canvas id="puppetMazeCanvas"\s+width="352"\s+height="352"/, "maze canvas ID must remain a standalone HTML attribute");
 
   const localRefs = new Set();
   for (const match of html.matchAll(/(?:src|href)=["']\.\/([^"']+)["']/g)) {
@@ -91,6 +92,38 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(registry, "Desktop 2 focus registry must exist");
   assert.match(registry[1], /loopedEventViewerWindow/, "Event Viewer must be in the focus registry");
   assert.match(scripts[0][1], /Number\.isFinite\(requested\)\?requested:5000/, "zero-second maze preview must not restart");
+});
+
+
+test("all three access terminal credentials authorize and the maze canvas remains correctly identified", async ({ browser }) => {
+  const credentials = [
+    { code: "Him", expected: "HIM ADMIN CREDENTIAL ACCEPTED" },
+    { code: "0x49", expected: "ACCESS GRANTED" },
+    { code: "TG9vcGVkX0lsbHVzaW9u", expected: "SECONDARY DESKTOP CREDENTIAL ACCEPTED" }
+  ];
+  for (const credential of credentials) {
+    const page = await browser.newPage();
+    const errors = watchPageErrors(page);
+    await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+    await expect(page.locator("#gateScreen")).toBeVisible();
+    const canvasState = await page.evaluate(() => {
+      const canvas = document.getElementById("puppetMazeCanvas");
+      return {
+        present: canvas instanceof HTMLCanvasElement,
+        contextAvailable: Boolean(canvas && canvas.getContext("2d")),
+        id: canvas?.id || null
+      };
+    });
+    expect(canvasState).toEqual({present:true,contextAvailable:true,id:"puppetMazeCanvas"});
+
+    await page.locator("#accessInput").fill(credential.code);
+    await page.locator("#accessForm button[type='submit']").click();
+    await expect(page.locator("#accessError")).toContainText(credential.expected);
+    await expect(page.locator("#gateScreen")).toHaveCSS("display","none");
+    await expect(page.locator("#bootScreen")).toHaveCSS("display","flex");
+    expect(errors).toEqual([]);
+    await page.close();
+  }
 });
 
 test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
