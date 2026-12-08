@@ -6,7 +6,7 @@
 #seedProgramTitlebar strong{color:#fff;font-size:11px}
 #seedProgramTitlebar button,#seedProgramOverlay button{font:inherit;letter-spacing:.05em;touch-action:manipulation}
 #seedGameExit{min-width:42px;min-height:32px;border:1px solid #0000FF;background:#05051b;color:#cfcfff;cursor:pointer}
-#seedProgramBody{position:relative;z-index:5;min-height:0;overflow:auto;padding:clamp(10px,2.5vw,20px);background:rgba(3,3,12,.9)}
+#seedProgramBody{position:relative;z-index:5;min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:88px;padding:clamp(10px,2.5vw,20px);background:rgba(3,3,12,.9)}
 #seedCorruptionLayer{position:absolute;inset:40px 0 0;z-index:6;overflow:hidden;pointer-events:none}
 .seed-corruption-word{position:absolute;display:block;color:#0000FF;font-size:clamp(9px,1.2vw,14px);font-weight:700;letter-spacing:.13em;opacity:.16;text-shadow:0 0 7px rgba(0,0,255,.8);white-space:nowrap;animation:seedWordDrift var(--seed-word-life,4s) ease-out forwards}
 .seed-corruption-pixel{position:absolute;display:block;background:#0000FF;opacity:0;box-shadow:0 0 7px rgba(0,0,255,.6);animation:seedPixelAppear var(--seed-pixel-life,900ms) steps(2,end) forwards}
@@ -75,7 +75,8 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
 .seed-file[aria-pressed="true"]{border-color:#0000FF;background:#101044;box-shadow:inset 0 0 0 1px #0000FF}
 .seed-file.is-sorted{border-color:#0000FF;color:#aaaaff;cursor:default}
 .seed-file small{color:#8989aa;font-size:9px;line-height:1.5}
-.seed-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seed-folder-grid{position:sticky;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px 0 max(9px,env(safe-area-inset-bottom));margin-top:8px;background:linear-gradient(to bottom,rgba(3,3,12,0),rgba(3,3,12,.98) 24%);isolation:isolate}
+.seed-folder{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation}
 .seed-folder{min-height:54px;padding:8px 5px;border:1px solid #0000FF;background:#070722;color:#dadaff;cursor:pointer}
 .seed-folder strong{display:block;font-size:10px}
 .seed-folder small{display:block;margin-top:3px;color:#8181c6;font-size:8px}
