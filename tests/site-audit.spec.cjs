@@ -1251,11 +1251,31 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
   await page.locator("#loopedRecyclingBinLauncher").click();
   const secondaryWindow = page.locator("#loopedRecyclingBinWindow");
   await expect(secondaryWindow.locator(".recycling-bin-empty-state")).toBeVisible();
+  await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("0 OBJECTS");
+  await page.waitForFunction(() =>
+    document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 1,
+    { timeout: 10000 }
+  );
+  await page.waitForTimeout(2500);
+  await expect(secondaryWindow.locator(".recycling-bin-file")).toHaveCount(1);
+  await page.waitForFunction(() =>
+    document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 2,
+    { timeout: 14000 }
+  );
+  await page.waitForFunction(() =>
+    document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 3,
+    { timeout: 20000 }
+  );
   await page.waitForFunction(() =>
     document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 4,
-    { timeout: 11000 }
+    { timeout: 26000 }
   );
   await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("4 OBJECTS");
+  const listRow = secondaryWindow.locator(".recycling-bin-file").first();
+  await expect(listRow.locator(".recycling-bin-file-meta")).toBeVisible();
+  await expect(listRow.locator(".recycling-bin-file-summary")).toBeVisible();
+  await expect(listRow.locator(".recycling-bin-file-location")).toHaveCount(0);
+  expect(await listRow.locator(":scope > *").count()).toBe(3);
   const sort = page.locator("#loopedRecyclingBinSort");
   for (const key of ["name", "location", "dateDeleted", "type", "size"]) {
     await sort.selectOption(key);

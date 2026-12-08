@@ -1029,8 +1029,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .recycling-bin-empty-state span{color:#737386;font-size:9px}
 .looped-app-body.recycling-bin-body {
   display:flex;
-  align-items:center;
-  justify-content:center;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  min-width:0;
+  min-height:0;
   white-space:normal;
 }
 .looped-app-body.recycling-bin-body .recycling-bin-empty-state {
@@ -1061,16 +1064,153 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .recycling-bin-file-size { color:#55556d;text-align:right;font-size:8px; }
 .recycling-bin-object-count { margin-left:auto;color:#aaa;font-size:8px; }
 .recycling-bin-status { display:flex;flex:0 0 auto;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid #30305d;background:#080818;color:#8888c7;font:8px var(--mono); }
-.looped-app-body.recycling-bin-body { padding:0;white-space:normal; }
-.looped-app-body.recycling-bin-body .recycling-bin-toolbar { margin:8px;border-color:#30305d;background:#080818;color:#9999c9; }
-.looped-app-body.recycling-bin-body .recycling-bin-sort-control select { border-color:#45456f;background:#03030b;color:#ddd; }
-.looped-app-body.recycling-bin-body .recycling-bin-toolbar-button { border-color:#41416e;background:#0c0c25;color:#c5c5ff; }
-.looped-app-body.recycling-bin-body .recycling-bin-file-list { border-color:#29294b;background:#03030b; }
-.looped-app-body.recycling-bin-body .recycling-bin-file { color:#d0d0e6; }
-.looped-app-body.recycling-bin-body .recycling-bin-file:hover,.looped-app-body.recycling-bin-body .recycling-bin-file:focus-visible,.looped-app-body.recycling-bin-body .recycling-bin-file.is-selected { border-color:#5555b6;background:#11112e; }
-.looped-app-body.recycling-bin-body .recycling-bin-file-location,.looped-app-body.recycling-bin-body .recycling-bin-file-deleted,.looped-app-body.recycling-bin-body .recycling-bin-file-size { color:#8383ac; }
-.looped-app-body.recycling-bin-body .recycling-bin-file-glyph { border-color:#45456f;background:#08081c;color:#aaaaff; }
-.looped-app-body.recycling-bin-body .recycling-bin-empty-state { min-height:0;flex:1 1 0%; }
+.looped-app-body.recycling-bin-body {
+  padding:0;
+  overflow:hidden;
+  background:#02020b;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-toolbar {
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:5px;
+  min-height:0;
+  margin:7px 9px 5px;
+  padding:6px 7px;
+  border:1px solid #25254b;
+  background:#070715;
+  color:#aaaadd;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-object-count {
+  order:-1;
+  margin:0 auto 0 0;
+  color:#9292ff;
+  white-space:nowrap;
+  letter-spacing:.04em;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-sort-control {
+  gap:4px;
+  color:#8585b6;
+  white-space:nowrap;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-sort-control select {
+  max-width:124px;
+  min-height:26px;
+  padding:3px 5px;
+  border:1px solid #45456f;
+  background:#03030b;
+  color:#ddd;
+  font:8px var(--mono);
+}
+.looped-app-body.recycling-bin-body .recycling-bin-toolbar-button {
+  min-height:26px;
+  padding:4px 7px;
+  border:1px solid #41416e;
+  background:#0c0c25;
+  color:#c5c5ff;
+  font:8px var(--mono);
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file-list {
+  flex:1 1 0%;
+  min-height:0;
+  margin:3px 9px 7px;
+  padding:4px 6px;
+  gap:0;
+  border:1px solid #25254b;
+  background:#03030b;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file {
+  display:grid;
+  grid-template-columns:32px minmax(0,1fr) auto;
+  grid-template-rows:auto auto;
+  align-items:center;
+  gap:2px 9px;
+  min-height:52px;
+  padding:6px 7px;
+  border:0;
+  border-bottom:1px solid #181832;
+  color:#d0d0e6;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file:last-child { border-bottom:0; }
+.looped-app-body.recycling-bin-body .recycling-bin-file:hover,
+.looped-app-body.recycling-bin-body .recycling-bin-file:focus-visible,
+.looped-app-body.recycling-bin-body .recycling-bin-file.is-selected {
+  outline:0;
+  border-bottom-color:#34346c;
+  background:#10102a;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file-glyph {
+  grid-column:1;
+  grid-row:1 / 3;
+  width:28px;
+  height:30px;
+  border-color:#45456f;
+  background:#08081c;
+  color:#aaaaff;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file-meta {
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:3px;
+  grid-column:2;
+  grid-row:1 / 3;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file-name {
+  overflow:hidden;
+  color:#e0e0f4;
+  font-size:9px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file-summary {
+  overflow:hidden;
+  color:#77779f;
+  font-size:7px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-file-size {
+  grid-column:3;
+  grid-row:1 / 3;
+  align-self:center;
+  color:#9292c5;
+  font-size:8px;
+  text-align:right;
+  white-space:nowrap;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-empty-state {
+  min-height:0;
+  flex:1 1 0%;
+  margin:6px 9px 8px;
+  padding:12px;
+  border:1px solid #25254b;
+  background:#03030b;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-empty-state img {
+  width:54px;
+  height:54px;
+  opacity:.48;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-empty-state strong {
+  color:#b9b9ee;
+  font-size:10px;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-empty-state span {
+  color:#77779f;
+}
+@media(max-width:620px) {
+  .looped-app-body.recycling-bin-body .recycling-bin-toolbar { gap:4px;margin:5px 6px;padding:5px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-sort-control { font-size:7px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-sort-control select { max-width:105px;font-size:7px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-toolbar-button { min-height:29px;padding:4px 5px;font-size:7px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-file-list { margin:3px 6px 6px;padding:3px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-file { grid-template-columns:29px minmax(0,1fr) auto;gap:2px 6px;min-height:49px;padding:5px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-file-glyph { width:26px;height:28px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-file-summary { font-size:6px; }
+  .looped-app-body.recycling-bin-body .recycling-bin-empty-state { margin:5px 6px 6px; }
+}
 .recycling-bin-dialog-overlay { position:absolute;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.72); }
 .recycling-bin-dialog-overlay.active { display:flex; }
 .recycling-bin-dialog { display:flex;flex-direction:column;width:min(500px,100%);max-height:min(560px,calc(100dvh - 28px));overflow:auto;border:2px solid #5555bb;background:#08080d;color:#e4e4ff;box-shadow:0 0 28px rgba(0,0,255,.22);font:10px/1.7 var(--mono); }
@@ -4195,20 +4335,20 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
         </div>
       </header>
       <div class="looped-app-body recycling-bin-body">
-        <div class="recycling-bin-toolbar">
-          <label class="recycling-bin-sort-control">SORT BY
+        <div class="recycling-bin-toolbar looped-recycling-bin-toolbar">
+          <span class="recycling-bin-object-count" data-recycle-bin-count>0 OBJECTS</span>
+          <label class="recycling-bin-sort-control">SORT
             <select id="loopedRecyclingBinSort" data-recycle-sort aria-label="Sort deleted files">
               <option value="dateDeleted">DATE DELETED</option>
               <option value="name">NAME</option>
-              <option value="location">ORIGINAL LOCATION</option>
-              <option value="type">FILE TYPE</option>
+              <option value="location">LOCATION</option>
+              <option value="type">TYPE</option>
               <option value="size">SIZE</option>
             </select>
           </label>
           <button type="button" class="recycling-bin-toolbar-button" data-recycle-sort-direction aria-label="Reverse sort order" title="Reverse sort order">↓</button>
-          <button type="button" class="recycling-bin-toolbar-button" data-recycle-properties disabled>PROPERTIES</button>
-          <button type="button" class="recycling-bin-toolbar-button" data-recycle-empty>EMPTY RECYCLE BIN</button>
-          <span class="recycling-bin-object-count" data-recycle-bin-count>0 OBJECTS</span>
+          <button type="button" class="recycling-bin-toolbar-button" data-recycle-properties disabled aria-label="File properties" title="Show selected file properties">DETAILS</button>
+          <button type="button" class="recycling-bin-toolbar-button" data-recycle-empty aria-label="Empty Recycle Bin" title="Empty Recycle Bin">EMPTY BIN</button>
         </div>
         <div class="recycling-bin-file-list looped-recycling-bin-file-list" id="loopedRecyclingBinFileList" data-recycle-bin-list role="list" aria-label="Deleted files" hidden></div>
         <div class="recycling-bin-empty-state" role="status">
@@ -5479,14 +5619,19 @@ const RECYCLE_BIN_RESTRICTED_FILE = {
   content: "",
   restricted: true
 };
+// Each delay is measured from the previous item's actual arrival. A chained
+// timer prevents background-tab throttling from releasing every pending file
+// together when the user returns to the site.
 const RECYCLE_BIN_APPEARANCE_SCHEDULE = [
-  { file: RECYCLE_BIN_AUTO_FILES[0], delay: 1400 },
-  { file: RECYCLE_BIN_AUTO_FILES[1], delay: 3300 },
-  { file: RECYCLE_BIN_AUTO_FILES[2], delay: 5400 },
-  { file: RECYCLE_BIN_RESTRICTED_FILE, delay: 7600 }
+  { file: RECYCLE_BIN_AUTO_FILES[0], delay: 8000 },
+  { file: RECYCLE_BIN_AUTO_FILES[1], delay: 12000 },
+  { file: RECYCLE_BIN_AUTO_FILES[2], delay: 18000 },
+  { file: RECYCLE_BIN_RESTRICTED_FILE, delay: 24000 }
 ];
 let recycleBinFiles = [];
 let recycleBinPopulationStarted = false;
+let recycleBinAppearanceTimer = null;
+let recycleBinAppearanceIndex = 0;
 let recycleBinSelectedFileId = null;
 let recycleBinSortKey = "dateDeleted";
 let recycleBinSortDirection = "desc";
@@ -5582,12 +5727,20 @@ function appendRecycleBinFile(file) {
   if (!recycleBinFiles.some(existing => existing.id === file.id)) recycleBinFiles.push(file);
   renderRecycleBinViews();
 }
+function scheduleNextRecycleBinAppearance() {
+  const next = RECYCLE_BIN_APPEARANCE_SCHEDULE[recycleBinAppearanceIndex];
+  if (!next || recycleBinAppearanceTimer !== null) return;
+  recycleBinAppearanceTimer = window.setTimeout(() => {
+    recycleBinAppearanceTimer = null;
+    appendRecycleBinFile(next.file);
+    recycleBinAppearanceIndex += 1;
+    scheduleNextRecycleBinAppearance();
+  }, next.delay);
+}
 function startRecycleBinAutoPopulation() {
   if (recycleBinPopulationStarted) return;
   recycleBinPopulationStarted = true;
-  RECYCLE_BIN_APPEARANCE_SCHEDULE.forEach(({ file, delay }) => {
-    window.setTimeout(() => appendRecycleBinFile(file), delay);
-  });
+  scheduleNextRecycleBinAppearance();
 }
 function renderRecycleBinViews() {
   const sorted = getSortedRecycleBinFiles();
@@ -5616,16 +5769,26 @@ function renderRecycleBinViews() {
       const name = document.createElement("span");
       name.className = "recycling-bin-file-name";
       name.textContent = file.name;
-      const location = document.createElement("span");
-      location.className = "recycling-bin-file-location";
-      location.textContent = file.originalLocation;
-      const deleted = document.createElement("span");
-      deleted.className = "recycling-bin-file-deleted";
-      deleted.textContent = formatRecycleBinDate(file.dateDeleted);
       const size = document.createElement("span");
       size.className = "recycling-bin-file-size";
       size.textContent = formatRecycleBinSize(file.fileSizeBytes);
-      row.append(glyph, name, location, deleted, size);
+      if (list.id === "loopedRecyclingBinFileList") {
+        const meta = document.createElement("span");
+        meta.className = "recycling-bin-file-meta";
+        const summary = document.createElement("span");
+        summary.className = "recycling-bin-file-summary";
+        summary.textContent = file.originalLocation + "  ·  " + formatRecycleBinDate(file.dateDeleted);
+        meta.append(name, summary);
+        row.append(glyph, meta, size);
+      } else {
+        const location = document.createElement("span");
+        location.className = "recycling-bin-file-location";
+        location.textContent = file.originalLocation;
+        const deleted = document.createElement("span");
+        deleted.className = "recycling-bin-file-deleted";
+        deleted.textContent = formatRecycleBinDate(file.dateDeleted);
+        row.append(glyph, name, location, deleted, size);
+      }
       row.addEventListener("click", () => selectRecycleBinFile(file.id));
       row.addEventListener("dblclick", () => { selectRecycleBinFile(file.id); showRecycleBinProperties(); });
       row.addEventListener("contextmenu", event => {
