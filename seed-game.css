@@ -327,3 +327,45 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
     -webkit-tap-highlight-color:rgba(0,0,255,.22);
   }
 }
+
+/* SEED.EXE performance mode: retain corruption flashes without animating
+   expensive full-page filters and per-pixel clip-paths. */
+body.seed-performance-mode.spread-phase-three #gateScreen,
+body.seed-performance-mode.spread-phase-three #payloadScreen,
+body.seed-performance-mode.spread-phase-three #loopedDesktop,
+body.seed-performance-mode.spread-phase-three #testKeyWindow,
+body.seed-performance-mode.spread-phase-four #gateScreen,
+body.seed-performance-mode.spread-phase-four #payloadScreen,
+body.seed-performance-mode.spread-phase-four #loopedDesktop,
+body.seed-performance-mode.spread-phase-four #testKeyWindow{
+  animation:none!important;
+  filter:none!important;
+}
+body.seed-performance-mode .spread-global-pixel-bit{
+  box-shadow:0 0 3px rgba(255,255,255,.72);
+  animation-name:seedLightPixelFlicker;
+}
+body.seed-performance-mode .spread-blue-pixel-bit{
+  box-shadow:0 0 5px rgba(0,0,255,.72);
+  animation-name:seedLightPixelFlicker;
+}
+body.seed-performance-mode .spread-note-bit{
+  box-shadow:0 0 4px rgba(0,0,255,.72);
+  animation-name:seedLightPixelFlicker;
+}
+body.seed-performance-mode .spread-char.spread-white-flash{
+  text-shadow:none;
+  animation-name:seedLightCharacterFlash;
+}
+body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); }
+@keyframes seedLightPixelFlicker{
+  0%{opacity:0;transform:scale(.78)}
+  20%{opacity:.94;transform:scale(1)}
+  42%{opacity:.24;transform:scale(.96)}
+  62%{opacity:.88;transform:scale(1.04)}
+  100%{opacity:0;transform:scale(.84)}
+}
+@keyframes seedLightCharacterFlash{
+  0%,69%,73%,100%{color:#0000FF;opacity:1}
+  70%,72%{color:#fff;opacity:.82}
+}
