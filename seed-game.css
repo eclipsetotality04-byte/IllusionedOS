@@ -403,3 +403,22 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 .recall-yellow{background:#f3d52b;border-color:#fff08a}
 .recall-red{background:#d52b35;border-color:#ff858b}
 @media(max-width:520px){.seed-recall-colors{gap:8px}.recall-color{min-height:58px}.seed-recall-cue{margin:16px auto 10px}}
+
+
+/* HIM-only stage skip controls and their confirmation prompt. */
+.seed-him-skip-control{display:block;width:100%;margin-top:10px;border-color:rgba(110,110,255,.72);color:#aaaaff;font-size:10px;line-height:1.5}
+.seed-him-skip-control:hover,.seed-him-skip-control:focus-visible{border-color:#fff;color:#fff;background:#11113c}
+.seed-him-skip-control[hidden]{display:none!important}
+.seed-him-actions{margin-top:10px}
+.seed-him-skip-prompt{position:absolute;inset:0;z-index:2147483647;display:grid;place-items:center;box-sizing:border-box;padding:16px;background:rgba(0,0,0,.86);backdrop-filter:blur(3px)}
+.seed-him-skip-prompt[hidden]{display:none!important}
+.seed-him-skip-card{width:min(520px,100%);padding:clamp(18px,4vw,30px);border:1px solid #5555ff;background:linear-gradient(145deg,#09091c,#020207);box-shadow:0 0 34px rgba(0,0,255,.34),inset 0 0 22px rgba(0,0,255,.08)}
+#seedHimSkipTitle{margin-bottom:12px}
+#seedHimSkipCopy{margin:0;color:#bdbddc;line-height:1.8}
+.seed-him-skip-card .seed-actions{justify-content:flex-end}
+@media(max-width:520px){
+  .seed-him-skip-prompt{padding:10px}
+  .seed-him-skip-card{padding:18px 14px}
+  .seed-him-skip-card .seed-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  .seed-him-skip-card .seed-actions .seed-button{width:100%;min-height:48px}
+}

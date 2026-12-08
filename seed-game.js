@@ -59,8 +59,120 @@
   let ambientMessageTimeout=null,ambientTypingTimer=null,ambientMessageNode=null,lastAmbientMessageIndex=-1;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
   let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadCipherTimer=null,backgroundSpreadNoteTimer=null,backgroundSpreadOriginalStyles=null;
+  let pendingHimSkip=null,himSkipReturnFocus=null,himSkippedStages=[];
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
   function hasHimAccess(){return typeof himAdminEntry!=="undefined"&&himAdminEntry===true;}
+
+  function syncHimSkipControls(){
+    if(!overlay)return;
+    const allowed=hasHimAccess();
+    overlay.querySelectorAll("[data-him-skip]").forEach(button=>{
+      const kind=button.dataset.himSkip;
+      const stageMatches=(kind==="frequency"&&(currentStage==="channels"||currentStage==="final"))||
+        (kind==="sort"&&currentStage==="files")||
+        (kind==="recall"&&currentStage==="recall")||
+        (kind==="waiting"&&currentStage==="waiting");
+      button.hidden=!allowed||!stageMatches;
+      if(kind==="frequency")button.textContent=currentStage==="final"?
+        "HIM ADMIN OVERRIDE // SKIP FINAL FREQUENCY":"HIM ADMIN OVERRIDE // SKIP FREQUENCY";
+    });
+    if(!allowed)closeHimSkipPrompt(false);
+  }
+
+  function requestHimStageSkip(kind){
+    if(!hasHimAccess()||finished)return;
+    const allowed=(kind==="frequency"&&(currentStage==="channels"||currentStage==="final"))||
+      (kind==="sort"&&currentStage==="files")||
+      (kind==="recall"&&currentStage==="recall")||
+      (kind==="waiting"&&currentStage==="waiting");
+    if(!allowed)return;
+    let title="",copy="",record="";
+    if(kind==="frequency"&&currentStage==="channels"){
+      const channel=channels[currentChannelIndex];
+      if(!channel)return;
+      record="FREQUENCY "+String(channel.id).padStart(2,"0")+" // MATCH "+(currentMatchIndex+1);
+      title="SKIP THIS FREQUENCY?";
+      copy="HIM ADMIN OVERRIDE // "+record+". The active reference will be accepted without alignment."+
+        (echoSolvePending?" The open echo instance will also be closed.":"");
+    }else if(kind==="frequency"&&currentStage==="final"){
+      record="FINAL FREQUENCY "+String(currentFinalIndex+1).padStart(2,"0");
+      title="SKIP FINAL SYNCHRONIZATION?";
+      copy="HIM ADMIN OVERRIDE // "+record+". This reference will be accepted without synchronization."+
+        (echoSolvePending?" The open echo instance will also be closed.":"");
+    }else if(kind==="sort"){
+      record="ARCHIVE SORT";
+      title="BYPASS ARCHIVE SORTING?";
+      copy="HIM ADMIN OVERRIDE // All five randomized records will be bypassed. No file destination will be checked, and final synchronization will begin.";
+    }else if(kind==="recall"){
+      record="RECALL CHECK "+String(currentRecallStage+1).padStart(2,"0");
+      title="SKIP THIS MEMORY CHECK?";
+      copy="HIM ADMIN OVERRIDE // "+record+". This color sequence will be bypassed."+
+        (currentRecallStage+1<RECALL_LENGTHS.length?" The next memory check will still appear.":" This is the final memory check, so SEED.EXE will complete.");
+    }else{
+      record="LAYER 2 TRANSITION";
+      title="SKIP THE WAITING PERIOD?";
+      copy="HIM ADMIN OVERRIDE // Open archive sorting now instead of waiting for Layer 2.";
+    }
+    pendingHimSkip={kind,stage:currentStage,channelIndex:currentChannelIndex,matchIndex:currentMatchIndex,
+      finalIndex:currentFinalIndex,recallStage:currentRecallStage,record};
+    himSkipReturnFocus=document.activeElement;
+    byId("seedHimSkipTitle").textContent=title;
+    byId("seedHimSkipCopy").textContent=copy;
+    byId("seedHimSkipPrompt").hidden=false;
+    byId("seedHimSkipCancel").focus();
+  }
+
+  function closeHimSkipPrompt(restoreFocus=false){
+    const prompt=byId("seedHimSkipPrompt");
+    if(prompt)prompt.hidden=true;
+    pendingHimSkip=null;
+    if(restoreFocus&&himSkipReturnFocus&&himSkipReturnFocus.isConnected){
+      try{himSkipReturnFocus.focus();}catch(error){}
+    }
+    himSkipReturnFocus=null;
+  }
+
+  function confirmHimStageSkip(){
+    const pending=pendingHimSkip;
+    if(!hasHimAccess()||finished||!pending){closeHimSkipPrompt(false);return;}
+    const unchanged=currentStage===pending.stage&&
+      (pending.stage!=="channels"||(currentChannelIndex===pending.channelIndex&&currentMatchIndex===pending.matchIndex))&&
+      (pending.stage!=="final"||currentFinalIndex===pending.finalIndex)&&
+      (pending.stage!=="recall"||currentRecallStage===pending.recallStage);
+    if(!unchanged){closeHimSkipPrompt(false);return;}
+    closeHimSkipPrompt(false);
+    if(pending.stage==="channels"||pending.stage==="final"){
+      clearInterference();
+      clearDuplicateFrequencyPanel();
+      himSkippedStages.push(pending.record);
+      logAdmin("HIM ADMIN OVERRIDE // "+pending.record+" SKIPPED");
+      advanceMatchedFrequency();
+      return;
+    }
+    if(pending.stage==="waiting"){
+      himSkippedStages.push(pending.record);
+      logAdmin("HIM ADMIN OVERRIDE // "+pending.record+" SKIPPED");
+      beginFileSort();
+      return;
+    }
+    if(pending.stage==="files"){
+      clearInterference();
+      selectedFile=null;
+      sortedFiles=new Set(files.map(file=>file.id));
+      himSkippedStages.push(pending.record);
+      logAdmin("HIM ADMIN OVERRIDE // ARCHIVE SORT BYPASSED // FINAL SYNC STARTED");
+      startFinalSync();
+      return;
+    }
+    if(pending.stage==="recall"){
+      clearRecallTimers();
+      himSkippedStages.push(pending.record);
+      logAdmin("HIM ADMIN OVERRIDE // "+pending.record+" BYPASSED");
+      currentRecallStage++;
+      if(currentRecallStage>=RECALL_LENGTHS.length){completeGame();return;}
+      renderRecallErrorStage();
+    }
+  }
 
   function shuffle(items){const shuffled=items.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;}
   function buildSessionFiles(){return shuffle(Object.entries(FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})))).slice(0,5).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));}
@@ -308,6 +420,7 @@
             <p class="seed-kicker" id="seedStageKicker">FREQUENCY MATCHING // SITE BALANCE RECOVERY</p>
             <h2 class="seed-heading" id="seedStageTitle">ALIGN THE SIGNAL</h2>
             <p class="seed-copy" id="seedStageCopy">Adjust the single active tuner until its signal matches the hidden reference. SCAN reports whether the setting is too low or too high.</p>
+            <button class="seed-button secondary seed-him-skip-control" data-him-skip="waiting" type="button" hidden>HIM ADMIN OVERRIDE // SKIP LAYER 2 WAIT</button>
             <div id="seedFrequencyPanels" class="seed-frequency-panels">
             <section id="seedFrequencyPanel" aria-label="Active frequency tuner">
               <div class="seed-channel-head">
@@ -329,6 +442,7 @@
               </div>
               <button id="seedFrequencyCheck" class="seed-button seed-scan-button" type="button">SCAN SIGNAL</button>
               <p id="seedFrequencyStatus" class="seed-channel-status" role="status" aria-live="polite">SIGNAL READY // SCAN WHEN ALIGNED.</p>
+              <button class="seed-button secondary seed-him-skip-control" data-him-skip="frequency" type="button" hidden>HIM ADMIN OVERRIDE // SKIP FREQUENCY</button>
             </section>
             </div>
             <section id="seedFileSort" hidden aria-labelledby="seedFileSortTitle">
@@ -342,6 +456,9 @@
                 <button class="seed-folder" data-seed-folder="quarantine" type="button"><strong>QUARANTINE</strong><small>DAMAGED / UNKNOWN</small></button>
               </div>
               <p id="seedFileStatus" role="status">FILE SORT // AWAITING SELECTION.</p>
+              <div class="seed-actions seed-him-actions">
+                <button class="seed-button secondary seed-him-skip-control" data-him-skip="sort" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ARCHIVE SORT</button>
+              </div>
             </section>
             <section id="seedRecallError" class="seed-recall-error" hidden aria-live="polite" aria-labelledby="seedRecallTitle">
               <p class="seed-kicker">POST-SYNCHRONIZATION // MEMORY INTEGRITY CHECK</p>
@@ -357,7 +474,10 @@
                 <button type="button" data-recall-color="red" class="recall-color recall-red" aria-label="Red" disabled></button>
               </div>
               <p id="seedRecallStatus" class="seed-channel-status" role="status">SEQUENCE LENGTH // 03 // PREPARING PLAYBACK</p>
-              <div class="seed-actions"><button id="seedRecallReplay" class="seed-button secondary" type="button" disabled>REPLAY SEQUENCE</button></div>
+              <div class="seed-actions">
+                <button id="seedRecallReplay" class="seed-button secondary" type="button" disabled>REPLAY SEQUENCE</button>
+                <button class="seed-button secondary seed-him-skip-control" data-him-skip="recall" type="button" hidden>HIM ADMIN OVERRIDE // SKIP MEMORY CHECK</button>
+              </div>
             </section>
             <section id="seedResult" hidden aria-live="polite">
               <p class="seed-kicker">BALANCE RESTORED // EXECUTION COMPLETE</p>
@@ -373,6 +493,15 @@
           </section>
         </div>
       </section>`;
+    const skipPrompt=document.createElement("div");
+    skipPrompt.id="seedHimSkipPrompt";
+    skipPrompt.className="seed-him-skip-prompt";
+    skipPrompt.hidden=true;
+    skipPrompt.setAttribute("role","dialog");
+    skipPrompt.setAttribute("aria-modal","true");
+    skipPrompt.setAttribute("aria-labelledby","seedHimSkipTitle");
+    skipPrompt.innerHTML='<section class="seed-him-skip-card"><p class="seed-kicker">HIM ADMIN // STAGE OVERRIDE</p><h2 id="seedHimSkipTitle" class="seed-heading">CONFIRM STAGE SKIP?</h2><p id="seedHimSkipCopy" class="seed-copy"></p><div class="seed-actions"><button id="seedHimSkipCancel" class="seed-button secondary" type="button">CANCEL</button><button id="seedHimSkipConfirm" class="seed-button" type="button">CONFIRM SKIP</button></div></section>';
+    overlay.appendChild(skipPrompt);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
     byId("seedGameExit").addEventListener("click",closeProgram);
@@ -382,12 +511,15 @@
     byId("seedFrequencyCheck").addEventListener("click",checkActiveFrequency);
     byId("seedCopyReward").addEventListener("click",copyReward);
     byId("seedReturnTerminal").addEventListener("click",closeProgram);
+    byId("seedHimSkipCancel").addEventListener("click",()=>closeHimSkipPrompt(true));
+    byId("seedHimSkipConfirm").addEventListener("click",confirmHimStageSkip);
     byId("seedFrequencyRange").addEventListener("input",()=>{
       byId("seedFrequencyReadout").textContent=byId("seedFrequencyRange").value+" HZ";
       updateFrequencyWave();
     });
     overlay.addEventListener("click",event=>{
       const target=event.target;if(!(target instanceof Element))return;
+      const skipButton=target.closest("[data-him-skip]");if(skipButton){requestHimStageSkip(skipButton.dataset.himSkip);return;}
       const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallColor);return;}
       const fileButton=target.closest("[data-seed-file]");if(fileButton)selectFile(fileButton.dataset.seedFile);
       const folderButton=target.closest("[data-seed-folder]");if(folderButton)placeSelectedFile(folderButton.dataset.seedFolder);
@@ -466,7 +598,7 @@
     if(typeof pauseSessionTimer==="function")pauseSessionTimer();
     if(typeof pausePuppetMazeBackgroundMusic==="function")pausePuppetMazeBackgroundMusic();
     pauseSeedBackgroundAudio();
-    resetGameState();
+    resetGameState();syncHimSkipControls();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
     byId("seedPreflightProceed").focus();
@@ -481,14 +613,14 @@
     if(audio){audio.pause();audio.currentTime=0;}
     elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
-    nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;createSessionData();
+    nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
 
   function beginGame(){
     byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     document.body.classList.add("seed-performance-mode");
-    renderFiles();renderActiveFrequency();updateLayer(0);
+    renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
     const seedSoundtrackUrl=new URL("./roots%28seed%20replacement%29.mp3?v=20261208-02",document.baseURI).href;
     if(!audio){audio=new Audio();audio.preload="auto";audio.loop=false;audio.volume=.62;}
     audio.pause();
@@ -506,6 +638,7 @@
   }
 
   function renderActiveFrequency(){
+    syncHimSkipControls();
     const panel=byId("seedFrequencyPanel");
     if(currentStage==="channels"){
       const channel=channels[currentChannelIndex];
@@ -743,7 +876,14 @@
     status.setAttribute("aria-live","polite");
     status.textContent="ECHO SIGNAL READY // FIND ITS OWN FREQUENCY.";
 
-    panel.append(label,head,help,wave,rangeRow,scan,status);
+    const skip=document.createElement("button");
+    skip.type="button";
+    skip.className="seed-button secondary seed-him-skip-control";
+    skip.dataset.himSkip="frequency";
+    skip.hidden=!hasHimAccess();
+    skip.textContent=currentStage==="final"?"HIM ADMIN OVERRIDE // SKIP FINAL FREQUENCY":"HIM ADMIN OVERRIDE // SKIP FREQUENCY";
+
+    panel.append(label,head,help,wave,rangeRow,scan,status,skip);
     body.appendChild(panel);
     echoWindow.append(titlebar,body);
     overlay.appendChild(echoWindow);
@@ -852,6 +992,7 @@
       byId("seedStageTitle").textContent="SIGNALS HELD";
       byId("seedStageCopy").textContent="All five frequencies are stable. The archive will become accessible when Layer 2 begins.";
       byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES MATCHED // WAITING FOR LAYER 2.";
+      syncHimSkipControls();
     }else beginFileSort();
   }
 
@@ -861,6 +1002,7 @@
     byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
     byId("seedStageCopy").textContent="Five records are selected from a larger archive each run. Read the hint attached to each file, then choose its destination.";
     byId("seedFileStatus").textContent="FILE SORT // 5 RANDOM RECORDS // SELECT A FILE, READ ITS HINT, THEN CHOOSE A FOLDER.";
+    syncHimSkipControls();
     logAdmin("SEED.EXE // FIVE PRIMARY FREQUENCIES STABILIZED // ARCHIVE SORT ENABLED");
   }
 
@@ -1031,12 +1173,14 @@
     clearRecallTimers();currentStage="recall";currentRecallStage=0;
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=true;
     byId("seedRecallError").hidden=false;
+    syncHimSkipControls();
     byId("seedLayerLabel").textContent="SYSTEM STATUS // RECALL FAILURE";
     byId("seedLayerDescription").textContent="FREQUENCY ACCEPTED // MEMORY INTEGRITY UNVERIFIED.";
     renderRecallErrorStage();
     logAdmin("SEED.EXE // FINAL FREQUENCY ACCEPTED // RANDOM RECALL TEST STARTED");
   }
   function renderRecallErrorStage(){
+    syncHimSkipControls();
     clearRecallTimers();recallInput=[];
     const length=RECALL_LENGTHS[currentRecallStage];
     recallSequence=Array.from({length},()=>RECALL_COLORS[Math.floor(Math.random()*RECALL_COLORS.length)].id);
@@ -1108,7 +1252,9 @@
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
-    byId("seedResultCopy").textContent="Five frequencies stabilized. Five records placed. Final synchronization accepted. One recovery code generated.";
+    byId("seedResultCopy").textContent=himSkippedStages.length?
+      "SEED.EXE execution completed. HIM ADMIN OVERRIDE bypassed "+himSkippedStages.length+" stage(s). One recovery code generated.":
+      "Five frequencies stabilized. Five records placed. Final synchronization accepted. One recovery code generated.";
     byId("seedRewardCode").textContent=CODE_REWARD;
     const keyOne=document.getElementById("puppetPathYesAnswer1");
     if(keyOne){keyOne.value=CODE_REWARD;keyOne.dispatchEvent(new Event("input",{bubbles:true}));}
