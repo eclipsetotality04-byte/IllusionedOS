@@ -3702,7 +3702,68 @@ body.spread-phase-three #testKeyWindow {
  .puppet-maze-instructions{font-size:11px;line-height:1.7}
  #puppetMazeStatus{min-height:38px;font-size:12px}
  #puppetMazeHexNotice{font-size:10px;line-height:1.8}
-}</style>
+}
+/* IMAGE VIEWER + INSPECTOR // PURE BLUE ACCENTS */
+#recyclingBinImageOverlay .recycling-bin-dialog,
+#recyclingBinInspectOverlay .recycling-bin-dialog {
+  border-color:#0000FF;
+  box-shadow:0 0 28px rgba(0,0,255,.35);
+}
+#recyclingBinImageOverlay .recycling-bin-dialog-titlebar,
+#recyclingBinInspectOverlay .recycling-bin-dialog-titlebar {
+  background:#0000FF;
+  color:#fff;
+}
+#recyclingBinImageOverlay .recycling-bin-dialog-close,
+#recyclingBinInspectOverlay .recycling-bin-dialog-close {
+  border-color:#0000FF;
+  background:#000;
+  color:#0000FF;
+}
+#recyclingBinImageOverlay .recycling-bin-dialog-close:hover,
+#recyclingBinImageOverlay .recycling-bin-dialog-close:focus-visible,
+#recyclingBinInspectOverlay .recycling-bin-dialog-close:hover,
+#recyclingBinInspectOverlay .recycling-bin-dialog-close:focus-visible {
+  outline:1px solid #0000FF;
+  background:#0000FF;
+  color:#fff;
+}
+#recyclingBinImageInspectHotspot {
+  border-color:#0000FF;
+  background:rgba(0,0,0,.96);
+  color:#0000FF;
+  text-shadow:none;
+  box-shadow:0 0 12px rgba(0,0,255,.85);
+}
+#recyclingBinImageInspectHotspot:hover,
+#recyclingBinImageInspectHotspot:focus-visible {
+  outline:2px solid #0000FF;
+  outline-offset:2px;
+  background:#0000FF;
+  color:#fff;
+}
+#recyclingBinInspectCode {
+  border-color:#0000FF;
+  background:#000;
+  color:#0000FF;
+  caret-color:#0000FF;
+}
+#recyclingBinInspectOverlay p,
+#recyclingBinInspectStatus {
+  color:#0000FF;
+}
+#recyclingBinInspectOverlay .recycling-bin-dialog-actions button {
+  border-color:#0000FF;
+  background:#000;
+  color:#0000FF;
+}
+#recyclingBinInspectOverlay .recycling-bin-dialog-actions button:hover,
+#recyclingBinInspectOverlay .recycling-bin-dialog-actions button:focus-visible {
+  outline:1px solid #0000FF;
+  background:#0000FF;
+  color:#fff;
+}
+</style>
 </head>
 <body>
 <main class="screen" id="gateScreen">
