@@ -283,8 +283,9 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   const stageFive = await page.evaluate(() => {
     startPuppetMazeStage(4);
     const state = puppetMazeState;
+    const countdown = document.querySelector("#puppetMazeCountdown").textContent;
     startPuppetMazeAnalysisCountdown(0);
-    return { count: state.chasers.length, unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size, countdown: document.querySelector("#puppetMazeCountdown").textContent };
+    return { count: state.chasers.length, unique: new Set(state.chasers.map(chaser => chaser.x + "," + chaser.y)).size, countdown };
   });
   expect(stageFive.count).toBe(2);
   expect(stageFive.unique).toBe(2);
