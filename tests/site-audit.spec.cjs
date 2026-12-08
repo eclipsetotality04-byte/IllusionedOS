@@ -56,6 +56,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const counts = new Map();
   for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
   assert.deepEqual([...counts].filter(([, count]) => count > 1), [], "duplicate HTML IDs");
+  const smileySvg = fs.readFileSync(path.join(ROOT, "smiley_fail.svg"), "utf8");
+  assert.match(smileySvg, /<svg\\b[^>]*viewBox=["']0 0 512 512["']/i, "failure smiley must use a square SVG viewBox");
+  assert.match(smileySvg, /<circle\\b[^>]*stroke=["']#0000ff["']/i, "failure smiley must retain the blue circular outline");
+  assert.match(smileySvg, /<path\\b[^>]*stroke-linecap=["']round["']/i, "failure smiley must retain rounded smile ends");
 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, "expected one inline application script");
@@ -442,6 +446,16 @@ test("maze failure shows one shuffled message and offers retry or full restart",
   });
   await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
   await expect(page.locator("#mazeFailureImage")).toBeVisible();
+  const smileyLayout = await page.locator("#mazeFailureImage").evaluate(async image => {
+    await image.decode();
+    const rect = image.getBoundingClientRect();
+    return { naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight, width: rect.width, height: rect.height };
+  });
+  expect(smileyLayout.naturalWidth).toBe(512);
+  expect(smileyLayout.naturalHeight).toBe(512);
+  expect(smileyLayout.width).toBeGreaterThan(200);
+  expect(smileyLayout.height).toBeGreaterThan(200);
+  expect(Math.abs(smileyLayout.width - smileyLayout.height)).toBeLessThan(1);
   await expect(page.locator("#mazeFailureMessage")).toBeVisible();
   await expect(page.locator("#mazeFailureMessage")).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(page.locator("#mazeFailureMessage")).toHaveCSS("font-family", /Roboto Mono/);

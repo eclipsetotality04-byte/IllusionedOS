@@ -1865,8 +1865,9 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 }
 .crash-fail-image {
   position:relative;z-index:1;display:block;flex:0 0 auto;
-  width:min(56vw,38vh,440px);max-width:100%;max-height:38dvh;
-  object-fit:contain;image-rendering:auto;
+  width:min(46vw,42dvh,380px);height:min(46vw,42dvh,380px);
+  max-width:calc(100vw - 36px);max-height:none;
+  object-fit:contain;object-position:center center;image-rendering:auto;
   filter:drop-shadow(0 0 24px rgba(0,0,255,.52));
   animation:mazeFailureFlash .11s steps(2,end) 6;
 }
@@ -1922,7 +1923,7 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 }
 @media(max-width:600px){
  #crashScreen.maze-failure{gap:12px;padding:18px 14px}
- .crash-fail-image{width:min(62vw,34vh,320px);max-height:34dvh}
+ .crash-fail-image{width:min(62vw,34dvh,300px);height:min(62vw,34dvh,300px);max-width:calc(100vw - 28px);max-height:none}
  .maze-failure-message{font-size:11px;line-height:1.65}
  .maze-failure-actions{gap:8px}
  .maze-failure-actions button{flex-basis:130px;min-height:42px;font-size:10px}
@@ -4019,7 +4020,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 
 <section id="crashScreen" aria-live="assertive" aria-label="Simulated system crash" aria-hidden="true">
   <div class="crash-message" id="crashMorseMessage">-.-- --- ..- / .-- . .-. . / .- .-.. .-- .- -.-- ... / .. -. ... .. -.. . / -- -.-- / .. .-.. .-.. ..- ... .. --- -. .-.-.-</div>
-  <img id="mazeFailureImage" class="crash-fail-image" src="./smiley_fail.png" alt="Blue smiley failure symbol" hidden>
+  <img id="mazeFailureImage" class="crash-fail-image" src="./smiley_fail.svg" alt="Blue smiley failure symbol" hidden>
   <p id="mazeFailureMessage" class="maze-failure-message" role="status" aria-live="assertive" hidden></p>
   <div id="mazeFailureActions" class="maze-failure-actions" hidden>
     <button id="mazeFailureRetry" type="button">RETRY</button>
