@@ -1359,6 +1359,10 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
+  const recycleBinTaskbarButton = page.locator("#loopedTaskbarOpenWindows button").filter({hasText:"RECYCLING BIN"});
+  await expect(recycleBinTaskbarButton).toBeVisible();
+  await recycleBinTaskbarButton.click();
+  await expect(secondaryWindow).toHaveClass(/is-front/);
   await expect(secondaryWindow.locator('[data-recycle-bin-file-id="recycle-auto-document"]')).toBeVisible();
   await secondaryWindow.locator('[data-recycle-bin-file-id="recycle-auto-document"]').dblclick();
   await expect(page.locator("#recyclingBinOpenFileOverlay")).toHaveClass(/active/);
@@ -1588,13 +1592,21 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await page.locator("#seedPreflightProceed").click();
 
-  const setActiveFrequency = async value => {
-    await page.locator("#seedFrequencyRange").evaluate((input, nextValue) => {
+  const submitFrequencyPanel = async (rangeSelector, scanSelector, value) => {
+    await page.locator(rangeSelector).evaluate((input, nextValue) => {
       input.value = String(nextValue);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
-    await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:10000});
-    await page.locator("#seedFrequencyCheck").click();
+    await expect(page.locator(scanSelector)).toBeEnabled({timeout:18000});
+    await page.locator(scanSelector).click();
+  };
+  const setActiveFrequency = async value => {
+    await submitFrequencyPanel("#seedFrequencyRange", "#seedFrequencyCheck", value);
+    const echoWindow = page.locator("#seedEchoProgramWindow");
+    if (await echoWindow.count() && await echoWindow.isVisible()) {
+      await submitFrequencyPanel("#seedFrequencyRangeDuplicate", "#seedFrequencyCheckDuplicate", value);
+      await expect(echoWindow).toHaveCount(0);
+    }
   };
   for (const value of [47,62,39,76,54,83,68,32,71,91]) await setActiveFrequency(value);
   await expect(page.locator("#seedStageTitle")).toHaveText("SIGNALS HELD");
@@ -1678,13 +1690,21 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await expect(page.locator("#seedFrequencyRange")).toHaveCount(1);
   await expect(page.locator("#seedFileSort")).toBeHidden();
 
-  const setActiveFrequency = async value => {
-    await page.locator("#seedFrequencyRange").evaluate((input, nextValue) => {
+  const submitFrequencyPanel = async (rangeSelector, scanSelector, value) => {
+    await page.locator(rangeSelector).evaluate((input, nextValue) => {
       input.value = String(nextValue);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
-    await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:10000});
-    await page.locator("#seedFrequencyCheck").click();
+    await expect(page.locator(scanSelector)).toBeEnabled({timeout:18000});
+    await page.locator(scanSelector).click();
+  };
+  const setActiveFrequency = async value => {
+    await submitFrequencyPanel("#seedFrequencyRange", "#seedFrequencyCheck", value);
+    const echoWindow = page.locator("#seedEchoProgramWindow");
+    if (await echoWindow.count() && await echoWindow.isVisible()) {
+      await submitFrequencyPanel("#seedFrequencyRangeDuplicate", "#seedFrequencyCheckDuplicate", value);
+      await expect(echoWindow).toHaveCount(0);
+    }
   };
   const initialPanelPosition = await page.locator("#seedProgramWindow").getAttribute("data-seed-screen-position");
   await setActiveFrequency(47);
