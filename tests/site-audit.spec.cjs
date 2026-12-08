@@ -376,6 +376,29 @@ test("Desktop 1 windows, Spectrogram, credentials, Secure Board, and folder cont
 test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
+  const pathAnswerFields = await page.evaluate(() => {
+    const first = document.querySelector("#puppetPathYesAnswer1");
+    const second = document.querySelector("#puppetPathYesAnswer2");
+    const maze = document.querySelector("#puppetPathMazeAnswer");
+    first.value = "FIRST YES ANSWER";
+    second.value = "SECOND YES ANSWER";
+    return {
+      firstPresent: Boolean(first),
+      secondPresent: Boolean(second),
+      firstEditable: !first.readOnly,
+      secondEditable: !second.readOnly,
+      mazeReadOnly: maze.readOnly,
+      mazeInitiallyEmpty: maze.value === ""
+    };
+  });
+  expect(pathAnswerFields).toEqual({
+    firstPresent: true,
+    secondPresent: true,
+    firstEditable: true,
+    secondEditable: true,
+    mazeReadOnly: true,
+    mazeInitiallyEmpty: true
+  });
   await page.evaluate(() => startPuppetMazeMinigame());
   await expect(page.locator("#puppetMazeCountdown")).toContainText("ILLUSION RELEASE IN 05");
   await expect(page.locator("#puppetMazeStatus")).toContainText("THE ILLUSIONARY IS WAITING.");
@@ -467,9 +490,15 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await expect.poll(() => page.evaluate(() => window.__auditCopiedHex)).toBe("746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279");
 
   await page.locator("#puppetMazeOpenAnswerKey").click();
+  await page.locator("#puppetHexAnswerInput").fill("not the recovered message");
+  await page.locator("#puppetHexAnswerConfirm").click();
+  await expect(page.locator("#puppetHexAnswerStatus")).toContainText("ANSWER MISMATCH");
+  await expect(page.locator("#puppetPathMazeAnswer")).toHaveValue("");
   await page.locator("#puppetHexAnswerInput").fill("the lemniscate once burdened itself by being necessary");
   await page.locator("#puppetHexAnswerConfirm").click();
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("HEX MESSAGE ACCEPTED");
+  await expect(page.locator("#puppetPathMazeAnswer")).toHaveValue("the lemniscate once burdened itself by being necessary");
+  await expect(page.locator("#puppetPathAnswerStatus")).toContainText("COPIED HERE");
   expect(errors).toEqual([]);
 });
 
