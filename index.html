@@ -3071,7 +3071,7 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 #loopedDesktop .looped-desktop-icon:hover,#loopedDesktop .looped-desktop-icon:focus-visible{background:rgba(0,0,255,.12)}
 /* Keep the revealed Recycling Bin anchored above the secondary desktop clock. */
 #loopedDesktop #loopedRecyclingBinLauncher{position:absolute;top:auto;right:8px;bottom:50px;left:auto;z-index:3}
-@media(max-width:760px){#loopedDesktop #loopedRecyclingBinLauncher{bottom:calc(50px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:760px){#loopedDesktop #loopedRecyclingBinLauncher{bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
 #loopedDesktop .looped-desktop-controls button{color:#0000FF;background:#050505;font-family:"Roboto Mono",monospace}
 #loopedDesktop .looped-desktop-controls button:hover,#loopedDesktop .looped-desktop-controls button:focus-visible{background:#101010}
 #loopedDesktop #loopedTaskbar{background:linear-gradient(180deg,#101010,#030303);font-family:"Roboto Mono",monospace}
@@ -3766,6 +3766,17 @@ body.spread-phase-three #testKeyWindow {
   outline:1px solid #0000FF;
   background:#0000FF;
   color:#fff;
+}
+
+/* STAGE 2 POLISH // DRAG HANDLES STAY GRABBABLE AND WINDOWS STAY IN REACH. */
+#helpWindow{transform:translate(var(--drag-x,0px),var(--drag-y,0px));}
+#securePuzzleDocumentWindow{transform:translate(var(--drag-x,0px),var(--drag-y,0px));}
+.recycling-bin-dialog{transform:translate(var(--drag-x,0px),var(--drag-y,0px));}
+#helpWindowBar,#securePuzzleDocumentTitlebar,.recycling-bin-dialog-titlebar{
+  cursor:move;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
 }
 </style>
   <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-him-stage-override-14">
@@ -6645,23 +6656,21 @@ function makePanelDraggable(panel, handle) {
     if (event.button !== 0 || event.target.closest("button, input, textarea, select, a")) return;
     if (panel.classList.contains("is-fullscreen") || panel.classList.contains("is-maximized")) return;
     const rect = panel.getBoundingClientRect();
-    const taskbarHeight = $("taskbar").getBoundingClientRect().height || 0;
+    const taskbar = $("taskbar");
+    const taskbarTop = taskbar ? taskbar.getBoundingClientRect().top : window.innerHeight;
+    const handleHeight = Math.min(48, Math.max(32, handle.getBoundingClientRect().height || 36));
+    const visibleWidth = Math.min(72, Math.max(32, rect.width));
     const baseX = Number.parseFloat(panel.style.getPropertyValue("--drag-x")) || 0;
     const baseY = Number.parseFloat(panel.style.getPropertyValue("--drag-y")) || 0;
+    const minX = 6 - rect.left;
+    const maxX = Math.max(minX, window.innerWidth - visibleWidth - rect.left);
+    const minY = 6 - rect.top;
+    const maxY = Math.max(minY, taskbarTop - handleHeight - rect.top);
     activePanelDrag = {
-      panel,
-      handle,
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      baseX,
-      baseY,
-      minX: 6 - rect.left,
-      maxX: window.innerWidth - 6 - rect.right,
-      minY: 6 - rect.top,
-      maxY: window.innerHeight - taskbarHeight - 6 - rect.bottom
+      panel,handle,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,
+      baseX,baseY,minX,maxX,minY,maxY
     };
-    handle.setPointerCapture(event.pointerId);
+    try { handle.setPointerCapture(event.pointerId); } catch (error) {}
     event.preventDefault();
   });
   handle.addEventListener("pointermove", event => {
@@ -6679,6 +6688,11 @@ function makePanelDraggable(panel, handle) {
   };
   handle.addEventListener("pointerup", finish);
   handle.addEventListener("pointercancel", finish);
+  handle.addEventListener("lostpointercapture", event => {
+    if (activePanelDrag && activePanelDrag.panel === panel && activePanelDrag.pointerId === event.pointerId) {
+      activePanelDrag = null;
+    }
+  });
 }
 
 makePanelDraggable($("documentsWindow"), $("documentsTitlebar"));
@@ -6692,6 +6706,13 @@ makePanelDraggable($("testKeyWindow"), $("testKeyTitlebar"));
 makePanelDraggable($("secureFolderWindow"), $("secureFolderTitlebar"));
 makePanelDraggable($("puppetHexAnswerWindow"), $("puppetHexAnswerTitlebar"));
 makePanelDraggable($("puppetChoiceWindow"), $("puppetChoiceTitlebar"));
+makePanelDraggable($("helpWindow"), $("helpWindowBar"));
+makePanelDraggable($("securePuzzleDocumentWindow"), $("securePuzzleDocumentTitlebar"));
+makePanelDraggable($("recyclingBinPropertiesWindow"), $("recyclingBinPropertiesWindow").querySelector(".recycling-bin-dialog-titlebar"));
+makePanelDraggable($("recyclingBinImageWindow"), $("recyclingBinImageWindow").querySelector(".recycling-bin-dialog-titlebar"));
+makePanelDraggable($("recyclingBinRestoreConfirmWindow"), $("recyclingBinRestoreConfirmWindow").querySelector(".recycling-bin-dialog-titlebar"));
+makePanelDraggable($("recyclingBinOpenFileWindow"), $("recyclingBinOpenFileWindow").querySelector(".recycling-bin-dialog-titlebar"));
+makePanelDraggable($("recyclingBinEmptyConfirmWindow"), $("recyclingBinEmptyConfirmWindow").querySelector(".recycling-bin-dialog-titlebar"));
 
 let activeStickyNoteDrag = null;
 
@@ -7534,7 +7555,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow"].forEach(id => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(id => {
     $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(id).style.zIndex = "";
   });
@@ -7694,6 +7715,7 @@ function returnToLoopedDesktop() {
   recordLoopedLog("SESSION 02 RESTORED FROM PRIMARY DESKTOP", "EXIT");
   startLoopedTheme();
 }
+let loopedWindowZIndex = 30;
 const LOOPED_APP_WINDOW_IDS = [
   "loopedTerminalWindow",
   "loopedArchiveWindow",
@@ -7707,8 +7729,11 @@ const LOOPED_APP_WINDOW_IDS = [
 function focusLoopedAppWindow(panel) {
   if (!panel || !panel.classList.contains("active")) return;
   LOOPED_APP_WINDOW_IDS.forEach(id => {
-    $(id).classList.toggle("is-front", id === panel.id);
+    const windowPanel = $(id);
+    windowPanel.classList.toggle("is-front", id === panel.id);
+    if (id !== panel.id) windowPanel.style.zIndex = "";
   });
+  panel.style.zIndex = String(++loopedWindowZIndex);
   renderLoopedTaskbarWindows();
 }
 
@@ -7717,9 +7742,7 @@ function makeLoopedAppWindowDraggable(panelId) {
   const handle = panel && panel.querySelector(".looped-app-bar > span");
   if (!panel || !handle) return;
 
-  // Clicking anywhere in a window raises it above the other open windows.
   panel.addEventListener("pointerdown", () => focusLoopedAppWindow(panel));
-
   let drag = null;
   handle.addEventListener("pointerdown", event => {
     if (event.button !== 0) return;
@@ -7728,24 +7751,19 @@ function makeLoopedAppWindowDraggable(panelId) {
 
     const rect = panel.getBoundingClientRect();
     const taskbar = $("loopedTaskbar");
-    const taskbarHeight = taskbar ? taskbar.getBoundingClientRect().height : 0;
+    const taskbarTop = taskbar ? taskbar.getBoundingClientRect().top : window.innerHeight;
+    const handleHeight = Math.min(48, Math.max(32, handle.getBoundingClientRect().height || 38));
+    const visibleWidth = Math.min(72, Math.max(32, rect.width));
     const baseX = Number.parseFloat(panel.style.getPropertyValue("--drag-x")) || 0;
     const baseY = Number.parseFloat(panel.style.getPropertyValue("--drag-y")) || 0;
-
-    drag = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      baseX,
-      baseY,
-      minX: 6 - rect.left,
-      maxX: window.innerWidth - 6 - rect.right,
-      minY: 6 - rect.top,
-      maxY: window.innerHeight - taskbarHeight - 6 - rect.bottom
-    };
+    const minX = 6 - rect.left;
+    const maxX = Math.max(minX, window.innerWidth - visibleWidth - rect.left);
+    const minY = 6 - rect.top;
+    const maxY = Math.max(minY, taskbarTop - handleHeight - rect.top);
+    drag = {pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,baseX,baseY,minX,maxX,minY,maxY};
 
     focusLoopedAppWindow(panel);
-    handle.setPointerCapture(event.pointerId);
+    try { handle.setPointerCapture(event.pointerId); } catch (error) {}
     handle.style.cursor = "grabbing";
     event.preventDefault();
   });
@@ -7786,9 +7804,7 @@ function openLoopedApp(name) {
   const panel = $(id);
   panel.classList.remove("is-minimized");
   panel.classList.add("active", "is-front");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
-    if (windowId !== id) $(windowId).classList.remove("is-front");
-  });
+  focusLoopedAppWindow(panel);
   $("loopedStartMenu").classList.remove("active");
   $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
