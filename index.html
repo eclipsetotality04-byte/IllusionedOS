@@ -3807,6 +3807,24 @@ body.spread-phase-three #testKeyWindow {
   #loopedTerminalHelpButton,#puppetTerminalHelpButton{min-width:58px;min-height:44px;padding:6px 7px;font-size:8px}
   #puppetTerminalForm input,#loopedTerminalInput{min-width:0}
 }
+
+/* PUPPET MAZE // COMPLETED STATE RETURNS COMMAND ACCESS WITHOUT A DESKTOP RESTORE TAB. */
+#puppetTerminalBody.maze-complete #puppetTerminalForm{
+  order:-1;
+  position:sticky;
+  top:0;
+  z-index:3;
+  flex:0 0 auto;
+  border-color:#0000FF;
+  box-shadow:0 4px 12px rgba(0,0,0,.65);
+}
+#puppetTerminalBody.maze-complete #puppetMazePanel{order:0}
+#puppetTerminalBody.maze-complete #puppetTerminalOutput{order:1;flex:0 0 auto;min-height:36px}
+#puppetTerminalBody.maze-complete #puppetMazeMinimize,
+#puppetTerminalBody.maze-complete #puppetTerminalMinimize{display:none!important}
+@media(max-width:600px){
+  #puppetTerminalBody.maze-complete #puppetTerminalForm{min-height:56px}
+}
 </style>
   <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-stage2-polish-20">
 </head>
@@ -8195,7 +8213,7 @@ let puppetMazeState=null,puppetMazeAnalysisTimer=null,puppetMazeChaserTimer=null
 let puppetMazeHexAnswerValue="";
 let puppetMazeAnalysisRemaining=0,puppetMazeAnalysisDeadline=0;
 let puppetMazeTransitionTimer=null,puppetMazeCatchTimer=null,puppetMazeCatchResetPending=false;
-let puppetMazeRunActive=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null,puppetMazeTrapImage=null;
+let puppetMazeRunActive=false,puppetMazeReplayUnlocked=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null,puppetMazeTrapImage=null;
 let puppetMazeMinimized=false,puppetMazeMinimizedAt=0;
 let puppetMazeResumeGodrace=false;
 let puppetMazeWasPlayingWhenMinimized=false;
@@ -8512,6 +8530,7 @@ function startPuppetMazeChaserLoop(){
  },100);
 }
 function minimizePuppetMaze(){
+ if(!puppetMazeRunActive)return;
  if(!puppetMazeMinimized)puppetMazeMinimizedAt=Date.now();
  puppetMazeMinimized=true;
  resumeSessionTimer();
@@ -8529,6 +8548,10 @@ function minimizePuppetMaze(){
  $("puppetMazeRestore").hidden=false;
 }
 function restorePuppetMaze(){
+ if(!puppetMazeRunActive){
+  $("puppetMazeRestore").hidden=true;
+  return;
+ }
  const hiddenDuration=puppetMazeMinimizedAt?Math.max(0,Date.now()-puppetMazeMinimizedAt):0;
  if(puppetMazeState&&hiddenDuration){
   (puppetMazeState.traps||[]).forEach(trap=>{trap.expiresAt+=hiddenDuration;trap.placedAt+=hiddenDuration;});
@@ -8622,6 +8645,7 @@ function triggerPuppetMazeFailure(){
  if($("crashScreen").classList.contains("active"))return;
  sessionEnded=true;sessionTimerPaused=false;sessionTimerStartedAt=null;
  puppetMazeRunActive=false;puppetMazeMinimized=false;puppetMazeMinimizedAt=0;
+ $("puppetMazeRestore").hidden=true;
  stopPuppetMazeTimers();
  document.querySelectorAll("audio").forEach(audio=>{audio.pause();try{audio.currentTime=0;}catch(error){}});
  $("runScreen").classList.remove("active");
@@ -8672,20 +8696,40 @@ function resetPuppetTerminalAfterMazeCatch(){
  $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  stopPuppetMazeTimers();const audio=$("puppetMazeAudio");if(audio){audio.pause();audio.currentTime=0;}
  resumePuppetMazeBackgroundMusic();
- puppetMazeState=null;puppetMazeRunActive=false;$("puppetMazePanel").hidden=true;$("puppetTerminalBody").classList.remove("maze-active");
+ puppetMazeState=null;puppetMazeRunActive=false;$("puppetMazePanel").hidden=true;$("puppetTerminalBody").classList.remove("maze-active","maze-complete");
  $("puppetTerminalOutput").textContent="MAZE SESSION INTERRUPTED // FOLLOWER REACHED THE PLAYER.\\nTERMINAL RESET COMPLETE.\\nENTER START MAZE TO TRY AGAIN.";
  $("puppetTerminalInput").value="";$("puppetTerminalInput").placeholder="start maze";$("puppetTerminalInput").focus();
 }
 function puppetMazeCompleteStage(){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;puppetMazeState.phase="complete";stopPuppetMazeTimers();
  $("puppetMazeStatus").textContent="EXIT REACHED // MAZE "+String(puppetMazeStageIndex+1).padStart(2,"0")+" CLEARED.";
- if(puppetMazeStageIndex>=4){puppetMazeRunActive=false;$("puppetMazePhase").textContent="SEQUENCE COMPLETE";
+ if(puppetMazeStageIndex>=4){
+  puppetMazeRunActive=false;
+  puppetMazeReplayUnlocked=true;
+  puppetMazeMinimized=false;
+  puppetMazeMinimizedAt=0;
+  $("puppetMazeRestore").hidden=true;
+  $("puppetMazeRestart").hidden=true;
+  $("puppetMazeMinimize").hidden=true;
+  $("puppetTerminalMinimize").hidden=true;
+  $("puppetMazeAdminSkip").hidden=true;
+  $("puppetMazePhase").textContent="SEQUENCE COMPLETE";
   document.querySelectorAll(".puppet-maze-progress i").forEach(el=>el.classList.add("is-complete"));
   $("puppetMazeStatus").textContent="ALL FIVE MAZES CLEARED // FOLLOWERS DISCONNECTED.";
   $("puppetMazeHexNotice").textContent="HEX PAYLOAD // 54 BYTES"+String.fromCharCode(10)+"746865206C656D6E697363617465206F6E63652062757264656E656420697473656C66206279206265696E67206E6563657373617279";
   $("puppetMazeHexNotice").hidden=false;
   $("puppetMazeHexPrompt").hidden=false;$("puppetMazeCopyHex").hidden=false;$("puppetMazeOpenAnswerKey").hidden=false;
-  $("puppetMazeRestart").hidden=false;$("puppetMazeAudio").pause();resumePuppetMazeBackgroundMusic();return;
+  $("puppetTerminalBody").classList.remove("maze-active");
+  $("puppetTerminalBody").classList.add("maze-complete");
+  $("puppetTerminalOutput").textContent="PUPPET MAZE // FIVE-STAGE CLEAR CONFIRMED.\nREPLAY ACCESS UNLOCKED.\nENTER REPLAY MAZE TO PLAY THE SEQUENCE AGAIN.";
+  $("puppetTerminalForm").hidden=false;
+  $("puppetTerminalInput").value="";
+  $("puppetTerminalInput").placeholder="enter REPLAY MAZE...";
+  setIllusionedProcessTitle("PUPPET MAZE // CLEARED");
+  $("puppetMazeAudio").pause();
+  resumePuppetMazeBackgroundMusic();
+  $("puppetTerminalInput").focus();
+  return;
  }
  puppetMazeTransitionTimer=setTimeout(()=>{
   puppetMazeTransitionTimer=null;
@@ -8713,6 +8757,7 @@ function skipAllPuppetMazesWithHimOverride(){
  if(audio){audio.pause();try{audio.currentTime=0;}catch(error){}}
  resumePuppetMazeBackgroundMusic();
  puppetMazeRunActive=false;
+ $("puppetMazeRestore").hidden=true;
  if(puppetMazeState)puppetMazeState.phase="admin-skipped";
  puppetMazeState=null;
  puppetMazeStageIndex=3;
@@ -8726,10 +8771,14 @@ function skipAllPuppetMazesWithHimOverride(){
  if(typeof recordLoopedLog==="function")recordLoopedLog("HIM ADMIN OVERRIDE // ALL THREE PUPPET MAZES SKIPPED","ADMIN");
 }
 
-function startPuppetMazeMinigame(){
+function startPuppetMazeMinigame(isReplay=false){
  if(sessionEnded)return;
  setIllusionedProcessTitle("PUPPET MAZE // SESSION");
  puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
+ $("puppetTerminalBody").classList.remove("maze-complete");
+ $("puppetTerminalBody").classList.add("maze-active");
+ $("puppetMazeMinimize").hidden=false;
+ $("puppetTerminalMinimize").hidden=false;
  pauseSessionTimer();
  const choiceOverlay=$("puppetChoiceOverlay");
  choiceOverlay.hidden=true;choiceOverlay.setAttribute("aria-hidden","true");
@@ -8746,7 +8795,7 @@ function startPuppetMazeMinigame(){
   $("testKeyWindow").classList.remove("is-maximized");
  }
  puppetMazeHexAnswerValue="";
- resetTestKeyProceedFlow();
+ if(!isReplay)resetTestKeyProceedFlow();
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
  $("puppetMazeAdminSkip").onclick=skipAllPuppetMazesWithHimOverride;
@@ -9147,18 +9196,43 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
   const result=document.createElement("div"),normalized=command.toLowerCase().replace(/\s+/g," ").trim();
   if(normalized==="clear"){output.textContent="";}
   else if(normalized==="help"||normalized==="help mobile"||normalized==="mobile help"){
+    const replayHelp=puppetMazeReplayUnlocked?"REPLAY MAZE":"REPLAY MAZE [LOCKED // CLEAR ALL FIVE STAGES]";
     result.textContent=normalized==="help"
-      ?"AVAILABLE: HELP, HELP MOBILE, CLEAR, START MAZE, RETRY MAZE.\nMOBILE: USE THE ON-SCREEN DIRECTION PAD TO MOVE."
+      ?"AVAILABLE: HELP, HELP MOBILE, CLEAR, START MAZE, RETRY MAZE, "+replayHelp+".\nMOBILE: USE THE ON-SCREEN DIRECTION PAD TO MOVE."
       :"MOBILE HELP // TAP THE ON-SCREEN ARROW PAD TO MOVE THROUGH THE MAZE.\nSCROLL THE TERMINAL BODY IF TEXT EXTENDS BELOW THE SCREEN. USE HELP TO RETURN TO THE COMMAND LIST.";
     output.appendChild(result);
   }
-  else if(normalized==="start maze"||normalized==="retry maze"){input.value="";startPuppetMazeMinigame();return;}
+  else if(normalized==="replay maze"||normalized==="play maze again"){
+    if(!puppetMazeReplayUnlocked){
+      result.textContent="REPLAY LOCKED // CLEAR ALL FIVE MAZE STAGES FIRST.";
+      output.appendChild(result);
+    }else if(puppetMazeRunActive){
+      result.textContent="REPLAY UNAVAILABLE // THE MAZE IS ALREADY ACTIVE.";
+      output.appendChild(result);
+    }else{
+      result.textContent="REPLAY ACCEPTED // INITIALIZING PUPPET MAZE.";
+      output.appendChild(result);
+      input.value="";
+      startPuppetMazeMinigame(true);
+      return;
+    }
+  }
+  else if(normalized==="start maze"||normalized==="retry maze"){
+    if(puppetMazeReplayUnlocked){
+      result.textContent="REPLAY REQUIRED // USE REPLAY MAZE TO START ANOTHER RUN.";
+      output.appendChild(result);
+    }else{
+      input.value="";
+      startPuppetMazeMinigame();
+      return;
+    }
+  }
   else{result.textContent="INPUT RECEIVED // AWAITING RESPONSE.";output.appendChild(result);}
   input.value="";output.scrollTop=output.scrollHeight;
 });
 $("puppetTerminalHelpButton").addEventListener("click",()=>{
   const output=$("puppetTerminalOutput"),help=document.createElement("div");
-  help.textContent="MOBILE HELP // TAP THE ON-SCREEN DIRECTION PAD TO MOVE THROUGH THE MAZE.\nAVAILABLE: HELP, CLEAR, START MAZE, RETRY MAZE.";
+  help.textContent="MOBILE HELP // TAP THE ON-SCREEN DIRECTION PAD TO MOVE THROUGH THE MAZE.\nAVAILABLE: HELP, CLEAR, START MAZE, RETRY MAZE, REPLAY MAZE (UNLOCKED AFTER ALL FIVE STAGES).";
   output.appendChild(help);output.scrollTop=output.scrollHeight;
 });
 

@@ -641,6 +641,10 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
     secondEditable: true,
     mazeFieldAbsent: true
   });
+  await page.evaluate(() => openPuppetTerminal());
+  await page.locator("#puppetTerminalInput").fill("replay maze");
+  await page.locator("#puppetTerminalInput").press("Enter");
+  await expect(page.locator("#puppetTerminalOutput")).toContainText("REPLAY LOCKED // CLEAR ALL FIVE MAZE STAGES FIRST");
   await page.evaluate(() => startPuppetMazeMinigame());
   await expect(page.locator("#puppetMazeCountdown")).toContainText("ILLUSION RELEASE IN 05");
   await expect(page.locator("#puppetMazeStatus")).toContainText("THE ILLUSIONARY IS WAITING.");
@@ -742,6 +746,17 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await expect.poll(() => page.evaluate(() => puppetMazeHexAnswerValue)).toBe("the lemniscate once burdened itself by being necessary");
   await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
   await expect(page.locator("#testKeyOverlay")).toBeHidden();
+  await expect(page.locator("#puppetMazeRestore")).toBeHidden();
+  await expect(page.locator("#puppetMazeRestart")).toBeHidden();
+  await expect(page.locator("#puppetMazeMinimize")).toBeHidden();
+  await expect(page.locator("#puppetTerminalMinimize")).toBeHidden();
+  await expect(page.locator("#puppetTerminalForm")).toBeVisible();
+  await expect(page.locator("#puppetTerminalBody")).toHaveClass(/maze-complete/);
+  await page.locator("#puppetTerminalInput").fill("replay maze");
+  await page.locator("#puppetTerminalInput").press("Enter");
+  await expect(page.locator("#puppetMazeStage")).toHaveText("MAZE 01 / 05");
+  await expect.poll(() => page.evaluate(() => puppetMazeRunActive && puppetMazeStageIndex === 0)).toBe(true);
+  await expect(page.locator("#puppetMazeRestore")).toBeHidden();
   expect(errors).toEqual([]);
 });
 
