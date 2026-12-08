@@ -276,6 +276,35 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await expect(page.locator("#puppetPathYesAnswer2")).toHaveAttribute("placeholder","ENTER KEY #2");
     await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("placeholder","AUTO-FILLED FROM KEY #2");
     await expect(page.locator("#puppetPathMazeAnswer")).toHaveAttribute("readonly", "");
+    await page.locator("#puppetPathYesAnswer1").fill("FIRST KEY VALUE");
+    await page.locator("#puppetPathYesAnswer2").fill("not the maze answer");
+    await page.evaluate(() => {
+      document.querySelector("#puppetPathMazeAnswer").value="the lemniscate once burdened itself by being necessary";
+      updateTestKeyCompletion();
+    });
+    await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
+    await expect(page.locator("#testKeyProceedControls")).toBeHidden();
+    await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
+    await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 18, 2026");
+    await expect(page.locator("#testKeyCountdownBadge")).toHaveText("01:00");
+    await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
+    await page.evaluate(() => {
+      testKeyProceedDeadline=Date.now()+900;
+      updateTestKeyProceedCountdown();
+    });
+    await expect(page.locator("#testKeyCountdownBadge")).toHaveText("00:01");
+    await expect(page.locator("#testKeyCountdownBadge")).toHaveText("00:00",{timeout:3000});
+    await expect(page.locator("#testKeyProceedButton")).toBeDisabled();
+    await expect(page.locator("#testKeyProceedButton")).toHaveText("EXPIRED");
+    await page.locator("#puppetPathYesAnswer2").fill("temporary mismatch");
+    await expect(page.locator("#testKeyProceedControls")).toBeHidden();
+    await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
+    await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
+    await expect(page.locator("#testKeyCountdownBadge")).toHaveText("01:00");
+    await page.locator("#testKeyProceedButton").tap();
+    await expect(page.locator("#testKeyProceedButton")).toHaveText("PROCEEDED");
+    await expect(page.locator("#testKeyCountdownBadge")).toHaveText("ACCEPTED");
+    await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
     const glitchCheck = await page.evaluate(() => {
       const targets = [
         document.querySelector("#testKeyTitleText"),
@@ -553,7 +582,12 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await page.locator("#puppetHexAnswerConfirm").click();
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("HEX MESSAGE ACCEPTED");
   await expect(page.locator("#puppetPathMazeAnswer")).toHaveValue("the lemniscate once burdened itself by being necessary");
-  await expect(page.locator("#puppetPathAnswerStatus")).toContainText("COPIED HERE");
+  await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
+  await page.locator("#puppetPathYesAnswer1").fill("FIRST KEY VALUE");
+  await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
+  await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 18, 2026");
+  await expect(page.locator("#testKeyCountdownBadge")).toHaveText("01:00");
+  await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
   expect(errors).toEqual([]);
 });
 

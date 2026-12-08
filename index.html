@@ -521,6 +521,14 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 #testKeyWindow.is-minimized{left:7px;top:auto;bottom:6px;width:min(270px,calc(100vw - 14px));height:36px;max-height:36px;transform:none}
 #testKeyTitlebar{display:flex;flex:0 0 29px;min-height:29px;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 7px;background:#000080;color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
 #testKeyTitle{display:flex;min-width:0;align-items:center;gap:7px;overflow:hidden;white-space:nowrap;font:700 14px/1 "Roboto Mono",monospace;letter-spacing:-.04em}
+#testKeyTitle{flex:1 1 auto}
+#testKeyProceedControls{display:flex;flex:0 0 auto;align-items:center;gap:4px}
+#testKeyProceedControls[hidden],#testKeyCountdownBadge[hidden],#testKeyProceedButton[hidden]{display:none!important}
+#testKeyCountdownBadge{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:22px;padding:2px 4px;border:1px inset #bdbdbd;background:#050505;color:#fff;font:600 9px/1 "Roboto Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#testKeyProceedButton{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:22px;padding:2px 6px;border:2px outset #eee;border-radius:0;background:#c0c0c0;color:#111;font:700 8px/1 "Roboto Mono",monospace;letter-spacing:.02em;cursor:pointer;touch-action:manipulation}
+#testKeyProceedButton:active:not(:disabled){border-style:inset}
+#testKeyProceedButton:disabled{opacity:.55;cursor:default}
+#testKeyWindow.is-minimized.has-proceed-ready{width:min(365px,calc(100vw - 14px))}
 .test-key-lock-icon{display:block;flex:0 0 18px;width:18px;height:18px;object-fit:contain}
 #testKeyBody{flex:1 1 auto;min-height:0;overflow:auto;padding:20px 18px 18px;background:#000;color:#eee}
 #testKeyBody #puppetPathAnswerSection{width:100%;margin:0;padding:0;border:0;background:transparent}
@@ -590,6 +598,9 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   #testKeyWindow.is-maximized{left:0;top:0;width:100%;height:100%}
   #testKeyWindow.is-minimized{left:5px;top:auto;bottom:5px;width:min(270px,calc(100vw - 10px));height:36px}
   #testKeyTitle{font-size:12px}
+  #testKeyWindow.is-minimized.has-proceed-ready{width:min(365px,calc(100vw - 10px))}
+  #testKeyCountdownBadge{min-width:40px;font-size:8px}
+  #testKeyProceedButton{min-width:58px;padding:2px 4px;font-size:7px}
   #testKeyBody{padding:15px 10px 18px;font-size:10px}
   #testKeyBody #puppetPathAnswerHeading{font-size:15px}
   #testKeyBody .secure-board-answer{margin-bottom:10px}
@@ -4101,6 +4112,10 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
   <section id="testKeyWindow" class="is-minimized" role="dialog" aria-modal="false" aria-labelledby="testKeyTitle">
     <header id="testKeyTitlebar">
       <strong id="testKeyTitle"><img class="test-key-lock-icon" src="./Locked.png" alt=""><span id="testKeyTitleText" class="secure-glitch" data-glitch="Test-Key">Test-Key</span></strong>
+      <div id="testKeyProceedControls" class="test-key-proceed-controls" hidden>
+        <span id="testKeyCountdownBadge" role="timer" aria-live="off" hidden>01:00</span>
+        <button id="testKeyProceedButton" type="button" hidden disabled>PROCEED</button>
+      </div>
       <div class="secure-board-controls">
         <button id="testKeyMinimize" type="button" aria-label="Minimize Test-Key" title="Minimize">_</button>
         <button id="testKeyMaximize" type="button" aria-label="Restore or maximize Test-Key" title="Restore or maximize">□</button>
@@ -4121,7 +4136,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
             <label for="puppetPathMazeAnswer" class="secure-glitch" data-glitch="MAZE COMPLETION ANSWER // KEY #2 :">MAZE COMPLETION ANSWER // KEY #2 :</label>
             <input id="puppetPathMazeAnswer" type="text" readonly aria-readonly="true" autocomplete="off" placeholder="AUTO-FILLED FROM KEY #2">
           </div>
-          <div id="puppetPathAnswerStatus" role="status" aria-live="polite">PATH ANSWERS // AWAITING INPUT // MAZE ANSWER // AWAITING VERIFICATION.</div>
+          <div id="puppetPathAnswerStatus" role="status" aria-live="polite" hidden></div>
         </section>
     </div>
   </section>
@@ -7502,8 +7517,7 @@ function startPuppetMazeMinigame(){
   $("testKeyWindow").classList.remove("is-maximized");
  }
  $("puppetPathMazeAnswer").value="";
- $("puppetPathAnswerStatus").textContent="PATH ANSWERS // AWAITING INPUT // MAZE ANSWER // AWAITING VERIFICATION.";
- $("puppetPathAnswerStatus").style.color="#aaa";
+ resetTestKeyProceedFlow();
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
  $("puppetMazeAdminSkip").onclick=skipAllPuppetMazesWithHimOverride;
@@ -7618,8 +7632,7 @@ $("puppetHexAnswerConfirm").addEventListener("click",()=>{
   status.textContent="ANSWER KEY 02 VERIFIED // HEX MESSAGE ACCEPTED.";
   status.style.color="#fff";
   $("puppetPathMazeAnswer").value=input.value.trim();
-  $("puppetPathAnswerStatus").textContent="MAZE ANSWER RECEIVED // ANSWER KEY 02 VERIFIED AND COPIED HERE.";
-  $("puppetPathAnswerStatus").style.color="#fff";
+  updateTestKeyCompletion();
  }else{
   status.textContent="ANSWER MISMATCH // DECODE THE HEX STRING AND TRY AGAIN.";
   status.style.color="#aaa";
@@ -7648,6 +7661,101 @@ $("puppetChoiceMaximize").addEventListener("click",()=>{
  $("puppetChoiceMinimize").textContent="_";
  if(maximized){panel.style.setProperty("--drag-x","0px");panel.style.setProperty("--drag-y","0px");}
 });
+const TEST_KEY_RESULTS_DATE = "DECEMBER 18, 2026";
+let testKeyProceedDeadline = 0;
+let testKeyProceedInterval = null;
+let testKeyProceedState = "idle";
+
+function resetTestKeyProceedFlow(){
+  if(testKeyProceedInterval!==null){
+    window.clearInterval(testKeyProceedInterval);
+    testKeyProceedInterval=null;
+  }
+  testKeyProceedDeadline=0;
+  testKeyProceedState="idle";
+  const controls=$("testKeyProceedControls"),badge=$("testKeyCountdownBadge"),button=$("testKeyProceedButton"),status=$("puppetPathAnswerStatus"),panel=$("testKeyWindow");
+  controls.hidden=true;
+  badge.hidden=true;
+  badge.textContent="01:00";
+  badge.setAttribute("aria-label","PROCEED WINDOW // 01:00 REMAINING");
+  button.hidden=true;
+  button.disabled=true;
+  button.textContent="PROCEED";
+  panel.classList.remove("has-proceed-ready");
+  status.hidden=true;
+  status.textContent="";
+  status.style.color="#aaa";
+}
+
+function testKeyAnswersMatch(){
+  const keyOne=$("puppetPathYesAnswer1").value.trim();
+  const keyTwo=$("puppetPathYesAnswer2").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  const mazeAnswer=$("puppetPathMazeAnswer").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  return Boolean(keyOne&&keyTwo&&mazeAnswer&&keyTwo===mazeAnswer);
+}
+
+function updateTestKeyProceedCountdown(){
+  if(testKeyProceedState!=="window"||!testKeyProceedDeadline)return;
+  const seconds=Math.max(0,Math.ceil((testKeyProceedDeadline-Date.now())/1000));
+  const display=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+  const badge=$("testKeyCountdownBadge");
+  badge.textContent=display;
+  badge.setAttribute("aria-label","PROCEED WINDOW // "+display+" REMAINING");
+  if(seconds===0){
+    if(testKeyProceedInterval!==null){
+      window.clearInterval(testKeyProceedInterval);
+      testKeyProceedInterval=null;
+    }
+    testKeyProceedState="expired";
+    $("testKeyProceedButton").disabled=true;
+    $("testKeyProceedButton").textContent="EXPIRED";
+  }
+}
+
+function updateTestKeyCompletion(){
+  if(testKeyProceedState==="accepted")return;
+  if(!testKeyAnswersMatch()){
+    resetTestKeyProceedFlow();
+    return;
+  }
+  if(testKeyProceedState!=="idle")return;
+  const controls=$("testKeyProceedControls"),badge=$("testKeyCountdownBadge"),button=$("testKeyProceedButton"),status=$("puppetPathAnswerStatus"),panel=$("testKeyWindow");
+  testKeyProceedState="window";
+  testKeyProceedDeadline=Date.now()+60000;
+  controls.hidden=false;
+  badge.hidden=false;
+  button.hidden=false;
+  button.disabled=false;
+  button.textContent="PROCEED";
+  panel.classList.add("has-proceed-ready");
+  status.textContent="TEST RESULTS WILL BE PUSHED OUT IN "+TEST_KEY_RESULTS_DATE;
+  status.style.color="#fff";
+  status.hidden=false;
+  updateTestKeyProceedCountdown();
+  testKeyProceedInterval=window.setInterval(updateTestKeyProceedCountdown,250);
+}
+
+$("puppetPathYesAnswer1").addEventListener("input",updateTestKeyCompletion);
+$("puppetPathYesAnswer2").addEventListener("input",updateTestKeyCompletion);
+$("testKeyProceedButton").addEventListener("click",()=>{
+  if(testKeyProceedState!=="window"||Date.now()>=testKeyProceedDeadline||!testKeyAnswersMatch()){
+    updateTestKeyProceedCountdown();
+    return;
+  }
+  if(testKeyProceedInterval!==null){
+    window.clearInterval(testKeyProceedInterval);
+    testKeyProceedInterval=null;
+  }
+  testKeyProceedState="accepted";
+  $("testKeyProceedButton").disabled=true;
+  $("testKeyProceedButton").textContent="PROCEEDED";
+  $("testKeyCountdownBadge").textContent="ACCEPTED";
+  $("testKeyCountdownBadge").setAttribute("aria-label","PROCEED ACCEPTED");
+  $("testKeyWindow").classList.add("is-minimized");
+  $("testKeyWindow").classList.remove("is-maximized");
+  if(typeof recordLoopedLog==="function")recordLoopedLog("TEST-KEY ANSWERS ACCEPTED // PROCEED REQUEST CONFIRMED","EVENT");
+});
+
 let testKeyHasOpened=false;
 function openTestKeyPanel(){
   const overlay=$("testKeyOverlay"),panel=$("testKeyWindow");
