@@ -1,12 +1,20 @@
 #seedProgramOverlay{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;box-sizing:border-box;padding:12px;background:rgba(0,0,0,.92);color:#e7e7ff;font:12px/1.55 "Roboto Mono",monospace}
 #seedProgramOverlay[hidden]{display:none!important}
-#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(980px,100%);max-height:min(94dvh,900px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000}
-#seedProgramWindow:before{content:"";position:absolute;inset:40px 0 0;pointer-events:none;z-index:1;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(90,90,255,.2) 4px,transparent 5px)}
-#seedProgramTitlebar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:6px 10px;border-bottom:1px solid #0000FF;background:#080820;color:#fff;letter-spacing:.12em;font-size:10px}
+#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:min(94dvh,820px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000}
+#seedProgramTitlebar{position:relative;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:6px 10px;border-bottom:1px solid #0000FF;background:#080820;color:#fff;letter-spacing:.12em;font-size:10px}
 #seedProgramTitlebar strong{color:#fff;font-size:11px}
 #seedProgramTitlebar button,#seedProgramOverlay button{font:inherit;letter-spacing:.05em;touch-action:manipulation}
 #seedGameExit{min-width:42px;min-height:32px;border:1px solid #0000FF;background:#05051b;color:#cfcfff;cursor:pointer}
-#seedProgramBody{position:relative;z-index:2;min-height:0;overflow:auto;padding:clamp(10px,2.5vw,20px)}
+#seedProgramBody{position:relative;z-index:5;min-height:0;overflow:auto;padding:clamp(10px,2.5vw,20px);background:rgba(3,3,12,.9)}
+#seedCorruptionLayer{position:absolute;inset:40px 0 0;z-index:6;overflow:hidden;pointer-events:none}
+.seed-corruption-word{position:absolute;display:block;color:#0000FF;font-size:clamp(9px,1.2vw,14px);font-weight:700;letter-spacing:.13em;opacity:.16;text-shadow:0 0 7px rgba(0,0,255,.8);white-space:nowrap;animation:seedWordDrift var(--seed-word-life,4s) ease-out forwards}
+.seed-corruption-pixel{position:absolute;display:block;background:#0000FF;opacity:0;box-shadow:0 0 7px rgba(0,0,255,.6);animation:seedPixelAppear var(--seed-pixel-life,900ms) steps(2,end) forwards}
+@keyframes seedWordDrift{0%{opacity:0;transform:translate3d(-5px,8px,0) scale(.94)}18%{opacity:.16}75%{opacity:.12;transform:translate3d(10px,-8px,0) scale(1.04)}100%{opacity:0;transform:translate3d(18px,-16px,0) scale(1.08)}}
+@keyframes seedPixelAppear{0%{opacity:0}22%{opacity:.36}62%{opacity:.22}100%{opacity:0}}
+#seedProgramOverlay[data-spread-layer="1"] #seedProgramWindow{animation:seedLayerOneGlitch 3.8s steps(2,end) infinite}
+#seedProgramOverlay[data-spread-layer="2"] #seedProgramWindow{animation:seedLayerTwoGlitch 1.65s steps(2,end) infinite}
+@keyframes seedLayerOneGlitch{0%,91%,100%{filter:none}92%{filter:contrast(1.07) brightness(.98)}94%{filter:contrast(.96) brightness(1.02)}}
+@keyframes seedLayerTwoGlitch{0%,80%,100%{filter:contrast(1.02) brightness(.98)}82%{filter:contrast(1.16) brightness(.94)}84%{filter:contrast(.93) brightness(1.02)}}
 .seed-kicker{margin:0 0 7px;color:#6c6cff;font-size:9px;letter-spacing:.16em}
 .seed-heading{margin:0 0 8px;color:#fff;font-size:clamp(18px,3vw,25px);letter-spacing:.12em}
 .seed-copy{max-width:760px;margin:0 0 14px;color:#c3c3d8;line-height:1.7}
@@ -23,21 +31,21 @@
 #seedProgressTrack{grid-column:1/-1;height:6px;overflow:hidden;background:#17172b}
 #seedProgressFill{height:100%;width:0;background:#0000FF;transition:width .2s linear}
 #seedLayerDescription{grid-column:1/-1;margin:0;color:#a5a5c4;font-size:10px}
-#seedSignalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.seed-channel{min-width:0;padding:12px;border:1px solid #27275f;background:rgba(5,5,25,.92)}
-.seed-channel.is-locked{opacity:.54}
-.seed-channel.is-complete{border-color:#0000FF;background:rgba(0,0,70,.22)}
+#seedFrequencyPanel{width:min(560px,100%);margin:16px auto;padding:clamp(14px,3vw,22px);border:1px solid #30307a;background:rgba(5,5,23,.94);box-shadow:0 0 22px rgba(0,0,255,.12)}
+#seedFrequencyPanel[hidden],#seedFileSort[hidden],#seedResult[hidden]{display:none!important}
 .seed-channel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-.seed-channel-name{color:#fff;font-size:11px;letter-spacing:.08em}
-.seed-channel-count{color:#8888ff;font-size:9px;white-space:nowrap}
-.seed-channel-help{min-height:29px;margin:0 0 8px;color:#9d9dbb;font-size:10px}
-.seed-range-row{display:flex;align-items:center;gap:10px}
-.seed-range-row input{flex:1;min-width:0;accent-color:#0000FF;touch-action:pan-x}
-.seed-readout{min-width:58px;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
-.seed-channel-status{display:block;min-height:17px;margin:7px 0;color:#8888ff;font-size:9px;letter-spacing:.04em}
-.seed-channel .seed-button{width:100%;min-height:38px}
-#seedFileSort,#seedFinalSync{margin-top:14px;padding:13px;border:1px solid #32327e;background:rgba(5,5,22,.96)}
-#seedFileSort[hidden],#seedFinalSync[hidden],#seedResult[hidden]{display:none!important}
+.seed-channel-name{color:#fff;font-size:12px;letter-spacing:.1em}
+.seed-channel-count{color:#8888ff;font-size:10px;white-space:nowrap}
+.seed-channel-help{margin:10px 0;color:#a7a7c7;font-size:10px}
+.seed-match-track{height:5px;margin:12px 0 5px;overflow:hidden;background:#17172b}
+#seedMatchProgress{height:100%;width:0;background:#0000FF;transition:width .18s ease}
+.seed-match-count{margin:0 0 12px;color:#7777cb;font-size:9px;letter-spacing:.1em}
+.seed-range-row{display:flex;align-items:center;gap:12px;margin:16px 0}
+.seed-range-row input{flex:1;min-width:0;min-height:36px;accent-color:#0000FF;touch-action:pan-x}
+.seed-readout{min-width:62px;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.seed-scan-button{display:block;width:100%;min-height:46px}
+.seed-channel-status{min-height:20px;margin:11px 0 0;color:#aaaaff;font-size:10px;letter-spacing:.04em;text-align:center}
+#seedFileSort{margin-top:14px;padding:13px;border:1px solid #32327e;background:rgba(5,5,22,.96)}
 .seed-file-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 .seed-file{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:74px;padding:10px;border:1px solid #49496c;background:#090914;color:#fff;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .seed-file[aria-pressed="true"]{border-color:#0000FF;background:#101044;box-shadow:inset 0 0 0 1px #0000FF}
@@ -48,26 +56,23 @@
 .seed-folder strong{display:block;font-size:10px}
 .seed-folder small{display:block;margin-top:3px;color:#8181c6;font-size:8px}
 #seedFileStatus{min-height:19px;margin:9px 0 0;color:#aaaaff;font-size:10px}
-#seedFinalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.seed-final-channel{padding:10px;border:1px solid #37376e;background:#080817}
-.seed-final-channel label{display:block;margin-bottom:7px;color:#fff;font-size:10px}
-.seed-final-channel input{width:100%;accent-color:#0000FF}
-.seed-final-channel output{display:block;margin:4px 0;color:#aaaaff;font-size:10px}
-#seedFinalStatus{min-height:20px;color:#aaaaff;font-size:10px}
 #seedResult{margin-top:14px;padding:18px;border:1px solid #0000FF;background:#080820}
 #seedRewardCode{display:block;margin:10px 0;padding:12px;border:1px dashed #6666ff;background:#02020b;color:#fff;font-size:clamp(10px,2vw,14px);line-height:1.6;overflow-wrap:anywhere;user-select:text}
-#seedProgramOverlay[data-layer="2"] #seedProgramWindow{box-shadow:0 0 36px rgba(0,0,255,.32),2px 0 0 rgba(70,70,255,.15)}
-#seedProgramOverlay[data-layer="3"] #seedProgramWindow{border-color:#3838ff;box-shadow:0 0 40px rgba(0,0,255,.34),-2px 0 rgba(60,60,255,.22),2px 0 rgba(255,255,255,.08)}
-#seedProgramOverlay[data-layer="4"] .seed-heading{text-shadow:2px 0 rgba(0,0,255,.8),-1px 0 rgba(255,255,255,.24)}
 @media(max-width:620px){
  #seedProgramOverlay{padding:5px}
  #seedProgramWindow{max-height:calc(100dvh - 10px);width:100%}
  #seedProgramTitlebar{min-height:42px}
  #seedProgramBody{padding:10px}
- #seedSignalGrid,#seedFileGrid,#seedFinalGrid{grid-template-columns:1fr}
- .seed-channel{padding:10px}
- .seed-range-row input{min-height:34px}
+ #seedFrequencyPanel{margin:12px auto;padding:14px 11px}
+ .seed-range-row input{min-height:44px}
+ .seed-file-grid{grid-template-columns:1fr}
  .seed-folder-grid{grid-template-columns:1fr}
  .seed-folder{min-height:48px}
 }
-@media(prefers-reduced-motion:reduce){#seedProgressFill{transition:none}#seedProgramWindow:before{display:none}}
+@media(prefers-reduced-motion:reduce){
+ #seedProgressFill,#seedMatchProgress{transition:none}
+ #seedProgramOverlay[data-spread-layer="1"] #seedProgramWindow,
+ #seedProgramOverlay[data-spread-layer="2"] #seedProgramWindow,
+ .seed-corruption-word,.seed-corruption-pixel{animation:none!important}
+ .seed-corruption-word,.seed-corruption-pixel{display:none}
+}

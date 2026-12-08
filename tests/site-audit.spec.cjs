@@ -65,6 +65,15 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.equal(scripts.length, 1, "expected one inline application script");
   assert.doesNotThrow(() => new Function(scripts[0][1]), "inline JavaScript must parse");
 
+  const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
+  const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
+  assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
+  assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
+  assert.match(seedGame, /const LAYER_TWO_AT_MS = 90000/, "SEED Layer 2 must begin at 1:30");
+  assert.match(seedGame, /wordRate=layer===1\?2050:620/, "SEED text corruption should increase in Layer 2");
+  assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
+  assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
+
   const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
   const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
   assert.equal(missingTypes.length, 0, "every button must declare its type");
@@ -1482,10 +1491,40 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await expect(page.locator("#seedGame")).toBeVisible();
   await expect(page.locator("#seedLayerLabel")).toContainText("LAYER 1");
   await expect(page.locator("#seedGameClock")).toHaveText("03:30");
-  await expect(page.locator("#seedFrequencyRange1")).toBeEnabled();
-  await expect(page.locator("#seedFrequencyRange2")).toBeDisabled();
-  await expect(page.locator("#seedFrequencyRange3")).toBeDisabled();
-  await expect(page.locator("#seedFrequencyRange4")).toBeDisabled();
+  await expect(page.locator("#seedFrequencyPanel")).toBeVisible();
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 01");
+  await expect(page.locator("#seedFrequencyRange")).toBeEnabled();
+  await expect(page.locator("#seedFrequencyRange")).toHaveCount(1);
+  await expect(page.locator("#seedFileSort")).toBeHidden();
+
+  const setActiveFrequency = async value => {
+    await page.locator("#seedFrequencyRange").evaluate((input, nextValue) => {
+      input.value = String(nextValue);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, value);
+    await page.locator("#seedFrequencyCheck").click();
+  };
+  await setActiveFrequency(47);
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 02");
+  await setActiveFrequency(62);
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 03");
+  await expect(page.locator("#seedMatchCount")).toHaveText("MATCH 1 / 2");
+  await setActiveFrequency(39);
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 03");
+  await expect(page.locator("#seedMatchCount")).toHaveText("MATCH 2 / 2");
+  await setActiveFrequency(76);
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 04");
+  await setActiveFrequency(54);
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 04");
+  await expect(page.locator("#seedMatchCount")).toHaveText("MATCH 2 / 3");
+  await setActiveFrequency(83);
+  await setActiveFrequency(68);
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 05");
+  await setActiveFrequency(32);
+  await setActiveFrequency(71);
+  await setActiveFrequency(91);
+  await expect(page.locator("#seedStageTitle")).toHaveText("SIGNALS HELD");
+  await expect(page.locator("#seedFrequencyPanel")).toBeHidden();
   await expect(page.locator("#seedFileSort")).toBeHidden();
   await page.locator("#seedGameExit").click();
   await expect(page.locator("#seedProgramOverlay")).toBeHidden();
