@@ -57,9 +57,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
   assert.deepEqual([...counts].filter(([, count]) => count > 1), [], "duplicate HTML IDs");
   const smileySvg = fs.readFileSync(path.join(ROOT, "smiley_fail.svg"), "utf8");
-  assert.match(smileySvg, /<svg\\b[^>]*viewBox=["']0 0 512 512["']/i, "failure smiley must use a square SVG viewBox");
-  assert.match(smileySvg, /<circle\\b[^>]*stroke=["']#0000ff["']/i, "failure smiley must retain the blue circular outline");
-  assert.match(smileySvg, /<path\\b[^>]*stroke-linecap=["']round["']/i, "failure smiley must retain rounded smile ends");
+  assert.ok(smileySvg.includes('viewBox="0 0 512 512"'), "failure smiley must use a square SVG viewBox");
+  assert.ok(smileySvg.includes('stroke="#0000ff"'), "failure smiley must retain the blue circular outline");
+  assert.ok(smileySvg.includes('stroke-linecap="round"'), "failure smiley must retain rounded smile ends");
 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, "expected one inline application script");
