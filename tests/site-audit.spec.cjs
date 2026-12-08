@@ -644,6 +644,12 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
     mazeFieldAbsent: true
   });
   await page.evaluate(() => openPuppetTerminal());
+  await expect(page.locator("#puppetTerminalMinimize")).toBeVisible();
+  await page.locator("#puppetTerminalMinimize").click();
+  await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
+  await expect(page.locator("#puppetMazeRestore")).toBeVisible();
+  await page.locator("#puppetMazeRestore").click();
+  await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
   await page.locator("#puppetTerminalInput").fill("replay maze");
   await page.locator("#puppetTerminalInput").press("Enter");
   await expect(page.locator("#puppetTerminalOutput")).toContainText("REPLAY LOCKED // CLEAR ALL FIVE MAZE STAGES FIRST");
@@ -751,8 +757,15 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await expect(page.locator("#puppetMazeRestore")).toBeHidden();
   await expect(page.locator("#puppetMazeRestart")).toBeHidden();
   await expect(page.locator("#puppetMazeMinimize")).toBeHidden();
-  await expect(page.locator("#puppetTerminalMinimize")).toBeHidden();
+  await expect(page.locator("#puppetTerminalMinimize")).toBeVisible();
   await expect(page.locator("#puppetTerminalForm")).toBeVisible();
+  await page.locator("#puppetTerminalMinimize").click();
+  await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
+  await expect(page.locator("#puppetMazeRestore")).toBeVisible();
+  await page.locator("#puppetMazeRestore").click();
+  await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
+  await expect(page.locator("#puppetMazeHexNotice")).toBeVisible();
+  await expect(page.locator("#puppetTerminalBody")).toHaveClass(/maze-complete/);
   await expect(page.locator("#puppetTerminalBody")).toHaveClass(/maze-complete/);
   await page.locator("#puppetTerminalInput").fill("replay maze");
   await page.locator("#puppetTerminalInput").press("Enter");
