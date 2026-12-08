@@ -4163,6 +4163,10 @@ const $ = id => document.getElementById(id);
 let accessCountdownInterval = null;
 let spreadAudioLockActive = false;
 let spreadOriginalMediaPlay = null;
+// Declare cross-feature SPREAD state before any desktop clock or input callbacks can run.
+let spreadCorruptionStarted = false;
+let spreadCorruptionFinished = false;
+let spreadWarningShown = false;
 let heartbeatPlayPending = false;
 let expiredCountdownAudioTriggered = false;
 let meetingNoteDateTimeout = null;
@@ -7964,9 +7968,6 @@ updateMeetingNoteDate();
 
 
 /* ANTI-INSPECTION // SPREAD SEQUENCE */
-let spreadCorruptionStarted = false;
-let spreadCorruptionFinished = false;
-let spreadWarningShown = false;
 let spreadLaunchPending = false;
 let spreadPreflightInputLocked = false;
 let spreadPreflightInputShield = null;
