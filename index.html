@@ -7247,7 +7247,7 @@ function restorePuppetMaze(){
   }
  }
  puppetMazeWasPlayingWhenMinimized=false;
- $("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");
+
  $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  $("puppetMazeRestore").hidden=true;
  if(puppetMazeCatchResetPending||puppetMazeState&&puppetMazeState.phase==="caught"){resetPuppetTerminalAfterMazeCatch();return;}
@@ -7363,7 +7363,7 @@ function resetPuppetTerminalAfterMazeCatch(){
  if(sessionEnded)return;
  puppetMazeCatchResetPending=false;
  puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
- $("puppetChoiceOverlay").hidden=false;$("puppetChoiceOverlay").setAttribute("aria-hidden","false");
+
  $("puppetTerminalOverlay").hidden=false;$("puppetTerminalOverlay").setAttribute("aria-hidden","false");
  stopPuppetMazeTimers();const audio=$("puppetMazeAudio");if(audio){audio.pause();audio.currentTime=0;}
  resumePuppetMazeBackgroundMusic();
@@ -7425,7 +7425,9 @@ function startPuppetMazeMinigame(){
  if(sessionEnded)return;
  puppetMazeMinimized=false;$("puppetMazeRestore").hidden=true;
  pauseSessionTimer();
- $("puppetChoiceWindow").classList.add("is-minimized");$("puppetChoiceMinimize").textContent="+";
+ const choiceOverlay=$("puppetChoiceOverlay");
+ choiceOverlay.hidden=true;choiceOverlay.setAttribute("aria-hidden","true");
+ $("puppetChoiceWindow").classList.remove("is-minimized");$("puppetChoiceMinimize").textContent="_";
  pausePuppetMazeBackgroundMusic();
  openPuppetTerminal();puppetMazeRunActive=true;$("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");
  $("puppetMazeHexNotice").textContent="";$("puppetMazeHexNotice").hidden=true;

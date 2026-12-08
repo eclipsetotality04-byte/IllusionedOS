@@ -799,6 +799,14 @@ test("mobile maze direction buttons move once and pause while minimized", async 
     await enterHim(page);
     await page.evaluate(() => startPuppetMazeMinigame());
     await page.waitForFunction(() => puppetMazeState && puppetMazeState.phase === "playing", { timeout: 7000 });
+    await expect(page.locator("#puppetChoiceOverlay")).toBeHidden();
+    const controlHitTests = await page.locator(".puppet-maze-controls button").evaluateAll(buttons => buttons.map(button => {
+      const rect = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return { visible: rect.width > 0 && rect.height > 0, topmost: !!hit && (hit === button || button.contains(hit)), pointerEvents: getComputedStyle(button).pointerEvents };
+    }));
+    expect(controlHitTests).toHaveLength(4);
+    expect(controlHitTests.every(result => result.visible && result.topmost && result.pointerEvents !== "none")).toBe(true);
     const mobileSizes = await page.evaluate(() => {
       const sizes = [];
       for (let index = 0; index < 5; index += 1) {
@@ -835,6 +843,7 @@ test("mobile maze direction buttons move once and pause while minimized", async 
     expect(minimizedAfter).toEqual(minimizedBefore);
     await page.locator("#puppetMazeRestore").tap();
     await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
+    await expect(page.locator("#puppetChoiceOverlay")).toBeHidden();
     expect(errors).toEqual([]);
   } finally {
     await context.close();
