@@ -3636,6 +3636,15 @@ body.spread-phase-three #testKeyWindow {
 #puppetTerminalForm label{flex:0 0 auto;color:#fff;font:13px "Roboto Mono",monospace}
 #puppetTerminalInput{flex:1 1 auto;min-width:0;min-height:32px;border:0;outline:0;background:transparent;color:#fff;font:16px "Roboto Mono",monospace;caret-color:#fff}
 #puppetTerminalInput::placeholder{color:#777;opacity:1}
+#timeskipDatePrompt{display:grid;gap:10px;width:min(100%,480px);margin:12px 0;padding:14px;border:1px solid #555;background:#050505;color:#fff;font:11px/1.6 "Roboto Mono",monospace}
+#timeskipDatePrompt strong{color:#bdbdff;letter-spacing:.08em}
+#timeskipDatePrompt label{font-size:10px;letter-spacing:.06em}
+#timeskipDateInput{display:block;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #777;border-radius:0;background:#050505;color:#fff;color-scheme:dark;font:14px "Roboto Mono",monospace}
+#timeskipDateSubmit{min-height:42px;padding:8px 12px;border:1px solid #aaa;border-radius:0;background:#10103b;color:#fff;font:10px "Roboto Mono",monospace;letter-spacing:.08em;cursor:pointer;touch-action:manipulation}
+#timeskipDateSubmit:disabled{opacity:.5;cursor:default}
+#timeskipDateStatus{min-height:20px;color:#aaa;font-size:10px;overflow-wrap:anywhere}
+#timeskipDateStatus.success{color:#fff}
+@media(max-width:600px){#timeskipDatePrompt{padding:12px}#timeskipDateInput,#timeskipDateSubmit{min-height:48px;font-size:12px}}
 @media(max-width:600px){.puppet-choice-screen{min-height:calc(100dvh - 80px);padding-top:9vh;padding-bottom:5vh}.puppet-choice-options{gap:15px}.puppet-choice-button{min-height:56px}#puppetTerminalWindow{height:calc(100dvh - 16px)}#puppetTerminalTitlebar{min-height:42px;flex-basis:42px;font-size:10px}#puppetTerminalBody{gap:10px;padding:10px}#puppetTerminalImagePlaceholder{min-height:118px;width:min(230px,100%)}#puppetTerminalOutput{font-size:12px}#puppetTerminalForm{min-height:54px}}
 @media(prefers-reduced-motion:reduce){.puppet-choice-button.is-glitching{animation:none}}
 
@@ -4970,6 +4979,11 @@ function getMeetingDateForNow(now = new Date()) {
   return new Date(Date.UTC(year, month, day + 12));
 }
 
+function getMeetingDateIso(now = new Date()) {
+  const meetingDate = getMeetingDateForNow(now);
+  return [meetingDate.getUTCFullYear(), String(meetingDate.getUTCMonth() + 1).padStart(2, "0"), String(meetingDate.getUTCDate()).padStart(2, "0")].join("-");
+}
+
 function formatMeetingNoteDate(now = new Date()) {
   return getMeetingDateForNow(now).toLocaleDateString("en-US", {
     month: "long",
@@ -4984,12 +4998,7 @@ function updateMeetingNoteDate(now = new Date()) {
   if (!display) return;
 
   const nowInManila = new Date(now.getTime() + MANILA_OFFSET_MS);
-  const meetingDate = getMeetingDateForNow(now);
-  const isoDate = [
-    meetingDate.getUTCFullYear(),
-    String(meetingDate.getUTCMonth() + 1).padStart(2, "0"),
-    String(meetingDate.getUTCDate()).padStart(2, "0")
-  ].join("-");
+  const isoDate = getMeetingDateIso(now);
 
   display.dateTime = isoDate;
   display.textContent = formatMeetingNoteDate(now);
@@ -5834,6 +5843,7 @@ let secureFilesReleased = false;
 let secureBoardGlitchInterval = null;
 let activeSecurePuzzle = null;
 const securePuzzleSolved = { 1: false, 2: false, 3: false };
+let meetingDatePuzzleUnlocked = false;
 const SECURE_PUZZLE_03_ANSWER = "57414B45205550204D454D4F5259";
 
 function scrambleSecureBoardLabels() {
@@ -7049,18 +7059,26 @@ function updateSecurePuzzleBoardStatus() {
   $("secureBoardRestart").hidden = !allPuzzlesSolved;
   $("loopedCodeReveal").classList.toggle("visible", sequenceComplete);
   $("payloadScreen").classList.toggle("looped-access-released", sequenceComplete);
+  const puzzleThreeAnswer = $("secureBoardAnswer3");
+  if (puzzleThreeAnswer) {
+    puzzleThreeAnswer.disabled = !meetingDatePuzzleUnlocked;
+    puzzleThreeAnswer.placeholder = meetingDatePuzzleUnlocked ? "ENTER CODE" : "TIMESKIP REQUIRED";
+  }
   for (const number of [1, 2, 3]) {
     const lock = $("securePuzzleLock" + number);
     const status = $("securePuzzleLockStatus" + number);
     if (!lock || !status) continue;
     lock.classList.toggle("is-solved", !!securePuzzleSolved[number]);
     status.textContent = securePuzzleSolved[number] ? "CODE ACCEPTED" :
-      (number === 3 && !SECURE_PUZZLE_03_ANSWER ? "CODE NOT CONFIGURED" : "LOCKED");
+      (number === 3 && !meetingDatePuzzleUnlocked ? "TIMESKIP REQUIRED" :
+        (number === 3 && !SECURE_PUZZLE_03_ANSWER ? "CODE NOT CONFIGURED" : "LOCKED"));
   }
   $("secureBoardStatus").textContent =
     "PUZZLE 01: " + (securePuzzleSolved[1] ? "CLEARED" : "PENDING") +
     " // PUZZLE 02: " + (securePuzzleSolved[2] ? "CLEARED" : "PENDING") +
-    " // PUZZLE 03: " + (SECURE_PUZZLE_03_ANSWER ? (securePuzzleSolved[3] ? "CLEARED" : "PENDING") : "CODE NOT CONFIGURED");
+    " // PUZZLE 03: " + (securePuzzleSolved[3] ? "CLEARED" :
+      (!meetingDatePuzzleUnlocked ? "TIMESKIP REQUIRED" :
+        (SECURE_PUZZLE_03_ANSWER ? "PENDING" : "CODE NOT CONFIGURED")));
 }
 function openSecurePuzzleDocument(number) {
   if (![1, 2].includes(number)) return;
@@ -8820,7 +8838,11 @@ function startPuppetMazeMinigame(isReplay=false){
   $("testKeyWindow").classList.remove("is-maximized");
  }
  puppetMazeHexAnswerValue="";
- if(!isReplay)resetTestKeyProceedFlow();
+ if(!isReplay){
+  meetingDatePuzzleUnlocked=false;
+  resetTestKeyProceedFlow();
+  updateSecurePuzzleBoardStatus();
+ }
  const audio=$("puppetMazeAudio");if(audio){audio.loop=true;audio.volume=.72;audio.currentTime=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{$("puppetMazeStatus").textContent="AUDIO BLOCKED // MAZE CONTINUES.";});}
  $("puppetMazeRestart").onclick=startPuppetMazeMinigame;
  $("puppetMazeAdminSkip").onclick=skipAllPuppetMazesWithHimOverride;
@@ -9212,6 +9234,66 @@ function showPuppetChoice(){
     },760);
   };
 }
+function getTimeskipHelpLabel(){
+ if(meetingDatePuzzleUnlocked)return "TIMESKIP [PUZZLE 03 UNLOCKED]";
+ return testKeyAnswersMatch()?"TIMESKIP":"TIMESKIP [LOCKED // BOTH TEST-KEY ANSWERS REQUIRED]";
+}
+function openTimeskipDatePrompt(output){
+ if(!output||!testKeyAnswersMatch())return false;
+ const previous=output.querySelector("#timeskipDatePrompt");
+ if(previous)previous.remove();
+ const form=document.createElement("form");
+ form.id="timeskipDatePrompt";
+ form.className="timeskip-date-prompt";
+ form.setAttribute("aria-label","Meeting date selection");
+ const heading=document.createElement("strong");
+ heading.textContent="TIMESKIP // DATE SYNCHRONIZATION";
+ const copy=document.createElement("div");
+ copy.textContent="SELECT THE MEETING DATE DISPLAYED ON THE STICKY NOTE.";
+ const label=document.createElement("label");
+ label.htmlFor="timeskipDateInput";
+ label.textContent="MEETING DATE:";
+ const dateInput=document.createElement("input");
+ dateInput.id="timeskipDateInput";
+ dateInput.name="meetingDate";
+ dateInput.type="date";
+ dateInput.required=true;
+ dateInput.autocomplete="off";
+ const submit=document.createElement("button");
+ submit.id="timeskipDateSubmit";
+ submit.type="submit";
+ submit.textContent="CONFIRM DATE";
+ const status=document.createElement("div");
+ status.id="timeskipDateStatus";
+ status.setAttribute("role","status");
+ status.setAttribute("aria-live","polite");
+ status.textContent="AWAITING DATE SELECTION.";
+ form.append(heading,copy,label,dateInput,submit,status);
+ form.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(!testKeyAnswersMatch()){
+   status.textContent="TIMESKIP LOCKED // BOTH TEST-KEY ANSWERS MUST REMAIN VALID.";
+   status.classList.remove("success");
+   return;
+  }
+  if(dateInput.value!==getMeetingDateIso()){
+   status.textContent="DATE REJECTED // MEETING DATE DOES NOT MATCH.";
+   status.classList.remove("success");
+   return;
+  }
+  meetingDatePuzzleUnlocked=true;
+  dateInput.disabled=true;
+  submit.disabled=true;
+  status.textContent="DATE ACCEPTED // SECURE BOARD PUZZLE 03 UNLOCKED.";
+  status.classList.add("success");
+  updateSecurePuzzleBoardStatus();
+  if(typeof recordLoopedLog==="function")recordLoopedLog("TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 UNLOCKED","EVENT");
+ });
+ output.appendChild(form);
+ output.scrollTop=output.scrollHeight;
+ dateInput.focus();
+ return true;
+}
 $("puppetTerminalForm").addEventListener("submit",event=>{
   event.preventDefault();
   const input=$("puppetTerminalInput"),command=input.value.trim();
@@ -9219,13 +9301,31 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
   const output=$("puppetTerminalOutput"),line=document.createElement("div");
   line.textContent="> "+command;output.appendChild(line);
   const result=document.createElement("div"),normalized=command.toLowerCase().replace(/\s+/g," ").trim();
+  const compactCommand=command.toLowerCase().replace(/[\s_-]+/g,"").trim();
   if(normalized==="clear"){output.textContent="";}
   else if(normalized==="help"||normalized==="help mobile"||normalized==="mobile help"){
     const replayHelp=puppetMazeReplayUnlocked?"REPLAY MAZE":"REPLAY MAZE [LOCKED // CLEAR ALL FIVE STAGES]";
+    const timeskipHelp=getTimeskipHelpLabel();
     result.textContent=normalized==="help"
-      ?"AVAILABLE: HELP, HELP MOBILE, CLEAR, START MAZE, RETRY MAZE, "+replayHelp+".\nMOBILE: USE THE ON-SCREEN DIRECTION PAD TO MOVE."
-      :"MOBILE HELP // TAP THE ON-SCREEN ARROW PAD TO MOVE THROUGH THE MAZE.\nSCROLL THE TERMINAL BODY IF TEXT EXTENDS BELOW THE SCREEN. USE HELP TO RETURN TO THE COMMAND LIST.";
+      ?"AVAILABLE: HELP, HELP MOBILE, CLEAR, START MAZE, RETRY MAZE, "+replayHelp+", "+timeskipHelp+".\nMOBILE: USE THE ON-SCREEN DIRECTION PAD TO MOVE."
+      :"MOBILE HELP // TAP THE ON-SCREEN ARROW PAD TO MOVE THROUGH THE MAZE.\n"+timeskipHelp+".\nSCROLL THE TERMINAL BODY IF TEXT EXTENDS BELOW THE SCREEN. USE HELP TO RETURN TO THE COMMAND LIST.";
     output.appendChild(result);
+  }
+  else if(compactCommand==="timeskip"){
+    if(!testKeyAnswersMatch()){
+      result.textContent="TIMESKIP LOCKED // ENTER BOTH VALID TEST-KEY ANSWERS FIRST.";
+      output.appendChild(result);
+    }else if(meetingDatePuzzleUnlocked){
+      result.textContent="TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 IS ALREADY UNLOCKED.";
+      output.appendChild(result);
+    }else{
+      result.textContent="TIMESKIP READY // SELECT THE MEETING DATE.";
+      output.appendChild(result);
+      openTimeskipDatePrompt(output);
+      input.value="";
+      output.scrollTop=output.scrollHeight;
+      return;
+    }
   }
   else if(normalized==="replay maze"||normalized==="play maze again"){
     if(!puppetMazeReplayUnlocked){
@@ -9257,7 +9357,7 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
 });
 $("puppetTerminalHelpButton").addEventListener("click",()=>{
   const output=$("puppetTerminalOutput"),help=document.createElement("div");
-  help.textContent="MOBILE HELP // TAP THE ON-SCREEN DIRECTION PAD TO MOVE THROUGH THE MAZE.\nAVAILABLE: HELP, CLEAR, START MAZE, RETRY MAZE, REPLAY MAZE (UNLOCKED AFTER ALL FIVE STAGES).";
+  help.textContent="MOBILE HELP // TAP THE ON-SCREEN DIRECTION PAD TO MOVE THROUGH THE MAZE.\nAVAILABLE: HELP, CLEAR, START MAZE, RETRY MAZE, REPLAY MAZE (UNLOCKED AFTER ALL FIVE STAGES), "+getTimeskipHelpLabel()+".";
   output.appendChild(help);output.scrollTop=output.scrollHeight;
 });
 
@@ -9535,7 +9635,7 @@ $("secureBoardConfirm").addEventListener("click", () => {
   const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
   const valid1 = normalize($("secureBoardAnswer1").value) === "PAWNG5";
   const valid2 = normalize($("secureBoardAnswer2").value) === "LEMNISCATE";
-  const valid3 = SECURE_PUZZLE_03_ANSWER.length > 0 &&
+  const valid3 = meetingDatePuzzleUnlocked && SECURE_PUZZLE_03_ANSWER.length > 0 &&
     normalize($("secureBoardAnswer3").value) === normalize(SECURE_PUZZLE_03_ANSWER);
   securePuzzleSolved[1] = valid1;
   securePuzzleSolved[2] = valid2;
@@ -9544,7 +9644,9 @@ $("secureBoardConfirm").addEventListener("click", () => {
   $("secureBoardStatus").textContent =
     (valid1 ? "PUZZLE 01 VERIFIED" : "PUZZLE 01: INCORRECT") +
     " // " + (valid2 ? "PUZZLE 02 VERIFIED" : "PUZZLE 02: INCORRECT") +
-    " // " + (SECURE_PUZZLE_03_ANSWER ? (valid3 ? "PUZZLE 03 VERIFIED" : "PUZZLE 03: INCORRECT") : "PUZZLE 03: CODE NOT CONFIGURED");
+    " // " + (valid3 ? "PUZZLE 03 VERIFIED" :
+      (!meetingDatePuzzleUnlocked ? "PUZZLE 03: TIMESKIP REQUIRED" :
+        (SECURE_PUZZLE_03_ANSWER ? "PUZZLE 03: INCORRECT" : "PUZZLE 03: CODE NOT CONFIGURED")));
 });
 $("puppetMessageSubmit").addEventListener("click", () => {
   const expected = "BAWAT PIYESA AY MAY SARILING GALAW, NGUNIT HINDI LAHAT AY NAKARARATING SA DESTINASYONG HINAHANAP. ANG KABAYO AY TUMATALON SA MGA HANGGANAN NG PISARA, NGUNIT ANG PAGLUKSO AY HINDI PATUNAY NA MAY NARATING NA. MAY MGA TAONG PINIPILING HUMARAP SA ANINO NG ISANG SAGOT SA HALIP NA HARAPIN ANG TAONG NASA KANILA. ANG ISANG ANYO AY MAAARING GUMAYA NG TINIG, NGUNIT HINDI NITO KAYANG IBALIK ANG ORAS, UNAWAIN ANG BIGAT, O MAGBIGAY NG TUNAY NA WAKAS. BAWAT PIYESA AY MAY GALAW; HINDI LAHAT AY MAY DAHILAN UPANG MANATILI SA PAREHONG LARO.";

@@ -1715,7 +1715,8 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await expect(page.locator("#seedWarningHeading")).toContainText("SEED.EXE");
-  await expect(page.locator("#seedPreflight")).toContainText("roots(seed replacement).mp3");
+  await expect(page.locator("#seedPreflight")).not.toContainText("AUDIO NOTICE");
+  await expect(page.locator("#seedPreflight")).not.toContainText("roots(seed replacement).mp3");
   await page.locator("#seedPreflightCancel").click();
   await expect(page.locator("#seedProgramOverlay")).toBeHidden();
 
@@ -1774,5 +1775,71 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await expect(page.locator("#seedFileSort")).toBeHidden();
   await page.locator("#seedGameExit").click();
   await expect(page.locator("#seedProgramOverlay")).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling meeting date", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => {
+    updateSecurePuzzleBoardStatus();
+    openPuppetTerminal();
+  });
+
+  await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
+  for (const alias of ["timeskip", "time skip", "time_skip", "TIME-SKIP"]) {
+    await page.locator("#puppetTerminalInput").fill(alias);
+    await page.locator("#puppetTerminalInput").press("Enter");
+    await expect(page.locator("#puppetTerminalOutput")).toContainText("TIMESKIP LOCKED");
+  }
+  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
+
+  await page.evaluate(() => {
+    puppetMazeHexAnswerValue = "the lemniscate once burdened itself by being necessary";
+    const keyOne = document.querySelector("#puppetPathYesAnswer1");
+    const keyTwo = document.querySelector("#puppetPathYesAnswer2");
+    keyOne.value = "FIRST KEY VALUE";
+    keyOne.dispatchEvent(new Event("input", { bubbles: true }));
+    keyTwo.value = "the lemniscate once burdened itself by being necessary";
+    keyTwo.dispatchEvent(new Event("input", { bubbles: true }));
+    updateTestKeyCompletion();
+  });
+  await expect(page.locator("#puppetPathAnswerStatus")).toContainText("TEST RESULTS WILL BE PUSHED OUT IN");
+
+  await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
+  await page.locator("#puppetTerminalInput").press("Enter");
+  await expect(page.locator("#timeskipDatePrompt")).toBeVisible();
+
+  const meetingDates = await page.evaluate(() => {
+    const meeting = getMeetingDateForNow();
+    const iso = getMeetingDateIso();
+    const previous = new Date(Date.UTC(meeting.getUTCFullYear(), meeting.getUTCMonth(), meeting.getUTCDate() - 1));
+    const previousIso = [
+      previous.getUTCFullYear(),
+      String(previous.getUTCMonth() + 1).padStart(2, "0"),
+      String(previous.getUTCDate()).padStart(2, "0")
+    ].join("-");
+    return { iso, previousIso };
+  });
+  await page.locator("#timeskipDateInput").fill(meetingDates.previousIso);
+  await page.locator("#timeskipDateSubmit").click();
+  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE REJECTED");
+  await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
+
+  await page.locator("#timeskipDateInput").fill(meetingDates.iso);
+  await page.locator("#timeskipDateSubmit").click();
+  await expect(page.locator("#timeskipDateStatus")).toContainText("PUZZLE 03 UNLOCKED");
+  await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
+
+  await page.evaluate(() => {
+    $("puppetTerminalOverlay").hidden = true;
+    nodeCredentialsAccepted = true;
+    messageRetrievalAccepted = true;
+    openSecureBoardWindow();
+  });
+  await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
+  await page.locator("#secureBoardAnswer3").fill("57414B45205550204D454D4F5259");
+  await page.locator("#secureBoardConfirm").click();
+  await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
   expect(errors).toEqual([]);
 });
