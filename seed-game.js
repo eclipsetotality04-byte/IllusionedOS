@@ -29,7 +29,7 @@
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
-  let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0;
+  let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
   let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadCipherTimer=null,backgroundSpreadNoteTimer=null,backgroundSpreadOriginalStyles=null;
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
@@ -40,8 +40,8 @@
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(){const wave=byId("seedFrequencyWave"),range=byId("seedFrequencyRange");if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
-  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect();const freeX=Math.max(0,(window.innerWidth-bounds.width)/2-14),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-14),positions=[[-.7,-.48],[.7,.48],[.7,-.48],[-.7,.48],[.18,-.2],[-.18,.2]],[xFactor,yFactor]=positions[panelMoveIndex%positions.length];panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition=String((panelMoveIndex-1)%positions.length+1);}
-  function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},90);}
+  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect(),freeX=Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;}
+  function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);}
   function resetSeedPanelPosition(){const panel=byId("seedProgramWindow");if(!panel)return;panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");panel.dataset.seedScreenPosition="center";}
   function markNewSpreadNodes(layerId,before){
     const layer=document.getElementById(layerId);
@@ -141,14 +141,14 @@
   }
 
   function updateSeedBackgroundSpread(milliseconds){
-    if(!backgroundSpreadActive||dataEstablished)return;
+    if(!backgroundSpreadActive)return;
     const phase=milliseconds>=BACKGROUND_SPREAD_LAYER_FOUR_AT_MS?4:
       milliseconds>=BACKGROUND_SPREAD_LAYER_THREE_AT_MS?3:
       milliseconds>=BACKGROUND_SPREAD_LAYER_TWO_AT_MS?2:1;
     if(phase!==backgroundSpreadLayer)runSeedBackgroundSpreadLayer(phase);
   }
 
-  function startSeedBackgroundSpread(){
+  function startSeedPngCorruption(){stopSeedPngCorruption();const update=()=>{const targets=Array.from(document.querySelectorAll("#payloadScreen img:not(#recoveredImage):not(#illusionaryIcon):not(.seed-spread-png-fragment)")).filter(img=>{const r=img.getBoundingClientRect();return r.width>8&&r.height>8&&getComputedStyle(img).visibility!=="hidden"&&getComputedStyle(img).display!=="none";});const existing=new Map(Array.from(document.querySelectorAll(".seed-spread-png-fragment")).map(node=>[node.dataset.seedTarget,node]));targets.forEach((target,index)=>{const key=target.id||target.getAttribute("src")||String(index),r=target.getBoundingClientRect();let fragment=existing.get(key);if(!fragment){fragment=document.createElement("img");fragment.className="seed-spread-png-fragment";fragment.alt="";fragment.setAttribute("aria-hidden","true");fragment.src="./illusionaryicon.png?v=illusionary-20261206";fragment.dataset.seedTarget=key;document.body.appendChild(fragment);}fragment.style.left=(r.left+Math.random()*r.width*.24)+"px";fragment.style.top=(r.top+Math.random()*r.height*.24)+"px";fragment.style.width=Math.max(12,r.width*(.48+Math.random()*.52))+"px";fragment.style.height=Math.max(12,r.height*(.48+Math.random()*.52))+"px";fragment.style.clipPath=`polygon(${Math.random()*25}% 0,100% ${Math.random()*35}%,${70+Math.random()*30}% 100%,0 ${65+Math.random()*35}%)`;fragment.style.opacity=String(.12+Math.random()*.3);existing.delete(key);});existing.forEach(node=>node.remove());};update();pngCorruptionTimer=window.setInterval(update,520);}function stopSeedPngCorruption(){if(pngCorruptionTimer!==null)window.clearInterval(pngCorruptionTimer);pngCorruptionTimer=null;document.querySelectorAll(".seed-spread-png-fragment").forEach(node=>node.remove());}\n\n  function startSeedBackgroundSpread(){
     if(backgroundSpreadActive||typeof ensureSpreadOverlay!=="function"||
        typeof spawnSpreadWord!=="function"||typeof spawnSpreadGlobalPixelBits!=="function")return;
     if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return;
@@ -200,7 +200,7 @@
   function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){byId("seedFrequencyRange").disabled=false;byId("seedFrequencyCheck").disabled=false;byId("seedFrequencyWave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
   function shiftActiveFrequency(){let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const direction=Math.random()<.5?-1:1,distance=6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;const range=byId("seedFrequencyRange");range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));byId("seedFrequencyReadout").textContent=range.value+" HZ";byId("seedFrequencyStatus").textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave();byId("seedFrequencyWave")?.classList.add("is-interference");window.setTimeout(()=>byId("seedFrequencyWave")?.classList.remove("is-interference"),900);return true;}
   function triggerProgressInterference(){if(finished||dataEstablished||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const jam=Math.random()<.48;if(!jam&&shiftActiveFrequency())return;const range=byId("seedFrequencyRange"),scan=byId("seedFrequencyCheck");range.disabled=true;scan.disabled=true;byId("seedFrequencyStatus").textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";byId("seedFrequencyWave")?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||!(currentStage==="channels"||currentStage==="final"))return;range.disabled=false;scan.disabled=false;byId("seedFrequencyWave")?.classList.remove("is-interference");byId("seedFrequencyStatus").textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
-  function restoreNormalAfterData(){dataEstablished=true;stopEffects();stopSeedBackgroundSpread();clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;currentEffectLayer=0;if(overlay)overlay.dataset.spreadLayer="0";byId("seedLayerDescription").textContent="DATA ESTABLISHED // VISUAL INTERFERENCE CLEARED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // NORMAL";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD EFFECTS CLEARED");}
+  function restoreNormalAfterData(){dataEstablished=true;clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;byId("seedLayerDescription").textContent="DATA ESTABLISHED // FINAL SYNCHRONIZATION STILL REQUIRED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // DATA ESTABLISHED";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD REMAINS ACTIVE UNTIL PROCESS COMPLETION");}
   
 
   function ensureOverlay(){
@@ -323,7 +323,7 @@
   function resetGameState(){
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
-    panelMoveTimeout=null;panelMoveIndex=0;resetSeedPanelPosition();
+    panelMoveTimeout=null;panelMoveIndex=0;echoSolvePending=false;stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;}
     elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
@@ -344,7 +344,7 @@
       if(description&&!finished)description.textContent="AUDIO UNAVAILABLE // GAMEPLAY CONTINUES WITHOUT SOUND.";
     });
     startedAt=performance.now();elapsedMs=0;nextInterferenceAt=INTERFERENCE_INTERVAL_MS;
-    stopTicker();ticker=window.setInterval(tick,200);startSeedBackgroundSpread();tick();
+    stopTicker();ticker=window.setInterval(tick,200);startSeedBackgroundSpread();startSeedPngCorruption();tick();
     logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED");
   }
 
@@ -383,13 +383,13 @@
     panel.hidden=true;
   }
 
-  function checkActiveFrequency(){
+  function requireEchoSolve(){if(echoSolvePending){echoSolvePending=false;byId("seedFrequencyPanel").classList.remove("seed-duplicate-panel");return false;}if(Math.random()>=.35)return false;echoSolvePending=true;byId("seedFrequencyPanel").classList.add("seed-duplicate-panel");byId("seedFrequencyStatus").textContent="DUPLICATE PANEL DETECTED // SOLVE THE ECHO PANEL AGAIN.";queueSeedPanelMove();logAdmin("SEED.EXE // DUPLICATE PANEL SPAWNED // SECOND SOLVE REQUIRED");return true;}\n  function checkActiveFrequency(){
     if(finished)return;
     const value=Number(byId("seedFrequencyRange").value);
     if(currentStage==="channels"){
       const channel=channels[currentChannelIndex];if(!channel)return;
       const target=channel.targets[currentMatchIndex],difference=value-target;
-      if(Math.abs(difference)<=channel.tolerance){
+      if(Math.abs(difference)<=channel.tolerance){if(requireEchoSolve())return;
         currentMatchIndex++;
         let completedFrequency=false;
         if(currentMatchIndex>=channel.targets.length){completedFrequency=true;currentChannelIndex++;currentMatchIndex=0;if(currentChannelIndex>=channels.length){queueSeedPanelMove();allChannelsMatched();return;}}
@@ -400,7 +400,7 @@
     }
     if(currentStage==="final"){
       const target=finalTargets[currentFinalIndex],difference=value-target;
-      if(Math.abs(difference)<=2){
+      if(Math.abs(difference)<=2){if(requireEchoSolve())return;
         currentFinalIndex++;
         if(currentFinalIndex>=finalTargets.length){completeGame();return;}
         renderActiveFrequency();queueSeedPanelMove();return;
@@ -445,7 +445,7 @@
     const file=files.find(item=>item.id===id);if(file)byId("seedFileStatus").textContent="SELECTED: "+file.name+" // CHOOSE A DESTINATION.";
   }
 
-  function failSortingGame(){
+  function failSortingGame(){stopSeedPngCorruption();
     if(finished)return;
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
@@ -495,7 +495,7 @@
     currentStage="final";currentFinalIndex=0;byId("seedFileSort").hidden=true;
     byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
     byId("seedStageTitle").textContent="RESTORE THE FIVE SIGNALS";
-    byId("seedStageCopy").textContent="The records are established. Complete the final synchronization in the restored system.";
+    byId("seedStageCopy").textContent="The records are established. Complete the final synchronization while corruption continues to spread.";
     renderActiveFrequency();queueSeedPanelMove();
     logAdmin("SEED.EXE // ARCHIVE SORT COMPLETE // NORMAL VISUAL STATE RESTORED // FINAL SYNC STARTED");
   }
@@ -577,7 +577,7 @@
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
   function stopAudio(){if(!audio)return;audio.pause();audio.currentTime=0;}
 
-  function completeGame(){
+  function completeGame(){stopSeedPngCorruption();
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
@@ -588,7 +588,7 @@
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){
+  function failGame(){stopSeedPngCorruption();
     if(finished)return;
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
@@ -623,7 +623,7 @@
     }catch(error){status.textContent="COPY BLOCKED // SELECT THE CODE ABOVE MANUALLY.";}
   }
 
-  function closeProgram(){
+  function closeProgram(){stopSeedPngCorruption();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
