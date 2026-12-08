@@ -2063,9 +2063,11 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 /* LOOPED ILLUSION // RE-VERIFICATION + SECONDARY DESKTOP */
 #loopedIllusionLauncher{top:506px;left:22px;display:none}
 #payloadScreen.looped-access-released #loopedIllusionLauncher{display:flex}
-#recyclingBinLauncher{top:634px;left:22px;display:none}
+#recyclingBinLauncher{top:auto;right:8px;bottom:54px;left:auto;display:none}
 #payloadScreen.puppet-trashbin-revealed #recyclingBinLauncher{display:flex}
-@media(max-width:600px){#recyclingBinLauncher{top:116px;left:8px}}
+@media(max-width:600px){
+  #recyclingBinLauncher{top:auto;right:8px;bottom:calc(52px + env(safe-area-inset-bottom,0px));left:auto}
+}
 #loopedCodeReveal{display:none;width:min(780px,100%);margin:14px auto 0;padding:12px;border:1px solid #555;background:#080808;color:#fff;text-align:center}
 #loopedCodeReveal.visible{display:block}
 #loopedCodeReveal strong{display:block;margin-top:8px;color:#bdbdff;font-size:clamp(12px,2vw,17px);letter-spacing:.08em;overflow-wrap:anywhere;user-select:text}
@@ -2100,8 +2102,14 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-desktop-icon{display:flex;min-height:108px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;border:1px solid transparent;background:rgba(0,0,0,.13);color:#ddd;font:9px var(--mono);text-align:center;cursor:pointer}
 .looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.2)}
 .looped-desktop-icon img{width:60px;height:60px;object-fit:contain}
-#loopedRecyclingBinLauncher{display:none}
+#loopedRecyclingBinLauncher{
+  position:absolute;top:auto;right:8px;bottom:50px;left:auto;
+  width:104px;min-height:108px;display:none;
+}
 #loopedDesktop.puppet-trashbin-revealed #loopedRecyclingBinLauncher{display:flex}
+@media(max-width:760px){
+  #loopedRecyclingBinLauncher{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+}
 .looped-icon-glyph{display:flex;width:60px;height:60px;align-items:center;justify-content:center;border:1px solid #49498d;background:rgba(10,10,48,.7);color:#aaaaff;font-size:31px}
 #loopedDesktopStatus{position:absolute;right:18px;top:68px;z-index:1;width:min(270px,42vw);padding:13px;border:1px solid rgba(90,90,190,.36);background:rgba(0,0,0,.3);color:#777;font-size:9px;line-height:1.9;letter-spacing:.05em}
 #loopedDesktopStatus strong{color:#a3a3ff;font-weight:500}

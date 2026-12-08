@@ -1129,11 +1129,55 @@ test("YES puppet path reveals the supplied empty Recycling Bin on both desktops"
   expect(revealed.mazePanelHidden).toBe(true);
   expect(revealed.terminalOverlayHidden).toBe(true);
 
+  const desktopPlacement = await page.evaluate(() => {
+    const rect = id => {
+      const r = document.querySelector(id).getBoundingClientRect();
+      return { left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width, height:r.height };
+    };
+    const primaryBin=rect("#recyclingBinLauncher");
+    const primaryClock=rect("#taskbarClock");
+    const primaryBar=rect("#taskbar");
+    const secondaryBin=rect("#loopedRecyclingBinLauncher");
+    const secondaryClock=rect("#loopedClock");
+    const secondaryBar=rect("#loopedTaskbar");
+    return {
+      primaryGap:primaryBar.top-primaryBin.bottom,
+      primaryClockCenterDelta:Math.abs((primaryBin.left+primaryBin.right)/2-(primaryClock.left+primaryClock.right)/2),
+      secondaryGap:secondaryBar.top-secondaryBin.bottom,
+      secondaryClockCenterDelta:Math.abs((secondaryBin.left+secondaryBin.right)/2-(secondaryClock.left+secondaryClock.right)/2)
+    };
+  });
+  expect(desktopPlacement.primaryGap).toBeGreaterThanOrEqual(0);
+  expect(desktopPlacement.primaryGap).toBeLessThanOrEqual(12);
+  expect(desktopPlacement.primaryClockCenterDelta).toBeLessThanOrEqual(24);
+  expect(desktopPlacement.secondaryGap).toBeGreaterThanOrEqual(0);
+  expect(desktopPlacement.secondaryGap).toBeLessThanOrEqual(12);
+  expect(desktopPlacement.secondaryClockCenterDelta).toBeLessThanOrEqual(24);
+
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileBinBox = await page.locator("#recyclingBinLauncher").boundingBox();
-  expect(mobileBinBox).not.toBeNull();
-  expect(mobileBinBox.y).toBe(116);
-  expect(mobileBinBox.x).toBe(8);
-  expect(mobileBinBox.bottom ?? (mobileBinBox.y + mobileBinBox.height)).toBeLessThanOrEqual(844);
+  const mobilePlacement = await page.evaluate(() => {
+    const rect = id => {
+      const r = document.querySelector(id).getBoundingClientRect();
+      return { left:r.left, right:r.right, bottom:r.bottom, top:r.top };
+    };
+    const primaryBin=rect("#recyclingBinLauncher");
+    const primaryClock=rect("#taskbarClock");
+    const primaryBar=rect("#taskbar");
+    const secondaryBin=rect("#loopedRecyclingBinLauncher");
+    const secondaryClock=rect("#loopedClock");
+    const secondaryBar=rect("#loopedTaskbar");
+    return {
+      primaryGap:primaryBar.top-primaryBin.bottom,
+      primaryClockCenterDelta:Math.abs((primaryBin.left+primaryBin.right)/2-(primaryClock.left+primaryClock.right)/2),
+      secondaryGap:secondaryBar.top-secondaryBin.bottom,
+      secondaryClockCenterDelta:Math.abs((secondaryBin.left+secondaryBin.right)/2-(secondaryClock.left+secondaryClock.right)/2)
+    };
+  });
+  expect(mobilePlacement.primaryGap).toBeGreaterThanOrEqual(0);
+  expect(mobilePlacement.primaryGap).toBeLessThanOrEqual(12);
+  expect(mobilePlacement.primaryClockCenterDelta).toBeLessThanOrEqual(28);
+  expect(mobilePlacement.secondaryGap).toBeGreaterThanOrEqual(0);
+  expect(mobilePlacement.secondaryGap).toBeLessThanOrEqual(12);
+  expect(mobilePlacement.secondaryClockCenterDelta).toBeLessThanOrEqual(28);
   expect(errors).toEqual([]);
 });
