@@ -203,3 +203,127 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
   }
   .seed-echo-window-body{padding:14px 11px}
 }
+
+/* Phone-first SEED layout and touch controls. */
+@media(max-width:760px){
+  #seedProgramOverlay{
+    padding:5px;
+    padding-top:max(5px,env(safe-area-inset-top));
+    padding-bottom:max(5px,env(safe-area-inset-bottom));
+    justify-items:stretch;
+    align-content:start;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  #seedProgramOverlay.is-echo-active{
+    grid-template-columns:minmax(0,1fr);
+    justify-items:stretch;
+    align-content:start;
+    gap:10px;
+    padding:5px;
+    padding-top:max(5px,env(safe-area-inset-top));
+    padding-bottom:max(5px,env(safe-area-inset-bottom));
+    overflow-y:auto;
+  }
+  #seedProgramOverlay.is-echo-active #seedProgramWindow{
+    width:100%;
+    max-width:none;
+    max-height:66dvh;
+    min-height:0;
+  }
+  #seedProgramWindow{
+    width:100%;
+    max-height:calc(100dvh - 10px);
+    min-height:0;
+    border-radius:2px;
+  }
+  #seedProgramTitlebar{
+    min-height:48px;
+    padding:7px 10px;
+    font-size:11px;
+  }
+  #seedProgramTitlebar strong{font-size:11px}
+  #seedGameExit{min-width:54px;min-height:42px;font-size:11px}
+  #seedProgramBody{padding:12px 10px}
+  #seedHud{gap:8px 10px;padding:10px}
+  #seedLayerLabel{font-size:10px;line-height:1.45}
+  #seedGameClock{font-size:23px}
+  #seedLayerDescription{font-size:11px;line-height:1.5}
+  .seed-kicker{font-size:10px;line-height:1.5}
+  .seed-heading{font-size:clamp(18px,6vw,24px);line-height:1.3}
+  .seed-copy{font-size:13px;line-height:1.6}
+  #seedFrequencyPanel{width:100%;margin:10px 0;padding:14px 12px}
+  .seed-channel-name{font-size:12px}
+  .seed-channel-count,.seed-channel-help{font-size:11px;line-height:1.5}
+  .seed-frequency-wave{height:48px}
+  .seed-range-row{gap:8px;margin:14px 0}
+  .seed-range-row input{
+    min-height:52px;
+    padding:8px 0;
+    touch-action:pan-y;
+  }
+  .seed-readout{min-width:58px;font-size:12px}
+  .seed-scan-button,.seed-button{
+    min-height:50px;
+    padding:11px 14px;
+    font-size:12px;
+  }
+  .seed-channel-status{font-size:11px;line-height:1.55}
+  #seedFileSort{padding:12px 10px}
+  .seed-file-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .seed-file{
+    min-height:76px;
+    padding:12px;
+    gap:6px;
+    font-size:12px;
+  }
+  .seed-file small{font-size:10px;line-height:1.5}
+  .seed-folder-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .seed-folder{
+    min-height:58px;
+    padding:11px 12px;
+    text-align:left;
+  }
+  .seed-folder strong{font-size:11px}
+  .seed-folder small{font-size:9px}
+  #seedFileStatus{font-size:11px;line-height:1.5}
+  #seedResult{padding:14px 12px}
+  #seedRewardCode{font-size:12px;line-height:1.7}
+  .seed-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .seed-actions .seed-button{width:100%;min-height:50px}
+  .seed-echo-program-window{
+    width:100%;
+    max-height:58dvh;
+    min-height:0;
+    border-radius:2px;
+    scroll-margin-block:8px;
+  }
+  .seed-echo-titlebar{
+    min-height:46px;
+    padding:7px 10px;
+    flex-wrap:wrap;
+  }
+  .seed-echo-titlebar strong{font-size:10px}
+  .seed-echo-window-status{font-size:8px}
+  .seed-echo-window-body{padding:13px 11px}
+  .seed-echo-independent-panel .seed-frequency-wave{height:46px}
+  .seed-echo-independent-panel .seed-range-row input{min-height:52px}
+  .seed-echo-independent-panel .seed-scan-button{min-height:52px}
+}
+@media(max-width:380px){
+  #seedProgramBody{padding:10px 8px}
+  #seedProgramTitlebar{gap:6px}
+  #seedProgramTitlebar strong{font-size:10px;letter-spacing:.08em}
+  #seedHud{grid-template-columns:minmax(0,1fr) auto}
+  .seed-echo-titlebar{gap:6px}
+  .seed-echo-window-status{white-space:normal;text-align:right}
+}
+@media(hover:none) and (pointer:coarse){
+  #seedProgramOverlay button,
+  #seedProgramOverlay input,
+  .seed-echo-program-window button,
+  .seed-echo-program-window input{
+    -webkit-tap-highlight-color:rgba(0,0,255,.22);
+  }
+}

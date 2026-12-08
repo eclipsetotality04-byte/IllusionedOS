@@ -556,17 +556,25 @@
       echoWindow.style.visibility="visible";
       echoWindow.dataset.seedWindowPosition=Math.round(chosen.x)+"-"+Math.round(chosen.y);
     }else{
-      // On compact screens, preserve a separate second window in the stack.
+      // On compact screens, preserve a full-width second window and bring its
+      // controls into view as soon as the duplicate process appears.
       if(echoWindow.parentElement!==overlay)overlay.appendChild(echoWindow);
       echoWindow.style.position="relative";
       echoWindow.style.left="auto";
       echoWindow.style.top="auto";
       echoWindow.style.width="min(560px,100%)";
-      echoWindow.style.maxHeight="min(70dvh,540px)";
+      echoWindow.style.maxHeight="min(58dvh,520px)";
       echoWindow.style.margin="0 auto";
-      echoWindow.style.transform="translate3d(0,"+Math.round((Math.random()-.5)*12)+"px,0)";
+      echoWindow.style.transform="translate3d(0,"+Math.round((Math.random()-.5)*8)+"px,0)";
       echoWindow.style.visibility="visible";
       echoWindow.dataset.seedWindowPosition="STACKED";
+      if(window.innerWidth<=760){
+        window.setTimeout(()=>{
+          if(echoSolvePending&&echoWindow.isConnected){
+            echoWindow.scrollIntoView({behavior:"smooth",block:"nearest"});
+          }
+        },100);
+      }
     }
   }
 
