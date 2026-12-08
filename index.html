@@ -3172,7 +3172,9 @@ body.spread-phase-four #testKeyWindow {
 #spreadCorruptionOverlay {
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
+  /* Keep SPREAD's global effect layers above newer body-level app overlays
+     (for example SEED.EXE) while remaining below the warning/final screens. */
+  z-index: 2147483645;
   overflow: hidden;
   pointer-events: none;
   color: #0000FF;

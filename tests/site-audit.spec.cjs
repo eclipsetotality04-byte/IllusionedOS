@@ -1464,6 +1464,33 @@ test("you_were_here.png opens the repository image and its ? hotspot reveals the
 });
 
 
+test("SPREAD visual effects layer above newer SEED panels without intercepting early controls", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+
+  const stacking = await page.evaluate(() => {
+    if (typeof window.startSeedProgram !== "function") throw new Error("SEED program launcher unavailable");
+    if (typeof ensureSpreadOverlay !== "function") throw new Error("SPREAD overlay initializer unavailable");
+    window.startSeedProgram("him");
+    const seedPanel = document.querySelector("#seedProgramOverlay");
+    const spreadOverlay = ensureSpreadOverlay();
+    return {
+      spreadZ: Number(getComputedStyle(spreadOverlay).zIndex),
+      seedZ: Number(getComputedStyle(seedPanel).zIndex),
+      spreadPointerEvents: getComputedStyle(spreadOverlay).pointerEvents,
+      wordLayerZ: Number(getComputedStyle(spreadOverlay.querySelector("#spreadWordLayer")).zIndex),
+      pixelLayerZ: Number(getComputedStyle(spreadOverlay.querySelector("#spreadPixelBitLayer")).zIndex)
+    };
+  });
+
+  expect(stacking.spreadZ).toBeGreaterThan(stacking.seedZ);
+  expect(stacking.wordLayerZ).toBeGreaterThan(0);
+  expect(stacking.pixelLayerZ).toBeGreaterThan(stacking.wordLayerZ);
+  expect(stacking.spreadPointerEvents).toBe("none");
+  await page.locator("#seedGameExit").click();
+  expect(errors).toEqual([]);
+});
+
 test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed frequency game", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
