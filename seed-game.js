@@ -40,7 +40,7 @@
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
-  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect(),freeX=Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},560);}
+  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect(),freeX=Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
   function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);}
   function resetSeedPanelPosition(){const panel=byId("seedProgramWindow");if(!panel)return;panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");panel.dataset.seedScreenPosition="center";}
   function markNewSpreadNodes(layerId,before){
@@ -633,7 +633,7 @@
   function requireEchoSolve(solveKey){
     if(echoSolvePending)return true;
     const guaranteed=solveKey==="channel:1:0"||solveKey==="channel:3:0";
-    if(!guaranteed&&Math.random()>=.35)return false;
+    if(!guaranteed&&Math.random()>=.10)return false;
     echoSolvePending=true;
     if(!spawnDuplicateFrequencyPanel()){
       echoSolvePending=false;

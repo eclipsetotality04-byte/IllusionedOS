@@ -1,7 +1,7 @@
 #seedProgramOverlay{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;box-sizing:border-box;padding:12px;background:rgba(0,0,0,.92);color:#e7e7ff;font:12px/1.55 "Roboto Mono",monospace}
 #seedProgramOverlay[hidden]{display:none!important}
 #seedProgramOverlay.seed-spread-background-active{background:rgba(0,0,0,.58)}
-#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:min(94dvh,820px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000;transform:translate3d(var(--seed-shift-x,0px),var(--seed-shift-y,0px),0);transition:transform .52s cubic-bezier(.2,.72,.24,1)}
+#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(820px,100%);max-height:min(94dvh,820px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000;transform:translate3d(var(--seed-shift-x,0px),var(--seed-shift-y,0px),0);transition:transform .338s cubic-bezier(.2,.72,.24,1)}
 #seedProgramTitlebar{position:relative;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:6px 10px;border-bottom:1px solid #0000FF;background:#080820;color:#fff;letter-spacing:.12em;font-size:10px}
 #seedProgramTitlebar strong{color:#fff;font-size:11px}
 #seedProgramTitlebar button,#seedProgramOverlay button{font:inherit;letter-spacing:.05em;touch-action:manipulation}
@@ -121,6 +121,7 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
   box-shadow:0 0 32px rgba(0,0,255,.42),inset 0 0 18px rgba(0,0,255,.08);
 }
 .seed-echo-independent-panel.is-floating{
+  transition:left .338s cubic-bezier(.2,.72,.24,1),top .338s cubic-bezier(.2,.72,.24,1);
   z-index:30;
   margin:0;
   max-width:calc(100vw - 24px);
