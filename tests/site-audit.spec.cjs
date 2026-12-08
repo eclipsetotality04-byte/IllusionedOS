@@ -1651,6 +1651,33 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   expect(errors).toEqual([]);
 });
 
+test("TIMESKIP command aliases advance the in-world clock to the next 03:13 event", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await expect(page.locator("#loopedTerminalWindow")).toHaveClass(/active/);
+
+  const aliases = await page.evaluate(() => ["timeskip","time skip","time_skip","time-skip","TIMESKIP"].map(isTimeSkipCommand));
+  expect(aliases).toEqual([true,true,true,true,true]);
+
+  await page.locator("#loopedTerminalInput").fill("TIMESKIP");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#loopedTerminalOutput")).toContainText("TIMESKIP ACCEPTED // LOCAL CLOCK ADVANCED TO 03:13");
+  await expect(page.locator("#loopedClock")).toHaveText(/^3:13 (AM|PM)$/);
+  await expect(page.locator("#taskbarClock")).toHaveText(/^3:13 (AM|PM)$/);
+  await expect(page.locator("#spreadClockChoicePrompt")).toBeVisible();
+  await expect(page.locator("#spreadClockChoiceTitle")).toContainText("03:13");
+  const state = await page.evaluate(() => ({
+    spreadStarted: spreadCorruptionStarted,
+    promptOpen: Boolean(document.querySelector("#spreadClockChoicePrompt")),
+    virtualTime: formatLocalClockTime()
+  }));
+  expect(state.spreadStarted).toBe(false);
+  expect(state.promptOpen).toBe(true);
+  expect(state.virtualTime).toMatch(/^3:13 (AM|PM)$/);
+  expect(errors).toEqual([]);
+});
+
 test("SEED timer expiry displays SPREAD's 'i hear your thoughts' final screen", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);

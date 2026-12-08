@@ -5022,6 +5022,7 @@ let sessionTimeRemaining = SESSION_DURATION_MS;
 let sessionTimerStartedAt = null;
 let sessionTimerPaused = false;
 let clockDriftEnabled = false;
+let illusionClockOffsetMs = 0;
 let taskbarClockInterval = null;
 let vigenereRotationTimeout = null;
 let audioAssetsWarmupStarted = false;
@@ -5513,8 +5514,7 @@ function revealDesktop() {
   }
 }
 
-function formatLocalClockTime() {
-  const now = new Date();
+function formatLocalClockTime(now = new Date(Date.now() + illusionClockOffsetMs)) {
   try {
     const formatted = new Intl.DateTimeFormat("en-US", {
       hour: "numeric",
@@ -5550,7 +5550,26 @@ function showSpreadClockChoicePrompt(period) {
 }
 
 const spreadClockPromptedSlots = new Set();
-function checkSpreadClockActivation(now = new Date()) {
+function getSpreadClockSlotKey(now) {
+  const dateKey = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
+  return dateKey + "-03:13-" + (now.getHours() === 3 ? "AM" : "PM");
+}
+function getNextSpreadClockTime(now = new Date(Date.now() + illusionClockOffsetMs)) {
+  const currentMinute = new Date(now);
+  currentMinute.setSeconds(0,0);
+  for (let dayOffset = 0; dayOffset < 4; dayOffset += 1) {
+    for (const hour of [3,15]) {
+      const candidate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour, 13, 0, 0);
+      if (candidate < currentMinute) continue;
+      if (!spreadClockPromptedSlots.has(getSpreadClockSlotKey(candidate))) return candidate;
+    }
+  }
+  return null;
+}
+function isTimeSkipCommand(command) {
+  return String(command ?? "").trim().toLowerCase().replace(/[\\s_-]+/g,"") === "timeskip";
+}
+function checkSpreadClockActivation(now = new Date(Date.now() + illusionClockOffsetMs)) {
   if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown || document.visibilityState === "hidden") return;
   const isDesktopVisible = $("payloadScreen")?.style.display === "block" ||
     $("loopedDesktop")?.classList.contains("active");
@@ -5559,8 +5578,7 @@ function checkSpreadClockActivation(now = new Date()) {
   if (hour !== 3 && hour !== 15) return;
 
   const period = hour === 3 ? "AM" : "PM";
-  const dateKey = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0") + "-" + String(now.getDate()).padStart(2,"0");
-  const slotKey = dateKey + "-03:13-" + period;
+  const slotKey = getSpreadClockSlotKey(now);
   if (spreadClockPromptedSlots.has(slotKey)) return;
   spreadClockPromptedSlots.add(slotKey);
 
@@ -9413,7 +9431,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
@@ -9441,6 +9459,27 @@ loopedTerminalForm.addEventListener("submit", async event => {
       "",
       "UPTIME: " + uptimeHours + ":" + uptimeMinutes + ":" + uptimeRemainder
     ].join("\n");
+  }
+  else if (isTimeSkipCommand(command)) {
+    if (!$("loopedDesktop").classList.contains("active") || loopedSessionStartedAt === null) {
+      response.textContent = "TIMESKIP DENIED // DESKTOP 2 ACCESS REQUIRED";
+    } else if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown) {
+      response.textContent = "TIMESKIP DENIED // SPREAD.EXE HAS ALREADY TAKEN CONTROL";
+    } else if ($("spreadClockChoicePrompt")) {
+      response.textContent = "TIMESKIP DENIED // THE 03:13 SYSTEM EVENT IS ALREADY AWAITING RESPONSE";
+    } else {
+      const targetTime = getNextSpreadClockTime();
+      if (!targetTime) {
+        response.textContent = "TIMESKIP FAILED // NO AVAILABLE 03:13 EVENT SLOT";
+      } else {
+        illusionClockOffsetMs = targetTime.getTime() - Date.now();
+        updateTaskbarClock();
+        updateLoopedClock();
+        const period = targetTime.getHours() === 3 ? "AM" : "PM";
+        response.textContent = "TIMESKIP ACCEPTED // LOCAL CLOCK ADVANCED TO 03:13 " + period + ". SPREAD.EXE REQUEST PENDING.";
+        recordLoopedLog("TIMESKIP COMMAND // CLOCK ADVANCED TO 03:13 " + period, "SYSTEM");
+      }
+    }
   }
   else if (normalized === "clockdrift") {
     if (!$("loopedDesktop").classList.contains("active") || loopedSessionStartedAt === null) {
