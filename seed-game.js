@@ -51,7 +51,7 @@
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
-  let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0;
+  let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
@@ -343,6 +343,14 @@
               </div>
               <p id="seedFileStatus" role="status">FILE SORT // AWAITING SELECTION.</p>
             </section>
+            <section id="seedRecallError" class="seed-recall-error" hidden aria-live="polite" aria-labelledby="seedRecallTitle">
+              <p class="seed-kicker">POST-SYNCHRONIZATION // MEMORY INTEGRITY CHECK</p>
+              <div class="seed-recall-meta"><span id="seedRecallCode">RECALL ERROR 01 // ROOM MEMORY</span><span id="seedRecallCount">01 / 03</span></div>
+              <h2 id="seedRecallTitle" class="seed-heading">THIS PLACE WAS ALREADY HERE.</h2>
+              <p id="seedRecallCopy" class="seed-copy">A room with no windows. A chair facing the wall. The signal was present before the terminal was switched on.</p>
+              <p id="seedRecallStatus" class="seed-channel-status" role="status">MEMORY FRAGMENT // LOCATION UNRESOLVED</p>
+              <div class="seed-actions"><button id="seedRecallContinue" class="seed-button" type="button">CONTINUE</button></div>
+            </section>
             <section id="seedResult" hidden aria-live="polite">
               <p class="seed-kicker">BALANCE RESTORED // EXECUTION COMPLETE</p>
               <h2 id="seedResultTitle" class="seed-heading">SIGNAL STABILIZED</h2>
@@ -362,6 +370,7 @@
     byId("seedGameExit").addEventListener("click",closeProgram);
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
     byId("seedPreflightProceed").addEventListener("click",beginGame);
+    byId("seedRecallContinue").addEventListener("click",advanceRecallErrorSequence);
     byId("seedFrequencyCheck").addEventListener("click",checkActiveFrequency);
     byId("seedCopyReward").addEventListener("click",copyReward);
     byId("seedReturnTerminal").addEventListener("click",closeProgram);
@@ -774,7 +783,7 @@
     if(currentStage==="final"){
       currentFinalIndex++;
       if(currentFinalIndex>=finalTargets.length){
-        completeGame();
+        beginRecallErrorSequence();
         return;
       }
       renderActiveFrequency();
@@ -995,9 +1004,48 @@
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
   function stopAudio(){if(!audio)return;audio.pause();audio.currentTime=0;}
 
+  const RECALL_ERROR_STAGES=[
+    {code:"RECALL ERROR 01 // ROOM MEMORY",title:"THIS PLACE WAS ALREADY HERE.",copy:"A room with no windows. A chair facing the wall. The signal was present before the terminal was switched on.",status:"MEMORY FRAGMENT // LOCATION UNRESOLVED"},
+    {code:"RECALL ERROR 02 // VOICE MEMORY",title:"THE VOICE USED YOUR NAME.",copy:"The recording contains two voices. The archive identifies both as the same source. One of them keeps asking who arrived first.",status:"MEMORY FRAGMENT // SOURCE COLLISION"},
+    {code:"RECALL ERROR 03 // IDENTITY MEMORY",title:"YOU WERE NOT THE ONE LISTENING.",copy:"The final record is dated before this session began. Its author field contains your recovery key. Recall cannot be verified.",status:"MEMORY FRAGMENT // OWNER MISMATCH"}
+  ];
+
+  function beginRecallErrorSequence(){
+    clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+    stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
+    if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
+    currentStage="recall";currentRecallStage=0;
+    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=true;
+    byId("seedRecallError").hidden=false;
+    byId("seedLayerLabel").textContent="SYSTEM STATUS // RECALL FAILURE";
+    byId("seedLayerDescription").textContent="FREQUENCY ACCEPTED // MEMORY INTEGRITY UNVERIFIED.";
+    renderRecallErrorStage();
+    logAdmin("SEED.EXE // FINAL FREQUENCY ACCEPTED // RECALL ERROR SEQUENCE STARTED");
+  }
+
+  function renderRecallErrorStage(){
+    const stage=RECALL_ERROR_STAGES[currentRecallStage];if(!stage)return;
+    byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / 03";
+    byId("seedRecallCode").textContent=stage.code;
+    byId("seedRecallTitle").textContent=stage.title;
+    byId("seedRecallCopy").textContent=stage.copy;
+    byId("seedRecallStatus").textContent=stage.status;
+    byId("seedRecallContinue").textContent=currentRecallStage===2?"ACCEPT MEMORY FRAGMENT":"CONTINUE";
+  }
+
+  function advanceRecallErrorSequence(){
+    if(currentStage!=="recall"||finished)return;
+    currentRecallStage++;
+    if(currentRecallStage>=RECALL_ERROR_STAGES.length){
+      logAdmin("SEED.EXE // RECALL ERROR SEQUENCE COMPLETE // MEMORY ACCEPTED");
+      completeGame();return;
+    }
+    renderRecallErrorStage();
+  }
+
   function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
-    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=false;
+    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
     byId("seedResultCopy").textContent="Five frequencies stabilized. Five records placed. Final synchronization accepted. One recovery code generated.";
     byId("seedRewardCode").textContent=CODE_REWARD;
