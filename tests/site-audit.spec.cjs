@@ -1263,7 +1263,7 @@ test("Recycle Bin opens as an empty, controllable window on both desktops", asyn
   expect(errors).toEqual([]);
 });
 
-test("Recycle Bin auto-populates, exposes file properties, sorts files, and protects the restricted item", async ({ page }) => {
+test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gates its two recovered files", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(() => revealPuppetRecyclingBins());
@@ -1273,20 +1273,24 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
   await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("0 OBJECTS");
   await page.waitForFunction(() =>
     document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 1,
+    null,
     { timeout: 10000 }
   );
   await page.waitForTimeout(2500);
   await expect(secondaryWindow.locator(".recycling-bin-file")).toHaveCount(1);
   await page.waitForFunction(() =>
     document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 2,
+    null,
     { timeout: 14000 }
   );
   await page.waitForFunction(() =>
     document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 3,
+    null,
     { timeout: 20000 }
   );
   await page.waitForFunction(() =>
     document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 4,
+    null,
     { timeout: 26000 }
   );
   await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("4 OBJECTS");
@@ -1312,8 +1316,8 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
   await expect(properties).toHaveClass(/active/);
   await expect(page.locator("#recyclingBinPropertiesName")).toHaveText("DO_NOT_RESTORE.sys");
   await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("C:\\SYSTEM\\UNKNOWN");
-  await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("BLOCKED // RESTRICTED ITEM");
-  await expect(page.locator("#recyclingBinPropertiesRestriction")).toContainText("RESTORE AND DELETE OPERATIONS ARE DISABLED");
+  await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("PROTECTED // RESTORE CONFIRMATION REQUIRED");
+  await expect(page.locator("#recyclingBinPropertiesRestriction")).toContainText("RESTORE AVAILABLE // CONFIRM TO INSTALL LEMNISCATE PANEL");
   await expect(page.locator("#recyclingBinRestoreAttempt")).toBeVisible();
   await page.locator("#recyclingBinRestoreAttempt").click();
   const restoreWarning = page.locator("#recyclingBinRestoreConfirmOverlay");
@@ -1321,9 +1325,29 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
   await expect(page.locator("#recyclingBinRestoreConfirmMessage")).toHaveText("Are you sure you want to restore this file?");
   await page.locator("#recyclingBinRestoreConfirm").click();
   await expect(restoreWarning).not.toHaveClass(/active/);
-  await expect(page.locator("#recyclingBinPropertiesRestriction")).toContainText("SYSTEM WARNING // RESTORE DENIED");
-  await page.locator("[data-recycle-properties-close]").click();
   await expect(properties).not.toHaveClass(/active/);
+  await expect(page.locator("#loopedLemniscateLauncher")).toBeVisible();
+  await expect(secondaryWindow.locator('[data-recycle-bin-file-id="recycle-restricted-system"]')).toHaveCount(0);
+  await page.locator("#loopedLemniscateLauncher").click();
+  const lemniscatePanel = page.locator("#loopedLemniscatePanelWindow");
+  await expect(lemniscatePanel).toHaveClass(/active/);
+  await expect(lemniscatePanel.locator("label")).toHaveText("ENTER LEMNISCATE OVERRIDE CREDENTIALS");
+  await page.locator("#loopedLemniscateInput").fill("not-the-override");
+  await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
+  await expect(page.locator("#loopedLemniscateStatus")).toContainText("CREDENTIAL REJECTED");
+  await page.locator("#loopedLemniscateInput").fill("796f752077657265206a757374206c696b6520227468656d222077686f20616c7761797320636f706965642e");
+  await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
+  await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
+  await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
+  await expect(secondaryWindow.locator('[data-recycle-bin-file-id="recycle-auto-document"]')).toBeVisible();
+  await secondaryWindow.locator('[data-recycle-bin-file-id="recycle-auto-document"]').dblclick();
+  await expect(page.locator("#recyclingBinOpenFileOverlay")).toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinOpenFileTitle")).toContainText("UNTITLED_DOCUMENT.txt");
+  await page.locator("#recyclingBinOpenFileDone").click();
+  await secondaryWindow.locator('[data-recycle-bin-file-id="recycle-auto-record"]').dblclick();
+  await expect(page.locator("#recyclingBinOpenFileOverlay")).toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinOpenFileTitle")).toContainText("meeting_0318.old");
+  await page.locator("#recyclingBinOpenFileDone").click();
 
   await secondaryWindow.locator("[data-recycle-empty]").click();
   const confirmation = page.locator("#recyclingBinEmptyConfirmOverlay");
@@ -1334,25 +1358,51 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
 
   await secondaryWindow.locator("[data-recycle-empty]").click();
   await page.locator("[data-recycle-empty-confirm]").click();
-  await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("1 OBJECT");
-  await expect(secondaryWindow.locator(".recycling-bin-file")).toHaveCount(1);
-  await expect(secondaryWindow.locator(".recycling-bin-file")).toContainText("DO_NOT_RESTORE.sys");
+  await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("0 OBJECTS");
+  await expect(secondaryWindow.locator(".recycling-bin-file")).toHaveCount(0);
 
   await page.locator("#loopedReturn").click();
   await page.locator("#recyclingBinLauncher").click();
-  await expect(page.locator("#recyclingBinFileList .recycling-bin-file")).toHaveCount(1);
-  await expect(page.locator("#recyclingBinFileList .recycling-bin-file")).toContainText("DO_NOT_RESTORE.sys");
+  await expect(page.locator("#recyclingBinFileList .recycling-bin-file")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
 
-test("you_were_here.png exposes its encoded memory dump and terminal replication response", async ({ page }) => {
-  const html = await fs.readFile(path.join(__dirname, "..", "index.html"), "utf8");
-  expect(html).toContain('id="recyclingBinInspectImage"');
-  expect(html).toContain('id="recyclingBinInspectCode"');
-  expect(html).toContain('id="recyclingBinInspectCopy"');
-  expect(html).toContain('77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f');
-  expect(html).toContain('normalized === "sys_mem_dump"');
-  expect(html).toContain('What else do you want to replicate?');
-  expect(html).toContain('continueButton.textContent = "CONTINUE"');
+test("you_were_here.png inspection copies the hex dump and the terminal advances through all three messages", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => {
+    revealPuppetRecyclingBins();
+    appendRecycleBinFile(RECYCLE_BIN_AUTO_FILES[1]);
+  });
+  await page.locator("#loopedRecyclingBinLauncher").click();
+  const imageRow = page.locator('#loopedRecyclingBinFileList [data-recycle-bin-file-id="recycle-auto-image"]');
+  await imageRow.click({ button: "right" });
+  await page.locator("#recyclingBinInspectImage").click();
+  const encoded = "77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f";
+  await expect(page.locator("#recyclingBinInspectCode")).toHaveValue(encoded);
+  await expect(page.locator("#recyclingBinInspectStatus")).toContainText("COPY?");
+  await page.locator("#recyclingBinInspectCopy").click();
+  await expect(page.locator("#recyclingBinInspectStatus")).toContainText(/COPIED|COPY BLOCKED/);
+  await page.locator("#recyclingBinInspectClose").click();
+  await page.locator("[data-recycle-properties-close]").click();
+
+  await page.locator("#loopedTerminalLauncher").click();
+  const terminalInput = page.locator("#loopedTerminalInput");
+  const output = page.locator("#loopedTerminalOutput");
+  await terminalInput.fill("sys_mem_dump " + encoded);
+  await terminalInput.press("Enter");
+  await expect(output).toContainText("What else do you want to replicate?");
+  await expect(output).toContainText("TYPE CONTINUE TO REPLICATE MESSAGE.");
+  await terminalInput.fill("continue");
+  await terminalInput.press("Enter");
+  await expect(output).toContainText("Wh4t 65-6c-73-65 do you w1nt to r3pl1c4t3?");
+  await terminalInput.fill("continue");
+  await terminalInput.press("Enter");
+  const credential = "796f752077657265206a757374206c696b6520227468656d222077686f20616c7761797320636f706965642e";
+  await expect(output).toContainText(credential);
+  await terminalInput.fill("continue");
+  await terminalInput.press("Enter");
+  await expect(output).toContainText(credential);
+  expect(errors).toEqual([]);
 });

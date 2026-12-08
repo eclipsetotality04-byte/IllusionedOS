@@ -1227,6 +1227,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .recycling-bin-dialog-actions { display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:0 18px 18px; }
 .recycling-bin-dialog-actions button { min-height:34px;padding:6px 12px;border:1px solid #6666b0;border-radius:0;background:#09091c;color:#ddd;font:9px var(--mono);cursor:pointer; }
 .recycling-bin-dialog-actions button:hover,.recycling-bin-dialog-actions button:focus-visible { outline:1px solid #aaaaff;background:#171748; }
+.recycling-bin-file-content{min-height:140px;margin:0 17px 17px;padding:12px;border:1px solid #30305c;background:#03030b;color:#e0e0ff;font:10px/1.8 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+#recyclingBinOpenFileMeta{margin:12px 17px;color:#9292c8;overflow-wrap:anywhere}
 @media(max-width:620px) {
   .recycling-bin-toolbar { gap:5px;margin:6px;padding:5px; }
   .recycling-bin-sort-control { gap:3px;font-size:7px; }
@@ -2340,13 +2342,14 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-desktop-icon{display:flex;min-height:108px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;border:1px solid transparent;background:rgba(0,0,0,.13);color:#ddd;font:9px var(--mono);text-align:center;cursor:pointer}
 .looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.2)}
 .looped-desktop-icon img{width:60px;height:60px;object-fit:contain}
+#loopedLemniscateLauncher[hidden]{display:none!important}
 #loopedRecyclingBinLauncher{
   position:absolute;top:auto;right:8px;bottom:50px;left:auto;z-index:3;
   width:104px;min-height:108px;display:none;
 }
 #loopedDesktop.puppet-trashbin-revealed #loopedRecyclingBinLauncher{display:flex}
 @media(max-width:760px){
-  #loopedRecyclingBinLauncher{bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+  #loopedRecyclingBinLauncher{bottom:calc(56px + env(safe-area-inset-bottom,0px))}
 }
 .looped-icon-glyph{display:flex;width:60px;height:60px;align-items:center;justify-content:center;border:1px solid #49498d;background:rgba(10,10,48,.7);color:#aaaaff;font-size:31px}
 #loopedDesktopStatus{position:absolute;right:18px;top:68px;z-index:1;width:min(270px,42vw);padding:13px;border:1px solid rgba(90,90,190,.36);background:rgba(0,0,0,.3);color:#777;font-size:9px;line-height:1.9;letter-spacing:.05em}
@@ -2372,6 +2375,17 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-window-controls button{position:relative;z-index:4;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .looped-window-controls button:active{border-style:inset}
 .looped-app-body{flex:1;min-height:0;overflow:auto;padding:16px;color:#aaa;font:11px/1.8 var(--mono);white-space:pre-wrap}
+#loopedLemniscatePanelBody{display:flex;flex-direction:column;justify-content:center;gap:14px}
+#loopedLemniscatePanelPrompt{margin:0;color:#e2e2ff;font:12px/1.7 var(--mono);letter-spacing:.06em}
+#loopedLemniscateForm{display:flex;flex-direction:column;gap:10px}
+#loopedLemniscateForm label{color:#aaaaff;font:10px/1.7 var(--mono);letter-spacing:.05em}
+#loopedLemniscateInput{width:100%;min-height:42px;padding:8px 10px;border:1px solid #5555a0;border-radius:0;outline:none;background:#000;color:#ddd;font:11px var(--mono);letter-spacing:.04em}
+#loopedLemniscateInput:focus{border-color:#aaaaff;box-shadow:0 0 10px rgba(0,0,255,.2)}
+#loopedLemniscateSubmit{min-height:42px;padding:8px 12px;border:1px solid #7777cc;border-radius:0;background:#09091c;color:#ddd;font:10px var(--mono);letter-spacing:.06em;cursor:pointer;touch-action:manipulation}
+#loopedLemniscateSubmit:hover,#loopedLemniscateSubmit:focus-visible{outline:1px solid #aaaaff;background:#171748}
+#loopedLemniscateStatus{min-height:38px;margin:0;color:#9999d5;font:10px/1.7 var(--mono);overflow-wrap:anywhere}
+#loopedLemniscateStatus.error{color:#a6a6ff}
+#loopedLemniscateStatus.success{color:#fff}
 #loopedLogsMonitor{display:flex;flex:1;flex-direction:column;gap:0;min-height:0;background:#02020b;color:#bdbdff;font:10px/1.55 var(--mono)}
 .looped-logs-statusbar,.looped-logs-footer{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-bottom:1px solid #24245b;background:#08081d;color:#7777ff;font-size:9px;letter-spacing:.06em}
 .looped-logs-footer{border-top:1px solid #24245b;border-bottom:0;color:#777}
@@ -3912,6 +3926,7 @@ WHAT IS THE SEQUENCE?</div>
       <p id="recyclingBinPropertiesRestriction" class="recycling-bin-properties-restriction" hidden></p>
       <div class="recycling-bin-dialog-actions">
         <button type="button" id="recyclingBinInspectImage" hidden>INSPECT</button>
+        <button type="button" id="recyclingBinOpenFile" hidden>OPEN FILE</button>
         <button type="button" id="recyclingBinRestoreAttempt" hidden>RESTORE</button>
       </div>
     </section>
@@ -3940,6 +3955,19 @@ WHAT IS THE SEQUENCE?</div>
       <div class="recycling-bin-dialog-actions">
         <button type="button" data-recycle-restore-cancel>NO</button>
         <button type="button" id="recyclingBinRestoreConfirm">YES</button>
+      </div>
+    </section>
+  </div>
+  <div id="recyclingBinOpenFileOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+    <section id="recyclingBinOpenFileWindow" class="recycling-bin-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinOpenFileTitle">
+      <header class="recycling-bin-dialog-titlebar">
+        <strong id="recyclingBinOpenFileTitle">FILE VIEWER</strong>
+        <button type="button" class="recycling-bin-dialog-close" id="recyclingBinOpenFileClose" aria-label="Close file viewer">×</button>
+      </header>
+      <p id="recyclingBinOpenFileMeta"></p>
+      <pre id="recyclingBinOpenFileContent" class="recycling-bin-file-content"></pre>
+      <div class="recycling-bin-dialog-actions">
+        <button type="button" id="recyclingBinOpenFileDone">CLOSE</button>
       </div>
     </section>
   </div>
@@ -4248,6 +4276,10 @@ WHAT IS THE SEQUENCE?</div>
         <img src="./notepad.png" alt="">
         <span>EVENT VIEWER</span>
       </button>
+      <button class="looped-desktop-icon" id="loopedLemniscateLauncher" type="button" aria-label="Open Lemniscate Panel" hidden>
+        <img src="./My%20Computer.png" alt="">
+        <span>LEMNISCATE PANEL</span>
+      </button>
     </div>
     <button class="looped-desktop-icon" id="loopedRecyclingBinLauncher" type="button" aria-label="Open Recycling Bin" aria-controls="loopedRecyclingBinWindow" aria-expanded="false">
       <img src="./Recycling%20Bin%20Empty.png" alt="">
@@ -4360,6 +4392,25 @@ EVENT VIEWER — inspect recorded actions and session events.
 
 The secondary desktop is isolated from the primary desktop.
 No Brainfuck sequence buffer is loaded in this environment.</div>
+    </section>
+    <section id="loopedLemniscatePanelWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedLemniscatePanelTitle">
+      <header class="looped-app-bar">
+        <span id="loopedLemniscatePanelTitle">LEMNISCATE PANEL</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedLemniscatePanelWindow" aria-label="Minimize Lemniscate Panel" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedLemniscatePanelWindow" aria-label="Maximize Lemniscate Panel" title="Maximize / restore">□</button>
+          <button type="button" data-looped-close="loopedLemniscatePanelWindow" aria-label="Close Lemniscate Panel" title="Close">×</button>
+        </div>
+      </header>
+      <div id="loopedLemniscatePanelBody" class="looped-app-body">
+        <p id="loopedLemniscatePanelPrompt">NODE CREDENTIAL GATE // SESSION 02</p>
+        <form id="loopedLemniscateForm">
+          <label for="loopedLemniscateInput">ENTER LEMNISCATE OVERRIDE CREDENTIALS</label>
+          <input id="loopedLemniscateInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Lemniscate override credentials">
+          <button id="loopedLemniscateSubmit" type="submit">SUBMIT CREDENTIALS</button>
+        </form>
+        <p id="loopedLemniscateStatus" role="status" aria-live="polite">NODE CREDENTIALS REQUIRED.</p>
+      </div>
     </section>
     <section id="loopedRecyclingBinWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedRecyclingBinTitle">
       <header class="looped-app-bar">
@@ -5642,7 +5693,7 @@ const RECYCLE_BIN_AUTO_FILES = [
     content: ""
   }
 ];
-// This entry is intentionally permanent: neither Restore nor Delete is available.
+// Restoring this protected system file installs a separate credential-gated app.
 const RECYCLE_BIN_RESTRICTED_FILE = {
   id: "recycle-restricted-system",
   name: "DO_NOT_RESTORE.sys",
@@ -5671,6 +5722,10 @@ let recycleBinAppearanceIndex = 0;
 let recycleBinSelectedFileId = null;
 let recycleBinSortKey = "dateDeleted";
 let recycleBinSortDirection = "desc";
+let lemniscatePanelInstalled = false;
+let lemniscateDocumentsUnlocked = false;
+let sysMemDumpSequenceStage = 0;
+const LEMNISCATE_OVERRIDE_CREDENTIAL = "796f752077657265206a757374206c696b6520227468656d222077686f20616c7761797320636f706965642e";
 
 function formatRecycleBinDate(value) {
   if (!value) return "UNKNOWN";
@@ -5723,7 +5778,7 @@ function showRecycleBinProperties() {
     ["File type", file.fileType],
     ["Last modified", formatRecycleBinDate(file.lastModified)],
     ["Previous owner", file.previousOwner],
-    ["Restore status", file.restricted ? "BLOCKED // RESTRICTED ITEM" : "NOT AVAILABLE"]
+    ["Restore status", file.restricted ? "PROTECTED // RESTORE CONFIRMATION REQUIRED" : "NOT AVAILABLE"]
   ].forEach(([label, value]) => {
     const wrapper = document.createElement("div");
     const term = document.createElement("dt");
@@ -5735,15 +5790,37 @@ function showRecycleBinProperties() {
   });
   const restriction = $("recyclingBinPropertiesRestriction");
   restriction.hidden = !file.restricted;
-  restriction.textContent = file.restricted ? "RESTORE AND DELETE OPERATIONS ARE DISABLED FOR THIS ITEM." : "";
+  restriction.textContent = file.restricted ? "RESTORE AVAILABLE // CONFIRM TO INSTALL LEMNISCATE PANEL." : "";
   $("recyclingBinRestoreAttempt").hidden = !file.restricted;
   $("recyclingBinInspectImage").hidden = file.id !== "recycle-auto-image";
+  $("recyclingBinOpenFile").hidden = !lemniscateDocumentsUnlocked ||
+    !["recycle-auto-document", "recycle-auto-record"].includes(file.id);
   $("recyclingBinPropertiesOverlay").classList.add("active");
   $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "false");
 }
 function closeRecycleBinProperties() {
   $("recyclingBinPropertiesOverlay").classList.remove("active");
   $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "true");
+}
+function openRecoveredRecycleBinFile(file) {
+  if (!file || !lemniscateDocumentsUnlocked ||
+      !["recycle-auto-document", "recycle-auto-record"].includes(file.id)) return false;
+  const fallbackContent = file.id === "recycle-auto-document"
+    ? "[EMPTY DOCUMENT // 0 BYTES]"
+    : "[RECORD PAYLOAD NOT RECOVERED // 313 BYTES INDEXED]";
+  $("recyclingBinOpenFileTitle").textContent = "FILE VIEWER // " + file.name;
+  $("recyclingBinOpenFileMeta").textContent =
+    "LOCATION: " + file.originalLocation + "  //  SIZE: " + formatRecycleBinSize(file.fileSizeBytes);
+  $("recyclingBinOpenFileContent").textContent = file.content || fallbackContent;
+  closeRecycleBinProperties();
+  $("recyclingBinOpenFileOverlay").classList.add("active");
+  $("recyclingBinOpenFileOverlay").setAttribute("aria-hidden", "false");
+  recordLoopedLog("RECOVERED FILE OPENED // " + file.name, "READ");
+  return true;
+}
+function closeRecoveredRecycleBinFile() {
+  $("recyclingBinOpenFileOverlay").classList.remove("active");
+  $("recyclingBinOpenFileOverlay").setAttribute("aria-hidden", "true");
 }
 function openRecycleBinRestoreConfirmation() {
   const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
@@ -5755,6 +5832,13 @@ function closeRecycleBinRestoreConfirmation() {
   $("recyclingBinRestoreConfirmOverlay").classList.remove("active");
   $("recyclingBinRestoreConfirmOverlay").setAttribute("aria-hidden", "true");
 }
+function installLemniscatePanel() {
+  if (lemniscatePanelInstalled) return;
+  lemniscatePanelInstalled = true;
+  $("loopedLemniscateLauncher").hidden = false;
+  $("loopedDesktopStatusLine").textContent = "LEMNISCATE PANEL // INSTALLED";
+  recordLoopedLog("DO_NOT_RESTORE.sys RESTORED // LEMNISCATE PANEL INSTALLED", "SYSTEM");
+}
 function confirmRecycleBinRestore() {
   const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
   if (!file || !file.restricted) {
@@ -5762,8 +5846,11 @@ function confirmRecycleBinRestore() {
     return;
   }
   closeRecycleBinRestoreConfirmation();
-  $("recyclingBinPropertiesRestriction").textContent =
-    "SYSTEM WARNING // RESTORE DENIED. THIS FILE IS PROTECTED AND CANNOT BE RESTORED.";
+  recycleBinFiles = recycleBinFiles.filter(item => item.id !== file.id);
+  recycleBinSelectedFileId = null;
+  closeRecycleBinProperties();
+  installLemniscatePanel();
+  renderRecycleBinViews();
 }
 function openRecycleBinEmptyConfirmation() {
   if (!recycleBinFiles.length) return;
@@ -5848,7 +5935,14 @@ function renderRecycleBinViews() {
         row.append(glyph, name, location, deleted, size);
       }
       row.addEventListener("click", () => selectRecycleBinFile(file.id));
-      row.addEventListener("dblclick", () => { selectRecycleBinFile(file.id); showRecycleBinProperties(); });
+      row.addEventListener("dblclick", () => {
+        selectRecycleBinFile(file.id);
+        if (lemniscateDocumentsUnlocked && ["recycle-auto-document", "recycle-auto-record"].includes(file.id)) {
+          openRecoveredRecycleBinFile(file);
+        } else {
+          showRecycleBinProperties();
+        }
+      });
       row.addEventListener("contextmenu", event => {
         event.preventDefault();
         selectRecycleBinFile(file.id);
@@ -5884,6 +5978,15 @@ document.querySelectorAll("[data-recycle-sort-direction]").forEach(button => {
 });
 document.querySelectorAll("[data-recycle-properties]").forEach(button => { button.addEventListener("click", showRecycleBinProperties); });
 $("recyclingBinRestoreAttempt").addEventListener("click", openRecycleBinRestoreConfirmation);
+$("recyclingBinOpenFile").addEventListener("click", () => {
+  const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
+  openRecoveredRecycleBinFile(file);
+});
+$("recyclingBinOpenFileClose").addEventListener("click", closeRecoveredRecycleBinFile);
+$("recyclingBinOpenFileDone").addEventListener("click", closeRecoveredRecycleBinFile);
+$("recyclingBinOpenFileOverlay").addEventListener("click", event => {
+  if (event.target === $("recyclingBinOpenFileOverlay")) closeRecoveredRecycleBinFile();
+});
 document.querySelectorAll("[data-recycle-restore-cancel]").forEach(button => button.addEventListener("click", closeRecycleBinRestoreConfirmation));
 $("recyclingBinRestoreConfirm").addEventListener("click", confirmRecycleBinRestore);
 $("recyclingBinRestoreConfirmOverlay").addEventListener("click", event => {
@@ -7259,7 +7362,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(id => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow"].forEach(id => {
     $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(id).style.zIndex = "";
   });
@@ -7367,7 +7470,7 @@ function returnToPrimaryDesktop() {
   stopAudio($("loopedMemoryFailureAudio"));
   $("loopedDesktop").classList.remove("active", "is-fullscreen-fallback");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
     $(windowId).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(windowId).style.zIndex = "";
   });
@@ -7422,6 +7525,7 @@ const LOOPED_APP_WINDOW_IDS = [
   "loopedLogsWindow",
   "loopedEventViewerWindow",
   "loopedHelpWindow",
+  "loopedLemniscatePanelWindow",
   "loopedRecyclingBinWindow"
 ];
 
@@ -7500,13 +7604,14 @@ LOOPED_APP_WINDOW_IDS.forEach(makeLoopedAppWindowDraggable);
 function openLoopedApp(name) {
   const aliases = { programs: "terminal", favorites: "archive", documents: "archive", settings: "logs", find: "terminal", run: "terminal" };
   const resolved = aliases[name] || name;
-  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", events: "loopedEventViewerWindow", help: "loopedHelpWindow", recycling: "loopedRecyclingBinWindow" };
+  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", events: "loopedEventViewerWindow", help: "loopedHelpWindow", lemniscate: "loopedLemniscatePanelWindow", recycling: "loopedRecyclingBinWindow" };
+  if (resolved === "lemniscate" && !lemniscatePanelInstalled) return;
   const id = ids[resolved];
   if (!id) return;
   const panel = $(id);
   panel.classList.remove("is-minimized");
   panel.classList.add("active", "is-front");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
     if (windowId !== id) $(windowId).classList.remove("is-front");
   });
   $("loopedStartMenu").classList.remove("active");
@@ -7639,7 +7744,7 @@ document.addEventListener("keydown", event => {
 $("returnToLoopedDesktop").addEventListener("click", returnToLoopedDesktop);
 $("loopedMinimizeAll").addEventListener("click", () => {
   let minimizedCount = 0;
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedRecyclingBinWindow"].forEach(id => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(id => {
     const panel = $(id);
     if (panel.classList.contains("active") && !panel.classList.contains("is-minimized")) {
       panel.classList.add("is-minimized");
@@ -7703,10 +7808,30 @@ $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("termi
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 $("loopedEventViewerLauncher").addEventListener("click", () => openLoopedApp("events"));
+$("loopedLemniscateLauncher").addEventListener("click", () => openLoopedApp("lemniscate"));
 $("loopedRecyclingBinLauncher").addEventListener("click", () => {
   openLoopedApp("recycling");
   startRecycleBinAutoPopulation();
   renderRecycleBinViews();
+});
+$("loopedLemniscateForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = $("loopedLemniscateInput");
+  const status = $("loopedLemniscateStatus");
+  const supplied = input.value.replace(/\s+/g, "").toLowerCase();
+  if (supplied === LEMNISCATE_OVERRIDE_CREDENTIAL) {
+    lemniscateDocumentsUnlocked = true;
+    status.textContent = "OVERRIDE ACCEPTED // UNTITLED_DOCUMENT.txt AND meeting_0318.old RELEASED.";
+    status.className = "success";
+    $("loopedDesktopStatusLine").textContent = "DOCUMENT OVERRIDE // 2 FILES RELEASED";
+    recordLoopedLog("LEMNISCATE OVERRIDE ACCEPTED // TWO FILES RELEASED", "EVENT");
+    renderRecycleBinViews();
+  } else {
+    status.textContent = "CREDENTIAL REJECTED // NODE AUTHORIZATION FAILED.";
+    status.className = "error";
+    recordLoopedLog("LEMNISCATE OVERRIDE REJECTED", "WARN");
+  }
+  input.value = "";
 });
 function closeLoopedAppWindow(button) {
   const id = button && button.dataset.loopedClose;
@@ -8806,7 +8931,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       response.textContent = "READ ERROR // USE READ filename";
     } else if (
       requestedFile.length > 120 ||
-      !/^[a-z0-9][a-z0-9._ -]*\.(txt|md|reg|dat|log|json|csv|doc|bin)$/i.test(requestedFile) ||
+      !/^[a-z0-9][a-z0-9._ -]*\.(txt|md|reg|dat|log|json|csv|doc|bin|old)$/i.test(requestedFile) ||
       requestedFile.includes("..")
     ) {
       response.textContent = "READ ERROR // INVALID ROOT-LEVEL ARCHIVE FILE";
@@ -8816,29 +8941,39 @@ loopedTerminalForm.addEventListener("submit", async event => {
       output.scrollTop = output.scrollHeight;
       recordLoopedLog("TERMINAL READ REQUEST // " + requestedFile, "READ");
 
-      try {
-        const fileResponse = await fetch("./" + encodeURIComponent(requestedFile));
-        if (!fileResponse.ok) {
-          response.textContent = "READ FAILED // FILE NOT FOUND: " + requestedFile;
+      const recoveredFile = RECYCLE_BIN_AUTO_FILES.find(file => file.name.toLowerCase() === requestedFile.toLowerCase());
+      if (recoveredFile) {
+        if (!lemniscateDocumentsUnlocked) {
+          response.textContent = "READ DENIED // LEMNISCATE OVERRIDE REQUIRED.";
         } else {
-          const fileContent = await fileResponse.text();
-          if (fileContent.length > 50000) {
-            response.textContent = "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT";
-          } else if (requestedFile.toLowerCase() === "watching.log") {
-            const message = document.createElement("span");
-            message.className = "looped-watching-log-glitch";
-            message.textContent = "i hear your thoughts.";
-            message.setAttribute("data-text", "i hear your thoughts.");
-            response.textContent = "";
-            response.appendChild(message);
-          } else {
-            response.textContent = "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
-          }
-          recordLoopedLog("TERMINAL READ COMPLETE // " + requestedFile, "READ");
+          openRecoveredRecycleBinFile(recoveredFile);
+          response.textContent = "FILE OPENED // " + recoveredFile.name;
         }
-      } catch (error) {
-        response.textContent = "READ FAILED // FILE COULD NOT BE ACCESSED";
-        recordLoopedLog("TERMINAL READ FAILED // " + requestedFile, "READ");
+      } else {
+        try {
+          const fileResponse = await fetch("./" + encodeURIComponent(requestedFile));
+          if (!fileResponse.ok) {
+            response.textContent = "READ FAILED // FILE NOT FOUND: " + requestedFile;
+          } else {
+            const fileContent = await fileResponse.text();
+            if (fileContent.length > 50000) {
+              response.textContent = "READ FAILED // FILE EXCEEDS TERMINAL DISPLAY LIMIT";
+            } else if (requestedFile.toLowerCase() === "watching.log") {
+              const message = document.createElement("span");
+              message.className = "looped-watching-log-glitch";
+              message.textContent = "i hear your thoughts.";
+              message.setAttribute("data-text", "i hear your thoughts.");
+              response.textContent = "";
+              response.appendChild(message);
+            } else {
+              response.textContent = "FILE: " + requestedFile + "\n\n" + (fileContent || "[EMPTY FILE]");
+            }
+            recordLoopedLog("TERMINAL READ COMPLETE // " + requestedFile, "READ");
+          }
+        } catch (error) {
+          response.textContent = "READ FAILED // FILE COULD NOT BE ACCESSED";
+          recordLoopedLog("TERMINAL READ FAILED // " + requestedFile, "READ");
+        }
       }
 
       output.scrollTop = output.scrollHeight;
@@ -8855,24 +8990,20 @@ loopedTerminalForm.addEventListener("submit", async event => {
     if (compactDump !== expectedDump) {
       response.textContent = "SYS_MEM_DUMP // INVALID OR INCOMPLETE MEMORY DATA.";
     } else {
-      response.textContent = "";
-      const appendReplicationPrompt = () => {
-        const message = document.createElement("div");
-        message.textContent = "What else do you want to replicate?";
-        message.style.cssText = "margin:8px 0;color:#fff;white-space:pre-wrap";
-        const continueButton = document.createElement("button");
-        continueButton.type = "button";
-        continueButton.className = "looped-him-override-button";
-        continueButton.textContent = "CONTINUE";
-        continueButton.addEventListener("click", () => {
-          continueButton.disabled = true;
-          appendReplicationPrompt();
-          output.scrollTop = output.scrollHeight;
-        });
-        response.append(message, continueButton);
-      };
-      appendReplicationPrompt();
+      sysMemDumpSequenceStage = 1;
+      response.textContent = "What else do you want to replicate?\n\nTYPE CONTINUE TO REPLICATE MESSAGE.";
       recordLoopedLog("SYS_MEM_DUMP // MEMORY MESSAGE DECODED", "EVENT");
+    }
+  }
+  else if (normalized === "continue" && sysMemDumpSequenceStage > 0) {
+    if (sysMemDumpSequenceStage === 1) {
+      response.textContent = "Wh4t 65-6c-73-65 do you w1nt to r3pl1c4t3?\n\nTYPE CONTINUE TO REPLICATE MESSAGE.";
+      sysMemDumpSequenceStage = 2;
+      recordLoopedLog("SYS_MEM_DUMP // SECOND MESSAGE REPLICATED", "EVENT");
+    } else {
+      response.textContent = LEMNISCATE_OVERRIDE_CREDENTIAL + "\n\nTYPE CONTINUE TO REPLICATE MESSAGE.";
+      sysMemDumpSequenceStage = 3;
+      recordLoopedLog("SYS_MEM_DUMP // NODE OVERRIDE STRING REPLICATED", "EVENT");
     }
   }
   else if (normalized === "spread.exe") {
