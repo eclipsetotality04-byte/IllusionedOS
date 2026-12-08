@@ -6946,6 +6946,28 @@ function placePuppetMazeTrap(x,y){
  if(trap){trap.placedAt=now;trap.expiresAt=now+5000;return trap;}
  trap={x,y,placedAt:now,expiresAt:now+5000};traps.push(trap);return trap;
 }
+function choosePuppetMazeTrapLocation(){
+ if(!puppetMazeState||puppetMazeStageIndex<3)return null;
+ const {grid,player,exit,chasers}=puppetMazeState;
+ const occupied=new Set([
+  ...chasers.map(chaser=>chaser.x+","+chaser.y),
+  ...activePuppetMazeTraps().map(trap=>trap.x+","+trap.y)
+ ]);
+ const candidates=[];
+ for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
+  if(grid[y][x]==="#")continue;
+  // Keep traps at least four cells away on either axis: a three-cell safety square.
+  if(Math.max(Math.abs(x-player.x),Math.abs(y-player.y))<=3)continue;
+  if(x===exit.x&&y===exit.y)continue;
+  if(occupied.has(x+","+y))continue;
+  candidates.push({x,y});
+ }
+ return candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:null;
+}
+function placePuppetMazeTrapAnywhere(){
+ const location=choosePuppetMazeTrapLocation();
+ return location?placePuppetMazeTrap(location.x,location.y):null;
+}
 function puppetMazeHasTrapAt(x,y){return activePuppetMazeTraps().some(trap=>trap.x===x&&trap.y===y);}
 function drawPuppetMaze(){
  if(!puppetMazeState)return;const canvas=$("puppetMazeCanvas"),ctx=canvas.getContext("2d");
@@ -7029,7 +7051,9 @@ function startPuppetMazeChaserLoop(){
   planned.forEach((p,i)=>{
    const chaser=chasers[i];
    if((p.x!==chaser.x||p.y!==chaser.y)&&puppetMazeStageIndex>=2&&Date.now()>=(chaser.nextTrapAt||0)){
-    placePuppetMazeTrap(chaser.x,chaser.y);chaser.nextTrapAt=Date.now()+2000;
+    if(puppetMazeStageIndex>=3)placePuppetMazeTrapAnywhere();
+    else placePuppetMazeTrap(chaser.x,chaser.y);
+    chaser.nextTrapAt=Date.now()+2000;
    }
    chaser.x=p.x;chaser.y=p.y;
   });

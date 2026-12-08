@@ -379,6 +379,49 @@ test("the regular RUN crash screen still displays its Morse message", async ({ p
 });
 
 
+
+test("Stage 4–5 Illusionaries place traps anywhere outside the three-cell player buffer", async ({ page }) => {
+  await enterHim(page);
+  await page.evaluate(() => startPuppetMazeMinigame());
+  await page.waitForFunction(() => puppetMazeTrapImage && puppetMazeTrapImage.complete && puppetMazeTrapImage.naturalWidth > 0);
+  const samples = await page.evaluate(() => {
+    const result = [];
+    for (const stageIndex of [3,4]) {
+      startPuppetMazeStage(stageIndex);
+      puppetMazeState.phase = "playing";
+      const start = { ...puppetMazeState.player };
+      // Sample repeatedly from the full board to verify random placement is not tied to a chaser's old cell.
+      for (let n = 0; n < 16; n += 1) {
+        puppetMazeState.traps = [];
+        const location = choosePuppetMazeTrapLocation();
+        if (location) {
+          result.push({
+            stage: stageIndex + 1,
+            x: location.x,
+            y: location.y,
+            open: puppetMazeState.grid[location.y][location.x] !== "#",
+            outsideBuffer: Math.max(Math.abs(location.x - start.x), Math.abs(location.y - start.y)) > 3,
+            notExit: location.x !== puppetMazeState.exit.x || location.y !== puppetMazeState.exit.y,
+            notChaser: !puppetMazeState.chasers.some(chaser => chaser.x === location.x && chaser.y === location.y)
+          });
+        }
+      }
+    }
+    return result;
+  });
+  expect(samples.length).toBeGreaterThanOrEqual(24);
+  expect(samples.every(sample => sample.open && sample.outsideBuffer && sample.notExit && sample.notChaser)).toBe(true);
+  expect(new Set(samples.filter(sample => sample.stage === 4).map(sample => sample.x + "," + sample.y)).size).toBeGreaterThan(1);
+  expect(new Set(samples.filter(sample => sample.stage === 5).map(sample => sample.x + "," + sample.y)).size).toBeGreaterThan(1);
+
+  const stageThree = await page.evaluate(() => {
+    startPuppetMazeStage(2);
+    puppetMazeState.phase = "playing";
+    return choosePuppetMazeTrapLocation();
+  });
+  expect(stageThree).toBeNull();
+});
+
 test("maze failure shows one shuffled message and offers retry or full restart", async ({ page }) => {
   await enterHim(page);
   const messages = await page.evaluate(() => {
