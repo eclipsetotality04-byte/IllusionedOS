@@ -3825,6 +3825,9 @@ body.spread-phase-three #testKeyWindow {
 @media(max-width:600px){
   #puppetTerminalBody.maze-complete #puppetTerminalForm{min-height:56px}
 }
+
+/* Hidden maze controls must stay hidden despite their explicit button display style. */
+#puppetTerminalMinimize[hidden]{display:none!important}
 </style>
   <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-stage2-polish-20">
 </head>
