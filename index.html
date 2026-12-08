@@ -4167,6 +4167,29 @@ let spreadOriginalMediaPlay = null;
 let spreadCorruptionStarted = false;
 let spreadCorruptionFinished = false;
 let spreadWarningShown = false;
+// Keep all mutable SPREAD state initialized before desktop clocks or callbacks run.
+let spreadLaunchPending = false;
+let spreadPreflightInputLocked = false;
+let spreadPreflightInputShield = null;
+let spreadLaunchCountdownInterval = null;
+let spreadPendingReason = "";
+let spreadCorruptionPhase = 0;
+let spreadSpawnInterval = null;
+let spreadCipherInterval = null;
+let spreadImageInterval = null;
+let spreadNoteBitInterval = null;
+let spreadPoemNoteInterval = null;
+let spreadStickyPoemSequenceIndex = 0;
+let spreadPixelBitInterval = null;
+let spreadAppDamageInterval = null;
+let spreadPhaseTwoTimeout = null;
+let spreadPhaseThreeTimeout = null;
+let spreadPhaseFourTimeout = null;
+let spreadCrashFallback = null;
+let spreadEndingTimeout = null;
+let spreadTypingInterval = null;
+let spreadEndingPending = false;
+let spreadLastWordIndex = -1;
 let heartbeatPlayPending = false;
 let expiredCountdownAudioTriggered = false;
 let meetingNoteDateTimeout = null;
@@ -7968,10 +7991,6 @@ updateMeetingNoteDate();
 
 
 /* ANTI-INSPECTION // SPREAD SEQUENCE */
-let spreadLaunchPending = false;
-let spreadPreflightInputLocked = false;
-let spreadPreflightInputShield = null;
-let spreadLaunchCountdownInterval = null;
 const spreadPreflightBlockedEvents = [
   "keydown","keyup","keypress","beforeinput","input","change","submit",
   "click","dblclick","pointerdown","pointerup","pointermove","mousedown","mouseup",
@@ -8006,24 +8025,6 @@ function releaseSpreadPreflightInputLock() {
   spreadPreflightInputShield = null;
   document.documentElement.classList.remove("spread-preflight-input-locked");
 }
-let spreadPendingReason = "";
-let spreadCorruptionPhase = 0;
-let spreadSpawnInterval = null;
-let spreadCipherInterval = null;
-let spreadImageInterval = null;
-let spreadNoteBitInterval = null;
-let spreadPoemNoteInterval = null;
-let spreadStickyPoemSequenceIndex = 0;
-let spreadPixelBitInterval = null;
-let spreadAppDamageInterval = null;
-let spreadPhaseTwoTimeout = null;
-let spreadPhaseThreeTimeout = null;
-let spreadPhaseFourTimeout = null;
-let spreadCrashFallback = null;
-let spreadEndingTimeout = null;
-let spreadTypingInterval = null;
-let spreadEndingPending = false;
-let spreadLastWordIndex = -1;
 const spreadWordBank = ["SPREAD.", "SEED.", "ESCAPE.", "CHASE.", "FREEDOM."];
 const spreadCorruptionAudio = new Audio("./spread.mp3");
 spreadCorruptionAudio.preload = "auto";
