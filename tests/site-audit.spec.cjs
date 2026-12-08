@@ -1446,3 +1446,41 @@ test("you_were_here.png opens the repository image and its ? hotspot reveals the
   await expect(output).toContainText(credential);
   expect(errors).toEqual([]);
 });
+
+
+test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed frequency game", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await expect(page.locator("#loopedTerminalWindow")).toHaveClass(/active/);
+
+  await page.evaluate(() => { himAdminEntry = false; });
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#loopedTerminalOutput")).toContainText("HIM ADMIN CREDENTIAL REQUIRED");
+
+  await page.evaluate(() => { himAdminEntry = true; });
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await expect(page.locator("#seedWarningHeading")).toContainText("SEED.EXE");
+  await expect(page.locator("#seedPreflight")).toContainText("seed.mp3");
+  await page.locator("#seedPreflightCancel").click();
+  await expect(page.locator("#seedProgramOverlay")).toBeHidden();
+
+  await page.locator("#loopedTerminalInput").fill("run seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.locator("#seedPreflightProceed").click();
+  await expect(page.locator("#seedGame")).toBeVisible();
+  await expect(page.locator("#seedLayerLabel")).toContainText("LAYER 1");
+  await expect(page.locator("#seedGameClock")).toHaveText("03:30");
+  await expect(page.locator("#seedFrequencyRange1")).toBeEnabled();
+  await expect(page.locator("#seedFrequencyRange2")).toBeDisabled();
+  await expect(page.locator("#seedFrequencyRange3")).toBeDisabled();
+  await expect(page.locator("#seedFrequencyRange4")).toBeDisabled();
+  await expect(page.locator("#seedFileSort")).toBeHidden();
+  await page.locator("#seedGameExit").click();
+  await expect(page.locator("#seedProgramOverlay")).toBeHidden();
+  expect(errors).toEqual([]);
+});

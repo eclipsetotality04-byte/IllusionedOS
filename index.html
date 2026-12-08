@@ -3764,6 +3764,7 @@ body.spread-phase-three #testKeyWindow {
   color:#fff;
 }
 </style>
+  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css">
 </head>
 <body>
 <main class="screen" id="gateScreen">
@@ -9123,6 +9124,17 @@ loopedTerminalForm.addEventListener("submit", async event => {
     showSpreadInspectionWarning("COMMAND TERMINAL // SPREAD.EXE");
     response.textContent = "SPREAD.EXE // EXECUTION WARNING REQUESTED";
   }
+  else if (normalized === "seed.exe" || normalized === "run seed.exe" || normalized === "seed") {
+    if (!himAdminEntry) {
+      response.textContent = "SEED.EXE ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
+    } else if (typeof window.startSeedProgram === "function") {
+      window.startSeedProgram();
+      response.textContent = "HIM ADMIN // SEED.EXE PRE-FLIGHT OPENED.";
+      recordLoopedLog("HIM ADMIN // SEED.EXE LAUNCH REQUESTED", "ADMIN");
+    } else {
+      response.textContent = "SEED.EXE UNAVAILABLE // PROGRAM MODULE NOT LOADED.";
+    }
+  }
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "verify worthiness") {
     if (himAdminEntry) {
@@ -9162,7 +9174,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS";
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
@@ -10401,5 +10413,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
+<script src="./seed-game.js"></script>
 </body>
 </html>

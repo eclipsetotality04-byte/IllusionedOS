@@ -1,0 +1,73 @@
+#seedProgramOverlay{position:fixed;inset:0;z-index:2147483300;display:grid;place-items:center;box-sizing:border-box;padding:12px;background:rgba(0,0,0,.92);color:#e7e7ff;font:12px/1.55 "Roboto Mono",monospace}
+#seedProgramOverlay[hidden]{display:none!important}
+#seedProgramWindow{position:relative;display:flex;flex-direction:column;width:min(980px,100%);max-height:min(94dvh,900px);min-height:0;overflow:hidden;border:1px solid #0000FF;background:#05050d;box-shadow:0 0 32px rgba(0,0,255,.28),0 0 0 1px #000}
+#seedProgramWindow:before{content:"";position:absolute;inset:40px 0 0;pointer-events:none;z-index:1;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(90,90,255,.2) 4px,transparent 5px)}
+#seedProgramTitlebar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:6px 10px;border-bottom:1px solid #0000FF;background:#080820;color:#fff;letter-spacing:.12em;font-size:10px}
+#seedProgramTitlebar strong{color:#fff;font-size:11px}
+#seedProgramTitlebar button,#seedProgramOverlay button{font:inherit;letter-spacing:.05em;touch-action:manipulation}
+#seedGameExit{min-width:42px;min-height:32px;border:1px solid #0000FF;background:#05051b;color:#cfcfff;cursor:pointer}
+#seedProgramBody{position:relative;z-index:2;min-height:0;overflow:auto;padding:clamp(10px,2.5vw,20px)}
+.seed-kicker{margin:0 0 7px;color:#6c6cff;font-size:9px;letter-spacing:.16em}
+.seed-heading{margin:0 0 8px;color:#fff;font-size:clamp(18px,3vw,25px);letter-spacing:.12em}
+.seed-copy{max-width:760px;margin:0 0 14px;color:#c3c3d8;line-height:1.7}
+.seed-warning-box{max-width:700px;margin:12px auto;padding:clamp(14px,3vw,24px);border:1px solid #6969a5;background:linear-gradient(145deg,#080817,#020207);box-shadow:0 0 24px rgba(0,0,255,.12)}
+.seed-warning-line{margin:8px 0;padding-left:10px;border-left:2px solid #0000FF;color:#bfbfff}
+.seed-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.seed-button{min-height:42px;padding:9px 14px;border:1px solid #0000FF;background:#09092a;color:#fff;cursor:pointer}
+.seed-button:hover,.seed-button:focus-visible{outline:1px solid #8d8dff;outline-offset:2px;background:#17174b}
+.seed-button.secondary{border-color:#666;background:#111;color:#ddd}
+.seed-button:disabled{opacity:.45;cursor:not-allowed}
+#seedHud{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;margin-bottom:14px;padding:10px;border:1px solid #25256e;background:#050516}
+#seedLayerLabel{color:#8888ff;font-weight:700;letter-spacing:.1em}
+#seedGameClock{color:#fff;font-size:clamp(20px,4vw,27px);font-weight:700;font-variant-numeric:tabular-nums}
+#seedProgressTrack{grid-column:1/-1;height:6px;overflow:hidden;background:#17172b}
+#seedProgressFill{height:100%;width:0;background:#0000FF;transition:width .2s linear}
+#seedLayerDescription{grid-column:1/-1;margin:0;color:#a5a5c4;font-size:10px}
+#seedSignalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.seed-channel{min-width:0;padding:12px;border:1px solid #27275f;background:rgba(5,5,25,.92)}
+.seed-channel.is-locked{opacity:.54}
+.seed-channel.is-complete{border-color:#0000FF;background:rgba(0,0,70,.22)}
+.seed-channel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.seed-channel-name{color:#fff;font-size:11px;letter-spacing:.08em}
+.seed-channel-count{color:#8888ff;font-size:9px;white-space:nowrap}
+.seed-channel-help{min-height:29px;margin:0 0 8px;color:#9d9dbb;font-size:10px}
+.seed-range-row{display:flex;align-items:center;gap:10px}
+.seed-range-row input{flex:1;min-width:0;accent-color:#0000FF;touch-action:pan-x}
+.seed-readout{min-width:58px;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.seed-channel-status{display:block;min-height:17px;margin:7px 0;color:#8888ff;font-size:9px;letter-spacing:.04em}
+.seed-channel .seed-button{width:100%;min-height:38px}
+#seedFileSort,#seedFinalSync{margin-top:14px;padding:13px;border:1px solid #32327e;background:rgba(5,5,22,.96)}
+#seedFileSort[hidden],#seedFinalSync[hidden],#seedResult[hidden]{display:none!important}
+.seed-file-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.seed-file{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:74px;padding:10px;border:1px solid #49496c;background:#090914;color:#fff;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+.seed-file[aria-pressed="true"]{border-color:#0000FF;background:#101044;box-shadow:inset 0 0 0 1px #0000FF}
+.seed-file.is-sorted{border-color:#0000FF;color:#aaaaff;cursor:default}
+.seed-file small{color:#8989aa;font-size:9px;line-height:1.5}
+.seed-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seed-folder{min-height:54px;padding:8px 5px;border:1px solid #0000FF;background:#070722;color:#dadaff;cursor:pointer}
+.seed-folder strong{display:block;font-size:10px}
+.seed-folder small{display:block;margin-top:3px;color:#8181c6;font-size:8px}
+#seedFileStatus{min-height:19px;margin:9px 0 0;color:#aaaaff;font-size:10px}
+#seedFinalGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.seed-final-channel{padding:10px;border:1px solid #37376e;background:#080817}
+.seed-final-channel label{display:block;margin-bottom:7px;color:#fff;font-size:10px}
+.seed-final-channel input{width:100%;accent-color:#0000FF}
+.seed-final-channel output{display:block;margin:4px 0;color:#aaaaff;font-size:10px}
+#seedFinalStatus{min-height:20px;color:#aaaaff;font-size:10px}
+#seedResult{margin-top:14px;padding:18px;border:1px solid #0000FF;background:#080820}
+#seedRewardCode{display:block;margin:10px 0;padding:12px;border:1px dashed #6666ff;background:#02020b;color:#fff;font-size:clamp(10px,2vw,14px);line-height:1.6;overflow-wrap:anywhere;user-select:text}
+#seedProgramOverlay[data-layer="2"] #seedProgramWindow{box-shadow:0 0 36px rgba(0,0,255,.32),2px 0 0 rgba(70,70,255,.15)}
+#seedProgramOverlay[data-layer="3"] #seedProgramWindow{border-color:#3838ff;box-shadow:0 0 40px rgba(0,0,255,.34),-2px 0 rgba(60,60,255,.22),2px 0 rgba(255,255,255,.08)}
+#seedProgramOverlay[data-layer="4"] .seed-heading{text-shadow:2px 0 rgba(0,0,255,.8),-1px 0 rgba(255,255,255,.24)}
+@media(max-width:620px){
+ #seedProgramOverlay{padding:5px}
+ #seedProgramWindow{max-height:calc(100dvh - 10px);width:100%}
+ #seedProgramTitlebar{min-height:42px}
+ #seedProgramBody{padding:10px}
+ #seedSignalGrid,#seedFileGrid,#seedFinalGrid{grid-template-columns:1fr}
+ .seed-channel{padding:10px}
+ .seed-range-row input{min-height:34px}
+ .seed-folder-grid{grid-template-columns:1fr}
+ .seed-folder{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){#seedProgressFill{transition:none}#seedProgramWindow:before{display:none}}
