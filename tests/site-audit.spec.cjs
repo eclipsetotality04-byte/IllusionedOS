@@ -1086,3 +1086,47 @@ test("mobile maze direction buttons move once and pause while minimized", async 
     await context.close();
   }
 });
+
+
+test("YES puppet path reveals the supplied empty Recycling Bin on both desktops", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+
+  await expect(page.locator("#recyclingBinLauncher")).toBeHidden();
+  await expect(page.locator("#loopedRecyclingBinLauncher")).toBeHidden();
+
+  await page.evaluate(() => showPuppetChoice());
+  await expect(page.locator("#puppetChoiceOverlay")).toBeVisible();
+  await expect(page.locator("#puppetChoiceNo")).toHaveText("2. No");
+
+  await page.locator("#puppetChoiceYes").click();
+
+  await expect(page.locator("#recyclingBinLauncher")).toBeVisible();
+  await expect(page.locator("#loopedRecyclingBinLauncher")).toBeVisible();
+  await expect(page.locator("#puppetChoiceStatus")).toHaveText("PATH 01 // ACCEPTED");
+  const revealed = await page.evaluate(() => {
+    const primary = document.querySelector("#recyclingBinLauncher img");
+    const secondary = document.querySelector("#loopedRecyclingBinLauncher img");
+    return {
+      primaryClass: document.querySelector("#payloadScreen").classList.contains("puppet-trashbin-revealed"),
+      secondaryClass: document.querySelector("#loopedDesktop").classList.contains("puppet-trashbin-revealed"),
+      primarySource: primary.getAttribute("src"),
+      secondarySource: secondary.getAttribute("src"),
+      primaryImageLoaded: primary.complete && primary.naturalWidth > 0,
+      secondaryImageLoaded: secondary.complete && secondary.naturalWidth > 0,
+      mazeStarted: puppetMazeRunActive,
+      mazePanelHidden: document.querySelector("#puppetMazePanel").hidden,
+      terminalOverlayHidden: document.querySelector("#puppetTerminalOverlay").hidden
+    };
+  });
+  expect(revealed.primaryClass).toBe(true);
+  expect(revealed.secondaryClass).toBe(true);
+  expect(revealed.primarySource).toBe("./Recycling%20Bin%20Empty.png");
+  expect(revealed.secondarySource).toBe("./Recycling%20Bin%20Empty.png");
+  expect(revealed.primaryImageLoaded).toBe(true);
+  expect(revealed.secondaryImageLoaded).toBe(true);
+  expect(revealed.mazeStarted).toBe(false);
+  expect(revealed.mazePanelHidden).toBe(true);
+  expect(revealed.terminalOverlayHidden).toBe(true);
+  expect(errors).toEqual([]);
+});

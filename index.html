@@ -1088,6 +1088,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   /* Put the two desktop launchers in a clear top row above the note stack. */
   #imageLauncher { top: 7px; left: 8px; }
   #documentsLauncher { top: 7px; left: 104px; }
+  #recyclingBinLauncher { top: 116px; left: 8px; }
   .desktop-icon {
     width: 88px;
     min-height: 86px;
@@ -2063,6 +2064,8 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 /* LOOPED ILLUSION // RE-VERIFICATION + SECONDARY DESKTOP */
 #loopedIllusionLauncher{top:506px;left:22px;display:none}
 #payloadScreen.looped-access-released #loopedIllusionLauncher{display:flex}
+#recyclingBinLauncher{top:634px;left:22px;display:none}
+#payloadScreen.puppet-trashbin-revealed #recyclingBinLauncher{display:flex}
 #loopedCodeReveal{display:none;width:min(780px,100%);margin:14px auto 0;padding:12px;border:1px solid #555;background:#080808;color:#fff;text-align:center}
 #loopedCodeReveal.visible{display:block}
 #loopedCodeReveal strong{display:block;margin-top:8px;color:#bdbdff;font-size:clamp(12px,2vw,17px);letter-spacing:.08em;overflow-wrap:anywhere;user-select:text}
@@ -2097,6 +2100,8 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-desktop-icon{display:flex;min-height:108px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;border:1px solid transparent;background:rgba(0,0,0,.13);color:#ddd;font:9px var(--mono);text-align:center;cursor:pointer}
 .looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.2)}
 .looped-desktop-icon img{width:60px;height:60px;object-fit:contain}
+#loopedRecyclingBinLauncher{display:none}
+#loopedDesktop.puppet-trashbin-revealed #loopedRecyclingBinLauncher{display:flex}
 .looped-icon-glyph{display:flex;width:60px;height:60px;align-items:center;justify-content:center;border:1px solid #49498d;background:rgba(10,10,48,.7);color:#aaaaff;font-size:31px}
 #loopedDesktopStatus{position:absolute;right:18px;top:68px;z-index:1;width:min(270px,42vw);padding:13px;border:1px solid rgba(90,90,190,.36);background:rgba(0,0,0,.3);color:#777;font-size:9px;line-height:1.9;letter-spacing:.05em}
 #loopedDesktopStatus strong{color:#a3a3ff;font-weight:500}
@@ -3490,6 +3495,10 @@ body.spread-phase-three #testKeyWindow {
     <img src="./Command%20Terminal.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">LOOPED ILLUSION</span>
   </button>
+  <button id="recyclingBinLauncher" class="desktop-icon" type="button" aria-label="Recycle Bin">
+    <img src="./Recycling%20Bin%20Empty.png" alt="" width="64" height="64" decoding="sync">
+    <span class="desktop-icon-label">Recycle Bin</span>
+  </button>
   <div class="sticky-note-stack" aria-label="Desktop sticky notes">
     <aside id="vigenereStickyNote" class="movable-sticky-note" aria-label="Current Vigenere cipher key">
       <div class="sticky-note-controls">
@@ -3892,6 +3901,10 @@ WHAT IS THE SEQUENCE?</div>
       <button class="looped-desktop-icon" id="loopedEventViewerLauncher" type="button" aria-label="Open Event Viewer">
         <img src="./notepad.png" alt="">
         <span>EVENT VIEWER</span>
+      </button>
+      <button class="looped-desktop-icon" id="loopedRecyclingBinLauncher" type="button" aria-label="Recycling Bin">
+        <img src="./Recycling%20Bin%20Empty.png" alt="">
+        <span>RECYCLING BIN</span>
       </button>
     </div>
     <aside id="loopedDesktopStatus">
@@ -7877,6 +7890,14 @@ $("testKeyTitlebar").addEventListener("click",event=>{
     $("testKeyWindow").classList.remove("is-minimized");
   }
 });
+function revealPuppetRecyclingBins(){
+  const primaryDesktop=$("payloadScreen"),secondaryDesktop=$("loopedDesktop");
+  const primaryIcon=$("recyclingBinLauncher"),secondaryIcon=$("loopedRecyclingBinLauncher");
+  if(!primaryDesktop||!secondaryDesktop||!primaryIcon||!secondaryIcon)return false;
+  primaryDesktop.classList.add("puppet-trashbin-revealed");
+  secondaryDesktop.classList.add("puppet-trashbin-revealed");
+  return true;
+}
 let puppetChoiceInitialized=false;
 function showPuppetChoice(){
   const overlay=$("puppetChoiceOverlay"),yes=$("puppetChoiceYes"),no=$("puppetChoiceNo");
@@ -7899,7 +7920,8 @@ function showPuppetChoice(){
   $("puppetChoiceMinimize").textContent="_";
   yes.focus();
   yes.onclick=()=>{
-    $("puppetChoiceStatus").textContent="PATH 01 // STANDING BY";
+    const revealed=revealPuppetRecyclingBins();
+    $("puppetChoiceStatus").textContent=revealed?"PATH 01 // ACCEPTED":"PATH 01 // INITIALIZATION FAILED";
     yes.classList.add("is-path-standby");
   };
   no.onclick=()=>{
