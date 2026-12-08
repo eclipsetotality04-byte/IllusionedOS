@@ -576,11 +576,11 @@
   function resumeSeedBackgroundAudio(){
     if(balanceAudioTakeoverActive||spreadAudioLockActive)return;
     const secondaryDesktop=!!document.getElementById("loopedDesktop")?.classList.contains("active");
-    if(seedResumePrimaryBackgroundAudio&&!secondaryDesktop){
+    if(seedResumePrimaryBackgroundAudio){
       seedResumePrimaryBackgroundAudio=false;
       const background=document.getElementById("backgroundAudio");
       const payload=document.getElementById("payloadScreen");
-      const canResume=!spreadAudioLockActive&&
+      const canResume=!secondaryDesktop&&!spreadAudioLockActive&&
         !(typeof sessionEnded!=="undefined"&&sessionEnded)&&
         payload&&payload.style.display==="block";
       if(background&&canResume&&background.paused){
@@ -590,8 +590,10 @@
     }
     if(seedResumeLoopedAudioContext){
       seedResumeLoopedAudioContext=false;
-      if(secondaryDesktop&&typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext&&loopedThemeAudioContext.state==="suspended"){
-        loopedThemeAudioContext.resume().catch(()=>{});
+      if(secondaryDesktop&&typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext){
+        if(loopedThemeAudioContext.state==="suspended")loopedThemeAudioContext.resume().catch(()=>{});
+        const theme=document.getElementById("loopedThemeAudio");
+        if(theme&&theme.paused&&typeof startLoopedTheme==="function")startLoopedTheme();
       }
     }
   }
