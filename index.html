@@ -1864,14 +1864,41 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   text-shadow: 0 0 10px rgba(0,0,255,.55);
 }
 .crash-fail-image {
-  position: relative; z-index:1; display:block;
-  width:min(78vw,68vh,620px); max-width:100%; max-height:78dvh;
-  object-fit:contain; image-rendering:auto;
+  position:relative;z-index:1;display:block;flex:0 0 auto;
+  width:min(56vw,38vh,440px);max-width:100%;max-height:38dvh;
+  object-fit:contain;image-rendering:auto;
   filter:drop-shadow(0 0 24px rgba(0,0,255,.52));
-  animation:mazeFailImageFlicker 160ms steps(2,end) 5;
+  animation:mazeFailureFlash .11s steps(2,end) 6;
 }
 .crash-fail-image[hidden]{display:none!important}
-#crashScreen.maze-failure{z-index:2147483647;animation:mazeFailureFlash .22s steps(2,end) 2}
+#crashScreen.maze-failure{
+  z-index:2147483647;flex-direction:column;gap:clamp(10px,2vh,20px);
+  overflow-x:hidden;overflow-y:auto;padding:clamp(18px,4vh,38px);
+  animation:mazeFailureFlash .11s steps(2,end) 6;
+}
+.maze-failure-message{
+  position:relative;z-index:1;width:min(820px,100%);margin:0;
+  color:#fff;text-align:center;overflow-wrap:anywhere;
+  font:clamp(11px,1.4vw,16px)/1.7 "Roboto Mono",monospace;
+  letter-spacing:.045em;text-shadow:0 0 9px rgba(255,255,255,.42);
+  animation:mazeFailureFlash .11s steps(2,end) 6;
+}
+.maze-failure-message[hidden],.maze-failure-actions[hidden]{display:none!important}
+.maze-failure-actions{
+  position:relative;z-index:1;display:flex;justify-content:center;
+  align-items:center;flex-wrap:wrap;gap:10px;width:min(520px,100%);
+  animation:mazeFailureFlash .11s steps(2,end) 6;
+}
+.maze-failure-actions button{
+  flex:1 1 150px;min-width:0;min-height:38px;padding:7px 16px;
+  border:2px outset #eee;border-radius:0;background:#17175a;color:#fff;
+  font:12px "Roboto Mono",monospace;cursor:pointer;touch-action:manipulation;
+}
+.maze-failure-actions button:hover,.maze-failure-actions button:focus-visible{
+  outline:1px solid #aaaaff;background:#29298a;
+}
+.maze-failure-actions button:active{border-style:inset}
+#crashScreen.maze-failure{animation:mazeFailureFlash .11s steps(2,end) 6}
 #crashScreen.maze-failure:before{
  opacity:.9;
  background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,255,.22) 3px,transparent 4px),
@@ -1893,8 +1920,16 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
  50%{opacity:1;transform:translateX(3px)}
  75%{opacity:.65;transform:translateX(-2px)}
 }
+@media(max-width:600px){
+ #crashScreen.maze-failure{gap:12px;padding:18px 14px}
+ .crash-fail-image{width:min(62vw,34vh,320px);max-height:34dvh}
+ .maze-failure-message{font-size:11px;line-height:1.65}
+ .maze-failure-actions{gap:8px}
+ .maze-failure-actions button{flex-basis:130px;min-height:42px;font-size:10px}
+}
 @media(prefers-reduced-motion:reduce){
- body.maze-failure-corrupted,#crashScreen.maze-failure,#crashScreen.maze-failure:before,.crash-fail-image{animation:none!important}
+ body.maze-failure-corrupted,#crashScreen.maze-failure,#crashScreen.maze-failure:before,
+ .crash-fail-image,.maze-failure-message,.maze-failure-actions{animation:none!important}
 }
 @media (max-width: 600px) {
   #taskbar {
@@ -3985,6 +4020,11 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
 <section id="crashScreen" aria-live="assertive" aria-label="Simulated system crash" aria-hidden="true">
   <div class="crash-message" id="crashMorseMessage">-.-- --- ..- / .-- . .-. . / .- .-.. .-- .- -.-- ... / .. -. ... .. -.. . / -- -.-- / .. .-.. .-.. ..- ... .. --- -. .-.-.-</div>
   <img id="mazeFailureImage" class="crash-fail-image" src="./smiley_fail.png" alt="Blue smiley failure symbol" hidden>
+  <p id="mazeFailureMessage" class="maze-failure-message" role="status" aria-live="assertive" hidden></p>
+  <div id="mazeFailureActions" class="maze-failure-actions" hidden>
+    <button id="mazeFailureRetry" type="button">RETRY</button>
+    <button id="mazeFailureRestart" type="button">RESTART PROGRAM</button>
+  </div>
 </section>
 
 <section id="terminationScreen" aria-live="assertive" aria-label="System terminated">
@@ -4871,6 +4911,8 @@ function simulateWebsiteCrash() {
   $("crashScreen").classList.remove("maze-failure");
   $("crashMorseMessage").hidden = false;
   $("mazeFailureImage").hidden = true;
+  $("mazeFailureMessage").hidden = true;
+  $("mazeFailureActions").hidden = true;
   $("crashScreen").classList.add("active");
   $("crashScreen").setAttribute("aria-hidden","false");
   document.title = "SYSTEM FAILURE — illusionedOS";
@@ -7077,6 +7119,25 @@ function startPuppetMazeStage(index){
  puppetMazeAnalysisRemaining=previewDuration;
  startPuppetMazeAnalysisCountdown(previewDuration);
 }
+const PUPPET_MAZE_FAILURE_MESSAGES = [
+ "you were never worthy.",
+ "your efforts were an illusion",
+ "all this for nothing?",
+ "you woke it.",
+ "they never said to take a walk."
+];
+let puppetMazeFailureMessageBag=[];
+function nextPuppetMazeFailureMessage(){
+ if(!puppetMazeFailureMessageBag.length){
+  puppetMazeFailureMessageBag=PUPPET_MAZE_FAILURE_MESSAGES.slice();
+  for(let i=puppetMazeFailureMessageBag.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [puppetMazeFailureMessageBag[i],puppetMazeFailureMessageBag[j]]=
+    [puppetMazeFailureMessageBag[j],puppetMazeFailureMessageBag[i]];
+  }
+ }
+ return puppetMazeFailureMessageBag.pop();
+}
 function triggerPuppetMazeFailure(){
  if($("crashScreen").classList.contains("active"))return;
  sessionEnded=true;sessionTimerPaused=false;sessionTimerStartedAt=null;
@@ -7085,11 +7146,31 @@ function triggerPuppetMazeFailure(){
  document.querySelectorAll("audio").forEach(audio=>{audio.pause();try{audio.currentTime=0;}catch(error){}});
  $("runScreen").classList.remove("active");
  $("crashMorseMessage").hidden=true;$("mazeFailureImage").hidden=false;
+ $("mazeFailureMessage").textContent=nextPuppetMazeFailureMessage();
+ $("mazeFailureMessage").hidden=false;$("mazeFailureActions").hidden=false;
  $("crashScreen").classList.add("maze-failure","active");
  $("crashScreen").setAttribute("aria-hidden","false");
  document.body.classList.remove("maze-failure-corrupted");
  document.title="SIGNAL FAILURE — illusionedOS";
 }
+function retryPuppetMazeAfterFailure(){
+ if(!$("crashScreen").classList.contains("maze-failure"))return;
+ const resumeThemeAfterRetry=puppetMazeResumeGodrace;
+ $("crashScreen").classList.remove("maze-failure","active");
+ $("crashScreen").setAttribute("aria-hidden","true");
+ $("crashMorseMessage").hidden=false;
+ $("mazeFailureImage").hidden=true;
+ $("mazeFailureMessage").hidden=true;
+ $("mazeFailureActions").hidden=true;
+ document.body.classList.remove("maze-failure-corrupted");
+ sessionEnded=false;sessionTimerPaused=true;sessionTimerStartedAt=null;
+ puppetMazeRunActive=false;puppetMazeMinimized=false;puppetMazeMinimizedAt=0;
+ puppetMazeCatchResetPending=false;
+ startPuppetMazeMinigame();
+ if(resumeThemeAfterRetry)puppetMazeResumeGodrace=true;
+}
+$("mazeFailureRetry").addEventListener("click",retryPuppetMazeAfterFailure);
+$("mazeFailureRestart").addEventListener("click",()=>window.location.reload());
 function puppetMazeCaught(){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;
  puppetMazeState.phase="caught";puppetMazeRunActive=false;stopPuppetMazeTimers();

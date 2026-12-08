@@ -378,6 +378,49 @@ test("the regular RUN crash screen still displays its Morse message", async ({ p
   await expect(page.locator("#mazeFailureImage")).toBeHidden();
 });
 
+
+test("maze failure shows one shuffled message and offers retry or full restart", async ({ page }) => {
+  await enterHim(page);
+  const messages = await page.evaluate(() => {
+    puppetMazeFailureMessageBag = [];
+    return Array.from({ length: 5 }, () => nextPuppetMazeFailureMessage());
+  });
+  expect(new Set(messages).size).toBe(5);
+  expect([...messages].sort()).toEqual([
+    "you were never worthy.",
+    "your efforts were an illusion",
+    "all this for nothing?",
+    "you woke it.",
+    "they never said to take a walk."
+  ].sort());
+  await page.evaluate(() => {
+    startPuppetMazeMinigame();
+    triggerPuppetMazeFailure();
+  });
+  await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
+  await expect(page.locator("#mazeFailureImage")).toBeVisible();
+  await expect(page.locator("#mazeFailureMessage")).toBeVisible();
+  await expect(page.locator("#mazeFailureMessage")).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(page.locator("#mazeFailureMessage")).toHaveCSS("font-family", /Roboto Mono/);
+  await expect(page.locator("#mazeFailureRetry")).toBeVisible();
+  await expect(page.locator("#mazeFailureRestart")).toBeVisible();
+  const firstMessage = await page.locator("#mazeFailureMessage").textContent();
+  expect(messages).toContain(firstMessage);
+  await page.locator("#mazeFailureRetry").click();
+  await expect(page.locator("#crashScreen")).toBeHidden();
+  await page.waitForFunction(() =>
+    !sessionEnded && puppetMazeRunActive && puppetMazeStageIndex === 0 &&
+    puppetMazeState && puppetMazeState.phase === "analyze"
+  );
+  await page.evaluate(() => triggerPuppetMazeFailure());
+  const secondMessage = await page.locator("#mazeFailureMessage").textContent();
+  expect(secondMessage).not.toBe(firstMessage);
+  await expect(page.locator("#mazeFailureMessage")).toBeVisible();
+  const navigation = page.waitForEvent("framenavigated");
+  await page.locator("#mazeFailureRestart").click();
+  await navigation;
+  await expect(page.locator("#gateScreen")).toBeVisible();
+});
 test("mobile maze direction buttons move once and pause while minimized", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
