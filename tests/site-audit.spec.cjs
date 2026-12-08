@@ -343,6 +343,8 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await expect(page.locator("#testKeyCountdownBadge")).toHaveText("00:00",{timeout:3000});
     await expect(page.locator("#testKeyProceedButton")).toBeDisabled();
     await expect(page.locator("#testKeyProceedButton")).toHaveText("EXPIRED");
+    await page.evaluate(() => updateTestKeyMeetingNotice(new Date("2026-12-09T04:00:00.000Z")));
+    await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 21, 2026");
     await page.locator("#puppetPathYesAnswer2").fill("temporary mismatch");
     await expect(page.locator("#testKeyProceedControls")).toBeHidden();
     await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");

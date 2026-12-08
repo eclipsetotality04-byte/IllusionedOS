@@ -8997,9 +8997,8 @@ function getTestKeyResultsAnnouncement(now = new Date()) {
 }
 
 function updateTestKeyMeetingNotice(now = new Date()) {
-  if (testKeyProceedState !== "window") return;
   const status = $("puppetPathAnswerStatus");
-  if (!status || status.hidden) return;
+  if (!status || status.hidden || !testKeyAnswersMatch()) return;
   status.textContent = getTestKeyResultsAnnouncement(now);
 }
 
