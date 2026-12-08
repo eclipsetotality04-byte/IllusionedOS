@@ -2841,6 +2841,9 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 /* Keep non-accent surfaces neutral; remove lavender/violet casts from active UI. */
 #loopedDesktop .looped-desktop-icon{color:#ddd;font-family:"Roboto Mono",monospace}
 #loopedDesktop .looped-desktop-icon:hover,#loopedDesktop .looped-desktop-icon:focus-visible{background:rgba(0,0,255,.12)}
+/* Keep the revealed Recycling Bin anchored above the secondary desktop clock. */
+#loopedDesktop #loopedRecyclingBinLauncher{position:absolute;top:auto;right:8px;bottom:50px;left:auto}
+@media(max-width:760px){#loopedDesktop #loopedRecyclingBinLauncher{bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
 #loopedDesktop .looped-desktop-controls button{color:#0000FF;background:#050505;font-family:"Roboto Mono",monospace}
 #loopedDesktop .looped-desktop-controls button:hover,#loopedDesktop .looped-desktop-controls button:focus-visible{background:#101010}
 #loopedDesktop #loopedTaskbar{background:linear-gradient(180deg,#101010,#030303);font-family:"Roboto Mono",monospace}
