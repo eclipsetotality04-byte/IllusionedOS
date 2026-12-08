@@ -19,17 +19,18 @@
 
 body.spread-phase-one #seedProgramOverlay{animation:spreadPhaseOneGlitch 3.8s steps(2,end) infinite}
 body.spread-phase-two #seedProgramOverlay{animation:spreadPhaseTwoGlitch 1.65s steps(2,end) infinite}
-body.spread-phase-three #seedProgramOverlay{animation:spreadPhaseThreeGlitch .42s steps(2,end) infinite}
-body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .18s steps(2,end) infinite}
+body.spread-phase-three #seedProgramOverlay.seed-spread-background-active{animation:seedLayerThreeLightGlitch .42s steps(2,end) infinite}
+body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animation:seedSpreadPhaseFourGlitch .18s steps(2,end) infinite}
 #seedProgramOverlay[data-seed-spread-layer="3"]{border-color:#5555ff;box-shadow:0 0 45px rgba(0,0,255,.75)}
 #seedProgramOverlay[data-seed-spread-layer="4"]{border-color:#fff;box-shadow:0 0 70px rgba(0,0,255,.95)}
+@keyframes seedLayerThreeLightGlitch{0%,100%{opacity:1;transform:translate3d(0,0,0)}50%{opacity:.94;transform:translate3d(1px,0,0)}}
 @keyframes seedSpreadPhaseFourGlitch{
-  0%,100%{filter:contrast(1.28) saturate(1.18) brightness(.94);clip-path:inset(0)}
-  18%{filter:contrast(2.2) saturate(1.8) brightness(1.2);clip-path:inset(0 0 14% 0)}
-  20%{filter:invert(.16) contrast(1.8) brightness(.88);clip-path:inset(5% 0 0 0)}
-  42%{filter:contrast(2.35) saturate(.65) brightness(1.12);clip-path:inset(0 8% 0 0)}
-  44%{filter:contrast(1.45) brightness(.78);clip-path:inset(0)}
-  76%{filter:contrast(2) brightness(1.16);clip-path:inset(18% 0 5% 0)}
+  0%,100%{opacity:1;transform:translate3d(0,0,0)}
+  18%{opacity:.92;transform:translate3d(-2px,0,0)}
+  20%{opacity:1;transform:translate3d(2px,1px,0)}
+  42%{opacity:.88;transform:translate3d(0,-1px,0)}
+  44%{opacity:1;transform:translate3d(1px,0,0)}
+  76%{opacity:.94;transform:translate3d(-1px,1px,0)}
 }
 .seed-kicker{margin:0 0 7px;color:#6c6cff;font-size:9px;letter-spacing:.16em}
 .seed-heading{margin:0 0 8px;color:#fff;font-size:clamp(18px,3vw,25px);letter-spacing:.12em}

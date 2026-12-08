@@ -30,6 +30,7 @@
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
+  let seedResumePrimaryBackgroundAudio=false,seedResumeLoopedAudioContext=false;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
   let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadCipherTimer=null,backgroundSpreadNoteTimer=null,backgroundSpreadOriginalStyles=null;
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
@@ -118,15 +119,15 @@
     if(phase>=2)spawnSeedBackgroundNotes(phase);
     if(phase===3)spawnSeedBackgroundCipher(3);
     if(phase===4){
-      for(let index=0;index<6;index++)spawnSeedBackgroundCipher(4);
-      for(let index=0;index<2;index++)spawnSeedBackgroundWord();
+      for(let index=0;index<2;index++)spawnSeedBackgroundCipher(4);
+      spawnSeedBackgroundWord();
     }
 
     const rates={
-      1:{word:2050,pixel:1120,note:0,cipher:0},
-      2:{word:620,pixel:780,note:850,cipher:0},
-      3:{word:620,pixel:450,note:600,cipher:3200},
-      4:{word:620,pixel:240,note:260,cipher:280}
+      1:{word:2600,pixel:1800,note:0,cipher:0},
+      2:{word:1050,pixel:1450,note:1500,cipher:0},
+      3:{word:1000,pixel:1200,note:1250,cipher:5200},
+      4:{word:950,pixel:900,note:950,cipher:1400}
     }[phase];
     backgroundSpreadWordTimer=window.setInterval(spawnSeedBackgroundWord,rates.word);
     backgroundSpreadPixelTimer=window.setInterval(spawnSeedBackgroundPixels,rates.pixel);
@@ -134,7 +135,7 @@
     if(rates.cipher){
       backgroundSpreadCipherTimer=window.setInterval(()=>{
         spawnSeedBackgroundCipher(phase);
-        if(phase===4&&Math.random()<.42)spawnSeedBackgroundCipher(4);
+        if(phase===4&&Math.random()<.12)spawnSeedBackgroundCipher(4);
       },rates.cipher);
     }
     logAdmin("SEED.EXE // SPREAD VISUAL LAYER "+phase+" ACTIVE");
@@ -148,7 +149,46 @@
     if(phase!==backgroundSpreadLayer)runSeedBackgroundSpreadLayer(phase);
   }
 
-  function startSeedPngCorruption(){stopSeedPngCorruption();const update=()=>{const targets=Array.from(document.querySelectorAll("#payloadScreen img:not(#recoveredImage):not(#illusionaryIcon):not(.seed-spread-png-fragment)")).filter(img=>{const r=img.getBoundingClientRect();return r.width>8&&r.height>8&&getComputedStyle(img).visibility!=="hidden"&&getComputedStyle(img).display!=="none";});const existing=new Map(Array.from(document.querySelectorAll(".seed-spread-png-fragment")).map(node=>[node.dataset.seedTarget,node]));targets.forEach((target,index)=>{const key=target.id||target.getAttribute("src")||String(index),r=target.getBoundingClientRect();let fragment=existing.get(key);if(!fragment){fragment=document.createElement("img");fragment.className="seed-spread-png-fragment";fragment.alt="";fragment.setAttribute("aria-hidden","true");fragment.src="./illusionaryicon.png?v=illusionary-20261206";fragment.dataset.seedTarget=key;document.body.appendChild(fragment);}fragment.style.left=(r.left+Math.random()*r.width*.24)+"px";fragment.style.top=(r.top+Math.random()*r.height*.24)+"px";fragment.style.width=Math.max(12,r.width*(.48+Math.random()*.52))+"px";fragment.style.height=Math.max(12,r.height*(.48+Math.random()*.52))+"px";fragment.style.clipPath=`polygon(${Math.random()*25}% 0,100% ${Math.random()*35}%,${70+Math.random()*30}% 100%,0 ${65+Math.random()*35}%)`;fragment.style.opacity=String(.12+Math.random()*.3);existing.delete(key);});existing.forEach(node=>node.remove());};update();pngCorruptionTimer=window.setInterval(update,520);}function stopSeedPngCorruption(){if(pngCorruptionTimer!==null)window.clearInterval(pngCorruptionTimer);pngCorruptionTimer=null;document.querySelectorAll(".seed-spread-png-fragment").forEach(node=>node.remove());}
+  function startSeedPngCorruption(){
+    stopSeedPngCorruption();
+    const update=()=>{
+      if(document.hidden)return;
+      const targets=document.querySelectorAll("#payloadScreen img:not(#recoveredImage):not(#illusionaryIcon):not(.seed-spread-png-fragment)");
+      const existing=new Map(Array.from(document.querySelectorAll(".seed-spread-png-fragment"),node=>[node.dataset.seedTarget,node]));
+      targets.forEach((target,index)=>{
+        const style=getComputedStyle(target);
+        if(style.visibility==="hidden"||style.display==="none")return;
+        const rect=target.getBoundingClientRect();
+        if(rect.width<=8||rect.height<=8)return;
+        const key=target.id||target.getAttribute("src")||String(index);
+        let fragment=existing.get(key);
+        if(!fragment){
+          fragment=document.createElement("img");
+          fragment.className="seed-spread-png-fragment";
+          fragment.alt="";
+          fragment.setAttribute("aria-hidden","true");
+          fragment.src="./illusionaryicon.png?v=illusionary-20261206";
+          fragment.dataset.seedTarget=key;
+          fragment.style.clipPath=`polygon(${Math.random()*25}% 0,100% ${Math.random()*35}%,${70+Math.random()*30}% 100%,0 ${65+Math.random()*35}%)`;
+          document.body.appendChild(fragment);
+        }
+        fragment.style.left=(rect.left+Math.random()*rect.width*.24)+"px";
+        fragment.style.top=(rect.top+Math.random()*rect.height*.24)+"px";
+        fragment.style.width=Math.max(12,rect.width*(.48+Math.random()*.52))+"px";
+        fragment.style.height=Math.max(12,rect.height*(.48+Math.random()*.52))+"px";
+        fragment.style.opacity=String(.12+Math.random()*.3);
+        existing.delete(key);
+      });
+      existing.forEach(node=>node.remove());
+    };
+    update();
+    pngCorruptionTimer=window.setInterval(update,1400);
+  }
+  function stopSeedPngCorruption(){
+    if(pngCorruptionTimer!==null)window.clearInterval(pngCorruptionTimer);
+    pngCorruptionTimer=null;
+    document.querySelectorAll(".seed-spread-png-fragment").forEach(node=>node.remove());
+  }
 
   function startSeedBackgroundSpread(){
     if(backgroundSpreadActive||typeof ensureSpreadOverlay!=="function"||
@@ -308,12 +348,44 @@
   }
 
   function logAdmin(message){try{if(typeof recordLoopedLog==="function")recordLoopedLog(message,"ADMIN");}catch(error){}}
+  function pauseSeedBackgroundAudio(){
+    const background=document.getElementById("backgroundAudio");
+    seedResumePrimaryBackgroundAudio=!!background&&!background.paused;
+    if(background)background.pause();
+    if(typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext){
+      seedResumeLoopedAudioContext=loopedThemeAudioContext.state==="running";
+      if(seedResumeLoopedAudioContext)loopedThemeAudioContext.suspend().catch(()=>{});
+    }
+  }
+
+  function resumeSeedBackgroundAudio(){
+    if(seedResumePrimaryBackgroundAudio){
+      seedResumePrimaryBackgroundAudio=false;
+      const background=document.getElementById("backgroundAudio");
+      const payload=document.getElementById("payloadScreen");
+      const canResume=!spreadAudioLockActive&&
+        !(typeof sessionEnded!=="undefined"&&sessionEnded)&&
+        payload&&payload.style.display==="block";
+      if(background&&canResume&&background.paused){
+        const playback=background.play();
+        if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
+      }
+    }
+    if(seedResumeLoopedAudioContext){
+      seedResumeLoopedAudioContext=false;
+      if(typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext&&loopedThemeAudioContext.state==="suspended"){
+        loopedThemeAudioContext.resume().catch(()=>{});
+      }
+    }
+  }
+
   function startSeedProgram(source="him"){
     if(source!=="record"&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
     previousFocus=document.activeElement;
     if(typeof pauseSessionTimer==="function")pauseSessionTimer();
     if(typeof pausePuppetMazeBackgroundMusic==="function")pausePuppetMazeBackgroundMusic();
+    pauseSeedBackgroundAudio();
     resetGameState();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
@@ -338,8 +410,9 @@
     renderFiles();renderActiveFrequency();updateLayer(0);
     const seedSoundtrackUrl=new URL("./roots%28seed%20replacement%29.mp3?v=20261208-02",document.baseURI).href;
     if(!audio){audio=new Audio();audio.preload="auto";audio.loop=false;audio.volume=.62;}
-    audio.pause();audio.currentTime=0;audio.src=seedSoundtrackUrl;audio.load();audioFailed=false;
-    audio.playbackRate=Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1.25,Math.max(.75,audio.duration/(GAME_DURATION_MS/1000))):.9;
+    audio.pause();
+    if(audio.src!==seedSoundtrackUrl){audio.src=seedSoundtrackUrl;audio.load();}
+    audio.currentTime=0;audio.playbackRate=1;audioFailed=false;
     try{audio.preservesPitch=true;}catch(error){}
     const playPromise=audio.play();
     if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(()=>{
@@ -743,7 +816,7 @@
 
   function startEffects(layer){
     stopEffects();
-    const wordRate=layer===1?2050:620,pixelRate=layer===1?1120:780;
+    const wordRate=layer===1?2600:1050,pixelRate=layer===1?1800:1450;
     spawnCorruptionWord(layer);spawnCorruptionPixels(layer);
     wordTimer=window.setInterval(()=>spawnCorruptionWord(layer),wordRate);
     pixelTimer=window.setInterval(()=>spawnCorruptionPixels(layer),pixelRate);
@@ -765,7 +838,7 @@
     word.style.top=(12+Math.random()*72).toFixed(1)+"%";
     word.style.setProperty("--seed-word-life",(layer===1?4200:2600)+Math.floor(Math.random()*900)+"ms");
     host.appendChild(word);
-    const cap=layer===1?3:8;
+    const cap=layer===1?3:5;
     while(host.querySelectorAll(".seed-corruption-word").length>cap)host.querySelector(".seed-corruption-word")?.remove();
     word.addEventListener("animationend",()=>word.remove(),{once:true});
   }
@@ -782,7 +855,7 @@
       pixel.style.setProperty("--seed-pixel-life",(layer===1?850:950)+"ms");
       host.appendChild(pixel);pixel.addEventListener("animationend",()=>pixel.remove(),{once:true});
     }
-    const cap=layer===1?12:30;
+    const cap=layer===1?8:16;
     while(host.querySelectorAll(".seed-corruption-pixel").length>cap)host.querySelector(".seed-corruption-pixel")?.remove();
   }
 
@@ -852,6 +925,7 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
     if(typeof resumePuppetMazeBackgroundMusic==="function")resumePuppetMazeBackgroundMusic();
+    resumeSeedBackgroundAudio();
     if(typeof resumeSessionTimer==="function")resumeSessionTimer();
     if(previousFocus&&typeof previousFocus.focus==="function"){try{previousFocus.focus();}catch(error){}}
     logAdmin("SEED.EXE // SESSION CLOSED");
