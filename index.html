@@ -1214,6 +1214,12 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .recycling-bin-dialog-overlay { position:absolute;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.72); }
 .recycling-bin-dialog-overlay.active { display:flex; }
 .recycling-bin-dialog { display:flex;flex-direction:column;width:min(500px,100%);max-height:min(560px,calc(100dvh - 28px));overflow:auto;border:2px solid #5555bb;background:#08080d;color:#e4e4ff;box-shadow:0 0 28px rgba(0,0,255,.22);font:10px/1.7 var(--mono); }
+.recycling-bin-image-dialog{width:min(900px,100%);height:min(92dvh,880px);max-height:calc(100dvh - 28px);overflow:hidden}
+.recycling-bin-image-viewport{display:flex;flex:1 1 auto;min-width:0;min-height:0;align-items:center;justify-content:center;overflow:hidden;padding:12px;background:#010106}
+#recyclingBinImageStage{position:relative;display:block;flex:0 1 auto;width:min(100%,61dvh);max-height:100%;aspect-ratio:766 / 880;line-height:0}
+#recyclingBinImage{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+#recyclingBinImageInspectHotspot{position:absolute;left:51%;top:6.8%;display:flex;align-items:center;justify-content:center;width:clamp(34px,4.2vw,42px);height:clamp(34px,4.2vw,42px);padding:0;transform:translate(-50%,-50%);border:1px solid #aaaaff;border-radius:50%;background:rgba(0,0,18,.92);color:#fff;font:700 22px/1 var(--mono);text-shadow:0 0 8px #0000ff;box-shadow:0 0 10px rgba(0,0,255,.72);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#recyclingBinImageInspectHotspot:hover,#recyclingBinImageInspectHotspot:focus-visible{outline:2px solid #fff;outline-offset:2px;background:#10105a;color:#fff}
 .recycling-bin-dialog-titlebar { display:flex;flex:0 0 38px;align-items:center;justify-content:space-between;gap:10px;padding:4px 7px 4px 12px;background:#10104d;color:#fff;letter-spacing:.08em; }
 .recycling-bin-dialog-close { width:29px;height:27px;border:1px solid #7777bb;border-radius:0;background:#08081a;color:#fff;font:18px/1 var(--mono);cursor:pointer; }
 .recycling-bin-properties-heading { display:flex;align-items:center;gap:12px;padding:16px 17px 10px;overflow-wrap:anywhere; }
@@ -3925,9 +3931,23 @@ WHAT IS THE SEQUENCE?</div>
       <dl id="recyclingBinPropertiesDetails" class="recycling-bin-properties-details"></dl>
       <p id="recyclingBinPropertiesRestriction" class="recycling-bin-properties-restriction" hidden></p>
       <div class="recycling-bin-dialog-actions">
-        <button type="button" id="recyclingBinInspectImage" hidden>INSPECT</button>
+        <button type="button" id="recyclingBinOpenImage" hidden>OPEN IMAGE</button>
         <button type="button" id="recyclingBinOpenFile" hidden>OPEN FILE</button>
         <button type="button" id="recyclingBinRestoreAttempt" hidden>RESTORE</button>
+      </div>
+    </section>
+  </div>
+  <div id="recyclingBinImageOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+    <section id="recyclingBinImageWindow" class="recycling-bin-dialog recycling-bin-image-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinImageTitle">
+      <header class="recycling-bin-dialog-titlebar">
+        <strong id="recyclingBinImageTitle">IMAGE VIEWER // you_were_here.png</strong>
+        <button type="button" class="recycling-bin-dialog-close" id="recyclingBinImageClose" aria-label="Close image viewer">×</button>
+      </header>
+      <div class="recycling-bin-image-viewport">
+        <div id="recyclingBinImageStage">
+          <img id="recyclingBinImage" src="./you%20were%20here.png" alt="Recovered image with a SYS MEM DUMP label and encoded data">
+          <button type="button" id="recyclingBinImageInspectHotspot" aria-label="Inspect SYS MEM DUMP data" title="Inspect SYS MEM DUMP data">?</button>
+        </div>
       </div>
     </section>
   </div>
@@ -5792,7 +5812,7 @@ function showRecycleBinProperties() {
   restriction.hidden = !file.restricted;
   restriction.textContent = file.restricted ? "RESTORE AVAILABLE // CONFIRM TO INSTALL LEMNISCATE PANEL." : "";
   $("recyclingBinRestoreAttempt").hidden = !file.restricted;
-  $("recyclingBinInspectImage").hidden = file.id !== "recycle-auto-image";
+  $("recyclingBinOpenImage").hidden = file.id !== "recycle-auto-image";
   $("recyclingBinOpenFile").hidden = !lemniscateDocumentsUnlocked ||
     !["recycle-auto-document", "recycle-auto-record"].includes(file.id);
   $("recyclingBinPropertiesOverlay").classList.add("active");
@@ -5937,7 +5957,9 @@ function renderRecycleBinViews() {
       row.addEventListener("click", () => selectRecycleBinFile(file.id));
       row.addEventListener("dblclick", () => {
         selectRecycleBinFile(file.id);
-        if (lemniscateDocumentsUnlocked && ["recycle-auto-document", "recycle-auto-record"].includes(file.id)) {
+        if (file.id === "recycle-auto-image") {
+          openRecycleBinImageViewer(file);
+        } else if (lemniscateDocumentsUnlocked && ["recycle-auto-document", "recycle-auto-record"].includes(file.id)) {
           openRecoveredRecycleBinFile(file);
         } else {
           showRecycleBinProperties();
@@ -5993,9 +6015,23 @@ $("recyclingBinRestoreConfirmOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinRestoreConfirmOverlay")) closeRecycleBinRestoreConfirmation();
 });
 document.querySelectorAll("[data-recycle-properties-close]").forEach(button => { button.addEventListener("click", closeRecycleBinProperties); });
+function openRecycleBinImageViewer(file) {
+  if (!file || file.id !== "recycle-auto-image") return;
+  closeRecycleBinProperties();
+  $("recyclingBinImageTitle").textContent = "IMAGE VIEWER // " + file.name;
+  $("recyclingBinImage").src = "./you%20were%20here.png";
+  $("recyclingBinImageOverlay").classList.add("active");
+  $("recyclingBinImageOverlay").setAttribute("aria-hidden", "false");
+  recordLoopedLog("RECOVERED IMAGE OPENED // " + file.name, "READ");
+}
+function closeRecycleBinImageViewer() {
+  $("recyclingBinImageOverlay").classList.remove("active");
+  $("recyclingBinImageOverlay").setAttribute("aria-hidden", "true");
+}
 function openRecycleBinImageInspector() {
   const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
-  if (!file || file.id !== "recycle-auto-image") return;
+  if (!file || file.id !== "recycle-auto-image" ||
+      !$("recyclingBinImageOverlay").classList.contains("active")) return;
   $("recyclingBinInspectCode").value = "77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f";
   $("recyclingBinInspectStatus").textContent = "COPY? // TRANSFER THIS DATA TO THE COMMAND TERMINAL.";
   $("recyclingBinInspectOverlay").classList.add("active");
@@ -6005,10 +6041,26 @@ function closeRecycleBinImageInspector() {
   $("recyclingBinInspectOverlay").classList.remove("active");
   $("recyclingBinInspectOverlay").setAttribute("aria-hidden", "true");
 }
-$("recyclingBinInspectImage").addEventListener("click", openRecycleBinImageInspector);
+$("recyclingBinOpenImage").addEventListener("click", () => {
+  const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
+  openRecycleBinImageViewer(file);
+});
+$("recyclingBinImageInspectHotspot").addEventListener("click", openRecycleBinImageInspector);
+$("recyclingBinImageClose").addEventListener("click", closeRecycleBinImageViewer);
+$("recyclingBinImageOverlay").addEventListener("click", event => {
+  if (event.target === $("recyclingBinImageOverlay")) closeRecycleBinImageViewer();
+});
 $("recyclingBinInspectClose").addEventListener("click", closeRecycleBinImageInspector);
 $("recyclingBinInspectOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinInspectOverlay")) closeRecycleBinImageInspector();
+});
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if ($("recyclingBinInspectOverlay").classList.contains("active")) {
+    closeRecycleBinImageInspector();
+  } else if ($("recyclingBinImageOverlay").classList.contains("active")) {
+    closeRecycleBinImageViewer();
+  }
 });
 $("recyclingBinInspectCopy").addEventListener("click", async () => {
   const code = $("recyclingBinInspectCode").value;

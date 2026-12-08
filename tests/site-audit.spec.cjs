@@ -1368,7 +1368,7 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
 });
 
 
-test("you_were_here.png inspection copies the hex dump and the terminal advances through all three messages", async ({ page }) => {
+test("you_were_here.png opens the repository image and its ? hotspot reveals the copyable memory dump", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(() => {
@@ -1377,15 +1377,51 @@ test("you_were_here.png inspection copies the hex dump and the terminal advances
   });
   await page.locator("#loopedRecyclingBinLauncher").click();
   const imageRow = page.locator('#loopedRecyclingBinFileList [data-recycle-bin-file-id="recycle-auto-image"]');
-  await imageRow.click({ button: "right" });
-  await page.locator("#recyclingBinInspectImage").click();
+  await imageRow.dblclick();
+
+  const viewer = page.locator("#recyclingBinImageOverlay");
+  await expect(viewer).toHaveClass(/active/);
+  const recoveredImage = page.locator("#recyclingBinImage");
+  await expect(recoveredImage).toHaveAttribute("src", "./you%20were%20here.png");
+  await expect.poll(() => recoveredImage.evaluate(image => image.complete && image.naturalWidth === 766 && image.naturalHeight === 880)).toBe(true);
+  const hotspot = page.locator("#recyclingBinImageInspectHotspot");
+  await expect(hotspot).toBeVisible();
+  const hotspotState = await hotspot.evaluate(button => {
+    const r = button.getBoundingClientRect();
+    const image = document.querySelector("#recyclingBinImage").getBoundingClientRect();
+    return {
+      insideImage: r.left >= image.left && r.right <= image.right && r.top >= image.top && r.bottom <= image.bottom,
+      width: r.width,
+      height: r.height,
+      centerXPercent: ((r.left + r.right) / 2 - image.left) / image.width * 100,
+      centerYPercent: ((r.top + r.bottom) / 2 - image.top) / image.height * 100
+    };
+  });
+  expect(hotspotState.insideImage).toBe(true);
+  expect(hotspotState.width).toBeGreaterThanOrEqual(34);
+  expect(hotspotState.height).toBeGreaterThanOrEqual(34);
+  expect(hotspotState.centerXPercent).toBeGreaterThan(48);
+  expect(hotspotState.centerXPercent).toBeLessThan(54);
+  expect(hotspotState.centerYPercent).toBeGreaterThan(5);
+  expect(hotspotState.centerYPercent).toBeLessThan(9);
+
+  await hotspot.click();
   const encoded = "77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f";
+  await expect(page.locator("#recyclingBinInspectOverlay")).toHaveClass(/active/);
   await expect(page.locator("#recyclingBinInspectCode")).toHaveValue(encoded);
   await expect(page.locator("#recyclingBinInspectStatus")).toContainText("COPY?");
   await page.locator("#recyclingBinInspectCopy").click();
   await expect(page.locator("#recyclingBinInspectStatus")).toContainText(/COPIED|COPY BLOCKED/);
   await page.locator("#recyclingBinInspectClose").click();
-  await page.locator("[data-recycle-properties-close]").click();
+  await expect(viewer).toHaveClass(/active/);
+  await page.locator("#recyclingBinImageClose").click();
+  await expect(viewer).not.toHaveClass(/active/);
+
+  // Context-menu Properties retains an OPEN IMAGE action for the same asset.
+  await imageRow.click({ button: "right" });
+  await page.locator("#recyclingBinOpenImage").click();
+  await expect(viewer).toHaveClass(/active/);
+  await page.locator("#recyclingBinImageClose").click();
 
   await page.locator("#loopedTerminalLauncher").click();
   const terminalInput = page.locator("#loopedTerminalInput");
