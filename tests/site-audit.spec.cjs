@@ -978,6 +978,25 @@ test("maze failure shows one shuffled message and offers retry or full restart",
   await expect(page.locator("#gateScreen")).toBeVisible();
 });
 
+test("View Page Source shortcut and desktop context-menu action trigger SPREAD.EXE warning", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.keyboard.press("Control+U");
+  await expect(page.locator("#spreadInspectionWarning")).toBeVisible();
+  await expect(page.locator("#spreadWarningTitle")).toContainText("SPREAD.EXE");
+  await expect(page.locator("#spreadWarningDescription")).toBeVisible();
+  await page.locator("#spreadWarningRestart").click();
+  await page.waitForLoadState("domcontentloaded");
+  await enterHim(page);
+  await page.locator("#payloadScreen").click({ position: { x: 8, y: 8 } });
+  await page.locator("#payloadScreen").click({ button: "right", position: { x: 8, y: 8 } });
+  await expect(page.locator("#sourceInspectionMenu")).toBeVisible();
+  await page.locator("#sourceInspectionMenu button").click();
+  await expect(page.locator("#spreadInspectionWarning")).toBeVisible();
+  await expect(page.locator("#spreadWarningDescription")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("SPREAD.EXE preflight warmup blocks pointer and keyboard input until execution starts", async ({ page }) => {
   const errors = watchPageErrors(page);
   await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
