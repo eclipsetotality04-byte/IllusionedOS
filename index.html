@@ -5567,7 +5567,11 @@ function getNextSpreadClockTime(now = new Date(Date.now() + illusionClockOffsetM
   return null;
 }
 function isTimeSkipCommand(command) {
-  return String(command ?? "").trim().toLowerCase().replace(/[\\s_-]+/g,"") === "timeskip";
+  const normalized = String(command ?? "").trim().toLowerCase();
+  return normalized === "timeskip" ||
+    normalized === "time skip" ||
+    normalized === "time_skip" ||
+    normalized === "time-skip";
 }
 function checkSpreadClockActivation(now = new Date(Date.now() + illusionClockOffsetMs)) {
   if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown || document.visibilityState === "hidden") return;
