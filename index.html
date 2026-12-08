@@ -1476,6 +1476,11 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .spectrogram-marker-number { position:relative; z-index:1; }
 .spectrogram-marker-lock { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:rgba(5,5,20,.96); }
 #spectrogramInspectMarkers button:not(:disabled) .spectrogram-marker-lock { display:none; }
+#recyclingBinInspectCode{display:block;width:100%;min-height:92px;resize:vertical;padding:10px;border:1px solid #5555aa;background:#050505;color:#c7caff;font:11px/1.7 "Roboto Mono",monospace;overflow-wrap:anywhere}
+#recyclingBinInspectOverlay .recycling-bin-dialog{width:min(560px,100%)}
+#recyclingBinInspectOverlay p{font-size:10px;line-height:1.6;color:#7777cc}
+#recyclingBinInspectStatus{flex:1;min-width:0;font-size:9px;line-height:1.5;color:#7777cc}
+#recyclingBinInspectOverlay .recycling-bin-dialog-actions{align-items:center}
 #spectrogramPuzzle[data-loaded="false"] { display:none; }
 #spectrogramPuzzle { flex:0 0 auto; max-height:190px; overflow:auto; border:1px solid #5555aa; background:#dedee9; padding:7px; font:9px "Roboto Mono",monospace; }
 #spectrogramPuzzleStatus { color:#24245c; margin-bottom:6px; }
@@ -3906,7 +3911,22 @@ WHAT IS THE SEQUENCE?</div>
       <dl id="recyclingBinPropertiesDetails" class="recycling-bin-properties-details"></dl>
       <p id="recyclingBinPropertiesRestriction" class="recycling-bin-properties-restriction" hidden></p>
       <div class="recycling-bin-dialog-actions">
+        <button type="button" id="recyclingBinInspectImage" hidden>INSPECT</button>
         <button type="button" id="recyclingBinRestoreAttempt" hidden>RESTORE</button>
+      </div>
+    </section>
+  </div>
+  <div id="recyclingBinInspectOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+    <section class="recycling-bin-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinInspectTitle">
+      <header class="recycling-bin-dialog-titlebar">
+        <strong id="recyclingBinInspectTitle">IMAGE INSPECTOR // you_were_here.png</strong>
+        <button type="button" class="recycling-bin-dialog-close" id="recyclingBinInspectClose" aria-label="Close image inspector">×</button>
+      </header>
+      <p>RECOVERED IMAGE DATA // ENCODED MESSAGE</p>
+      <textarea id="recyclingBinInspectCode" readonly spellcheck="false" aria-label="Encoded message">77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f</textarea>
+      <div class="recycling-bin-dialog-actions">
+        <span id="recyclingBinInspectStatus" role="status">COPY? // TRANSFER THIS DATA TO THE COMMAND TERMINAL.</span>
+        <button type="button" id="recyclingBinInspectCopy">COPY?</button>
       </div>
     </section>
   </div>
@@ -5717,6 +5737,7 @@ function showRecycleBinProperties() {
   restriction.hidden = !file.restricted;
   restriction.textContent = file.restricted ? "RESTORE AND DELETE OPERATIONS ARE DISABLED FOR THIS ITEM." : "";
   $("recyclingBinRestoreAttempt").hidden = !file.restricted;
+  $("recyclingBinInspectImage").hidden = file.id !== "recycle-auto-image";
   $("recyclingBinPropertiesOverlay").classList.add("active");
   $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "false");
 }
@@ -5869,6 +5890,35 @@ $("recyclingBinRestoreConfirmOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinRestoreConfirmOverlay")) closeRecycleBinRestoreConfirmation();
 });
 document.querySelectorAll("[data-recycle-properties-close]").forEach(button => { button.addEventListener("click", closeRecycleBinProperties); });
+function openRecycleBinImageInspector() {
+  const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
+  if (!file || file.id !== "recycle-auto-image") return;
+  $("recyclingBinInspectCode").value = "77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f";
+  $("recyclingBinInspectStatus").textContent = "COPY? // TRANSFER THIS DATA TO THE COMMAND TERMINAL.";
+  $("recyclingBinInspectOverlay").classList.add("active");
+  $("recyclingBinInspectOverlay").setAttribute("aria-hidden", "false");
+}
+function closeRecycleBinImageInspector() {
+  $("recyclingBinInspectOverlay").classList.remove("active");
+  $("recyclingBinInspectOverlay").setAttribute("aria-hidden", "true");
+}
+$("recyclingBinInspectImage").addEventListener("click", openRecycleBinImageInspector);
+$("recyclingBinInspectClose").addEventListener("click", closeRecycleBinImageInspector);
+$("recyclingBinInspectOverlay").addEventListener("click", event => {
+  if (event.target === $("recyclingBinInspectOverlay")) closeRecycleBinImageInspector();
+});
+$("recyclingBinInspectCopy").addEventListener("click", async () => {
+  const code = $("recyclingBinInspectCode").value;
+  try {
+    await navigator.clipboard.writeText(code);
+    $("recyclingBinInspectStatus").textContent = "COPIED // PASTE THE DATA INTO THE COMMAND TERMINAL.";
+  } catch (error) {
+    const field = $("recyclingBinInspectCode");
+    field.focus();
+    field.select();
+    $("recyclingBinInspectStatus").textContent = "COPY BLOCKED // SELECTED. COPY THE TEXT MANUALLY.";
+  }
+});
 $("recyclingBinPropertiesOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinPropertiesOverlay")) closeRecycleBinProperties();
 });
@@ -8793,6 +8843,36 @@ loopedTerminalForm.addEventListener("submit", async event => {
 
       output.scrollTop = output.scrollHeight;
       return;
+    }
+  }
+  else if (normalized === "sys_mem_dump" || normalized.startsWith("sys_mem_dump ") ||
+    normalized.replace(/\s+/g, "") === "77686174656c736520646f20796f752077616e7420746f207265706c69636174653f") {
+    const suppliedDump = normalized.startsWith("sys_mem_dump")
+      ? command.slice("sys_mem_dump".length).trim()
+      : command;
+    const compactDump = suppliedDump.replace(/\s+/g, "").toLowerCase();
+    const expectedDump = "77686174656c736520646f20796f752077616e7420746f207265706c69636174653f";
+    if (compactDump !== expectedDump) {
+      response.textContent = "SYS_MEM_DUMP // INVALID OR INCOMPLETE MEMORY DATA.";
+    } else {
+      response.textContent = "";
+      const appendReplicationPrompt = () => {
+        const message = document.createElement("div");
+        message.textContent = "What else do you want to replicate?";
+        message.style.cssText = "margin:8px 0;color:#fff;white-space:pre-wrap";
+        const continueButton = document.createElement("button");
+        continueButton.type = "button";
+        continueButton.className = "looped-him-override-button";
+        continueButton.textContent = "CONTINUE";
+        continueButton.addEventListener("click", () => {
+          continueButton.disabled = true;
+          appendReplicationPrompt();
+          output.scrollTop = output.scrollHeight;
+        });
+        response.append(message, continueButton);
+      };
+      appendReplicationPrompt();
+      recordLoopedLog("SYS_MEM_DUMP // MEMORY MESSAGE DECODED", "EVENT");
     }
   }
   else if (normalized === "spread.exe") {

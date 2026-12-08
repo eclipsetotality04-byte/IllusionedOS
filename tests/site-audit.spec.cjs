@@ -1344,3 +1344,15 @@ test("Recycle Bin auto-populates, exposes file properties, sorts files, and prot
   await expect(page.locator("#recyclingBinFileList .recycling-bin-file")).toContainText("DO_NOT_RESTORE.sys");
   expect(errors).toEqual([]);
 });
+
+
+test("you_were_here.png exposes its encoded memory dump and terminal replication response", async ({ page }) => {
+  const html = await fs.readFile(path.join(__dirname, "..", "index.html"), "utf8");
+  expect(html).toContain('id="recyclingBinInspectImage"');
+  expect(html).toContain('id="recyclingBinInspectCode"');
+  expect(html).toContain('id="recyclingBinInspectCopy"');
+  expect(html).toContain('77 68 61 74 65 6c 73 65 20 64 6f 20 79 6f 75 20 77 61 6e 74 20 74 6f 20 72 65 70 6c 69 63 61 74 65 3f');
+  expect(html).toContain('normalized === "sys_mem_dump"');
+  expect(html).toContain('What else do you want to replicate?');
+  expect(html).toContain('continueButton.textContent = "CONTINUE"');
+});
