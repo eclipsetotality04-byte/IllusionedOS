@@ -1172,19 +1172,24 @@
       balanceRestoredAudio.volume=0;
     }
   }
-  function playBalanceRestoredMusic(){
-    stopBalanceRestoredMusic();
+  function prepareBalanceRestoredMusic(){
     if(!balanceRestoredAudio){
       const source=new URL("./OminousMusicByKvbii.mp3?v=20261208-balance-panel-01",document.baseURI).href;
       balanceRestoredAudio=new Audio(source);
       balanceRestoredAudio.preload="auto";
       balanceRestoredAudio.loop=true;
     }
+    balanceRestoredAudio.loop=true;
     balanceRestoredAudio.volume=0;
-    const playback=balanceRestoredAudio.play();
-    if(playback&&typeof playback.catch==="function")playback.catch(()=>{
-      logAdmin("BALANCE RESTORED // OMINOUS MUSIC PLAYBACK BLOCKED BY BROWSER POLICY");
-    });
+    if(balanceRestoredAudio.paused){
+      const playback=balanceRestoredAudio.play();
+      if(playback&&typeof playback.catch==="function")playback.catch(()=>{
+        logAdmin("BALANCE RESTORED // OMINOUS MUSIC PLAYBACK BLOCKED BY BROWSER POLICY");
+      });
+    }
+  }
+  function playBalanceRestoredMusic(){
+    prepareBalanceRestoredMusic();
     const started=performance.now(),duration=1600;
     balanceMusicFadeTimer=window.setInterval(()=>{
       const progress=Math.min(1,(performance.now()-started)/duration);
@@ -1197,6 +1202,9 @@
   }
   function fadeSeedAudioIntoBalanceMusic(){
     cancelSeedAudioFade();
+    // Start the next track silently while the final input still has user
+    // activation, so browser autoplay rules do not block the later transition.
+    prepareBalanceRestoredMusic();
     if(!audio){
       playBalanceRestoredMusic();
       return;
@@ -1345,7 +1353,10 @@
       byId("seedRecallColors").querySelectorAll("button").forEach(button=>button.disabled=true);
       byId("seedRecallStatus").textContent="PATTERN ACCEPTED // MEMORY MATCH";
       byId("seedRecallCue").className="seed-recall-cue is-accepted";byId("seedRecallCue").textContent="MATCH";
-      if(currentRecallStage===RECALL_LENGTHS.length-1)stopTicker();
+      if(currentRecallStage===RECALL_LENGTHS.length-1){
+        prepareBalanceRestoredMusic();
+        stopTicker();
+      }
       const timer=window.setTimeout(()=>{
         currentRecallStage++;
         if(currentRecallStage>=RECALL_LENGTHS.length){
@@ -1358,7 +1369,7 @@
   }
 
   function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
-    finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();cancelSeedAudioFade();stopBalanceRestoredMusic();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
+    finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();cancelSeedAudioFade();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
     byId("seedResultCopy").textContent=himSkippedStages.length?
