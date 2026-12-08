@@ -7705,7 +7705,10 @@ function renderLoopedTaskbarWindows() {
   });
 }
 function returnToPrimaryDesktop() {
-  setIllusionedProcessTitle("PRIMARY ENVIRONMENT", "DESKTOP 1");
+  setIllusionedProcessTitle(
+    isSeedBalanceAudioActive() ? "BALANCE RESTORED" : "PRIMARY ENVIRONMENT",
+    "DESKTOP 1"
+  );
   if (document.fullscreenElement === $("loopedDesktop") && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
@@ -7748,7 +7751,10 @@ function returnToPrimaryDesktop() {
 
 function returnToLoopedDesktop() {
   if (!loopedReturnShortcutAvailable || sessionEnded || loopedBootInProgress) return;
-  setIllusionedProcessTitle("SECONDARY SESSION", "DESKTOP 2");
+  setIllusionedProcessTitle(
+    isSeedBalanceAudioActive() ? "BALANCE RESTORED" : "SECONDARY SESSION",
+    "DESKTOP 2"
+  );
   pausePrimaryCodeStreams();
   $("returnToLoopedDesktop").hidden = true;
   $("startMenu").classList.remove("open");
