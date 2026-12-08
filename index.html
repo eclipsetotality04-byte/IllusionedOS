@@ -1005,6 +1005,38 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #47475b;
   font: 8px "Roboto Mono", monospace;
 }
+.recycling-bin-empty-state {
+  display:flex;
+  flex:1 1 auto;
+  min-height:190px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:24px 14px;
+  color:#45455d;
+  text-align:center;
+  font:11px/1.6 "Roboto Mono",monospace;
+}
+.recycling-bin-empty-state img {
+  display:block;
+  width:82px;
+  height:82px;
+  object-fit:contain;
+  opacity:.82;
+}
+.recycling-bin-empty-state strong{font-size:12px;font-weight:500}
+.recycling-bin-empty-state span{color:#737386;font-size:9px}
+.looped-app-body.recycling-bin-body {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  white-space:normal;
+}
+.looped-app-body.recycling-bin-body .recycling-bin-empty-state {
+  width:100%;
+  min-height:100%;
+}
 #notepadCharacterCount[hidden] { display: none; }
 .notepad-window {
   width: min(700px, 100%);
@@ -3503,7 +3535,7 @@ body.spread-phase-three #testKeyWindow {
     <img src="./Command%20Terminal.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">LOOPED ILLUSION</span>
   </button>
-  <button id="recyclingBinLauncher" class="desktop-icon" type="button" aria-label="Recycle Bin">
+  <button id="recyclingBinLauncher" class="desktop-icon" type="button" aria-label="Open Recycle Bin" aria-controls="recyclingBinOverlay" aria-expanded="false">
     <img src="./Recycling%20Bin%20Empty.png" alt="" width="64" height="64" decoding="sync">
     <span class="desktop-icon-label">Recycle Bin</span>
   </button>
@@ -3616,6 +3648,32 @@ WHAT IS THE SEQUENCE?</div>
         </button>
       </div>
       <footer class="documents-status">MY DOCUMENTS // LOCAL FILE INDEX</footer>
+    </section>
+  </div>
+
+  <div id="recyclingBinOverlay" class="documents-overlay" aria-hidden="true">
+    <section id="recyclingBinWindow" class="documents-window" role="dialog" aria-modal="true" aria-labelledby="recyclingBinTitle">
+      <header class="documents-titlebar" id="recyclingBinTitlebar">
+        <div class="documents-title">
+          <img src="./Recycling%20Bin%20Empty.png" alt="" width="20" height="20">
+          <span id="recyclingBinTitle">Recycle Bin</span>
+        </div>
+        <button id="recyclingBinCloseButton" class="window-close" type="button" aria-label="Close Recycle Bin">×</button>
+      </header>
+      <div class="documents-path">C:\RECYCLE.BIN</div>
+      <div class="documents-toolbar">
+        <span>0 OBJECTS</span>
+        <span>RECOVERED ITEMS</span>
+      </div>
+      <div class="recycling-bin-empty-state" id="recyclingBinEmptyState" role="status">
+        <img src="./Recycling%20Bin%20Empty.png" alt="">
+        <strong>Recycle Bin is empty.</strong>
+        <span>There are no items to display.</span>
+      </div>
+      <footer class="documents-status">
+        <span>RECYCLE BIN // EMPTY</span>
+        <span>0 ITEMS</span>
+      </footer>
     </section>
   </div>
 
@@ -3910,7 +3968,7 @@ WHAT IS THE SEQUENCE?</div>
         <img src="./notepad.png" alt="">
         <span>EVENT VIEWER</span>
       </button>
-      <button class="looped-desktop-icon" id="loopedRecyclingBinLauncher" type="button" aria-label="Recycling Bin">
+      <button class="looped-desktop-icon" id="loopedRecyclingBinLauncher" type="button" aria-label="Open Recycling Bin" aria-controls="loopedRecyclingBinWindow" aria-expanded="false">
         <img src="./Recycling%20Bin%20Empty.png" alt="">
         <span>RECYCLING BIN</span>
       </button>
@@ -4022,6 +4080,23 @@ EVENT VIEWER — inspect recorded actions and session events.
 
 The secondary desktop is isolated from the primary desktop.
 No Brainfuck sequence buffer is loaded in this environment.</div>
+    </section>
+    <section id="loopedRecyclingBinWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedRecyclingBinTitle">
+      <header class="looped-app-bar">
+        <span id="loopedRecyclingBinTitle"><img src="./Recycling%20Bin%20Empty.png" alt="" width="18" height="18"> RECYCLING BIN</span>
+        <div class="looped-window-controls">
+          <button type="button" data-looped-minimize="loopedRecyclingBinWindow" aria-label="Minimize Recycling Bin" title="Minimize">_</button>
+          <button type="button" data-looped-maximize="loopedRecyclingBinWindow" aria-label="Maximize Recycling Bin" title="Maximize / restore">□</button>
+          <button type="button" data-looped-close="loopedRecyclingBinWindow" aria-label="Close Recycling Bin" title="Close">×</button>
+        </div>
+      </header>
+      <div class="looped-app-body recycling-bin-body">
+        <div class="recycling-bin-empty-state" role="status">
+          <img src="./Recycling%20Bin%20Empty.png" alt="">
+          <strong>Recycle Bin is empty.</strong>
+          <span>There are no items to display.</span>
+        </div>
+      </div>
     </section>
     <div id="loopedStartMenu" role="menu" aria-label="Looped Illusion start menu" aria-hidden="true">
       <button class="start-menu-item" type="button" role="menuitem" data-looped-app="terminal"><span class="start-menu-glyph">▣</span><span>Programs</span></button>
@@ -5231,6 +5306,31 @@ function releaseSecureBoardFolder() {
   }
 }
 
+function openRecyclingBinWindow() {
+  const overlay=$("recyclingBinOverlay");
+  if(sessionEnded||!$("payloadScreen").classList.contains("puppet-trashbin-revealed")||$("loopedDesktop").classList.contains("active"))return;
+  overlay.classList.add("active");
+  overlay.setAttribute("aria-hidden","false");
+  overlay.style.zIndex="189";
+  $("recyclingBinLauncher").setAttribute("aria-expanded","true");
+  activeTaskbarWindow="recyclingBin";
+  renderTaskbarWindowButtons();
+}
+function closeRecyclingBinWindow() {
+  const overlay=$("recyclingBinOverlay");
+  overlay.classList.remove("active");
+  overlay.setAttribute("aria-hidden","true");
+  overlay.style.zIndex="";
+  $("recyclingBinLauncher").setAttribute("aria-expanded","false");
+  if(activeTaskbarWindow==="recyclingBin")activeTaskbarWindow=null;
+  renderTaskbarWindowButtons();
+}
+$("recyclingBinLauncher").addEventListener("click",openRecyclingBinWindow);
+$("recyclingBinCloseButton").addEventListener("click",closeRecyclingBinWindow);
+$("recyclingBinOverlay").addEventListener("click",event=>{
+  if(event.target===$("recyclingBinOverlay"))closeRecyclingBinWindow();
+});
+
 function renderTaskbarWindowButtons() {
   const rail = $("taskbarOpenWindows");
   rail.replaceChildren();
@@ -5238,6 +5338,9 @@ function renderTaskbarWindowButtons() {
   if ($("spectrogramOverlay").classList.contains("active")) openWindows.push({ id: "spectrogram", label: "SPECTROGRAM INSPECTOR" });
   if ($("documentsOverlay").classList.contains("active")) {
     openWindows.push({ id: "documents", label: "My Documents" });
+  }
+  if ($("recyclingBinOverlay").classList.contains("active")) {
+    openWindows.push({ id: "recyclingBin", label: "Recycle Bin" });
   }
   if ($("notepadOverlay").classList.contains("active") && activeNotepadDocument) {
     openWindows.push({ id: "notepad", label: myDocumentFiles[activeNotepadDocument]?.title || "Notepad" });
@@ -5269,6 +5372,8 @@ function focusTaskbarWindow(windowId) {
     docs.style.zIndex = "188";
     note.style.zIndex = "187";
     image.style.zIndex = "183";
+  } else if (windowId === "recyclingBin" && $("recyclingBinOverlay").classList.contains("active")) {
+    $("recyclingBinOverlay").style.zIndex = "189";
   } else if (windowId === "notepad" && note.classList.contains("active")) {
     note.style.zIndex = "188";
     docs.style.zIndex = "187";
@@ -5675,6 +5780,7 @@ function makePanelDraggable(panel, handle) {
 }
 
 makePanelDraggable($("documentsWindow"), $("documentsTitlebar"));
+makePanelDraggable($("recyclingBinWindow"), $("recyclingBinTitlebar"));
 makePanelDraggable($("notepadWindow"), $("notepadTitlebar"));
 makePanelDraggable($("imageWrap"), $("imageWindowBar"));
 makePanelDraggable($("nodeCredentialWindow"), $("nodeCredentialTitlebar"));
@@ -5832,6 +5938,10 @@ document.addEventListener("keydown", event => {
     }
     if ($("securePuzzleDocumentOverlay").classList.contains("active")) {
       closeSecurePuzzleDocument();
+      return;
+    }
+    if ($("recyclingBinOverlay").classList.contains("active")) {
+      closeRecyclingBinWindow();
       return;
     }
     if ($("documentsOverlay").classList.contains("active")) {
@@ -6589,7 +6699,8 @@ function renderLoopedTaskbarWindows() {
     ["archive", "loopedArchiveWindow", "MY DOCUMENTS"],
     ["logs", "loopedLogsWindow", "SYSTEM FILES"],
     ["events", "loopedEventViewerWindow", "EVENT VIEWER"],
-    ["help", "loopedHelpWindow", "HELP"]
+    ["help", "loopedHelpWindow", "HELP"],
+    ["recycling", "loopedRecyclingBinWindow", "RECYCLING BIN"]
   ];
   apps.forEach(([name, id, label]) => {
     const panel = $(id);
@@ -6620,7 +6731,7 @@ function returnToPrimaryDesktop() {
   stopAudio($("loopedMemoryFailureAudio"));
   $("loopedDesktop").classList.remove("active", "is-fullscreen-fallback");
   $("loopedDesktop").setAttribute("aria-hidden", "true");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(windowId => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
     $(windowId).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(windowId).style.zIndex = "";
   });
@@ -6674,7 +6785,8 @@ const LOOPED_APP_WINDOW_IDS = [
   "loopedArchiveWindow",
   "loopedLogsWindow",
   "loopedEventViewerWindow",
-  "loopedHelpWindow"
+  "loopedHelpWindow",
+  "loopedRecyclingBinWindow"
 ];
 
 function focusLoopedAppWindow(panel) {
@@ -6752,13 +6864,13 @@ LOOPED_APP_WINDOW_IDS.forEach(makeLoopedAppWindowDraggable);
 function openLoopedApp(name) {
   const aliases = { programs: "terminal", favorites: "archive", documents: "archive", settings: "logs", find: "terminal", run: "terminal" };
   const resolved = aliases[name] || name;
-  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", events: "loopedEventViewerWindow", help: "loopedHelpWindow" };
+  const ids = { terminal: "loopedTerminalWindow", archive: "loopedArchiveWindow", logs: "loopedLogsWindow", events: "loopedEventViewerWindow", help: "loopedHelpWindow", recycling: "loopedRecyclingBinWindow" };
   const id = ids[resolved];
   if (!id) return;
   const panel = $(id);
   panel.classList.remove("is-minimized");
   panel.classList.add("active", "is-front");
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(windowId => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedRecyclingBinWindow"].forEach(windowId => {
     if (windowId !== id) $(windowId).classList.remove("is-front");
   });
   $("loopedStartMenu").classList.remove("active");
@@ -6846,7 +6958,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("illusion
 $("returnToLoopedDesktop").addEventListener("click", returnToLoopedDesktop);
 $("loopedMinimizeAll").addEventListener("click", () => {
   let minimizedCount = 0;
-  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow"].forEach(id => {
+  ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedRecyclingBinWindow"].forEach(id => {
     const panel = $(id);
     if (panel.classList.contains("active") && !panel.classList.contains("is-minimized")) {
       panel.classList.add("is-minimized");
@@ -6910,6 +7022,7 @@ $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("termi
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 $("loopedEventViewerLauncher").addEventListener("click", () => openLoopedApp("events"));
+$("loopedRecyclingBinLauncher").addEventListener("click", () => openLoopedApp("recycling"));
 function closeLoopedAppWindow(button) {
   const id = button && button.dataset.loopedClose;
   const panel = id && $(id);

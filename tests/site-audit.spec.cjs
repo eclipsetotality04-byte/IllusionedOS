@@ -1181,3 +1181,50 @@ test("YES puppet path reveals the supplied empty Recycling Bin on both desktops"
   expect(mobilePlacement.secondaryClockCenterDelta).toBeLessThanOrEqual(28);
   expect(errors).toEqual([]);
 });
+
+
+test("Recycle Bin opens as an empty, controllable window on both desktops", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => revealPuppetRecyclingBins());
+
+  // Desktop 2 reuses its standard application-window and taskbar behavior.
+  await expect(page.locator("#loopedRecyclingBinLauncher")).toBeVisible();
+  await page.locator("#loopedRecyclingBinLauncher").click();
+  const secondaryWindow=page.locator("#loopedRecyclingBinWindow");
+  await expect(secondaryWindow).toHaveClass(/active/);
+  await expect(secondaryWindow.locator(".recycling-bin-empty-state")).toContainText("Recycle Bin is empty.");
+
+  await secondaryWindow.locator("[data-looped-minimize='loopedRecyclingBinWindow']").click();
+  await expect(secondaryWindow).toHaveClass(/is-minimized/);
+  const secondaryTaskbarButton=page.locator("#loopedTaskbarOpenWindows button").filter({hasText:"RECYCLING BIN"});
+  await expect(secondaryTaskbarButton).toBeVisible();
+  await secondaryTaskbarButton.click();
+  await expect(secondaryWindow).not.toHaveClass(/is-minimized/);
+
+  const secondaryMaximize=secondaryWindow.locator("[data-looped-maximize='loopedRecyclingBinWindow']");
+  await secondaryMaximize.click();
+  await expect(secondaryWindow).toHaveClass(/is-maximized/);
+  await secondaryMaximize.click();
+  await expect(secondaryWindow).not.toHaveClass(/is-maximized/);
+  await secondaryWindow.locator("[data-looped-close='loopedRecyclingBinWindow']").click();
+  await expect(secondaryWindow).not.toHaveClass(/active/);
+  await expect(page.locator("#loopedTaskbarOpenWindows button").filter({hasText:"RECYCLING BIN"})).toHaveCount(0);
+
+  // Return to Desktop 1 and test its folder-style Recycle Bin window.
+  await page.locator("#loopedReturn").click();
+  await expect(page.locator("#loopedDesktop")).not.toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinLauncher")).toBeVisible();
+  await page.locator("#recyclingBinLauncher").click();
+  const primaryOverlay=page.locator("#recyclingBinOverlay");
+  await expect(primaryOverlay).toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinEmptyState")).toContainText("Recycle Bin is empty.");
+  await expect(page.locator("#taskbarOpenWindows button[data-window='recyclingBin']")).toBeVisible();
+  await page.locator("#taskbarOpenWindows button[data-window='recyclingBin']").click();
+  await expect(primaryOverlay).toBeVisible();
+  await page.locator("#recyclingBinCloseButton").click();
+  await expect(primaryOverlay).not.toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinLauncher")).toHaveAttribute("aria-expanded","false");
+  await expect(page.locator("#taskbarOpenWindows button[data-window='recyclingBin']")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
