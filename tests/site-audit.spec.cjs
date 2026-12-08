@@ -384,6 +384,75 @@ test("the regular RUN crash screen still displays its Morse message", async ({ p
 
 
 
+
+test("maze corner spawns, opposite exits, 10-second illusion buff, and Stage 4–5 trap previews work", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => startPuppetMazeMinigame());
+  const cornerRuns = await page.evaluate(() => {
+    const starts = new Set(), results = [];
+    for (let i=0;i<64;i+=1) {
+      startPuppetMazeStage(2);
+      const state=puppetMazeState,width=state.grid[0].length,height=state.grid.length;
+      starts.add(state.player.x+","+state.player.y);
+      results.push({
+        playerOpen:state.grid[state.player.y][state.player.x]!=="#",
+        exit:state.exit.x+","+state.exit.y,
+        expectedExit:(state.player.x===1?width-2:1)+","+(state.player.y===1?height-2:1),
+        exitOpen:state.grid[state.exit.y][state.exit.x]!=="#",
+        pathExists:puppetMazePath(state.grid,state.player,state.exit).length>1
+      });
+      stopPuppetMazeTimers();
+    }
+    return {starts:[...starts],results};
+  });
+  expect(cornerRuns.starts.length).toBeGreaterThanOrEqual(3);
+  expect(cornerRuns.results.every(result=>result.playerOpen&&result.exitOpen&&result.pathExists&&result.exit===result.expectedExit)).toBe(true);
+
+  const buffChecks=await page.evaluate(()=>{
+    const result=[];
+    for(let stageIndex=0;stageIndex<5;stageIndex+=1){
+      startPuppetMazeStage(stageIndex);
+      const state=puppetMazeState;state.phase="playing";state.playingStartedAt=100000;
+      const atTenSeconds=applyPuppetMazeSurvivalBuff(110000);
+      const afterTenSeconds=applyPuppetMazeSurvivalBuff(110001);
+      const buffed=state.speedBuffActive,delayAfterBuff=getPuppetMazeChaserMoveDelay(0);
+      state.speedBuffActive=false;
+      const normalDelay=getPuppetMazeChaserMoveDelay(0);
+      result.push({stage:stageIndex+1,atTenSeconds,afterTenSeconds,buffed,normalDelay,delayAfterBuff});
+      stopPuppetMazeTimers();
+    }
+    return result;
+  });
+  expect(buffChecks.map(item=>item.buffed)).toEqual([false,false,true,true,true]);
+  expect(buffChecks.every(item=>!item.atTenSeconds)).toBe(true);
+  expect(buffChecks.slice(2).every(item=>item.afterTenSeconds&&item.delayAfterBuff===Math.round(item.normalDelay*.85))).toBe(true);
+
+  const hints=await page.evaluate(()=>{
+    const result=[];
+    for(const stageIndex of [3,4]){
+      startPuppetMazeStage(stageIndex);puppetMazeState.phase="playing";
+      const chaser=puppetMazeState.chasers[0],now=Date.now();
+      const hint=schedulePuppetMazeTrapHint(chaser,1500,now);
+      const location=hint&&{x:hint.x,y:hint.y,outsideBuffer:Math.max(Math.abs(hint.x-puppetMazeState.player.x),Math.abs(hint.y-puppetMazeState.player.y))>3,open:puppetMazeState.grid[hint.y][hint.x]!=="#",notExit:hint.x!==puppetMazeState.exit.x||hint.y!==puppetMazeState.exit.y,notChaser:!puppetMazeState.chasers.some(item=>item.x===hint.x&&item.y===hint.y)};
+      updatePuppetMazeTrapHints(now);
+      const marked=!document.querySelector("#puppetMazeTrapHint").hidden;
+      updatePuppetMazeTrapHints(hint.spawnAt+1);
+      const spawned=puppetMazeState.traps.some(trap=>trap.x===hint.x&&trap.y===hint.y);
+      result.push({stage:stageIndex+1,location,marked,spawned});
+      stopPuppetMazeTimers();
+    }
+    startPuppetMazeStage(2);puppetMazeState.phase="playing";
+    const stageThreeHint=schedulePuppetMazeTrapHint(puppetMazeState.chasers[0],1000,Date.now());
+    stopPuppetMazeTimers();
+    return {result,stageThreeHasNoHint:stageThreeHint===null};
+  });
+  expect(hints.result.length).toBe(2);
+  expect(hints.result.every(item=>item.location&&item.location.outsideBuffer&&item.location.open&&item.location.notExit&&item.location.notChaser&&item.marked&&item.spawned)).toBe(true);
+  expect(hints.stageThreeHasNoHint).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("Stage 4–5 Illusionaries place traps anywhere outside the three-cell player buffer", async ({ page }) => {
   await enterHim(page);
   await page.evaluate(() => startPuppetMazeMinigame());

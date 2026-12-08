@@ -3328,6 +3328,8 @@ body.spread-phase-three #loopedDesktop {
 .puppet-maze-instructions{margin:0;color:#c8c8c8;font-size:10px}
 #puppetMazeCanvas{display:block;width:min(100%,580px);height:auto;max-height:48dvh;margin:0 auto;border:3px ridge #bdbdbd;background:#000;image-rendering:pixelated;touch-action:none}
 #puppetMazeStatus{min-height:32px;margin:0;color:#fff;font:11px/1.6 "Roboto Mono",monospace;text-align:center}
+.puppet-maze-trap-hint{min-height:16px;margin:0;color:#0000ff;font:10px/1.5 "Roboto Mono",monospace;letter-spacing:.06em;text-align:center;text-shadow:0 0 8px rgba(0,0,255,.75)}
+.puppet-maze-trap-hint[hidden]{display:none!important}
 .puppet-maze-progress{display:flex;gap:7px;justify-content:center}
 .puppet-maze-progress i{display:block;width:35px;height:4px;background:#333}
 .puppet-maze-progress i.is-complete{background:#0000FF;box-shadow:0 0 7px #0000FF}
@@ -4095,7 +4097,8 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
         <div class="puppet-maze-topline"><span id="puppetMazeStage">MAZE 01 / 05</span><span id="puppetMazePhase">ANALYZE // 05</span><button id="puppetMazeMinimize" type="button" aria-label="Minimize maze and return to desktop">_</button></div>
         <p class="puppet-maze-instructions">GUIDE THE BLUE DOT TO THE EXIT. THE FOLLOWER MOVES AFTER THE FIVE-SECOND PREVIEW.</p>
         <div id="puppetMazeCountdown" class="puppet-maze-countdown" role="status" aria-live="polite">ILLUSION RELEASE IN 05</div>
-        <canvas id="puppetMazeCanvas" width="352" height="352" role="img" aria-label="Maze board"></canvas>
+        <div id="puppetMazeTrapHint" class="puppet-maze-trap-hint" role="status" aria-live="polite" hidden></div>
+        <canvas id="puppetMazeCanvas width="352" height="352" role="img" aria-label="Maze board"></canvas>
         <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
         <div id="puppetMazeStatus" role="status" aria-live="polite">BOARD LOADING...</div>
         <button id="puppetMazeAdminSkip" class="puppet-maze-admin-skip" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ALL 5 MAZES</button>
@@ -6871,7 +6874,17 @@ function makePuppetMaze(cols,rows,seed){
   grid[p.y+dy/2][p.x+dx/2]=".";grid[y][x]=".";stack.push({x,y});
  }return grid;
 }
+function choosePuppetMazePlayerSpawn(grid){
+ const width=grid[0].length,height=grid.length;
+ const corners=[{x:1,y:1},{x:width-2,y:1},{x:1,y:height-2},{x:width-2,y:height-2}]
+  .filter(point=>grid[point.y]&&grid[point.y][point.x]!=="#");
+ const choices=corners.length?corners:[{x:1,y:1}];
+ return {...choices[Math.floor(Math.random()*choices.length)]};
+}
 function choosePuppetMazeExit(grid,start){
+ const width=grid[0].length,height=grid.length;
+ const opposite={x:start.x===1?width-2:1,y:start.y===1?height-2:1};
+ if(grid[opposite.y]&&grid[opposite.y][opposite.x]!=="#"&&puppetMazePath(grid,start,opposite).length)return opposite;
  const queue=[{x:start.x,y:start.y,d:0}],seen=new Set([start.x+","+start.y]),candidates=[];let head=0,maxDistance=0;
  while(head<queue.length){const p=queue[head++];maxDistance=Math.max(maxDistance,p.d);candidates.push(p);
   for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(y<0||y>=grid.length||x<0||x>=grid[0].length||grid[y][x]==="#"||seen.has(k))continue;seen.add(k);queue.push({x,y,d:p.d+1});}
@@ -6959,6 +6972,7 @@ function choosePuppetMazeTrapLocation(){
  const {grid,player,exit,chasers}=puppetMazeState;
  const occupied=new Set([
   ...chasers.map(chaser=>chaser.x+","+chaser.y),
+  ...chasers.filter(chaser=>chaser.pendingTrapHint).map(chaser=>chaser.pendingTrapHint.x+","+chaser.pendingTrapHint.y),
   ...activePuppetMazeTraps().map(trap=>trap.x+","+trap.y)
  ]);
  const candidates=[];
@@ -6977,6 +6991,63 @@ function placePuppetMazeTrapAnywhere(){
  return location?placePuppetMazeTrap(location.x,location.y):null;
 }
 function puppetMazeHasTrapAt(x,y){return activePuppetMazeTraps().some(trap=>trap.x===x&&trap.y===y);}
+
+function schedulePuppetMazeTrapHint(chaser,delay=1400,now=Date.now()){
+ if(!puppetMazeState||puppetMazeStageIndex<3||!chaser)return null;
+ const location=choosePuppetMazeTrapLocation();
+ if(!location){chaser.pendingTrapHint=null;return null;}
+ chaser.pendingTrapHint={x:location.x,y:location.y,spawnAt:now+Math.max(250,delay)};
+ return chaser.pendingTrapHint;
+}
+function updatePuppetMazeTrapHints(now=Date.now()){
+ if(!puppetMazeState||puppetMazeStageIndex<3||puppetMazeState.phase!=="playing"){
+  $("puppetMazeTrapHint").hidden=true;$("puppetMazeTrapHint").textContent="";return;
+ }
+ const chasers=puppetMazeState.chasers||[];
+ chasers.forEach(chaser=>{
+  let hint=chaser.pendingTrapHint;
+  if(!hint){schedulePuppetMazeTrapHint(chaser,1400,now);hint=chaser.pendingTrapHint;}
+  if(!hint)return;
+  const tooClose=Math.max(Math.abs(hint.x-puppetMazeState.player.x),Math.abs(hint.y-puppetMazeState.player.y))<=3;
+  const occupied=chasers.some(other=>other.x===hint.x&&other.y===hint.y);
+  const invalid=puppetMazeState.grid[hint.y]?.[hint.x]==="#"||
+   (hint.x===puppetMazeState.exit.x&&hint.y===puppetMazeState.exit.y)||
+   tooClose||occupied||puppetMazeHasTrapAt(hint.x,hint.y);
+  if(invalid){
+   const remaining=Math.max(650,hint.spawnAt-now);
+   chaser.pendingTrapHint=null;schedulePuppetMazeTrapHint(chaser,remaining,now);hint=chaser.pendingTrapHint;
+  }
+  if(hint&&now>=hint.spawnAt){
+   const trap=placePuppetMazeTrap(hint.x,hint.y);
+   chaser.pendingTrapHint=null;schedulePuppetMazeTrapHint(chaser,trap?2000:1000,now);
+  }
+ });
+ const pending=chasers.map(chaser=>chaser.pendingTrapHint).filter(Boolean);
+ const element=$("puppetMazeTrapHint");
+ if(!pending.length){element.hidden=true;element.textContent="";return;}
+ const nextAt=Math.min(...pending.map(hint=>hint.spawnAt));
+ const seconds=Math.max(1,Math.ceil((nextAt-now)/1000));
+ element.textContent="WARNING // NEXT TRAP MARKED // "+String(seconds).padStart(2,"0");
+ element.hidden=false;
+}
+function applyPuppetMazeSurvivalBuff(now=Date.now()){
+ const state=puppetMazeState;
+ if(!state||state.phase!=="playing"||puppetMazeStageIndex<2||state.speedBuffActive)return false;
+ if(!Number.isFinite(state.playingStartedAt)||state.playingStartedAt<=0||now-state.playingStartedAt<=10000)return false;
+ state.speedBuffActive=true;
+ $("puppetMazeStatus").textContent="THREAT INCREASED // ILLUSION SPEED +15%.";
+ $("puppetMazePhase").textContent="ILLUSIONS ACTIVE // +15%";
+ return true;
+}
+function getPuppetMazeChaserMoveDelay(progress=0){
+ if(!puppetMazeState)return Infinity;
+ const state=puppetMazeState;
+ const acceleration=state.touchFriendly?90:190;
+ const minimumDelay=state.touchFriendly?(puppetMazeStageIndex===4?557:puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===4?320:puppetMazeStageIndex===2?368:552);
+ const normalDelay=Math.max(minimumDelay,state.baseChase-Math.round(progress*acceleration*.8));
+ return Math.max(1,Math.round(normalDelay*(state.speedBuffActive ? 0.85 : 1)));
+}
+
 function drawPuppetMaze(){
  if(!puppetMazeState)return;const canvas=$("puppetMazeCanvas"),ctx=canvas.getContext("2d");
  const {grid,player,chasers,exit}=puppetMazeState,cell=32;
@@ -6986,6 +7057,14 @@ function drawPuppetMaze(){
   const px=trap.x*cell+4,py=trap.y*cell+4,size=cell-8;
   if(puppetMazeTrapImage&&puppetMazeTrapImage.complete&&puppetMazeTrapImage.naturalWidth)ctx.drawImage(puppetMazeTrapImage,px,py,size,size);
   else{ctx.fillStyle="#ffd400";ctx.beginPath();ctx.moveTo(px+size/2,py);ctx.lineTo(px+size,py+size);ctx.lineTo(px,py+size);ctx.closePath();ctx.fill();ctx.fillStyle="#000";ctx.font="bold 18px monospace";ctx.textAlign="center";ctx.fillText("!",px+size/2,py+size*.78);}
+ });
+ chasers.forEach(chaser=>{
+  const hint=chaser.pendingTrapHint;if(!hint)return;
+  const px=hint.x*cell+4,py=hint.y*cell+4,size=cell-8;
+  ctx.save();ctx.globalAlpha=.48;
+  if(puppetMazeTrapImage&&puppetMazeTrapImage.complete&&puppetMazeTrapImage.naturalWidth)ctx.drawImage(puppetMazeTrapImage,px,py,size,size);
+  else{ctx.fillStyle="#0000ff";ctx.fillRect(px,py,size,size);}
+  ctx.globalAlpha=.95;ctx.strokeStyle="#0000ff";ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(px+1,py+1,size-2,size-2);ctx.restore();
  });
  ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.strokeRect(exit.x*cell+5,exit.y*cell+5,cell-10,cell-10);
  ctx.beginPath();ctx.arc(player.x*cell+cell/2,player.y*cell+cell/2,cell*.24,0,Math.PI*2);ctx.fillStyle="#0000FF";ctx.fill();ctx.stroke();
@@ -7019,6 +7098,7 @@ function startPuppetMazeAnalysisCountdown(duration){
    clearInterval(puppetMazeAnalysisTimer);puppetMazeAnalysisTimer=null;
    puppetMazeAnalysisRemaining=0;puppetMazeAnalysisDeadline=0;
    puppetMazeState.phase="playing";
+   puppetMazeState.playingStartedAt=Date.now();puppetMazeState.speedBuffActive=false;
    $("puppetMazePhase").textContent="ILLUSIONS ACTIVE";
    $("puppetMazeCountdown").textContent="ILLUSIONS RELEASED";
    $("puppetMazeStatus").textContent="MOVE NOW // THE ILLUSIONS ARE APPROACHING.";
@@ -7030,12 +7110,16 @@ function startPuppetMazeAnalysisCountdown(duration){
 }
 function startPuppetMazeChaserLoop(){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized||puppetMazeChaserTimer!==null)return;
+ if(!puppetMazeState.playingStartedAt)puppetMazeState.playingStartedAt=Date.now();
+ if(puppetMazeStageIndex>=3){
+  puppetMazeState.chasers.forEach(chaser=>{if(!chaser.pendingTrapHint)schedulePuppetMazeTrapHint(chaser,1400,Date.now());});
+  updatePuppetMazeTrapHints();drawPuppetMaze();
+ }
  puppetMazeChaserTimer=setInterval(()=>{
   if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing"||puppetMazeMinimized)return;
+  applyPuppetMazeSurvivalBuff();
   const audio=$("puppetMazeAudio"),progress=audio&&Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1,audio.currentTime/audio.duration):0;
-  const acceleration=puppetMazeState.touchFriendly?90:190;
-  const minimumDelay=puppetMazeState.touchFriendly?(puppetMazeStageIndex===4?557:puppetMazeStageIndex===2?640:960):(puppetMazeStageIndex===4?320:puppetMazeStageIndex===2?368:552);
-  const delay=Math.max(minimumDelay,puppetMazeState.baseChase-Math.round(progress*acceleration*.8));
+  const delay=getPuppetMazeChaserMoveDelay(progress);
   if(Date.now()-puppetMazeState.lastChaseAt<delay)return;puppetMazeState.lastChaseAt=Date.now();
   const chasers=puppetMazeState.chasers;
   const occupied=new Set(chasers.map(chaser=>chaser.x+","+chaser.y));
@@ -7058,13 +7142,12 @@ function startPuppetMazeChaserLoop(){
   });
   planned.forEach((p,i)=>{
    const chaser=chasers[i];
-   if((p.x!==chaser.x||p.y!==chaser.y)&&puppetMazeStageIndex>=2&&Date.now()>=(chaser.nextTrapAt||0)){
-    if(puppetMazeStageIndex>=3)placePuppetMazeTrapAnywhere();
-    else placePuppetMazeTrap(chaser.x,chaser.y);
-    chaser.nextTrapAt=Date.now()+2000;
+   if((p.x!==chaser.x||p.y!==chaser.y)&&puppetMazeStageIndex===2&&Date.now()>=(chaser.nextTrapAt||0)){
+    placePuppetMazeTrap(chaser.x,chaser.y);chaser.nextTrapAt=Date.now()+2000;
    }
    chaser.x=p.x;chaser.y=p.y;
   });
+  if(puppetMazeStageIndex>=3)updatePuppetMazeTrapHints();
   drawPuppetMaze();if(chasers.some(chaser=>chaser.x===puppetMazeState.player.x&&chaser.y===puppetMazeState.player.y))puppetMazeCaught();
  },100);
 }
@@ -7087,7 +7170,11 @@ function minimizePuppetMaze(){
 }
 function restorePuppetMaze(){
  const hiddenDuration=puppetMazeMinimizedAt?Math.max(0,Date.now()-puppetMazeMinimizedAt):0;
- if(puppetMazeState&&hiddenDuration)(puppetMazeState.traps||[]).forEach(trap=>{trap.expiresAt+=hiddenDuration;trap.placedAt+=hiddenDuration;});
+ if(puppetMazeState&&hiddenDuration){
+  (puppetMazeState.traps||[]).forEach(trap=>{trap.expiresAt+=hiddenDuration;trap.placedAt+=hiddenDuration;});
+  if(puppetMazeState.playingStartedAt)puppetMazeState.playingStartedAt+=hiddenDuration;
+  (puppetMazeState.chasers||[]).forEach(chaser=>{if(chaser.pendingTrapHint)chaser.pendingTrapHint.spawnAt+=hiddenDuration;});
+ }
  puppetMazeMinimizedAt=0;puppetMazeMinimized=false;
  pauseSessionTimer();
  if(puppetMazeRunActive){
@@ -7137,11 +7224,12 @@ function startPuppetMazeStage(index){
   if(horizontal||vertical||corner)grid[y][x]=".";
  }
  const previewDuration=5000;
- const playerStart={x:1,y:1};
+ const playerStart=choosePuppetMazePlayerSpawn(grid);
  const exit=choosePuppetMazeExit(grid,playerStart);
  const chasers=choosePuppetMazeChaserSpawns(grid,playerStart,exit,index>=3?2:1);
  puppetMazeMinimizedAt=0;
- puppetMazeState={grid,player:playerStart,chasers,exit,traps:[],phase:"analyze",baseChase:Math.round(cfg.t*.8/(index===4?1.15:1)),lastChaseAt:0,touchFriendly};
+ $("puppetMazeTrapHint").hidden=true;$("puppetMazeTrapHint").textContent="";
+ puppetMazeState={grid,player:playerStart,chasers,exit,traps:[],phase:"analyze",baseChase:Math.round(cfg.t*.8/(index===4?1.15:1)),lastChaseAt:0,touchFriendly,playingStartedAt:0,speedBuffActive:false};
  loadPuppetMazeTrapImage();
  $("puppetMazePanel").hidden=false;$("puppetTerminalBody").classList.add("maze-active");$("puppetMazeRestart").hidden=true;
  $("puppetMazeAdminSkip").hidden=!himAdminEntry;
@@ -7244,7 +7332,9 @@ function movePuppetMazePlayer(dir){
  const vectors={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]},v=vectors[dir];if(!v)return;
  const n={x:puppetMazeState.player.x+v[0],y:puppetMazeState.player.y+v[1]};
  if(n.y<0||n.y>=puppetMazeState.grid.length||n.x<0||n.x>=puppetMazeState.grid[0].length||puppetMazeState.grid[n.y][n.x]==="#")return;
- puppetMazeState.player=n;drawPuppetMaze();
+ puppetMazeState.player=n;
+ if(puppetMazeStageIndex>=3)updatePuppetMazeTrapHints();
+ drawPuppetMaze();
  if(puppetMazeState.chasers.some(chaser=>n.x===chaser.x&&n.y===chaser.y)){puppetMazeCaught();return;}
  if(puppetMazeHasTrapAt(n.x,n.y)){puppetMazeCaught();return;}
  if(n.x===puppetMazeState.exit.x&&n.y===puppetMazeState.exit.y)puppetMazeCompleteStage();
