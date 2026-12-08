@@ -247,6 +247,16 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await page.locator("#puppetMazeRestore").click();
   await expect(page.locator("#puppetTerminalOverlay")).toBeVisible();
 
+  const desktopSizes = await page.evaluate(() => {
+    const sizes = [];
+    for (let index = 0; index < 5; index += 1) {
+      startPuppetMazeStage(index);
+      sizes.push([puppetMazeState.grid[0].length, puppetMazeState.grid.length]);
+    }
+    return sizes;
+  });
+  expect(desktopSizes).toEqual([[15, 15], [15, 15], [25, 21], [25, 21], [29, 23]]);
+
   const twins = await page.evaluate(() => {
     puppetMazeRunActive = true;
     startPuppetMazeStage(3);
@@ -314,6 +324,17 @@ test("mobile maze direction buttons move once and pause while minimized", async 
     await enterHim(page);
     await page.evaluate(() => startPuppetMazeMinigame());
     await page.waitForFunction(() => puppetMazeState && puppetMazeState.phase === "playing", { timeout: 7000 });
+    const mobileSizes = await page.evaluate(() => {
+      const sizes = [];
+      for (let index = 0; index < 5; index += 1) {
+        startPuppetMazeStage(index);
+        sizes.push([puppetMazeState.grid[0].length, puppetMazeState.grid.length]);
+      }
+      startPuppetMazeStage(0);
+      startPuppetMazeAnalysisCountdown(0);
+      return sizes;
+    });
+    expect(mobileSizes).toEqual([[13, 13], [13, 13], [17, 15], [17, 15], [21, 17]]);
     const direction = await page.evaluate(() => {
       const state = puppetMazeState;
       const options = [

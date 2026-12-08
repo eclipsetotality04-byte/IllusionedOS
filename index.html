@@ -6962,19 +6962,20 @@ function startPuppetMazeStage(index){
  if(sessionEnded||!puppetMazeRunActive)return;
  stopPuppetMazeTimers();puppetMazeStageIndex=index;
  const touchFriendly=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||(navigator.maxTouchPoints||0)>0;
+ // Expand both axes by at least 30%, keeping odd dimensions for maze carving.
  const desktopCfg=[
-  {c:11,r:11,seeds:[7139,7140,7141],t:1800,open:.48},
-  {c:11,r:11,seeds:[331313,331314,331315],t:1960,open:.55},
-  {c:19,r:15,seeds:[36912,36913,36914],t:680,open:.34},
-  {c:19,r:15,seeds:[48121,48122,48123],t:650,open:.36},
-  {c:21,r:17,seeds:[59341,59342,59343],t:590,open:.38}
+  {c:15,r:15,seeds:[7139,7140,7141],t:1800,open:.48},
+  {c:15,r:15,seeds:[331313,331314,331315],t:1960,open:.55},
+  {c:25,r:21,seeds:[36912,36913,36914],t:680,open:.34},
+  {c:25,r:21,seeds:[48121,48122,48123],t:650,open:.36},
+  {c:29,r:23,seeds:[59341,59342,59343],t:590,open:.38}
  ];
  const touchCfg=[
-  {c:9,r:9,seeds:[7139,7140,7141],t:2900,open:.48},
-  {c:9,r:9,seeds:[331313,331314,331315],t:2160,open:.55},
-  {c:13,r:11,seeds:[36912,36913,36914],t:1267,open:.34},
-  {c:13,r:11,seeds:[48121,48122,48123],t:1200,open:.36},
-  {c:15,r:13,seeds:[59341,59342,59343],t:1080,open:.38}
+  {c:13,r:13,seeds:[7139,7140,7141],t:2900,open:.48},
+  {c:13,r:13,seeds:[331313,331314,331315],t:2160,open:.55},
+  {c:17,r:15,seeds:[36912,36913,36914],t:1267,open:.34},
+  {c:17,r:15,seeds:[48121,48122,48123],t:1200,open:.36},
+  {c:21,r:17,seeds:[59341,59342,59343],t:1080,open:.38}
  ];
  const cfg=(touchFriendly?touchCfg:desktopCfg)[index];
  const patternIndex=Math.floor(Math.random()*3),grid=makePuppetMaze(cfg.c,cfg.r,cfg.seeds[patternIndex]);
