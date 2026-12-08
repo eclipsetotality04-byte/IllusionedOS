@@ -103,3 +103,20 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
  .seed-corruption-word,.seed-corruption-pixel{animation:none!important}
  .seed-corruption-word,.seed-corruption-pixel{display:none}
 }
+
+/* The echo mechanic creates a real second, independently playable tuner. */
+#seedFrequencyPanels{display:block}
+#seedFrequencyPanels.is-duplicated{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#seedFrequencyPanels>#seedFrequencyPanel{width:min(560px,100%);margin:16px auto}
+#seedFrequencyPanels.is-duplicated>#seedFrequencyPanel{width:100%;margin:16px 0}
+#seedFrequencyPanelDuplicate{width:100%;min-width:0;margin:16px 0;padding:clamp(14px,3vw,22px);border:1px solid #0000FF;background:rgba(5,5,23,.97);box-shadow:0 0 28px rgba(0,0,255,.28),inset 0 0 18px rgba(0,0,255,.06)}
+#seedFrequencyPanelDuplicate[hidden]{display:none!important}
+.seed-duplicate-label{margin:0 0 8px;color:#aaaaff;font-size:9px;font-weight:700;letter-spacing:.14em}
+#seedFrequencyPanel.is-echo-source{border-color:#7777aa;box-shadow:0 0 12px rgba(0,0,255,.08)}
+#seedFrequencyPanel.is-echo-source .seed-channel-status{color:#8181b8}
+#seedFrequencyPanelDuplicate .seed-channel-status{color:#c7c7ff}
+@media(max-width:620px){
+ #seedFrequencyPanels.is-duplicated{grid-template-columns:1fr;gap:4px}
+ #seedFrequencyPanels.is-duplicated>#seedFrequencyPanel{margin:10px auto 4px}
+ #seedFrequencyPanelDuplicate{margin:4px auto 12px;padding:14px 11px}
+}

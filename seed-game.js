@@ -39,7 +39,7 @@
   function buildSessionFiles(){const chosen=[];["system","archive"].forEach(category=>{shuffle(FILE_POOLS[category]).slice(0,2).forEach(file=>{const clues=FOLDER_CLUES[category];chosen.push({...file,clue:clues[Math.floor(Math.random()*clues.length)],destination:category});});});const file=shuffle(FILE_POOLS.quarantine)[0],clues=FOLDER_CLUES.quarantine;chosen.push({...file,clue:clues[Math.floor(Math.random()*clues.length)],destination:"quarantine"});return shuffle(chosen);}
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
-  function updateFrequencyWave(){const wave=byId("seedFrequencyWave"),range=byId("seedFrequencyRange");if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
+  function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
   function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const bounds=panel.getBoundingClientRect(),freeX=Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;}
   function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);}
   function resetSeedPanelPosition(){const panel=byId("seedProgramWindow");if(!panel)return;panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");panel.dataset.seedScreenPosition="center";}
@@ -199,9 +199,9 @@
   }
 
 
-  function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){byId("seedFrequencyRange").disabled=false;byId("seedFrequencyCheck").disabled=false;byId("seedFrequencyWave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
-  function shiftActiveFrequency(){let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const direction=Math.random()<.5?-1:1,distance=6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;const range=byId("seedFrequencyRange");range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));byId("seedFrequencyReadout").textContent=range.value+" HZ";byId("seedFrequencyStatus").textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave();byId("seedFrequencyWave")?.classList.add("is-interference");window.setTimeout(()=>byId("seedFrequencyWave")?.classList.remove("is-interference"),900);return true;}
-  function triggerProgressInterference(){if(finished||dataEstablished||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const jam=Math.random()<.48;if(!jam&&shiftActiveFrequency())return;const range=byId("seedFrequencyRange"),scan=byId("seedFrequencyCheck");range.disabled=true;scan.disabled=true;byId("seedFrequencyStatus").textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";byId("seedFrequencyWave")?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||!(currentStage==="channels"||currentStage==="final"))return;range.disabled=false;scan.disabled=false;byId("seedFrequencyWave")?.classList.remove("is-interference");byId("seedFrequencyStatus").textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
+  function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
+  function shiftActiveFrequency(){let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),readout=panel?.querySelector(".seed-readout"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range)return false;const direction=Math.random()<.5?-1:1,distance=6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));if(readout)readout.textContent=range.value+" HZ";if(status)status.textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave(panel);wave?.classList.add("is-interference");window.setTimeout(()=>panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference"),900);return true;}
+  function triggerProgressInterference(){if(finished||dataEstablished||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),jam=Math.random()<.48;if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
   function restoreNormalAfterData(){dataEstablished=true;clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;byId("seedLayerDescription").textContent="DATA ESTABLISHED // FINAL SYNCHRONIZATION STILL REQUIRED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // DATA ESTABLISHED";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD REMAINS ACTIVE UNTIL PROCESS COMPLETION");}
   
 
@@ -240,6 +240,7 @@
             <p class="seed-kicker" id="seedStageKicker">FREQUENCY MATCHING // SITE BALANCE RECOVERY</p>
             <h2 class="seed-heading" id="seedStageTitle">ALIGN THE SIGNAL</h2>
             <p class="seed-copy" id="seedStageCopy">Adjust the single active tuner until its signal matches the hidden reference. SCAN reports whether the setting is too low or too high.</p>
+            <div id="seedFrequencyPanels" class="seed-frequency-panels">
             <section id="seedFrequencyPanel" aria-label="Active frequency tuner">
               <div class="seed-channel-head">
                 <strong class="seed-channel-name" id="seedActiveFrequencyTitle">FREQUENCY 01</strong>
@@ -261,6 +262,7 @@
               <button id="seedFrequencyCheck" class="seed-button seed-scan-button" type="button">SCAN SIGNAL</button>
               <p id="seedFrequencyStatus" class="seed-channel-status" role="status" aria-live="polite">SIGNAL READY // SCAN WHEN ALIGNED.</p>
             </section>
+            </div>
             <section id="seedFileSort" hidden aria-labelledby="seedFileSortTitle">
               <p class="seed-kicker">LAYER 2 // ARCHIVE RECONSTRUCTION</p>
               <h3 id="seedFileSortTitle" class="seed-heading">SORT THE FILES</h3>
@@ -323,7 +325,7 @@
   function resetGameState(){
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
-    panelMoveTimeout=null;panelMoveIndex=0;echoSolvePending=false;stopSeedPngCorruption();resetSeedPanelPosition();
+    panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;}
     elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
@@ -383,33 +385,154 @@
     panel.hidden=true;
   }
 
-  function requireEchoSolve(solveKey){if(echoSolvePending){echoSolvePending=false;byId("seedFrequencyPanel").classList.remove("seed-duplicate-panel");return false;}const guaranteed=solveKey==="channel:1:0"||solveKey==="channel:3:0";if(!guaranteed&&Math.random()>=.35)return false;echoSolvePending=true;byId("seedFrequencyPanel").classList.add("seed-duplicate-panel");byId("seedFrequencyStatus").textContent=guaranteed?"GUARANTEED DUPLICATE PANEL // SOLVE THE ECHO PANEL AGAIN.":"DUPLICATE PANEL DETECTED // SOLVE THE ECHO PANEL AGAIN.";queueSeedPanelMove();logAdmin("SEED.EXE // "+(guaranteed?"GUARANTEED ":"")+"DUPLICATE PANEL SPAWNED // SECOND SOLVE REQUIRED");return true;}
-  function checkActiveFrequency(){
-    if(finished)return;
-    const value=Number(byId("seedFrequencyRange").value);
+  function getCurrentFrequencyReference(){
+    if(currentStage==="channels"&&channels[currentChannelIndex]){
+      const channel=channels[currentChannelIndex];
+      return {target:channel.targets[currentMatchIndex],tolerance:channel.tolerance,solveKey:"channel:"+currentChannelIndex+":"+currentMatchIndex};
+    }
+    if(currentStage==="final"&&currentFinalIndex<finalTargets.length){
+      return {target:finalTargets[currentFinalIndex],tolerance:2,solveKey:"final:"+currentFinalIndex};
+    }
+    return null;
+  }
+
+  function activeFrequencyPanel(){
+    return echoSolvePending?byId("seedFrequencyPanelDuplicate"):byId("seedFrequencyPanel");
+  }
+
+  function clearDuplicateFrequencyPanel(){
+    const duplicate=byId("seedFrequencyPanelDuplicate");
+    if(duplicate)duplicate.remove();
+    byId("seedFrequencyPanels")?.classList.remove("is-duplicated");
+    const source=byId("seedFrequencyPanel");
+    if(source){
+      source.classList.remove("is-echo-source");
+      const range=source.querySelector("#seedFrequencyRange");
+      const scan=source.querySelector("#seedFrequencyCheck");
+      if(range)range.disabled=false;
+      if(scan)scan.disabled=false;
+    }
+    echoSolvePending=false;
+  }
+
+  function spawnDuplicateFrequencyPanel(){
+    const host=byId("seedFrequencyPanels"),source=byId("seedFrequencyPanel");
+    if(!host||!source||byId("seedFrequencyPanelDuplicate"))return false;
+    const duplicate=source.cloneNode(true);
+    duplicate.id="seedFrequencyPanelDuplicate";
+    duplicate.classList.add("seed-duplicate-panel");
+    duplicate.setAttribute("aria-label","Duplicated frequency tuner");
+    duplicate.querySelectorAll("[id]").forEach(element=>{element.id=element.id+"Duplicate";});
+    duplicate.querySelectorAll("[for]").forEach(element=>{element.htmlFor=element.htmlFor+"Duplicate";});
+    const label=document.createElement("p");
+    label.className="seed-duplicate-label";
+    label.textContent="DUPLICATE SIGNAL // ECHO PANEL";
+    const help=duplicate.querySelector(".seed-channel-help");
+    if(help)help.before(label);
+    const range=duplicate.querySelector("#seedFrequencyRangeDuplicate");
+    const readout=duplicate.querySelector("#seedFrequencyReadoutDuplicate");
+    const scan=duplicate.querySelector("#seedFrequencyCheckDuplicate");
+    const status=duplicate.querySelector("#seedFrequencyStatusDuplicate");
+    if(!range||!readout||!scan||!status)return false;
+    range.value="60";
+    range.disabled=false;
+    readout.textContent="60 HZ";
+    scan.disabled=false;
+    status.textContent="ECHO SIGNAL READY // ALIGN THIS COPY.";
+    scan.textContent=currentStage==="final"?"SYNCHRONIZE":"SCAN SIGNAL";
+    range.addEventListener("input",()=>{
+      readout.textContent=range.value+" HZ";
+      updateFrequencyWave(duplicate);
+    });
+    scan.addEventListener("click",checkDuplicateFrequency);
+    host.appendChild(duplicate);
+    host.classList.add("is-duplicated");
+    source.classList.add("is-echo-source");
+    const sourceRange=source.querySelector("#seedFrequencyRange");
+    const sourceScan=source.querySelector("#seedFrequencyCheck");
+    if(sourceRange)sourceRange.disabled=true;
+    if(sourceScan)sourceScan.disabled=true;
+    const sourceStatus=source.querySelector("#seedFrequencyStatus");
+    if(sourceStatus)sourceStatus.textContent="SOURCE MATCH ACCEPTED // ECHO COPY ACTIVE.";
+    byId("seedStageCopy").textContent="The source tuner is matched. A second copy has appeared; align the echo panel to dismiss the duplicate.";
+    updateFrequencyWave(duplicate);
+    return true;
+  }
+
+  function advanceMatchedFrequency(){
     if(currentStage==="channels"){
-      const channel=channels[currentChannelIndex];if(!channel)return;
-      const target=channel.targets[currentMatchIndex],difference=value-target;
-      if(Math.abs(difference)<=channel.tolerance){if(requireEchoSolve("channel:"+currentChannelIndex+":"+currentMatchIndex))return;
-        currentMatchIndex++;
-        let completedFrequency=false;
-        if(currentMatchIndex>=channel.targets.length){completedFrequency=true;currentChannelIndex++;currentMatchIndex=0;if(currentChannelIndex>=channels.length){queueSeedPanelMove();allChannelsMatched();return;}}
-        renderActiveFrequency();if(completedFrequency)queueSeedPanelMove();return;
+      currentMatchIndex++;
+      let completedFrequency=false;
+      if(currentMatchIndex>=channels[currentChannelIndex].targets.length){
+        completedFrequency=true;
+        currentChannelIndex++;
+        currentMatchIndex=0;
+        if(currentChannelIndex>=channels.length){
+          queueSeedPanelMove();
+          allChannelsMatched();
+          return;
+        }
       }
-      byId("seedFrequencyStatus").textContent=difference<0?"SIGNAL TOO LOW // INCREASE THE FREQUENCY.":"SIGNAL TOO HIGH // DECREASE THE FREQUENCY.";
+      renderActiveFrequency();
+      if(completedFrequency)queueSeedPanelMove();
       return;
     }
     if(currentStage==="final"){
-      const target=finalTargets[currentFinalIndex],difference=value-target;
-      if(Math.abs(difference)<=2){if(requireEchoSolve("final:"+currentFinalIndex))return;
-        currentFinalIndex++;
-        if(currentFinalIndex>=finalTargets.length){completeGame();return;}
-        renderActiveFrequency();queueSeedPanelMove();return;
+      currentFinalIndex++;
+      if(currentFinalIndex>=finalTargets.length){
+        completeGame();
+        return;
       }
-      byId("seedFrequencyStatus").textContent=difference<0?"FINAL SIGNAL TOO LOW // INCREASE THE FREQUENCY.":"FINAL SIGNAL TOO HIGH // DECREASE THE FREQUENCY.";
+      renderActiveFrequency();
+      queueSeedPanelMove();
     }
   }
 
+  function checkDuplicateFrequency(){
+    if(finished||!echoSolvePending)return;
+    const duplicate=byId("seedFrequencyPanelDuplicate");
+    const range=duplicate?.querySelector('input[type="range"]');
+    const status=duplicate?.querySelector(".seed-channel-status");
+    const reference=getCurrentFrequencyReference();
+    if(!range||!reference)return;
+    const difference=Number(range.value)-reference.target;
+    if(Math.abs(difference)<=reference.tolerance){
+      if(status)status.textContent="ECHO MATCH ACCEPTED // DUPLICATE PANEL REMOVED.";
+      logAdmin("SEED.EXE // DUPLICATE FREQUENCY PANEL SOLVED");
+      clearDuplicateFrequencyPanel();
+      advanceMatchedFrequency();
+      return;
+    }
+    if(status)status.textContent=difference<0?"ECHO SIGNAL TOO LOW // INCREASE THE FREQUENCY.":"ECHO SIGNAL TOO HIGH // DECREASE THE FREQUENCY.";
+  }
+
+  function requireEchoSolve(solveKey){
+    if(echoSolvePending)return true;
+    const guaranteed=solveKey==="channel:1:0"||solveKey==="channel:3:0";
+    if(!guaranteed&&Math.random()>=.35)return false;
+    echoSolvePending=true;
+    if(!spawnDuplicateFrequencyPanel()){
+      echoSolvePending=false;
+      return false;
+    }
+    byId("seedFrequencyStatus").textContent=guaranteed?"SOURCE MATCH ACCEPTED // GUARANTEED ECHO PANEL SPAWNED.":"SOURCE MATCH ACCEPTED // ECHO PANEL SPAWNED.";
+    queueSeedPanelMove();
+    logAdmin("SEED.EXE // "+(guaranteed?"GUARANTEED ":"")+"DUPLICATE PANEL SPAWNED // SECOND PANEL CREATED");
+    return true;
+  }
+  function checkActiveFrequency(){
+    if(finished||echoSolvePending)return;
+    const value=Number(byId("seedFrequencyRange").value);
+    const reference=getCurrentFrequencyReference();
+    if(!reference)return;
+    const difference=value-reference.target;
+    if(Math.abs(difference)<=reference.tolerance){
+      if(requireEchoSolve(reference.solveKey))return;
+      advanceMatchedFrequency();
+      return;
+    }
+    byId("seedFrequencyStatus").textContent=difference<0?"SIGNAL TOO LOW // INCREASE THE FREQUENCY.":"SIGNAL TOO HIGH // DECREASE THE FREQUENCY.";
+  }
   function allChannelsMatched(){
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
@@ -578,7 +701,7 @@
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
   function stopAudio(){if(!audio)return;audio.pause();audio.currentTime=0;}
 
-  function completeGame(){stopSeedPngCorruption();
+  function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
@@ -589,7 +712,7 @@
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){stopSeedPngCorruption();
+  function failGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();
     if(finished)return;
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
@@ -624,7 +747,7 @@
     }catch(error){status.textContent="COPY BLOCKED // SELECT THE CODE ABOVE MANUALLY.";}
   }
 
-  function closeProgram(){stopSeedPngCorruption();
+  function closeProgram(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
