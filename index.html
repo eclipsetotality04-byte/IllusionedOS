@@ -1088,7 +1088,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   /* Put the two desktop launchers in a clear top row above the note stack. */
   #imageLauncher { top: 7px; left: 8px; }
   #documentsLauncher { top: 7px; left: 104px; }
-  #recyclingBinLauncher { top: 116px; left: 8px; }
   .desktop-icon {
     width: 88px;
     min-height: 86px;
@@ -2066,6 +2065,7 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 #payloadScreen.looped-access-released #loopedIllusionLauncher{display:flex}
 #recyclingBinLauncher{top:634px;left:22px;display:none}
 #payloadScreen.puppet-trashbin-revealed #recyclingBinLauncher{display:flex}
+@media(max-width:600px){#recyclingBinLauncher{top:116px;left:8px}}
 #loopedCodeReveal{display:none;width:min(780px,100%);margin:14px auto 0;padding:12px;border:1px solid #555;background:#080808;color:#fff;text-align:center}
 #loopedCodeReveal.visible{display:block}
 #loopedCodeReveal strong{display:block;margin-top:8px;color:#bdbdff;font-size:clamp(12px,2vw,17px);letter-spacing:.08em;overflow-wrap:anywhere;user-select:text}

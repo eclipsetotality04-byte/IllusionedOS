@@ -1128,5 +1128,12 @@ test("YES puppet path reveals the supplied empty Recycling Bin on both desktops"
   expect(revealed.mazeStarted).toBe(false);
   expect(revealed.mazePanelHidden).toBe(true);
   expect(revealed.terminalOverlayHidden).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileBinBox = await page.locator("#recyclingBinLauncher").boundingBox();
+  expect(mobileBinBox).not.toBeNull();
+  expect(mobileBinBox.y).toBe(116);
+  expect(mobileBinBox.x).toBe(8);
+  expect(mobileBinBox.bottom ?? (mobileBinBox.y + mobileBinBox.height)).toBeLessThanOrEqual(844);
   expect(errors).toEqual([]);
 });
