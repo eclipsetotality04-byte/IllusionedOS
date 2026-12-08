@@ -5671,7 +5671,7 @@ document.querySelectorAll("[data-recycle-empty-cancel]").forEach(button => { but
 $("recyclingBinEmptyConfirmOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinEmptyConfirmOverlay")) closeRecycleBinEmptyConfirmation();
 });
-$("[data-recycle-empty-confirm]").addEventListener("click", confirmRecycleBinEmpty);
+document.querySelector("[data-recycle-empty-confirm]").addEventListener("click", confirmRecycleBinEmpty);
 renderRecycleBinViews();
 
 function openRecyclingBinWindow() {

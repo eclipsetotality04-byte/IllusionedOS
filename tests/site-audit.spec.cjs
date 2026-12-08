@@ -99,6 +99,21 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 });
 
 
+
+test("access terminal countdown initializes and updates every second", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
+  const countdown = page.locator("#accessCountdown");
+  await expect(countdown).toBeVisible();
+  await expect(countdown).not.toHaveText("26d 00h 00m 00s");
+  const first = await countdown.textContent();
+  await page.waitForTimeout(1200);
+  const second = await countdown.textContent();
+  expect(second).not.toBe(first);
+  expect(second).toMatch(/^\d{2}d\s+\d{2}h\s+\d{2}m\s+\d{2}s$/);
+  expect(errors).toEqual([]);
+});
+
 test("all three access terminal credentials authorize and the maze canvas remains correctly identified", async ({ browser }) => {
   const credentials = [
     { code: "Him", expected: "HIM ADMIN CREDENTIAL ACCEPTED" },
