@@ -2101,6 +2101,20 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 #loopedTerminalForm{display:flex;gap:8px;padding:10px;border-top:1px solid #252545}
 #loopedTerminalForm label{color:#9292ff;align-self:center}
 #loopedTerminalInput{flex:1;min-width:0;border:0;outline:0;background:#000;color:#ddd;font:12px var(--mono)}
+#loopedTerminalActionBar{display:none;flex:0 0 auto;padding:8px 10px;border-top:1px solid #303030;background:#080808}
+#loopedTerminalActionBar:not([hidden]){display:flex}
+#loopedTerminalActionBar .looped-him-override-button{
+  display:block;width:100%;min-height:48px;margin:0;padding:11px 12px;
+  border:1px solid #0000FF;border-radius:0;background:#05050f;color:#0000FF;
+  font:600 10px/1.45 "Roboto Mono",monospace;letter-spacing:.035em;
+  text-align:center;white-space:normal;overflow-wrap:anywhere;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#loopedTerminalActionBar .looped-him-override-button:focus-visible,
+#loopedTerminalActionBar .looped-him-override-button:active{
+  outline:2px solid #0000FF;outline-offset:2px;background:#171744;color:#fff;
+}
+#loopedTerminalActionBar .looped-him-override-button:disabled{opacity:.55;cursor:default}
 @media(max-width:600px){
  #loopedIllusionLauncher{top:378px;left:10px}
  #loopedAccessPanel{padding:16px}
@@ -3852,6 +3866,7 @@ WHAT IS THE SEQUENCE?</div>
       <div id="loopedTerminalOutput">LOOPED ILLUSION COMMAND INTERPRETER
 SESSION INITIALIZED.
 TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
+      <div id="loopedTerminalActionBar" hidden aria-live="polite" aria-label="Terminal actions"></div>
       <form id="loopedTerminalForm">
         <label for="loopedTerminalInput">&gt;</label>
         <input id="loopedTerminalInput" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal command">
@@ -7606,6 +7621,9 @@ loopedTerminalForm.addEventListener("submit", async event => {
         response.textContent = "VERIFICATION UNAVAILABLE // NO COMPLETED MEMORY CUBE RECORD EXISTS IN THIS SESSION.";
       } else if (/^[1-8]{8}$/.test(submittedSequence) && submittedSequence === loopedMemoryVerificationSequence) {
         loopedMemoryVerificationPending = false;
+        const actionBar = $("loopedTerminalActionBar");
+        actionBar.hidden = true;
+        actionBar.replaceChildren();
         response.textContent = "WORTHINESS VERIFIED // MEMORY SEQUENCE MATCHED.\\nPUPPET SESSION PROMPT OPENED.";
         recordLoopedLog("WORTHINESS VERIFIED // MEMORY SEQUENCE MATCHED", "EVENT");
         window.setTimeout(showPuppetChoice,350);
@@ -7680,20 +7698,25 @@ loopedTerminalForm.addEventListener("submit", async event => {
         loopedMemoryVerificationPending = false;
         response.textContent = "WORTHINESS RECORD UNAVAILABLE // HIM ADMIN OVERRIDE IS AVAILABLE BELOW.";
       }
+      const actionBar = $("loopedTerminalActionBar");
+      actionBar.replaceChildren();
       const overrideButton = document.createElement("button");
       overrideButton.type = "button";
+      overrideButton.id = "loopedHimWorthinessOverride";
       overrideButton.className = "looped-him-override-button";
       overrideButton.textContent = "HIM ADMIN OVERRIDE // BYPASS WORTHINESS";
       overrideButton.addEventListener("click", () => {
-        if (!himAdminEntry) return;
+        if (!himAdminEntry || overrideButton.disabled) return;
         loopedMemoryVerificationPending = false;
         overrideButton.disabled = true;
+        actionBar.hidden = true;
+        actionBar.replaceChildren();
         response.textContent = "HIM ADMIN OVERRIDE ACCEPTED // WORTHINESS CHECK BYPASSED.";
         recordLoopedLog("HIM ADMIN OVERRIDE // WORTHINESS CHECK BYPASSED", "ADMIN");
         window.setTimeout(showPuppetChoice, 350);
       });
-      response.appendChild(document.createElement("br"));
-      response.appendChild(overrideButton);
+      actionBar.appendChild(overrideButton);
+      actionBar.hidden = false;
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED // HIM ADMIN OVERRIDE AVAILABLE", "CMD");
     } else if (!loopedMemoryChallengeVerified || !loopedMemoryVerificationSequence) {
       response.textContent = "VERIFY WORTHINESS DENIED // COMPLETE THE MEMORY CUBE TEST FIRST. ADMIN BYPASS DOES NOT GENERATE A VERIFICATION RECORD.";
@@ -7759,6 +7782,10 @@ loopedTerminalForm.addEventListener("submit", async event => {
   output.scrollTop = output.scrollHeight;
   recordLoopedLog("TERMINAL COMMAND // " + command.toUpperCase(), "CMD");
   input.value = "";
+  // On touch devices, dismiss the software keyboard after Verify Worthiness so
+  // the dedicated override action strip is immediately visible and tappable.
+  const actionBar = $("loopedTerminalActionBar");
+  if (!actionBar.hidden && window.matchMedia("(pointer: coarse)").matches) input.blur();
 });
 updateLoopedClock();
 window.setInterval(updateLoopedClock, 1000);

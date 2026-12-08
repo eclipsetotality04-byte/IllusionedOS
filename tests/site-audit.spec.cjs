@@ -68,6 +68,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
   const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
   assert.equal(missingTypes.length, 0, "every button must declare its type");
+  assert.match(html, /id="loopedTerminalActionBar"/, "command terminal must have a dedicated override action strip");
+  assert.ok(html.includes("min-height:48px"), "mobile override must have a finger-sized touch target");
   assert.doesNotMatch(html, /audioFallback|audio-fallback|ENABLE AUDIO/, "audio fallback prompt must not be present");
   assert.doesNotMatch(html, /<audio\b[^>]*preload="none"/i, "site audio must use eager preload");
   assert.match(html, /<canvas id="puppetMazeCanvas"\s+width="352"\s+height="352"/, "maze canvas ID must remain a standalone HTML attribute");
@@ -194,6 +196,58 @@ test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
   expect(timerState.paused).toBe(false);
   expect(timerState.startedAt).not.toBeNull();
   expect(errors).toEqual([]);
+});
+
+
+test("HIM Verify Worthiness override stays visible and tappable on mobile", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  const errors = watchPageErrors(page);
+  try {
+    await enterHim(page);
+    await page.evaluate(() => openLoopedApp("terminal"));
+    await expect(page.locator("#loopedTerminalWindow")).toHaveClass(/active/);
+    await page.locator("#loopedTerminalInput").fill("Verify Worthiness");
+    await page.locator("#loopedTerminalInput").press("Enter");
+    await expect(page.locator("#loopedHimWorthinessOverride")).toBeVisible();
+
+    const buttonGeometry = await page.locator("#loopedHimWorthinessOverride").evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      const actionBar = document.querySelector("#loopedTerminalActionBar");
+      const output = document.querySelector("#loopedTerminalOutput");
+      return {
+        width: rect.width,
+        height: rect.height,
+        top: rect.top,
+        bottom: rect.bottom,
+        viewportHeight: window.innerHeight,
+        actionBarVisible: !actionBar.hidden,
+        buttonOutsideOutput: !output.contains(button),
+        pointerEvents: getComputedStyle(button).pointerEvents,
+        touchAction: getComputedStyle(button).touchAction
+      };
+    });
+    expect(buttonGeometry.width).toBeGreaterThan(250);
+    expect(buttonGeometry.height).toBeGreaterThanOrEqual(44);
+    expect(buttonGeometry.top).toBeGreaterThanOrEqual(0);
+    expect(buttonGeometry.bottom).toBeLessThanOrEqual(buttonGeometry.viewportHeight + 2);
+    expect(buttonGeometry.actionBarVisible).toBe(true);
+    expect(buttonGeometry.buttonOutsideOutput).toBe(true);
+    expect(buttonGeometry.pointerEvents).not.toBe("none");
+    expect(buttonGeometry.touchAction).toBe("manipulation");
+
+    await page.locator("#loopedHimWorthinessOverride").tap();
+    await expect(page.locator("#puppetChoiceOverlay")).toBeVisible();
+    await expect(page.locator("#loopedHimWorthinessOverride")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
 });
 
 test("HIM entry, Desktop 2 apps, focus, minimize, and return continuity", async ({ page }) => {
