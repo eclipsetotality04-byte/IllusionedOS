@@ -1235,6 +1235,8 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .recycling-bin-dialog-actions button:hover,.recycling-bin-dialog-actions button:focus-visible { outline:1px solid #aaaaff;background:#171748; }
 .recycling-bin-file-content{min-height:140px;margin:0 17px 17px;padding:12px;border:1px solid #30305c;background:#03030b;color:#e0e0ff;font:10px/1.8 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #recyclingBinOpenFileMeta{margin:12px 17px;color:#9292c8;overflow-wrap:anywhere}
+.recycling-bin-file-content.is-seed-read-record{max-height:min(44dvh,340px);min-height:140px;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#0000FF #080812;outline:none}
+.recycling-bin-file-content.is-seed-read-record:focus-visible{outline:1px solid #0000FF;outline-offset:2px}
 @media(max-width:620px) {
   .recycling-bin-toolbar { gap:5px;margin:6px;padding:5px; }
   .recycling-bin-sort-control { gap:3px;font-size:7px; }
@@ -5884,6 +5886,31 @@ function closeRecycleBinProperties() {
   $("recyclingBinPropertiesOverlay").classList.remove("active");
   $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "true");
 }
+let meetingRecordReadStarted = false;
+let meetingRecordReadCompleted = false;
+function handleMeetingRecordReadProgress() {
+  const content = $("recyclingBinOpenFileContent");
+  if (!content || !content.classList.contains("is-seed-read-record") || meetingRecordReadCompleted) return;
+  const maximumScroll = content.scrollHeight - content.clientHeight;
+  if (maximumScroll <= 4 || content.scrollTop <= 2) return;
+  meetingRecordReadStarted = true;
+  const remaining = maximumScroll - content.scrollTop;
+  if (!meetingRecordReadStarted || remaining > 5) return;
+
+  meetingRecordReadCompleted = true;
+  content.dataset.readComplete = "true";
+  $("recyclingBinOpenFileMeta").textContent += "  // COMPLETE";
+  recordLoopedLog("MEETING_0318.OLD // FULL TRANSCRIPT READ // SEED.EXE INITIALIZING", "SYSTEM");
+  window.setTimeout(() => {
+    const viewer = $("recyclingBinOpenFileOverlay");
+    if (!viewer || !viewer.classList.contains("active")) return;
+    if (typeof window.startSeedProgram === "function") {
+      window.startSeedProgram("record");
+    } else {
+      recordLoopedLog("SEED.EXE MODULE UNAVAILABLE // RECORD READ COMPLETE", "WARN");
+    }
+  }, 180);
+}
 function openRecoveredRecycleBinFile(file) {
   if (!file || !lemniscateDocumentsUnlocked ||
       !["recycle-auto-document", "recycle-auto-record"].includes(file.id)) return false;
@@ -5891,9 +5918,19 @@ function openRecoveredRecycleBinFile(file) {
     ? "[EMPTY DOCUMENT // 0 BYTES]"
     : "[RECORD PAYLOAD NOT RECOVERED // 313 BYTES INDEXED]";
   $("recyclingBinOpenFileTitle").textContent = "FILE VIEWER // " + file.name;
-  $("recyclingBinOpenFileMeta").textContent =
-    "LOCATION: " + file.originalLocation + "  //  SIZE: " + formatRecycleBinSize(file.fileSizeBytes);
-  $("recyclingBinOpenFileContent").textContent = file.content || fallbackContent;
+  const fileMeta = $("recyclingBinOpenFileMeta");
+  const fileContent = $("recyclingBinOpenFileContent");
+  const isMeetingRecord = file.id === "recycle-auto-record";
+  meetingRecordReadStarted = false;
+  meetingRecordReadCompleted = false;
+  fileMeta.textContent =
+    "LOCATION: " + file.originalLocation + "  //  SIZE: " + formatRecycleBinSize(file.fileSizeBytes) +
+    (isMeetingRecord ? "  //  SCROLL TO END TO COMPLETE READING" : "");
+  fileContent.classList.toggle("is-seed-read-record", isMeetingRecord);
+  fileContent.removeAttribute("data-read-complete");
+  fileContent.tabIndex = isMeetingRecord ? 0 : -1;
+  fileContent.scrollTop = 0;
+  fileContent.textContent = file.content || fallbackContent;
   closeRecycleBinProperties();
   $("recyclingBinOpenFileOverlay").classList.add("active");
   $("recyclingBinOpenFileOverlay").setAttribute("aria-hidden", "false");
@@ -6067,6 +6104,8 @@ $("recyclingBinOpenFile").addEventListener("click", () => {
   openRecoveredRecycleBinFile(file);
 });
 $("recyclingBinOpenFileClose").addEventListener("click", closeRecoveredRecycleBinFile);
+$("recyclingBinOpenFileContent").addEventListener("scroll", handleMeetingRecordReadProgress, {passive:true});
+$("recyclingBinOpenFileContent").addEventListener("keydown", event => { if (event.key === "End" || event.key === "PageDown") window.setTimeout(handleMeetingRecordReadProgress, 0); });
 $("recyclingBinOpenFileDone").addEventListener("click", closeRecoveredRecycleBinFile);
 $("recyclingBinOpenFileOverlay").addEventListener("click", event => {
   if (event.target === $("recyclingBinOpenFileOverlay")) closeRecoveredRecycleBinFile();

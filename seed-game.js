@@ -86,15 +86,15 @@
     });
   }
   function logAdmin(message){try{if(typeof recordLoopedLog==="function")recordLoopedLog(message,"ADMIN");}catch(error){}}
-  function startSeedProgram(){
-    if(!hasHimAccess())return false;
+  function startSeedProgram(source="him"){
+    if(source!=="record"&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&byId("seedPreflight").hidden)return false;
     previousFocus=document.activeElement;
     if(typeof pauseSessionTimer==="function")pauseSessionTimer();
     if(typeof pausePuppetMazeBackgroundMusic==="function")pausePuppetMazeBackgroundMusic();
     resetGameState();byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
-    byId("seedPreflightProceed").focus();logAdmin("HIM ADMIN // SEED.EXE PRE-FLIGHT REQUESTED");return true;
+    byId("seedPreflightProceed").focus();logAdmin(source==="record"?"MEETING_0318.OLD // SEED.EXE AUTO-LAUNCH REQUESTED":"HIM ADMIN // SEED.EXE PRE-FLIGHT REQUESTED");return true;
   }
   function resetGameState(){
     stopTicker();if(audio){audio.pause();audio.currentTime=0;}
