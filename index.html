@@ -2872,7 +2872,8 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 }
 body.spread-phase-four #gateScreen,
 body.spread-phase-four #payloadScreen,
-body.spread-phase-four #loopedDesktop {
+body.spread-phase-four #loopedDesktop,
+body.spread-phase-four #testKeyWindow {
   animation:spreadPhaseFourGlitch .16s steps(2,end) infinite;
 }
 @keyframes spreadPhaseFourGlitch {
@@ -3244,7 +3245,8 @@ body.spread-phase-four #loopedDesktop {
 }
 body.spread-phase-one #gateScreen,
 body.spread-phase-one #payloadScreen,
-body.spread-phase-one #loopedDesktop {
+body.spread-phase-one #loopedDesktop,
+body.spread-phase-one #testKeyWindow {
   animation: spreadPhaseOneGlitch 3.8s steps(2,end) infinite;
 }
 @keyframes spreadPhaseOneGlitch {
@@ -3254,7 +3256,8 @@ body.spread-phase-one #loopedDesktop {
 }
 body.spread-phase-two #gateScreen,
 body.spread-phase-two #payloadScreen,
-body.spread-phase-two #loopedDesktop {
+body.spread-phase-two #loopedDesktop,
+body.spread-phase-two #testKeyWindow {
   animation: spreadPhaseTwoGlitch 1.65s steps(2,end) infinite;
 }
 @keyframes spreadPhaseTwoGlitch {
@@ -3264,7 +3267,8 @@ body.spread-phase-two #loopedDesktop {
 }
 body.spread-phase-three #gateScreen,
 body.spread-phase-three #payloadScreen,
-body.spread-phase-three #loopedDesktop {
+body.spread-phase-three #loopedDesktop,
+body.spread-phase-three #testKeyWindow {
   animation: spreadPhaseThreeGlitch .42s steps(2,end) infinite;
 }
 @keyframes spreadPhaseThreeGlitch {
@@ -3300,12 +3304,15 @@ body.spread-phase-three #loopedDesktop {
   body.spread-phase-one #gateScreen,
   body.spread-phase-one #payloadScreen,
   body.spread-phase-one #loopedDesktop,
+body.spread-phase-one #testKeyWindow,
   body.spread-phase-two #gateScreen,
   body.spread-phase-two #payloadScreen,
   body.spread-phase-two #loopedDesktop,
+body.spread-phase-two #testKeyWindow,
   body.spread-phase-three #gateScreen,
   body.spread-phase-three #payloadScreen,
-  body.spread-phase-three #loopedDesktop {
+  body.spread-phase-three #loopedDesktop,
+body.spread-phase-three #testKeyWindow {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
@@ -4342,15 +4349,29 @@ function updateAccessCountdown() {
   }
 }
 
-function updateMeetingNoteDate() {
-  const display = document.querySelector(".meeting-note-date");
-  if (!display) return;
-
-  const nowInManila = new Date(Date.now() + MANILA_OFFSET_MS);
+function getMeetingDateForNow(now = new Date()) {
+  const nowInManila = new Date(now.getTime() + MANILA_OFFSET_MS);
   const year = nowInManila.getUTCFullYear();
   const month = nowInManila.getUTCMonth();
   const day = nowInManila.getUTCDate();
-  const meetingDate = new Date(Date.UTC(year, month, day + 12));
+  return new Date(Date.UTC(year, month, day + 12));
+}
+
+function formatMeetingNoteDate(now = new Date()) {
+  return getMeetingDateForNow(now).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
+  }).toLowerCase();
+}
+
+function updateMeetingNoteDate(now = new Date()) {
+  const display = document.querySelector(".meeting-note-date");
+  if (!display) return;
+
+  const nowInManila = new Date(now.getTime() + MANILA_OFFSET_MS);
+  const meetingDate = getMeetingDateForNow(now);
   const isoDate = [
     meetingDate.getUTCFullYear(),
     String(meetingDate.getUTCMonth() + 1).padStart(2, "0"),
@@ -4358,15 +4379,15 @@ function updateMeetingNoteDate() {
   ].join("-");
 
   display.dateTime = isoDate;
-  display.textContent = meetingDate.toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC"
-  }).toLowerCase();
+  display.textContent = formatMeetingNoteDate(now);
+  updateTestKeyMeetingNotice(now);
 
   if (meetingNoteDateTimeout !== null) window.clearTimeout(meetingNoteDateTimeout);
-  const nextManilaMidnight = Date.UTC(year, month, day + 1);
+  const nextManilaMidnight = Date.UTC(
+    nowInManila.getUTCFullYear(),
+    nowInManila.getUTCMonth(),
+    nowInManila.getUTCDate() + 1
+  );
   const millisecondsUntilMidnight = nextManilaMidnight - nowInManila.getTime();
   meetingNoteDateTimeout = window.setTimeout(updateMeetingNoteDate, millisecondsUntilMidnight + 50);
 }
@@ -5050,6 +5071,7 @@ function simulateWebsiteCrash() {
 
 function terminateSession() {
   if (sessionEnded) return;
+  shutdownTestKeyPanel("session-terminated");
   sessionEnded = true;
   sessionTimerPaused = false;
   sessionTimerStartedAt = null;
@@ -7661,10 +7683,74 @@ $("puppetChoiceMaximize").addEventListener("click",()=>{
  $("puppetChoiceMinimize").textContent="_";
  if(maximized){panel.style.setProperty("--drag-x","0px");panel.style.setProperty("--drag-y","0px");}
 });
-const TEST_KEY_RESULTS_DATE = "DECEMBER 18, 2026";
+
 let testKeyProceedDeadline = 0;
 let testKeyProceedInterval = null;
 let testKeyProceedState = "idle";
+
+function getTestKeyResultsAnnouncement(now = new Date()) {
+  return "TEST RESULTS WILL BE PUSHED OUT IN " + formatMeetingNoteDate(now).toUpperCase();
+}
+
+function updateTestKeyMeetingNotice(now = new Date()) {
+  if (testKeyProceedState !== "window") return;
+  const status = $("puppetPathAnswerStatus");
+  if (!status || status.hidden) return;
+  status.textContent = getTestKeyResultsAnnouncement(now);
+}
+
+function applySpreadPhaseToTestKey(phase) {
+  const overlay = $("testKeyOverlay");
+  const panel = $("testKeyWindow");
+  if (!overlay || !panel || !overlay.classList.contains("active")) return;
+
+  panel.dataset.spreadPhase = String(phase);
+  panel.classList.add("spread-exposed");
+  if (phase >= 2) {
+    convertSpreadIcon("#testKeyTitle .test-key-lock-icon");
+    damageSpreadApp("#testKeyWindow input:not([readonly])");
+  }
+}
+
+function shutdownTestKeyPanel(reason = "closed") {
+  if (testKeyProceedInterval !== null) {
+    window.clearInterval(testKeyProceedInterval);
+    testKeyProceedInterval = null;
+  }
+  testKeyProceedDeadline = 0;
+  testKeyProceedState = reason;
+
+  const overlay = $("testKeyOverlay");
+  const panel = $("testKeyWindow");
+  const controls = $("testKeyProceedControls");
+  const badge = $("testKeyCountdownBadge");
+  const button = $("testKeyProceedButton");
+  const status = $("puppetPathAnswerStatus");
+
+  if (controls) controls.hidden = true;
+  if (badge) {
+    badge.hidden = true;
+    badge.textContent = "01:00";
+  }
+  if (button) {
+    button.hidden = true;
+    button.disabled = true;
+    button.textContent = "PROCEED";
+  }
+  if (status) {
+    status.hidden = true;
+    status.textContent = "";
+  }
+  if (panel) {
+    panel.classList.add("is-minimized");
+    panel.classList.remove("is-maximized", "has-proceed-ready", "spread-exposed");
+    panel.removeAttribute("data-spread-phase");
+  }
+  if (overlay) {
+    overlay.classList.remove("active");
+    overlay.setAttribute("aria-hidden", "true");
+  }
+}
 
 function resetTestKeyProceedFlow(){
   if(testKeyProceedInterval!==null){
@@ -7713,7 +7799,7 @@ function updateTestKeyProceedCountdown(){
 }
 
 function updateTestKeyCompletion(){
-  if(testKeyProceedState==="accepted")return;
+  if(testKeyProceedState==="accepted"||testKeyProceedState==="session-terminated"||testKeyProceedState==="spread-finished")return;
   if(!testKeyAnswersMatch()){
     resetTestKeyProceedFlow();
     return;
@@ -7728,7 +7814,7 @@ function updateTestKeyCompletion(){
   button.disabled=false;
   button.textContent="PROCEED";
   panel.classList.add("has-proceed-ready");
-  status.textContent="TEST RESULTS WILL BE PUSHED OUT IN "+TEST_KEY_RESULTS_DATE;
+  status.textContent=getTestKeyResultsAnnouncement();
   status.style.color="#fff";
   status.hidden=false;
   updateTestKeyProceedCountdown();
@@ -7759,13 +7845,16 @@ $("testKeyProceedButton").addEventListener("click",()=>{
 let testKeyHasOpened=false;
 function openTestKeyPanel(){
   const overlay=$("testKeyOverlay"),panel=$("testKeyWindow");
-  if(!overlay||!panel)return;
+  if(!overlay||!panel||sessionEnded||spreadCorruptionFinished)return;
   overlay.classList.add("active");
   overlay.setAttribute("aria-hidden","false");
   if(!testKeyHasOpened){
     panel.classList.add("is-minimized");
     panel.classList.remove("is-maximized");
     testKeyHasOpened=true;
+  }
+  if (spreadCorruptionStarted && spreadCorruptionPhase > 0) {
+    applySpreadPhaseToTestKey(spreadCorruptionPhase);
   }
 }
 $("testKeyMinimize").addEventListener("click",()=>{
@@ -8965,6 +9054,7 @@ function setSpreadPhase(phase) {
   document.body.classList.remove("spread-phase-one","spread-phase-two","spread-phase-three","spread-phase-four");
   const phaseNames = {1:"one",2:"two",3:"three",4:"four"};
   document.body.classList.add("spread-phase-" + (phaseNames[phase] || "four"));
+  applySpreadPhaseToTestKey(phase);
   const overlay = ensureSpreadOverlay();
   overlay.classList.toggle("spread-lockdown",phase >= 3);
 
@@ -9105,6 +9195,7 @@ function finishSpreadCorruption() {
 
 function showSpreadFinalScreen() {
   if (spreadCorruptionFinished) return;
+  shutdownTestKeyPanel("spread-finished");
   spreadCorruptionFinished = true;
 
   [spreadSpawnInterval, spreadCipherInterval, spreadImageInterval, spreadAppDamageInterval, spreadNoteBitInterval, spreadPoemNoteInterval, spreadPixelBitInterval].forEach(timer => {

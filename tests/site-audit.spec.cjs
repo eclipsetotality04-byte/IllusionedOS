@@ -284,8 +284,22 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     });
     await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
     await expect(page.locator("#testKeyProceedControls")).toBeHidden();
+    const meetingDateSamples = await page.evaluate(() => ({
+      decemberEight: formatMeetingNoteDate(new Date("2026-12-08T04:00:00.000Z")).toUpperCase(),
+      decemberNine: formatMeetingNoteDate(new Date("2026-12-09T04:00:00.000Z")).toUpperCase()
+    }));
+    expect(meetingDateSamples).toEqual({
+      decemberEight: "DECEMBER 20, 2026",
+      decemberNine: "DECEMBER 21, 2026"
+    });
     await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
-    await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 18, 2026");
+    const expectedMeetingNotice = await page.evaluate(() => getTestKeyResultsAnnouncement());
+    await expect(page.locator("#puppetPathAnswerStatus")).toHaveText(expectedMeetingNotice);
+    await page.evaluate(() => updateTestKeyMeetingNotice(new Date("2026-12-08T04:00:00.000Z")));
+    await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 20, 2026");
+    await page.evaluate(() => updateTestKeyMeetingNotice(new Date("2026-12-09T04:00:00.000Z")));
+    await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 21, 2026");
+    await page.evaluate(() => updateTestKeyMeetingNotice(new Date()));
     await expect(page.locator("#testKeyCountdownBadge")).toHaveText("01:00");
     await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
     await page.evaluate(() => {
@@ -351,6 +365,121 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
   } finally {
     await context.close();
   }
+});
+
+test("Test-Key participates in all SPREAD corruption phases", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  const spreadState = await page.evaluate(() => {
+    openTestKeyPanel();
+    const panel = document.querySelector("#testKeyWindow");
+    const lock = document.querySelector("#testKeyTitle .test-key-lock-icon");
+    const phases = [
+      ["one","spreadPhaseOneGlitch",1],
+      ["two","spreadPhaseTwoGlitch",2],
+      ["three","spreadPhaseThreeGlitch",3],
+      ["four","spreadPhaseFourGlitch",4]
+    ];
+    const animations = [];
+    for (const [name,expectedName,phase] of phases) {
+      document.body.classList.remove("spread-phase-one","spread-phase-two","spread-phase-three","spread-phase-four");
+      document.body.classList.add("spread-phase-"+name);
+      applySpreadPhaseToTestKey(phase);
+      animations.push({
+        phase,
+        expected:expectedName,
+        actual:getComputedStyle(panel).animationName,
+        dataPhase:panel.dataset.spreadPhase
+      });
+    }
+    const damage = {
+      lockChanged:lock.getAttribute("src").endsWith("/illusionaryicon.png") || lock.getAttribute("src")==="./illusionaryicon.png",
+      disabledAnswerFields:[
+        document.querySelector("#puppetPathYesAnswer1").disabled,
+        document.querySelector("#puppetPathYesAnswer2").disabled
+      ],
+      spreadOverlayAboveTestKey:(() => {
+        const overlay=ensureSpreadOverlay();
+        overlay.classList.add("spread-lockdown");
+        return Number(getComputedStyle(overlay).zIndex)>Number(getComputedStyle(document.querySelector("#testKeyOverlay")).zIndex) &&
+          getComputedStyle(overlay).pointerEvents==="auto";
+      })()
+    };
+    document.body.classList.remove("spread-phase-one","spread-phase-two","spread-phase-three","spread-phase-four");
+    const original=lock.dataset.spreadOriginalSrc;
+    if(original)lock.setAttribute("src",original);
+    lock.classList.remove("spread-icon-infected");
+    delete lock.dataset.spreadOriginalSrc;
+    delete lock.dataset.spreadConverted;
+    document.querySelectorAll("#testKeyWindow input").forEach(input=>{
+      input.disabled=false;
+      input.classList.remove("spread-app-disabled");
+      input.removeAttribute("aria-disabled");
+    });
+    panel.classList.remove("spread-exposed");
+    panel.removeAttribute("data-spread-phase");
+    const overlay=document.querySelector("#spreadCorruptionOverlay");
+    if(overlay)overlay.remove();
+    return {animations,damage};
+  });
+  expect(spreadState.animations.every(item=>item.actual===item.expected&&item.dataPhase===String(item.phase))).toBe(true);
+  expect(spreadState.damage.lockChanged).toBe(true);
+  expect(spreadState.damage.disabledAnswerFields).toEqual([true,true]);
+  expect(spreadState.damage.spreadOverlayAboveTestKey).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test("Test-Key closes and stops its countdown when the five-minute session terminates", async ({ page }) => {
+  await enterHim(page);
+  const state=await page.evaluate(() => {
+    openTestKeyPanel();
+    testKeyProceedState="window";
+    testKeyProceedDeadline=Date.now()+60000;
+    testKeyProceedInterval=window.setInterval(()=>{},250);
+    const fiveMinuteSession=SESSION_DURATION_MS;
+    terminateSession();
+    return {
+      fiveMinuteSession,
+      overlayActive:document.querySelector("#testKeyOverlay").classList.contains("active"),
+      ariaHidden:document.querySelector("#testKeyOverlay").getAttribute("aria-hidden"),
+      intervalStopped:testKeyProceedInterval===null,
+      state:testKeyProceedState,
+      terminationVisible:document.querySelector("#terminationScreen").classList.contains("active")
+    };
+  });
+  expect(state).toEqual({
+    fiveMinuteSession:300000,
+    overlayActive:false,
+    ariaHidden:"true",
+    intervalStopped:true,
+    state:"session-terminated",
+    terminationVisible:true
+  });
+});
+
+test("SPREAD final screen closes Test-Key and clears its pending countdown", async ({ page }) => {
+  await enterHim(page);
+  const state=await page.evaluate(() => {
+    openTestKeyPanel();
+    testKeyProceedState="window";
+    testKeyProceedDeadline=Date.now()+60000;
+    testKeyProceedInterval=window.setInterval(()=>{},250);
+    showSpreadFinalScreen();
+    return {
+      overlayActive:document.querySelector("#testKeyOverlay").classList.contains("active"),
+      ariaHidden:document.querySelector("#testKeyOverlay").getAttribute("aria-hidden"),
+      intervalStopped:testKeyProceedInterval===null,
+      state:testKeyProceedState,
+      finalScreenPresent:Boolean(document.querySelector("#spreadFinalScreen"))
+    };
+  });
+  expect(state).toEqual({
+    overlayActive:false,
+    ariaHidden:"true",
+    intervalStopped:true,
+    state:"spread-finished",
+    finalScreenPresent:true
+  });
 });
 
 test("HIM entry, Desktop 2 apps, focus, minimize, and return continuity", async ({ page }) => {
@@ -583,11 +712,7 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("HEX MESSAGE ACCEPTED");
   await expect(page.locator("#puppetPathMazeAnswer")).toHaveValue("the lemniscate once burdened itself by being necessary");
   await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
-  await page.locator("#puppetPathYesAnswer1").fill("FIRST KEY VALUE");
-  await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
-  await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 18, 2026");
-  await expect(page.locator("#testKeyCountdownBadge")).toHaveText("01:00");
-  await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
+  await expect(page.locator("#testKeyOverlay")).toBeHidden();
   expect(errors).toEqual([]);
 });
 
