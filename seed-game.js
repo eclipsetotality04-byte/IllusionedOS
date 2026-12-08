@@ -34,7 +34,7 @@
       {id:"damaged-payload",name:"damaged_payload.tmp",hints:["INCOMPLETE PAYLOAD // VALIDATION FAILED","DAMAGED TEMPORARY DATA // SOURCE CANNOT BE VERIFIED"]},
       {id:"null-record",name:"null_record.tmp",hints:["NULL RECORD // EMPTY OR INVALID DATA","UNRESOLVED RECORD // FAILED VALIDATION"]},
       {id:"corrupted-cache",name:"corrupted_cache.sys",hints:["CORRUPTED SYSTEM CACHE // ISOLATE IT","DAMAGED CACHE // SYSTEM SIGNATURE IS INVALID"]},
-      {id:"orphan-fragment",name:"orphan_fragment.bin",hints:["ORPHANED BINARY // NO VERIFIED PARENT RECORD","UNATTACHED DATA FRAGMENT // UNKNOWN ORIGIN"]},
+      {id:"orphan-fragment",name:"breakup_Fragment.bin",hints:["ORPHANED BINARY // NO VERIFIED PARENT RECORD","UNATTACHED DATA FRAGMENT // UNKNOWN ORIGIN"]},
       {id:"ghost-process",name:"ghost_process.tmp",hints:["UNREGISTERED PROCESS TRACE // TEMPORARY DATA","PROCESS WITH NO TRUSTED ENTRY // QUARANTINE IT"]}
     ]
   };
