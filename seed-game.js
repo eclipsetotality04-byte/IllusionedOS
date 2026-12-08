@@ -11,37 +11,37 @@
   const BASE_FINAL_TARGETS = [36,52,67,81,94];
   const FILE_POOLS = {
     system:[
-      {id:"seed-manifest",name:"seed_manifest.dat",hints:["BOOT RECORD // THE FILE THAT DEFINES THE INITIAL LOAD","SYSTEM MANIFEST // CHECK THE ROOT OF EXECUTION"]},
-      {id:"kernel-map",name:"kernel_map.sys",hints:["KERNEL ROUTING // MAPS THE CORE PATHS","CORE ROUTE TABLE // FOLLOW THE SYSTEM PATH"]},
-      {id:"core-index",name:"core_index.tbl",hints:["CORE INDEX // A TABLE OF VERIFIED SYSTEM ENTRIES","SYSTEM TABLE // THE INDEX BELONGS WITH THE CORE"]},
-      {id:"node-registry",name:"node_registry.idx",hints:["NODE REGISTRY // TRUSTED MACHINE ENTRIES","REGISTERED NODES // SYSTEM-LEVEL DIRECTORY"]},
-      {id:"boot-map",name:"boot_sequence.map",hints:["BOOT SEQUENCE // THE ORDER OF STARTUP EVENTS","STARTUP MAP // REQUIRED BEFORE THE INTERFACE LOADS"]},
-      {id:"driver-catalog",name:"driver_catalog.sys",hints:["DEVICE DRIVER LIST // SIGNED COMPONENTS ONLY","HARDWARE INTERFACE CATALOG // TRUSTED SYSTEM DATA"]},
-      {id:"process-table",name:"process_table.tbl",hints:["ACTIVE PROCESS DIRECTORY // CORE RUNTIME DATA","PROCESS TABLE // TRACKS SYSTEM EXECUTION"]}
+      {id:"seed-manifest",name:"seed_manifest.dat",hints:["FIRST RECORD IN THE LOAD ORDER // BEFORE THE INTERFACE","THE INITIAL STATE IS WRITTEN HERE"]},
+      {id:"kernel-map",name:"kernel_map.sys",hints:["PATHS MEET BENEATH THE SURFACE","A MAP OF ROUTES THAT SHARE A CENTER"]},
+      {id:"core-index",name:"core_index.tbl",hints:["THE CENTER HAS ITS OWN INDEX","A TABLE THAT DEFINES WHAT BELONGS"]},
+      {id:"node-registry",name:"node_registry.idx",hints:["EVERY REGISTERED NODE HAS A PLACE","NAMES THE MACHINE STILL RECOGNIZES"]},
+      {id:"boot-map",name:"boot_sequence.map",hints:["BEFORE THE FIRST FRAME, THERE IS AN ORDER","THE OPENING SEQUENCE IS PRESERVED"]},
+      {id:"driver-catalog",name:"driver_catalog.sys",hints:["THE INTERFACE BETWEEN PARTS AND COMMANDS","A LIST OF WHAT THE MACHINE CAN ADDRESS"]},
+      {id:"process-table",name:"process_table.tbl",hints:["THE CURRENT STATE OF RUNNING THINGS","A RECORD THAT CHANGES WHILE THE MACHINE LIVES"]}
     ],
     archive:[
-      {id:"meeting-record",name:"meeting_0318.old",hints:["MEETING RECORD // A PRESERVED EVENT FROM THE PAST","HISTORICAL SESSION // READ-ONLY DISCUSSION"]},
-      {id:"voice-fragment",name:"voice_fragment.wav",hints:["RECOVERED VOICE // AUDIO FROM AN EARLIER SESSION","SOUND RECORD // PRESERVE THE ORIGINAL SPEECH"]},
-      {id:"operator-note",name:"operator_note.txt",hints:["OPERATOR'S WRITTEN NOTE // RETAINED HISTORY","PERSONAL RECORD // A NOTE FROM THE PREVIOUS OPERATOR"]},
-      {id:"transcript-record",name:"transcript_0421.old",hints:["TRANSCRIBED SESSION // HISTORICAL TEXT","PAST CONVERSATION // THE WRITTEN RECORD"]},
-      {id:"echo-log",name:"echo_log.rec",hints:["RECORDED ECHO // RETAINED SIGNAL HISTORY","SIGNAL RECORDING // ARCHIVE THE REMNANT"]},
-      {id:"incident-report",name:"incident_0712.report",hints:["PAST INCIDENT // DOCUMENTED EVENT","HISTORICAL REPORT // KEEP THE ORIGINAL ACCOUNT"]},
-      {id:"operator-diary",name:"operator_diary.log",hints:["OPERATOR'S PERSONAL LOG // A RECORD OF PAST DAYS","DIARY ENTRY // PRESERVED ACCOUNT, NOT EXECUTABLE DATA"]}
+      {id:"meeting-record",name:"meeting_0318.old",hints:["A ROOM, A DATE, AND WORDS THAT REMAIN","THE DISCUSSION OUTLASTED THE ATTENDEES"]},
+      {id:"voice-fragment",name:"voice_fragment.wav",hints:["A VOICE WITHOUT ITS ORIGINAL MOMENT","THE SOUND SURVIVED ITS SOURCE"]},
+      {id:"operator-note",name:"operator_note.txt",hints:["PRIVATE WORDS LEFT BEHIND","A THOUGHT THAT NEVER ENTERED THE FORMAL RECORD"]},
+      {id:"transcript-record",name:"transcript_0421.old",hints:["SPEECH PRESERVED AFTER THE SPEAKER LEFT","THE WORDS REMAIN, THE MOMENT DOES NOT"]},
+      {id:"echo-log",name:"echo_log.rec",hints:["A RETURNING TRACE OF AN EARLIER SOUND","THE SOURCE IS GONE; THE RESPONSE REMAINS"]},
+      {id:"incident-report",name:"incident_0712.report",hints:["AN EVENT REDUCED TO A WRITTEN ACCOUNT","THE RECORD OF SOMETHING THAT WENT WRONG"]},
+      {id:"operator-diary",name:"operator_diary.log",hints:["A PRIVATE ACCOUNT OF PASSING DAYS","THE SMALL DETAILS WERE KEPT"]}
     ],
     quarantine:[
-      {id:"spread-trace",name:"spread_trace.tmp",hints:["UNVERIFIED SPREAD TRACE // TEMPORARY AND UNTRUSTED","UNKNOWN PROCESS TRACE // ISOLATE BEFORE OPENING"]},
-      {id:"unknown-cache",name:"unknown_cache.bin",hints:["CACHE WITH NO VERIFIED SOURCE // UNKNOWN BINARY","UNIDENTIFIED CACHE // INTEGRITY NOT CONFIRMED"]},
-      {id:"damaged-payload",name:"damaged_payload.tmp",hints:["INCOMPLETE PAYLOAD // VALIDATION FAILED","DAMAGED TEMPORARY DATA // SOURCE CANNOT BE VERIFIED"]},
-      {id:"null-record",name:"null_record.tmp",hints:["NULL RECORD // EMPTY OR INVALID DATA","UNRESOLVED RECORD // FAILED VALIDATION"]},
-      {id:"corrupted-cache",name:"corrupted_cache.sys",hints:["CORRUPTED SYSTEM CACHE // ISOLATE IT","DAMAGED CACHE // SYSTEM SIGNATURE IS INVALID"]},
-      {id:"orphan-fragment",name:"breakup_Fragment.bin",hints:["ORPHANED BINARY // NO VERIFIED PARENT RECORD","UNATTACHED DATA FRAGMENT // UNKNOWN ORIGIN"]},
-      {id:"ghost-process",name:"ghost_process.tmp",hints:["UNREGISTERED PROCESS TRACE // TEMPORARY DATA","PROCESS WITH NO TRUSTED ENTRY // QUARANTINE IT"]}
+      {id:"spread-trace",name:"spread_trace.tmp",hints:["A PROCESS LEFT A SHADOW WITHOUT A SIGNATURE","SOMETHING MOVED THROUGH THE SYSTEM UNINVITED"]},
+      {id:"unknown-cache",name:"unknown_cache.bin",hints:["STORED DATA WITH NO IDENTIFIABLE SOURCE","A MEMORY WITH NO OWNER"]},
+      {id:"damaged-payload",name:"damaged_payload.tmp",hints:["THE MESSAGE IS INCOMPLETE","ITS CONTENTS CANNOT BE PROVEN INTACT"]},
+      {id:"null-record",name:"null_record.tmp",hints:["AN ENTRY THAT RETURNS NOTHING","THE RECORD HAS NO RESOLVABLE CONTENT"]},
+      {id:"corrupted-cache",name:"corrupted_cache.sys",hints:["A STORED STATE THAT NO LONGER AGREES WITH ITSELF","ITS SIGNATURE HAS DRIFTED"]},
+      {id:"orphan-fragment",name:"breakup_Fragment.bin",hints:["A PIECE WITHOUT A PARENT","NO FILE CLAIMS THIS REMNANT"]},
+      {id:"ghost-process",name:"ghost_process.tmp",hints:["A RUNNING TRACE WITH NO REGISTERED NAME","AN INSTANCE THAT DOES NOT APPEAR IN THE LEDGER"]}
     ]
   };
   const FOLDER_CLUES = {
-    system:["CORE INDEX // VERIFIED SYSTEM RECORD","BOOT STRUCTURE // SIGNED BY SYSTEM","NODE TABLE // REQUIRED FOR STARTUP","REGISTRY MAP // TRUSTED CORE DATA","EXECUTION MAP // VERIFIED SOURCE"],
-    archive:["RECOVERED DISCUSSION // HISTORICAL RECORD","RETAINED AUDIO // SOURCE RECORD","OPERATOR NOTE // PRESERVED HISTORY","PAST SESSION // READ-ONLY RECORD","VOICE LOG // RETAINED HISTORY"],
-    quarantine:["UNVERIFIED EXECUTION TRACE // DAMAGED","UNKNOWN CACHE // INTEGRITY FAILURE","PARTIAL PAYLOAD // SOURCE UNCONFIRMED","NULL RECORD // VALIDATION FAILED","CORRUPTED CACHE // ISOLATED DATA"]
+    system:["THE ROOT STILL KNOWS ITS NAME","FIRST TO EXIST, LAST TO FORGET","NAMES THAT BELONG HERE","SIGNATURES REMAIN INTACT","BUILT INTO THE FRAME"],
+    archive:["VOICES AFTER THE ROOM WENT QUIET","A MOMENT THAT OUTLIVED ITS SPEAKER","INK WITHOUT A DESTINATION","THE DATE OUTLIVES THE EVENT","AN ECHO WITH AN ORIGIN"],
+    quarantine:["A SHADOW WITHOUT AN OWNER","NO KNOWN HAND TO CLAIM IT","THE EDGES DO NOT MEET","AN EMPTY PLACEHOLDER","ITS SIGNATURE NO LONGER MATCHES"]
   };
   const INTERFERENCE_INTERVAL_MS = 20000;
   const INTERFERENCE_HOLD_MS = 1750;
@@ -403,7 +403,7 @@
           <section id="seedPreflight" class="seed-warning-box" aria-labelledby="seedWarningHeading">
             <p class="seed-kicker">EXECUTION PERMISSION // PRE-FLIGHT CHECK</p>
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
-            <p class="seed-copy">IllusionedOS is failing, SEED.EXE is attempting to terminate the site. Repair the signal balance through frequency alignment, sorting, and memory recalls.</p>
+            <p class="seed-copy">IllusionedOS is failing. SEED.EXE is attempting to terminate the site.</p>
             <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
@@ -655,7 +655,7 @@
       if(!channel){allChannelsMatched();return;}
       byId("seedStageKicker").textContent="FREQUENCY MATCHING // SITE BALANCE RECOVERY";
       byId("seedStageTitle").textContent="ALIGN THE SIGNAL";
-      byId("seedStageCopy").textContent="Adjust the single active tuner until its signal matches the hidden reference. SCAN reports whether the setting is too low or too high.";
+      byId("seedStageCopy").textContent="ONE SIGNAL. FIVE REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
       byId("seedActiveFrequencyTitle").textContent="FREQUENCY 0"+channel.id;
       byId("seedActiveFrequencyCount").textContent=(currentChannelIndex+1)+" / 5";
       byId("seedFrequencyHelp").textContent=channel.targets.length+(channel.targets.length===1?" MATCH REQUIRED.":" MATCHES REQUIRED.");
@@ -663,13 +663,13 @@
       byId("seedMatchProgress").style.width=(currentMatchIndex/channel.targets.length*100)+"%";
       byId("seedFrequencyRange").value="60";byId("seedFrequencyRange").disabled=false;
       byId("seedFrequencyReadout").textContent="60 HZ";byId("seedFrequencyCheck").disabled=false;
-      byId("seedFrequencyCheck").textContent="SCAN SIGNAL";byId("seedFrequencyStatus").textContent="SIGNAL READY // SCAN WHEN ALIGNED.";
+      byId("seedFrequencyCheck").textContent="SCAN SIGNAL";byId("seedFrequencyStatus").textContent="SIGNAL READY.";
       panel.hidden=false;byId("seedFileSort").hidden=true;updateFrequencyWave();return;
     }
     if(currentStage==="final"){
       byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
       byId("seedStageTitle").textContent="STABILIZE THE SIGNAL";
-      byId("seedStageCopy").textContent="One channel at a time. Match each remaining reference to complete the site's final synchronization.";
+      byId("seedStageCopy").textContent="FINAL LAYER // FIVE REFERENCES REMAIN.";
       byId("seedActiveFrequencyTitle").textContent="FINAL FREQUENCY 0"+(currentFinalIndex+1);
       byId("seedActiveFrequencyCount").textContent=(currentFinalIndex+1)+" / 5";
       byId("seedFrequencyHelp").textContent="FINAL SYNCHRONIZATION // ONE MATCH REQUIRED.";
@@ -677,7 +677,7 @@
       byId("seedMatchProgress").style.width=(currentFinalIndex/5*100)+"%";
       byId("seedFrequencyRange").value="60";byId("seedFrequencyRange").disabled=false;
       byId("seedFrequencyReadout").textContent="60 HZ";byId("seedFrequencyCheck").disabled=false;
-      byId("seedFrequencyCheck").textContent="SYNCHRONIZE";byId("seedFrequencyStatus").textContent="FINAL CHANNEL READY // MATCH THE REFERENCE.";
+      byId("seedFrequencyCheck").textContent="SYNCHRONIZE";byId("seedFrequencyStatus").textContent="FINAL CHANNEL READY.";
       panel.hidden=false;byId("seedFileSort").hidden=true;updateFrequencyWave();return;
     }
     panel.hidden=true;
@@ -848,7 +848,7 @@
 
     const help=document.createElement("p");
     help.className="seed-channel-help";
-    help.textContent="INDEPENDENT MATCH REQUIRED // ADJUST THIS CONTROL SEPARATELY.";
+    help.textContent="ECHO CHANNEL // INDEPENDENT STATE.";
 
     const wave=document.createElement("div");
     wave.className="seed-frequency-wave";
@@ -884,7 +884,7 @@
     status.className="seed-channel-status";
     status.setAttribute("role","status");
     status.setAttribute("aria-live","polite");
-    status.textContent="ECHO SIGNAL READY // FIND ITS OWN FREQUENCY.";
+    status.textContent="ECHO CHANNEL READY.";
 
     const skip=document.createElement("button");
     skip.type="button";
@@ -916,7 +916,7 @@
     if(sourceScan)sourceScan.disabled=true;
     const sourceStatus=source.querySelector("#seedFrequencyStatus");
     if(sourceStatus)sourceStatus.textContent="SOURCE MATCH ACCEPTED // ORIGINAL WINDOW LOCKED.";
-    byId("seedStageCopy").textContent="The original SEED.EXE window is locked. A second SEED.EXE window has opened separately; its frequency is randomized. Match the echo instance to close it.";
+    byId("seedStageCopy").textContent="ORIGINAL INSTANCE // LOCKED. ECHO INSTANCE // ACTIVE.";
     updateFrequencyWave(panel);
     return true;
   }
@@ -965,7 +965,7 @@
       advanceMatchedFrequency();
       return;
     }
-    if(status)status.textContent=difference<0?"ECHO SIGNAL TOO LOW // INCREASE THE FREQUENCY.":"ECHO SIGNAL TOO HIGH // DECREASE THE FREQUENCY.";
+    if(status)status.textContent="ECHO MISMATCH // REFERENCE UNRESOLVED.";
   }
 
   function requireEchoSolve(solveKey){
@@ -993,15 +993,15 @@
       advanceMatchedFrequency();
       return;
     }
-    byId("seedFrequencyStatus").textContent=difference<0?"SIGNAL TOO LOW // INCREASE THE FREQUENCY.":"SIGNAL TOO HIGH // DECREASE THE FREQUENCY.";
+    byId("seedFrequencyStatus").textContent="SIGNAL MISMATCH // REFERENCE UNRESOLVED.";
   }
   function allChannelsMatched(){
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
       byId("seedStageKicker").textContent="FREQUENCIES 01–05 // ACCEPTED";
       byId("seedStageTitle").textContent="SIGNALS HELD";
-      byId("seedStageCopy").textContent="All five frequencies are stable. The archive will become accessible when Layer 2 begins.";
-      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES MATCHED // WAITING FOR LAYER 2.";
+      byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
+      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";
       syncHimSkipControls();
     }else beginFileSort();
   }
@@ -1010,8 +1010,8 @@
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
     byId("seedStageKicker").textContent="LAYER 2 // ARCHIVE RECONSTRUCTION";
     byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
-    byId("seedStageCopy").textContent="Five records are selected from a larger archive each run. Read the hint attached to each file, then choose its destination.";
-    byId("seedFileStatus").textContent="FILE SORT // 5 RANDOM RECORDS // SELECT A FILE, READ ITS HINT, THEN CHOOSE A FOLDER.";
+    byId("seedStageCopy").textContent="FIVE RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
+    byId("seedFileStatus").textContent="ARCHIVE // FIVE UNFILED RECORDS.";
     syncHimSkipControls();
     logAdmin("SEED.EXE // FIVE PRIMARY FREQUENCIES STABILIZED // ARCHIVE SORT ENABLED");
   }
@@ -1030,7 +1030,7 @@
     if(finished||currentStage!=="files"||sortedFiles.has(id))return;
     selectedFile=id;
     overlay.querySelectorAll("[data-seed-file]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.seedFile===id?"true":"false"));
-    const file=files.find(item=>item.id===id);if(file)byId("seedFileStatus").textContent="SELECTED: "+file.name+" // CHOOSE A DESTINATION.";
+    const file=files.find(item=>item.id===id);if(file)byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
   }
 
   function failSortingGame(){stopSeedPngCorruption();
@@ -1068,7 +1068,7 @@
   window.retrySeedAfterSortFailure=retrySeedAfterSortFailure;
 
   function placeSelectedFile(folder){
-    if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="SELECT A FILE BEFORE CHOOSING A FOLDER.";return;}
+    if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
     if(file.destination!==folder){failSortingGame();return;}
     sortedFiles.add(file.id);
@@ -1083,7 +1083,7 @@
     currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500;byId("seedFileSort").hidden=true;
     byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
     byId("seedStageTitle").textContent="RESTORE THE FIVE SIGNALS";
-    byId("seedStageCopy").textContent="The records are established. Complete the final synchronization while corruption continues to spread.";
+    byId("seedStageCopy").textContent="THE RECORDS ARE SEALED. THE FINAL SIGNAL REMAINS.";
     renderActiveFrequency();queueSeedPanelMove();
     logAdmin("SEED.EXE // ARCHIVE SORT COMPLETE // NORMAL VISUAL STATE RESTORED // FINAL SYNC STARTED");
   }
@@ -1287,7 +1287,7 @@
     byId("seedRecallError").hidden=false;
     syncHimSkipControls();
     byId("seedLayerLabel").textContent="FINAL MINIGAME // REPEAT THE SIGNAL";
-    byId("seedLayerDescription").textContent="SESSION CLOCK ACTIVE // ROOTS AUDIO LOOPING // SPREAD.EXE CONTINUES.";
+    byId("seedLayerDescription").textContent="FINAL SIGNAL // ACTIVE.";
     ensureRecallRuntime();
     renderRecallErrorStage();
     logAdmin("SEED.EXE // FINAL MINIGAME STARTED // TIMER, TEXT, CORRUPTION, SPREAD AND ROOTS AUDIO REMAIN ACTIVE");
@@ -1305,13 +1305,13 @@
     recallSequence=candidateSequence.split("|");
     byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / 05";
     byId("seedRecallCode").textContent="RECALL ERROR 0"+(currentRecallStage+1)+" // PATTERN MEMORY";
-    byId("seedRecallTitle").textContent=["REPEAT THE SIGNAL.","RECOGNIZE THE PATTERN.","REBUILD THE SEQUENCE.","THE SIGNAL RETURNS.","FINAL MEMORY CHECK."][currentRecallStage];
+    byId("seedRecallTitle").textContent=["TRACE 01.","TRACE 02.","TRACE 03.","TRACE 04.","TRACE 05."][currentRecallStage];
     byId("seedRecallCopy").textContent=[
-      "Observe the three-color sequence. When it ends, repeat it in the same order.",
-      "A new pattern has appeared. Memorize all three colors, then repeat them.",
-      "The signal has shifted. Reconstruct this randomized three-color sequence.",
-      "Another pattern detected. Repeat the colors in the exact order shown.",
-      "Final memory check. One last randomized three-color sequence remains."
+      "A fragment returns.",
+      "The record shifts.",
+      "Nothing remains in its first position.",
+      "The signal does not repeat itself.",
+      "One trace remains."
     ][currentRecallStage];
     byId("seedRecallStatus").textContent="SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
     byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
@@ -1342,7 +1342,7 @@
       recallPlayback=false;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
       buttons.forEach(button=>button.disabled=false);
       if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=false;
-      byId("seedRecallStatus").textContent="REPEAT THE COLORS IN ORDER.";
+      byId("seedRecallStatus").textContent="INPUT WINDOW // OPEN.";
     },steps*850+100);
     recallTimers.push(finishTimer);
   }
@@ -1351,7 +1351,7 @@
     const expected=recallSequence[recallInput.length];
     if(color!==expected){
       recallInput=[];byId("seedRecallProgress").textContent="INPUT // 00 / "+String(recallSequence.length).padStart(2,"0");
-      byId("seedRecallStatus").textContent="PATTERN MISMATCH // REPLAYING SIGNAL";
+      byId("seedRecallStatus").textContent="MISMATCH // SIGNAL RETURNING.";
       byId("seedRecallCue").className="seed-recall-cue";byId("seedRecallCue").textContent="RETRY";
       byId("seedRecallColors").querySelectorAll("button").forEach(button=>button.disabled=true);
       const timer=window.setTimeout(playRecallSequence,850);recallTimers.push(timer);return;

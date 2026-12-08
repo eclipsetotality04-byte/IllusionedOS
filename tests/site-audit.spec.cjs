@@ -1845,3 +1845,23 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
   await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
   expect(errors).toEqual([]);
 });
+
+test("puzzle-facing copy avoids direct answer disclosures and redundant instructions", async ({ page }) => {
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded" });
+  await expect(page.locator("#spectrogramGateRiddle")).not.toContainText("Begin at the smallest hour");
+  await expect(page.locator("#spectrogramGateRiddle")).not.toContainText("Count by the same interval");
+  await expect(page.locator("#loopedAccessPanel .looped-access-warning").first()).toHaveText("PRIOR CLEARANCE // INVALID. SESSION RE-ENTRY REQUIRED.");
+  await expect(page.locator(".looped-memory-instructions")).toHaveText("THE SIGNAL WILL NOT WAIT.");
+  await expect(page.locator("#puppetMazePanel .puppet-maze-instructions")).toHaveText("FOLLOWER // ACTIVE.");
+  await expect(page.locator("#puppetMazeHexPrompt")).toHaveText("HEX PAYLOAD // RECOVERED.");
+  await expect(page.locator("#puppetHexAnswerBody p")).toHaveCount(0);
+  await expect(page.locator("#loopedAnswer1").locator("xpath=preceding-sibling::small")).toHaveText("The move was recorded before the board went silent.");
+  await expect(page.locator("#loopedAnswer2").locator("xpath=preceding-sibling::small")).toHaveText("Its name was recorded beside the mark.");
+  await expect(page.locator("#loopedAnswer3").locator("xpath=preceding-sibling::small")).toHaveText("The sequence survives elsewhere in the session.");
+  const seedSource = await page.evaluate(async () => await (await fetch("./seed-game.js")).text());
+  expect(seedSource).not.toContain("SIGNAL TOO LOW // INCREASE THE FREQUENCY");
+  expect(seedSource).not.toContain("Read the hint attached to each file, then choose its destination.");
+  expect(seedSource).not.toContain("Observe the three-color sequence. When it ends, repeat it in the same order.");
+  expect(seedSource).toContain("FIVE RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.");
+  expect(seedSource).toContain("A fragment returns.");
+});
