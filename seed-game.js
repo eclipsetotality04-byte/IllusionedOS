@@ -405,6 +405,7 @@
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
             <p class="seed-copy">SEED.EXE will attempt to restore the site's signal balance through frequency alignment and archive sorting.</p>
             <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
+            <p class="seed-warning-line">AUDIO NOTICE: roots(seed replacement).mp3 loops during recovery. OminousMusicByKvbii.mp3 is reserved for the BALANCE RESTORED panel.</p>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
             <div class="seed-actions">

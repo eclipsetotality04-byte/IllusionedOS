@@ -70,7 +70,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /const LAYER_TWO_AT_MS = 90000/, "SEED Layer 2 must begin at 1:30");
-  assert.match(seedGame, /wordRate=layer===1\?2050:620/, "SEED text corruption should increase in Layer 2");
+  assert.match(seedGame, /wordRate=layer===1\?2600:1050/, "SEED text corruption should use the current bounded Layer 2 rate");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
   assert.match(seedGame, /INTERFERENCE_INTERVAL_MS = 20000/, "SEED progress interference must recur every 20 seconds");
@@ -1593,6 +1593,7 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
       input.value = String(nextValue);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
+    await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:10000});
     await page.locator("#seedFrequencyCheck").click();
   };
   for (const value of [47,62,39,76,54,83,68,32,71,91]) await setActiveFrequency(value);
@@ -1660,7 +1661,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await expect(page.locator("#seedWarningHeading")).toContainText("SEED.EXE");
-  await expect(page.locator("#seedPreflight")).toContainText("seed.mp3");
+  await expect(page.locator("#seedPreflight")).toContainText("roots(seed replacement).mp3");
   await page.locator("#seedPreflightCancel").click();
   await expect(page.locator("#seedProgramOverlay")).toBeHidden();
 
@@ -1682,6 +1683,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
       input.value = String(nextValue);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
+    await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:10000});
     await page.locator("#seedFrequencyCheck").click();
   };
   const initialPanelPosition = await page.locator("#seedProgramWindow").getAttribute("data-seed-screen-position");

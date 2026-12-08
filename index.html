@@ -3778,8 +3778,37 @@ body.spread-phase-three #testKeyWindow {
   user-select:none;
   -webkit-user-select:none;
 }
+
+/* STAGE 2 POLISH // TOUCH-FIRST TERMINAL HELP CONTROLS. */
+#loopedTerminalHelpButton,#puppetTerminalHelpButton{
+  flex:0 0 auto;
+  min-width:58px;
+  min-height:38px;
+  padding:6px 9px;
+  border:1px solid currentColor;
+  border-radius:0;
+  background:#050505;
+  color:#0000FF;
+  font:600 9px/1.2 "Roboto Mono",monospace;
+  letter-spacing:.06em;
+  cursor:pointer;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+#loopedTerminalHelpButton:hover,#loopedTerminalHelpButton:focus-visible,
+#puppetTerminalHelpButton:hover,#puppetTerminalHelpButton:focus-visible{
+  outline:2px solid #0000FF;
+  outline-offset:2px;
+  background:#10103b;
+  color:#fff;
+}
+@media(max-width:600px){
+  #loopedTerminalForm,#puppetTerminalForm{gap:6px}
+  #loopedTerminalHelpButton,#puppetTerminalHelpButton{min-width:58px;min-height:44px;padding:6px 7px;font-size:8px}
+  #puppetTerminalForm input,#loopedTerminalInput{min-width:0}
+}
 </style>
-  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-him-stage-override-14">
+  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261208-stage2-polish-20">
 </head>
 <body>
 <main class="screen" id="gateScreen">
@@ -4406,6 +4435,7 @@ TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
       <form id="loopedTerminalForm">
         <label for="loopedTerminalInput">&gt;</label>
         <input id="loopedTerminalInput" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal command">
+        <button id="loopedTerminalHelpButton" type="button" aria-label="Open mobile and desktop command help" title="Open Help">HELP</button>
       </form>
     </section>
     <section id="loopedArchiveWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedArchiveTitle">
@@ -4482,10 +4512,23 @@ INDEX STATUS: 3 RECORDS // TERMINAL ACCESS ONLY</div>
       </header>
       <div class="looped-app-body">SECONDARY DESKTOP HELP
 
-COMMAND TERMINAL — enter commands using the terminal prompt.
+COMMAND TERMINAL — enter HELP to see available commands.
 MY DOCUMENTS — open the recovered memory archive.
-SYSTEM FILES — inspect the secondary environment log.
+SYSTEM LOGS — inspect the secondary environment log.
 EVENT VIEWER — inspect recorded actions and session events.
+LEMNISCATE — enter the recovered override credential.
+RECYCLE BIN — inspect recovered and restricted records.
+
+MOBILE CONTROLS
+TAP HELP beside the terminal prompt to open this guide.
+TAP an app icon or taskbar button to open or restore a window.
+DRAG the window title text to reposition it. Use the titlebar controls to minimize, maximize or close.
+SCROLL inside the window body when content extends beyond the screen.
+
+KEYBOARD
+ENTER — submit a terminal command.
+HELP — list commands. HELP MOBILE — show touch controls.
+CLEAR — clear terminal output. EXIT — return to Desktop 1.
 
 The secondary desktop is isolated from the primary desktop.
 No Brainfuck sequence buffer is loaded in this environment.</div>
@@ -4761,7 +4804,7 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
       <div id="puppetTerminalOutput" role="log" aria-live="polite">CONNECTION ESTABLISHED.
 PUPPET SESSION INITIALIZED.
 AWAITING INPUT...</div>
-      <form id="puppetTerminalForm" autocomplete="off"><label for="puppetTerminalInput">&gt;</label><input id="puppetTerminalInput" type="text" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="enter command..." aria-label="Puppet terminal command"></form>
+      <form id="puppetTerminalForm" autocomplete="off"><label for="puppetTerminalInput">&gt;</label><input id="puppetTerminalInput" type="text" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="enter command..." aria-label="Puppet terminal command"><button id="puppetTerminalHelpButton" type="button" aria-label="Show Puppet Terminal help" title="Show terminal help">HELP</button></form>
     </div>
   </section>
 </section>
@@ -6278,6 +6321,13 @@ function renderTaskbarWindowButtons() {
 }
 
 function focusTaskbarWindow(windowId) {
+  const processTitles = {
+    documents:"MY DOCUMENTS",recyclingBin:"RECYCLE BIN",notepad:"NOTEPAD",
+    image:"PUPPET-LINK VIEWER",credentials:"NODE CREDENTIALS",
+    protocol:"PUPPET PROTOCOL",spectrogram:"SPECTROGRAM INSPECTOR",
+    secureBoard:"SECURE BOARD",secureFolder:"SECURE FOLDER"
+  };
+  if (processTitles[windowId]) setIllusionedProcessTitle(processTitles[windowId], "DESKTOP 1");
   const docs = $("documentsOverlay");
   const note = $("notepadOverlay");
   const image = $("imageWrap");
@@ -9078,13 +9128,25 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
   if(!command)return;
   const output=$("puppetTerminalOutput"),line=document.createElement("div");
   line.textContent="> "+command;output.appendChild(line);
-  const result=document.createElement("div"),normalized=command.toLowerCase();
+  const result=document.createElement("div"),normalized=command.toLowerCase().replace(/\s+/g," ").trim();
   if(normalized==="clear"){output.textContent="";}
-  else if(normalized==="help"){result.textContent="AVAILABLE: HELP, CLEAR, START MAZE";output.appendChild(result);}
+  else if(normalized==="help"||normalized==="help mobile"||normalized==="mobile help"){
+    result.textContent=normalized==="help"
+      ?"AVAILABLE: HELP, HELP MOBILE, CLEAR, START MAZE, RETRY MAZE.\nMOBILE: USE THE ON-SCREEN DIRECTION PAD TO MOVE."
+      :"MOBILE HELP // TAP THE ON-SCREEN ARROW PAD TO MOVE THROUGH THE MAZE.\nSCROLL THE TERMINAL BODY IF TEXT EXTENDS BELOW THE SCREEN. USE HELP TO RETURN TO THE COMMAND LIST.";
+    output.appendChild(result);
+  }
   else if(normalized==="start maze"||normalized==="retry maze"){input.value="";startPuppetMazeMinigame();return;}
   else{result.textContent="INPUT RECEIVED // AWAITING RESPONSE.";output.appendChild(result);}
   input.value="";output.scrollTop=output.scrollHeight;
 });
+$("puppetTerminalHelpButton").addEventListener("click",()=>{
+  const output=$("puppetTerminalOutput"),help=document.createElement("div");
+  help.textContent="MOBILE HELP // TAP THE ON-SCREEN DIRECTION PAD TO MOVE THROUGH THE MAZE.\nAVAILABLE: HELP, CLEAR, START MAZE, RETRY MAZE.";
+  output.appendChild(help);output.scrollTop=output.scrollHeight;
+});
+
+$("loopedTerminalHelpButton").addEventListener("click",()=>openLoopedApp("help"));
 
 loopedTerminalForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -9221,6 +9283,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       response.textContent = "SEED.EXE UNAVAILABLE // PROGRAM MODULE NOT LOADED.";
     }
   }
+  else if (normalized === "help mobile" || normalized === "mobile help") response.textContent = "MOBILE HELP // TAP THE HELP BUTTON BESIDE THE TERMINAL PROMPT TO OPEN THIS GUIDE. TAP APP ICONS OR TASKBAR BUTTONS TO SWITCH WINDOWS. DRAG TITLE TEXT TO MOVE WINDOWS. SCROLL INSIDE APP BODIES. USE THE START MENU OR RETURN BUTTON TO SWITCH DESKTOPS.";
   else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "verify worthiness") {
     if (himAdminEntry) {
@@ -9260,7 +9323,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
@@ -10517,6 +10580,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261208-balance-audio-autoplay-19"></script>
+<script src="./seed-game.js?v=20261208-stage2-polish-20"></script>
 </body>
 </html>
