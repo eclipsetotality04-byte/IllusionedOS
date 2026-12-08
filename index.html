@@ -1037,6 +1037,67 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   width:100%;
   min-height:100%;
 }
+
+.recycling-bin-toolbar {
+  display:flex;flex:0 0 auto;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:38px;margin:7px 10px 4px;padding:6px;border:1px solid #a1a1b0;
+  background:#d5d5df;color:#45455e;font:8px var(--mono);
+}
+.recycling-bin-sort-control { display:inline-flex;align-items:center;gap:5px;min-width:0;color:inherit;font:8px var(--mono); }
+.recycling-bin-sort-control select { max-width:150px;min-height:27px;padding:3px 5px;border:1px solid #77778e;border-radius:0;background:#f0f0f4;color:#25253a;font:8px var(--mono); }
+.recycling-bin-toolbar-button { min-height:27px;padding:4px 7px;border:1px solid #78788e;border-radius:0;background:#ededf2;color:#33334c;font:8px var(--mono);cursor:pointer;touch-action:manipulation; }
+.recycling-bin-toolbar-button:disabled { opacity:.45;cursor:default; }
+.recycling-bin-toolbar-button:not(:disabled):hover,.recycling-bin-toolbar-button:not(:disabled):focus-visible { outline:1px solid #5555cc;background:#fff; }
+.recycling-bin-file-list { display:flex;flex:1 1 0%;flex-direction:column;gap:2px;min-height:190px;margin:4px 10px 10px;padding:6px;overflow:auto;border:1px inset #85859a;background:#e2e2e9; }
+.recycling-bin-file-list[hidden] { display:none!important; }
+.recycling-bin-empty-state[hidden] { display:none!important; }
+.recycling-bin-file { display:grid;grid-template-columns:34px minmax(110px,1.1fr) minmax(130px,1.2fr) minmax(120px,1fr) 70px;align-items:center;gap:8px;width:100%;min-height:46px;padding:5px 8px;border:1px solid transparent;border-radius:0;background:transparent;color:#25253d;text-align:left;font:9px/1.4 var(--mono);cursor:pointer; }
+.recycling-bin-file:hover,.recycling-bin-file:focus-visible { outline:0;border-color:#7777cc;background:#d1d8ee; }
+.recycling-bin-file.is-selected { border-color:#5555a8;background:#c6cde3; }
+.recycling-bin-file.is-restricted .recycling-bin-file-glyph { border-color:#666;background:#292929;color:#fff; }
+.recycling-bin-file-glyph { display:flex;width:30px;height:32px;align-items:center;justify-content:center;border:1px solid #8585a0;background:#f2f2f6;color:#43436f;font:7px var(--mono); }
+.recycling-bin-file-name { min-width:0;overflow-wrap:anywhere;font-weight:600; }
+.recycling-bin-file-location,.recycling-bin-file-deleted { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#656579;font-size:8px; }
+.recycling-bin-file-size { color:#55556d;text-align:right;font-size:8px; }
+.recycling-bin-object-count { margin-left:auto;color:#aaa;font-size:8px; }
+.recycling-bin-status { display:flex;flex:0 0 auto;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid #30305d;background:#080818;color:#8888c7;font:8px var(--mono); }
+.looped-app-body.recycling-bin-body { padding:0;white-space:normal; }
+.looped-app-body.recycling-bin-body .recycling-bin-toolbar { margin:8px;border-color:#30305d;background:#080818;color:#9999c9; }
+.looped-app-body.recycling-bin-body .recycling-bin-sort-control select { border-color:#45456f;background:#03030b;color:#ddd; }
+.looped-app-body.recycling-bin-body .recycling-bin-toolbar-button { border-color:#41416e;background:#0c0c25;color:#c5c5ff; }
+.looped-app-body.recycling-bin-body .recycling-bin-file-list { border-color:#29294b;background:#03030b; }
+.looped-app-body.recycling-bin-body .recycling-bin-file { color:#d0d0e6; }
+.looped-app-body.recycling-bin-body .recycling-bin-file:hover,.looped-app-body.recycling-bin-body .recycling-bin-file:focus-visible,.looped-app-body.recycling-bin-body .recycling-bin-file.is-selected { border-color:#5555b6;background:#11112e; }
+.looped-app-body.recycling-bin-body .recycling-bin-file-location,.looped-app-body.recycling-bin-body .recycling-bin-file-deleted,.looped-app-body.recycling-bin-body .recycling-bin-file-size { color:#8383ac; }
+.looped-app-body.recycling-bin-body .recycling-bin-file-glyph { border-color:#45456f;background:#08081c;color:#aaaaff; }
+.looped-app-body.recycling-bin-body .recycling-bin-empty-state { min-height:0;flex:1 1 0%; }
+.recycling-bin-dialog-overlay { position:absolute;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.72); }
+.recycling-bin-dialog-overlay.active { display:flex; }
+.recycling-bin-dialog { display:flex;flex-direction:column;width:min(500px,100%);max-height:min(560px,calc(100dvh - 28px));overflow:auto;border:2px solid #5555bb;background:#08080d;color:#e4e4ff;box-shadow:0 0 28px rgba(0,0,255,.22);font:10px/1.7 var(--mono); }
+.recycling-bin-dialog-titlebar { display:flex;flex:0 0 38px;align-items:center;justify-content:space-between;gap:10px;padding:4px 7px 4px 12px;background:#10104d;color:#fff;letter-spacing:.08em; }
+.recycling-bin-dialog-close { width:29px;height:27px;border:1px solid #7777bb;border-radius:0;background:#08081a;color:#fff;font:18px/1 var(--mono);cursor:pointer; }
+.recycling-bin-properties-heading { display:flex;align-items:center;gap:12px;padding:16px 17px 10px;overflow-wrap:anywhere; }
+.recycling-bin-properties-glyph { display:flex;flex:0 0 44px;width:44px;height:46px;align-items:center;justify-content:center;border:1px solid #5555a0;background:#11112c;color:#c4c4ff;font-size:9px; }
+.recycling-bin-properties-details { display:flex;flex-direction:column;gap:0;margin:0;padding:0 17px 14px; }
+.recycling-bin-properties-details > div { display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr);gap:12px;padding:7px 0;border-bottom:1px solid #24243e; }
+.recycling-bin-properties-details dt { color:#8585b3; }
+.recycling-bin-properties-details dd { margin:0;color:#ededff;overflow-wrap:anywhere; }
+.recycling-bin-properties-restriction { margin:0 17px 17px;padding:9px;border:1px solid #62627a;color:#ddd;font-size:9px; }
+.recycling-bin-confirm-dialog > p { margin:18px;color:#c5c5e5; }
+.recycling-bin-dialog-actions { display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:0 18px 18px; }
+.recycling-bin-dialog-actions button { min-height:34px;padding:6px 12px;border:1px solid #6666b0;border-radius:0;background:#09091c;color:#ddd;font:9px var(--mono);cursor:pointer; }
+.recycling-bin-dialog-actions button:hover,.recycling-bin-dialog-actions button:focus-visible { outline:1px solid #aaaaff;background:#171748; }
+@media(max-width:620px) {
+  .recycling-bin-toolbar { gap:5px;margin:6px;padding:5px; }
+  .recycling-bin-sort-control { gap:3px;font-size:7px; }
+  .recycling-bin-sort-control select { max-width:120px;font-size:7px; }
+  .recycling-bin-toolbar-button { min-height:30px;padding:4px 5px;font-size:7px; }
+  .recycling-bin-file-list { margin:4px 6px 6px;padding:4px; }
+  .recycling-bin-file { grid-template-columns:30px minmax(0,1fr) 55px;gap:5px; }
+  .recycling-bin-file-location,.recycling-bin-file-deleted { display:none; }
+  .recycling-bin-file-size { font-size:7px; }
+  .recycling-bin-properties-details > div { grid-template-columns:1fr;gap:1px; }
+}
 #notepadCharacterCount[hidden] { display: none; }
 .notepad-window {
   width: min(700px, 100%);
@@ -2135,12 +2196,12 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.2)}
 .looped-desktop-icon img{width:60px;height:60px;object-fit:contain}
 #loopedRecyclingBinLauncher{
-  position:absolute;top:auto;right:8px;bottom:50px;left:auto;
+  position:absolute;top:auto;right:8px;bottom:50px;left:auto;z-index:3;
   width:104px;min-height:108px;display:none;
 }
 #loopedDesktop.puppet-trashbin-revealed #loopedRecyclingBinLauncher{display:flex}
 @media(max-width:760px){
-  #loopedRecyclingBinLauncher{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  #loopedRecyclingBinLauncher{bottom:calc(50px + env(safe-area-inset-bottom,0px))}
 }
 .looped-icon-glyph{display:flex;width:60px;height:60px;align-items:center;justify-content:center;border:1px solid #49498d;background:rgba(10,10,48,.7);color:#aaaaff;font-size:31px}
 #loopedDesktopStatus{position:absolute;right:18px;top:68px;z-index:1;width:min(270px,42vw);padding:13px;border:1px solid rgba(90,90,190,.36);background:rgba(0,0,0,.3);color:#777;font-size:9px;line-height:1.9;letter-spacing:.05em}
@@ -2157,7 +2218,7 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-app-window{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;width:min(740px,calc(100vw - 24px));height:min(440px,calc(100dvh - 100px));border:1px solid #7777ff;background:#030307;box-shadow:0 0 34px rgba(0,0,255,.18)}
 .looped-app-window.active{display:flex}
 .looped-app-window.is-minimized{display:none!important}
-.looped-app-window.is-maximized{left:7px;top:7px;right:7px;bottom:55px;width:auto;height:auto;transform:none;z-index:18}
+.looped-app-window.is-maximized{left:7px;top:54px;right:7px;bottom:55px;width:auto;height:auto;transform:none;z-index:18}
 .looped-app-window.is-front{z-index:17}
 .looped-app-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;padding:4px 6px 4px 10px;background:linear-gradient(90deg,#15156a,#3434a0);color:#fff;font-size:10px;letter-spacing:.04em;flex:0 0 38px}
 .looped-window-controls{display:flex;flex:0 0 auto;align-items:center;gap:4px}
@@ -2842,8 +2903,8 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 #loopedDesktop .looped-desktop-icon{color:#ddd;font-family:"Roboto Mono",monospace}
 #loopedDesktop .looped-desktop-icon:hover,#loopedDesktop .looped-desktop-icon:focus-visible{background:rgba(0,0,255,.12)}
 /* Keep the revealed Recycling Bin anchored above the secondary desktop clock. */
-#loopedDesktop #loopedRecyclingBinLauncher{position:absolute;top:auto;right:8px;bottom:50px;left:auto}
-@media(max-width:760px){#loopedDesktop #loopedRecyclingBinLauncher{bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
+#loopedDesktop #loopedRecyclingBinLauncher{position:absolute;top:auto;right:8px;bottom:50px;left:auto;z-index:3}
+@media(max-width:760px){#loopedDesktop #loopedRecyclingBinLauncher{bottom:calc(50px + env(safe-area-inset-bottom,0px))}}
 #loopedDesktop .looped-desktop-controls button{color:#0000FF;background:#050505;font-family:"Roboto Mono",monospace}
 #loopedDesktop .looped-desktop-controls button:hover,#loopedDesktop .looped-desktop-controls button:focus-visible{background:#101010}
 #loopedDesktop #loopedTaskbar{background:linear-gradient(180deg,#101010,#030303);font-family:"Roboto Mono",monospace}
@@ -3664,19 +3725,59 @@ WHAT IS THE SEQUENCE?</div>
         <button id="recyclingBinCloseButton" class="window-close" type="button" aria-label="Close Recycle Bin">×</button>
       </header>
       <div class="documents-path">C:\RECYCLE.BIN</div>
-      <div class="documents-toolbar">
-        <span>0 OBJECTS</span>
-        <span>RECOVERED ITEMS</span>
+      <div class="documents-toolbar recycling-bin-toolbar">
+        <span data-recycle-bin-count>0 OBJECTS</span>
+        <label class="recycling-bin-sort-control">SORT BY
+          <select id="recyclingBinSort" data-recycle-sort aria-label="Sort deleted files">
+            <option value="dateDeleted">DATE DELETED</option>
+            <option value="name">NAME</option>
+            <option value="location">ORIGINAL LOCATION</option>
+            <option value="type">FILE TYPE</option>
+            <option value="size">SIZE</option>
+          </select>
+        </label>
+        <button type="button" class="recycling-bin-toolbar-button" data-recycle-sort-direction aria-label="Reverse sort order" title="Reverse sort order">↓</button>
+        <button type="button" class="recycling-bin-toolbar-button" data-recycle-properties disabled>PROPERTIES</button>
+        <button type="button" class="recycling-bin-toolbar-button" data-recycle-empty>EMPTY RECYCLE BIN</button>
       </div>
+      <div class="recycling-bin-file-list" id="recyclingBinFileList" data-recycle-bin-list role="list" aria-label="Deleted files" hidden></div>
       <div class="recycling-bin-empty-state" id="recyclingBinEmptyState" role="status">
         <img src="./Recycling%20Bin%20Empty.png" alt="">
         <strong>Recycle Bin is empty.</strong>
         <span>There are no items to display.</span>
       </div>
       <footer class="documents-status">
-        <span>RECYCLE BIN // EMPTY</span>
-        <span>0 ITEMS</span>
+        <span data-recycle-bin-status>RECYCLE BIN // EMPTY</span>
+        <span data-recycle-bin-total>0 ITEMS</span>
       </footer>
+    </section>
+  </div>
+
+  <div id="recyclingBinPropertiesOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+    <section id="recyclingBinPropertiesWindow" class="recycling-bin-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinPropertiesTitle">
+      <header class="recycling-bin-dialog-titlebar">
+        <strong id="recyclingBinPropertiesTitle">FILE PROPERTIES</strong>
+        <button type="button" class="recycling-bin-dialog-close" data-recycle-properties-close aria-label="Close file properties">×</button>
+      </header>
+      <div class="recycling-bin-properties-heading">
+        <span class="recycling-bin-properties-glyph" id="recyclingBinPropertiesGlyph">TXT</span>
+        <strong id="recyclingBinPropertiesName">NO FILE SELECTED</strong>
+      </div>
+      <dl id="recyclingBinPropertiesDetails" class="recycling-bin-properties-details"></dl>
+      <p id="recyclingBinPropertiesRestriction" class="recycling-bin-properties-restriction" hidden></p>
+    </section>
+  </div>
+  <div id="recyclingBinEmptyConfirmOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+    <section id="recyclingBinEmptyConfirmWindow" class="recycling-bin-dialog recycling-bin-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="recyclingBinEmptyConfirmTitle">
+      <header class="recycling-bin-dialog-titlebar">
+        <strong id="recyclingBinEmptyConfirmTitle">EMPTY RECYCLE BIN</strong>
+        <button type="button" class="recycling-bin-dialog-close" data-recycle-empty-cancel aria-label="Close confirmation">×</button>
+      </header>
+      <p id="recyclingBinEmptyConfirmMessage">[EMPTY-BIN CONFIRMATION MESSAGE PLACEHOLDER]</p>
+      <div class="recycling-bin-dialog-actions">
+        <button type="button" data-recycle-empty-cancel>CANCEL</button>
+        <button type="button" data-recycle-empty-confirm>EMPTY RECYCLE BIN</button>
+      </div>
     </section>
   </div>
 
@@ -3971,11 +4072,11 @@ WHAT IS THE SEQUENCE?</div>
         <img src="./notepad.png" alt="">
         <span>EVENT VIEWER</span>
       </button>
-      <button class="looped-desktop-icon" id="loopedRecyclingBinLauncher" type="button" aria-label="Open Recycling Bin" aria-controls="loopedRecyclingBinWindow" aria-expanded="false">
-        <img src="./Recycling%20Bin%20Empty.png" alt="">
-        <span>RECYCLING BIN</span>
-      </button>
     </div>
+    <button class="looped-desktop-icon" id="loopedRecyclingBinLauncher" type="button" aria-label="Open Recycling Bin" aria-controls="loopedRecyclingBinWindow" aria-expanded="false">
+      <img src="./Recycling%20Bin%20Empty.png" alt="">
+      <span>RECYCLING BIN</span>
+    </button>
     <aside id="loopedDesktopStatus">
       <strong>ENVIRONMENT STATUS</strong><br>
       SESSION: 02 // ACTIVE<br>
@@ -4094,11 +4195,31 @@ No Brainfuck sequence buffer is loaded in this environment.</div>
         </div>
       </header>
       <div class="looped-app-body recycling-bin-body">
+        <div class="recycling-bin-toolbar">
+          <label class="recycling-bin-sort-control">SORT BY
+            <select id="loopedRecyclingBinSort" data-recycle-sort aria-label="Sort deleted files">
+              <option value="dateDeleted">DATE DELETED</option>
+              <option value="name">NAME</option>
+              <option value="location">ORIGINAL LOCATION</option>
+              <option value="type">FILE TYPE</option>
+              <option value="size">SIZE</option>
+            </select>
+          </label>
+          <button type="button" class="recycling-bin-toolbar-button" data-recycle-sort-direction aria-label="Reverse sort order" title="Reverse sort order">↓</button>
+          <button type="button" class="recycling-bin-toolbar-button" data-recycle-properties disabled>PROPERTIES</button>
+          <button type="button" class="recycling-bin-toolbar-button" data-recycle-empty>EMPTY RECYCLE BIN</button>
+          <span class="recycling-bin-object-count" data-recycle-bin-count>0 OBJECTS</span>
+        </div>
+        <div class="recycling-bin-file-list looped-recycling-bin-file-list" id="loopedRecyclingBinFileList" data-recycle-bin-list role="list" aria-label="Deleted files" hidden></div>
         <div class="recycling-bin-empty-state" role="status">
           <img src="./Recycling%20Bin%20Empty.png" alt="">
           <strong>Recycle Bin is empty.</strong>
           <span>There are no items to display.</span>
         </div>
+        <footer class="recycling-bin-status">
+          <span data-recycle-bin-status>RECYCLE BIN // EMPTY</span>
+          <span data-recycle-bin-total>0 ITEMS</span>
+        </footer>
       </div>
     </section>
     <div id="loopedStartMenu" role="menu" aria-label="Looped Illusion start menu" aria-hidden="true">
@@ -5309,6 +5430,250 @@ function releaseSecureBoardFolder() {
   }
 }
 
+
+const RECYCLE_BIN_AUTO_FILES = [
+  {
+    id: "recycle-auto-document",
+    name: "UNTITLED_DOCUMENT.txt",
+    originalLocation: "C:\\USERS\\PUBLIC\\DOCUMENTS",
+    dateDeleted: "2026-12-06T03:13:00+08:00",
+    fileSizeBytes: 0,
+    fileType: "Text Document",
+    lastModified: "2026-12-05T23:18:00+08:00",
+    previousOwner: "UNKNOWN",
+    content: ""
+  },
+  {
+    id: "recycle-auto-image",
+    name: "you_were_here.png",
+    originalLocation: "C:\\USERS\\PUBLIC\\PICTURES",
+    dateDeleted: "2026-12-07T18:42:00+08:00",
+    fileSizeBytes: 28672,
+    fileType: "PNG Image",
+    lastModified: "2026-12-07T18:39:00+08:00",
+    previousOwner: "LOCAL USER",
+    content: ""
+  },
+  {
+    id: "recycle-auto-record",
+    name: "meeting_0318.old",
+    originalLocation: "C:\\SYSTEM\\ARCHIVE",
+    dateDeleted: "2026-12-08T03:13:00+08:00",
+    fileSizeBytes: 313,
+    fileType: "OLD RECORD",
+    lastModified: "2026-12-06T03:13:00+08:00",
+    previousOwner: "SYSTEM",
+    content: ""
+  }
+];
+// This entry is intentionally permanent: neither Restore nor Delete is available.
+const RECYCLE_BIN_RESTRICTED_FILE = {
+  id: "recycle-restricted-system",
+  name: "DO_NOT_RESTORE.sys",
+  originalLocation: "C:\\SYSTEM\\UNKNOWN",
+  dateDeleted: null,
+  fileSizeBytes: 0,
+  fileType: "System File",
+  lastModified: null,
+  previousOwner: "UNKNOWN",
+  content: "",
+  restricted: true
+};
+const RECYCLE_BIN_APPEARANCE_SCHEDULE = [
+  { file: RECYCLE_BIN_AUTO_FILES[0], delay: 1400 },
+  { file: RECYCLE_BIN_AUTO_FILES[1], delay: 3300 },
+  { file: RECYCLE_BIN_AUTO_FILES[2], delay: 5400 },
+  { file: RECYCLE_BIN_RESTRICTED_FILE, delay: 7600 }
+];
+let recycleBinFiles = [];
+let recycleBinPopulationStarted = false;
+let recycleBinSelectedFileId = null;
+let recycleBinSortKey = "dateDeleted";
+let recycleBinSortDirection = "desc";
+
+function formatRecycleBinDate(value) {
+  if (!value) return "UNKNOWN";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "UNKNOWN";
+  return new Intl.DateTimeFormat("en-PH", {
+    year: "numeric", month: "short", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hour12: true
+  }).format(date);
+}
+function formatRecycleBinSize(bytes) {
+  const size = Math.max(0, Number(bytes) || 0);
+  if (size === 0) return "0 bytes";
+  if (size < 1024) return size + " bytes";
+  if (size < 1024 * 1024) return (size / 1024).toFixed(1) + " KB";
+  return (size / (1024 * 1024)).toFixed(1) + " MB";
+}
+function getSortedRecycleBinFiles() {
+  const getValue = file => {
+    if (recycleBinSortKey === "name") return file.name;
+    if (recycleBinSortKey === "location") return file.originalLocation;
+    if (recycleBinSortKey === "type") return file.fileType;
+    if (recycleBinSortKey === "size") return file.fileSizeBytes;
+    return file.dateDeleted ? new Date(file.dateDeleted).getTime() : Number.NEGATIVE_INFINITY;
+  };
+  return [...recycleBinFiles].sort((left, right) => {
+    const a = getValue(left), b = getValue(right);
+    let result = 0;
+    if (typeof a === "number" && typeof b === "number") result = a === b ? 0 : a < b ? -1 : 1;
+    else result = String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+    if (result === 0) result = left.id.localeCompare(right.id);
+    return recycleBinSortDirection === "asc" ? result : -result;
+  });
+}
+function selectRecycleBinFile(fileId) {
+  recycleBinSelectedFileId = fileId;
+  renderRecycleBinViews();
+}
+function showRecycleBinProperties() {
+  const file = recycleBinFiles.find(item => item.id === recycleBinSelectedFileId);
+  if (!file) return;
+  $("recyclingBinPropertiesName").textContent = file.name;
+  $("recyclingBinPropertiesGlyph").textContent = file.name.split(".").pop().slice(0, 3).toUpperCase();
+  const details = $("recyclingBinPropertiesDetails");
+  details.replaceChildren();
+  [
+    ["Original location", file.originalLocation],
+    ["Date deleted", formatRecycleBinDate(file.dateDeleted)],
+    ["File size", formatRecycleBinSize(file.fileSizeBytes)],
+    ["File type", file.fileType],
+    ["Last modified", formatRecycleBinDate(file.lastModified)],
+    ["Previous owner", file.previousOwner],
+    ["Restore status", file.restricted ? "BLOCKED // RESTRICTED ITEM" : "NOT AVAILABLE"]
+  ].forEach(([label, value]) => {
+    const wrapper = document.createElement("div");
+    const term = document.createElement("dt");
+    const description = document.createElement("dd");
+    term.textContent = label;
+    description.textContent = value;
+    wrapper.append(term, description);
+    details.appendChild(wrapper);
+  });
+  const restriction = $("recyclingBinPropertiesRestriction");
+  restriction.hidden = !file.restricted;
+  restriction.textContent = file.restricted ? "RESTORE AND DELETE OPERATIONS ARE DISABLED FOR THIS ITEM." : "";
+  $("recyclingBinPropertiesOverlay").classList.add("active");
+  $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "false");
+}
+function closeRecycleBinProperties() {
+  $("recyclingBinPropertiesOverlay").classList.remove("active");
+  $("recyclingBinPropertiesOverlay").setAttribute("aria-hidden", "true");
+}
+function openRecycleBinEmptyConfirmation() {
+  if (!recycleBinFiles.length) return;
+  $("recyclingBinEmptyConfirmOverlay").classList.add("active");
+  $("recyclingBinEmptyConfirmOverlay").setAttribute("aria-hidden", "false");
+}
+function closeRecycleBinEmptyConfirmation() {
+  $("recyclingBinEmptyConfirmOverlay").classList.remove("active");
+  $("recyclingBinEmptyConfirmOverlay").setAttribute("aria-hidden", "true");
+}
+function confirmRecycleBinEmpty() {
+  recycleBinFiles = recycleBinFiles.filter(file => file.restricted);
+  recycleBinSelectedFileId = null;
+  closeRecycleBinEmptyConfirmation();
+  closeRecycleBinProperties();
+  renderRecycleBinViews();
+}
+function appendRecycleBinFile(file) {
+  if (!recycleBinFiles.some(existing => existing.id === file.id)) recycleBinFiles.push(file);
+  renderRecycleBinViews();
+}
+function startRecycleBinAutoPopulation() {
+  if (recycleBinPopulationStarted) return;
+  recycleBinPopulationStarted = true;
+  RECYCLE_BIN_APPEARANCE_SCHEDULE.forEach(({ file, delay }) => {
+    window.setTimeout(() => appendRecycleBinFile(file), delay);
+  });
+}
+function renderRecycleBinViews() {
+  const sorted = getSortedRecycleBinFiles();
+  document.querySelectorAll("[data-recycle-sort]").forEach(select => { select.value = recycleBinSortKey; });
+  document.querySelectorAll("[data-recycle-sort-direction]").forEach(button => {
+    button.textContent = recycleBinSortDirection === "asc" ? "↑" : "↓";
+    button.setAttribute("aria-label", recycleBinSortDirection === "asc" ? "Sort descending" : "Sort ascending");
+  });
+  document.querySelectorAll("[data-recycle-properties]").forEach(button => {
+    button.disabled = !recycleBinFiles.some(file => file.id === recycleBinSelectedFileId);
+  });
+  document.querySelectorAll("[data-recycle-empty]").forEach(button => { button.disabled = recycleBinFiles.length === 0; });
+  document.querySelectorAll("[data-recycle-bin-list]").forEach(list => {
+    list.replaceChildren();
+    sorted.forEach(file => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "recycling-bin-file" + (file.restricted ? " is-restricted" : "") +
+        (file.id === recycleBinSelectedFileId ? " is-selected" : "");
+      row.dataset.recycleBinFileId = file.id;
+      row.setAttribute("aria-pressed", String(file.id === recycleBinSelectedFileId));
+      row.title = "Select " + file.name + "; double-click or right-click for Properties";
+      const glyph = document.createElement("span");
+      glyph.className = "recycling-bin-file-glyph";
+      glyph.textContent = file.name.split(".").pop().slice(0, 3).toUpperCase();
+      const name = document.createElement("span");
+      name.className = "recycling-bin-file-name";
+      name.textContent = file.name;
+      const location = document.createElement("span");
+      location.className = "recycling-bin-file-location";
+      location.textContent = file.originalLocation;
+      const deleted = document.createElement("span");
+      deleted.className = "recycling-bin-file-deleted";
+      deleted.textContent = formatRecycleBinDate(file.dateDeleted);
+      const size = document.createElement("span");
+      size.className = "recycling-bin-file-size";
+      size.textContent = formatRecycleBinSize(file.fileSizeBytes);
+      row.append(glyph, name, location, deleted, size);
+      row.addEventListener("click", () => selectRecycleBinFile(file.id));
+      row.addEventListener("dblclick", () => { selectRecycleBinFile(file.id); showRecycleBinProperties(); });
+      row.addEventListener("contextmenu", event => {
+        event.preventDefault();
+        selectRecycleBinFile(file.id);
+        showRecycleBinProperties();
+      });
+      list.appendChild(row);
+    });
+    list.hidden = sorted.length === 0;
+  });
+  document.querySelectorAll("#recyclingBinOverlay .recycling-bin-empty-state, #loopedRecyclingBinWindow .recycling-bin-empty-state").forEach(empty => {
+    empty.hidden = recycleBinFiles.length > 0;
+  });
+  document.querySelectorAll("[data-recycle-bin-count]").forEach(count => {
+    count.textContent = recycleBinFiles.length + (recycleBinFiles.length === 1 ? " OBJECT" : " OBJECTS");
+  });
+  document.querySelectorAll("[data-recycle-bin-total]").forEach(total => {
+    total.textContent = recycleBinFiles.length + (recycleBinFiles.length === 1 ? " ITEM" : " ITEMS");
+  });
+  document.querySelectorAll("[data-recycle-bin-status]").forEach(status => {
+    status.textContent = recycleBinFiles.some(file => file.restricted)
+      ? "RECYCLE BIN // RESTRICTED ITEM PRESENT"
+      : recycleBinFiles.length ? "RECYCLE BIN // CONTENTS INDEXED" : "RECYCLE BIN // EMPTY";
+  });
+}
+document.querySelectorAll("[data-recycle-sort]").forEach(select => {
+  select.addEventListener("change", () => { recycleBinSortKey = select.value; renderRecycleBinViews(); });
+});
+document.querySelectorAll("[data-recycle-sort-direction]").forEach(button => {
+  button.addEventListener("click", () => {
+    recycleBinSortDirection = recycleBinSortDirection === "asc" ? "desc" : "asc";
+    renderRecycleBinViews();
+  });
+});
+document.querySelectorAll("[data-recycle-properties]").forEach(button => { button.addEventListener("click", showRecycleBinProperties); });
+document.querySelectorAll("[data-recycle-properties-close]").forEach(button => { button.addEventListener("click", closeRecycleBinProperties); });
+$("recyclingBinPropertiesOverlay").addEventListener("click", event => {
+  if (event.target === $("recyclingBinPropertiesOverlay")) closeRecycleBinProperties();
+});
+document.querySelectorAll("[data-recycle-empty]").forEach(button => { button.addEventListener("click", openRecycleBinEmptyConfirmation); });
+document.querySelectorAll("[data-recycle-empty-cancel]").forEach(button => { button.addEventListener("click", closeRecycleBinEmptyConfirmation); });
+$("recyclingBinEmptyConfirmOverlay").addEventListener("click", event => {
+  if (event.target === $("recyclingBinEmptyConfirmOverlay")) closeRecycleBinEmptyConfirmation();
+});
+$("[data-recycle-empty-confirm]").addEventListener("click", confirmRecycleBinEmpty);
+renderRecycleBinViews();
+
 function openRecyclingBinWindow() {
   const overlay=$("recyclingBinOverlay");
   if(sessionEnded||!$("payloadScreen").classList.contains("puppet-trashbin-revealed")||$("loopedDesktop").classList.contains("active"))return;
@@ -5316,6 +5681,8 @@ function openRecyclingBinWindow() {
   overlay.setAttribute("aria-hidden","false");
   overlay.style.zIndex="189";
   $("recyclingBinLauncher").setAttribute("aria-expanded","true");
+  startRecycleBinAutoPopulation();
+  renderRecycleBinViews();
   activeTaskbarWindow="recyclingBin";
   renderTaskbarWindowButtons();
 }
@@ -5325,6 +5692,8 @@ function closeRecyclingBinWindow() {
   overlay.setAttribute("aria-hidden","true");
   overlay.style.zIndex="";
   $("recyclingBinLauncher").setAttribute("aria-expanded","false");
+  closeRecycleBinProperties();
+  closeRecycleBinEmptyConfirmation();
   if(activeTaskbarWindow==="recyclingBin")activeTaskbarWindow=null;
   renderTaskbarWindowButtons();
 }
@@ -5935,6 +6304,14 @@ document.addEventListener("pointerdown", event => {
 });
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
+    if ($("recyclingBinEmptyConfirmOverlay").classList.contains("active")) {
+      closeRecycleBinEmptyConfirmation();
+      return;
+    }
+    if ($("recyclingBinPropertiesOverlay").classList.contains("active")) {
+      closeRecycleBinProperties();
+      return;
+    }
     if ($("notepadOverlay").classList.contains("active")) {
       closeNotepadDocument();
       return;
@@ -7025,12 +7402,20 @@ $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("termi
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 $("loopedEventViewerLauncher").addEventListener("click", () => openLoopedApp("events"));
-$("loopedRecyclingBinLauncher").addEventListener("click", () => openLoopedApp("recycling"));
+$("loopedRecyclingBinLauncher").addEventListener("click", () => {
+  openLoopedApp("recycling");
+  startRecycleBinAutoPopulation();
+  renderRecycleBinViews();
+});
 function closeLoopedAppWindow(button) {
   const id = button && button.dataset.loopedClose;
   const panel = id && $(id);
   if (!panel || !panel.classList.contains("active")) return;
   panel.classList.remove("active", "is-minimized", "is-maximized", "is-front");
+  if (id === "loopedRecyclingBinWindow") {
+    closeRecycleBinProperties();
+    closeRecycleBinEmptyConfirmation();
+  }
   panel.style.zIndex = "";
   panel.style.removeProperty("--drag-x");
   panel.style.removeProperty("--drag-y");

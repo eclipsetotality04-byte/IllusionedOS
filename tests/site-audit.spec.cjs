@@ -1228,3 +1228,57 @@ test("Recycle Bin opens as an empty, controllable window on both desktops", asyn
   await expect(page.locator("#taskbarOpenWindows button[data-window='recyclingBin']")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("Recycle Bin auto-populates, exposes file properties, sorts files, and protects the restricted item", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => revealPuppetRecyclingBins());
+  await page.locator("#loopedRecyclingBinLauncher").click();
+  const secondaryWindow = page.locator("#loopedRecyclingBinWindow");
+  await expect(secondaryWindow.locator(".recycling-bin-empty-state")).toBeVisible();
+  await page.waitForFunction(() =>
+    document.querySelectorAll("#loopedRecyclingBinFileList .recycling-bin-file").length === 4,
+    { timeout: 11000 }
+  );
+  await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("4 OBJECTS");
+  const sort = page.locator("#loopedRecyclingBinSort");
+  for (const key of ["name", "location", "dateDeleted", "type", "size"]) {
+    await sort.selectOption(key);
+    await expect(sort).toHaveValue(key);
+  }
+  const sortDirection = secondaryWindow.locator("[data-recycle-sort-direction]");
+  await sortDirection.click();
+  await expect(sortDirection).toHaveText("↑");
+  await sortDirection.click();
+  await expect(sortDirection).toHaveText("↓");
+
+  const special = secondaryWindow.locator('[data-recycle-bin-file-id="recycle-restricted-system"]');
+  await special.click({ button: "right" });
+  const properties = page.locator("#recyclingBinPropertiesOverlay");
+  await expect(properties).toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinPropertiesName")).toHaveText("DO_NOT_RESTORE.sys");
+  await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("C:\\SYSTEM\\UNKNOWN");
+  await expect(page.locator("#recyclingBinPropertiesDetails")).toContainText("BLOCKED // RESTRICTED ITEM");
+  await expect(page.locator("#recyclingBinPropertiesRestriction")).toContainText("RESTORE AND DELETE OPERATIONS ARE DISABLED");
+  await page.locator("[data-recycle-properties-close]").click();
+  await expect(properties).not.toHaveClass(/active/);
+
+  await secondaryWindow.locator("[data-recycle-empty]").click();
+  const confirmation = page.locator("#recyclingBinEmptyConfirmOverlay");
+  await expect(confirmation).toHaveClass(/active/);
+  await expect(page.locator("#recyclingBinEmptyConfirmMessage")).toContainText("PLACEHOLDER");
+  await page.locator("[data-recycle-empty-cancel]").first().click();
+  await expect(confirmation).not.toHaveClass(/active/);
+
+  await secondaryWindow.locator("[data-recycle-empty]").click();
+  await page.locator("[data-recycle-empty-confirm]").click();
+  await expect(secondaryWindow.locator("[data-recycle-bin-count]")).toHaveText("1 OBJECT");
+  await expect(secondaryWindow.locator(".recycling-bin-file")).toHaveCount(1);
+  await expect(secondaryWindow.locator(".recycling-bin-file")).toContainText("DO_NOT_RESTORE.sys");
+
+  await page.locator("#loopedReturn").click();
+  await page.locator("#recyclingBinLauncher").click();
+  await expect(page.locator("#recyclingBinFileList .recycling-bin-file")).toHaveCount(1);
+  await expect(page.locator("#recyclingBinFileList .recycling-bin-file")).toContainText("DO_NOT_RESTORE.sys");
+  expect(errors).toEqual([]);
+});
