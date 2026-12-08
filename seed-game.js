@@ -506,18 +506,68 @@
     const echoWindow=byId("seedEchoProgramWindow");
     if(!panel||!echoWindow||!echoSolvePending||!overlay||overlay.hidden)return;
 
-    // Desktop: independently order the echo window on either side of the main SEED window.
-    // Smaller screens: keep it as a second, vertically stacked application window.
+    const mainWindow=byId("seedProgramWindow");
+    if(!mainWindow)return;
+
     if(window.innerWidth>=1100){
-      echoWindow.style.order=Math.random()<.5?"-1":"1";
-      echoWindow.style.alignSelf=Math.random()<.5?"start":"center";
-      echoWindow.style.transform="translate3d(0,"+Math.round((Math.random()-.5)*28)+"px,0)";
+      // Make the duplicate a free-positioned desktop window. Sample many
+      // locations, preferring placements that do not cover the original app.
+      if(echoWindow.parentElement!==overlay)overlay.appendChild(echoWindow);
+      echoWindow.style.position="absolute";
+      echoWindow.style.width="min(340px, calc(100vw - 28px))";
+      echoWindow.style.maxHeight="min(78dvh,680px)";
+      echoWindow.style.margin="0";
+      echoWindow.style.transform="none";
+      echoWindow.style.visibility="hidden";
+      echoWindow.style.left="0px";
+      echoWindow.style.top="0px";
+
+      const overlayBounds=overlay.getBoundingClientRect();
+      const mainBounds=mainWindow.getBoundingClientRect();
+      const echoBounds=echoWindow.getBoundingClientRect();
+      const pad=14,gap=18;
+      const maxX=Math.max(pad,window.innerWidth-echoBounds.width-pad);
+      const maxY=Math.max(pad,window.innerHeight-echoBounds.height-pad);
+      let best=null,bestOverlap=Infinity;
+      const clearSpots=[];
+
+      for(let attempt=0;attempt<64;attempt++){
+        const x=pad+Math.random()*Math.max(0,maxX-pad);
+        const y=pad+Math.random()*Math.max(0,maxY-pad);
+        const overlaps=!(
+          x+echoBounds.width+gap<=mainBounds.left||
+          x-gap>=mainBounds.right||
+          y+echoBounds.height+gap<=mainBounds.top||
+          y-gap>=mainBounds.bottom
+        );
+        const overlapWidth=Math.max(0,Math.min(x+echoBounds.width,mainBounds.right)-Math.max(x,mainBounds.left));
+        const overlapHeight=Math.max(0,Math.min(y+echoBounds.height,mainBounds.bottom)-Math.max(y,mainBounds.top));
+        const overlapArea=overlapWidth*overlapHeight;
+        const candidate={x,y};
+        if(!overlaps)clearSpots.push(candidate);
+        if(overlapArea<bestOverlap){bestOverlap=overlapArea;best=candidate;}
+      }
+
+      const chosen=clearSpots.length
+        ?clearSpots[Math.floor(Math.random()*clearSpots.length)]
+        :best||{x:pad,y:pad};
+      echoWindow.style.left=Math.round(chosen.x-overlayBounds.left)+"px";
+      echoWindow.style.top=Math.round(chosen.y-overlayBounds.top)+"px";
+      echoWindow.style.visibility="visible";
+      echoWindow.dataset.seedWindowPosition=Math.round(chosen.x)+"-"+Math.round(chosen.y);
     }else{
-      echoWindow.style.order="1";
-      echoWindow.style.alignSelf="stretch";
+      // On compact screens, preserve a separate second window in the stack.
+      if(echoWindow.parentElement!==overlay)overlay.appendChild(echoWindow);
+      echoWindow.style.position="relative";
+      echoWindow.style.left="auto";
+      echoWindow.style.top="auto";
+      echoWindow.style.width="min(560px,100%)";
+      echoWindow.style.maxHeight="min(70dvh,540px)";
+      echoWindow.style.margin="0 auto";
       echoWindow.style.transform="translate3d(0,"+Math.round((Math.random()-.5)*12)+"px,0)";
+      echoWindow.style.visibility="visible";
+      echoWindow.dataset.seedWindowPosition="STACKED";
     }
-    echoWindow.dataset.seedWindowPosition=echoWindow.style.order==="-1"?"LEFT":"RIGHT";
   }
 
   function spawnDuplicateFrequencyPanel(){

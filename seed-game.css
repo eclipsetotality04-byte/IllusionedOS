@@ -108,12 +108,12 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
 /* A duplicate SEED process opens in its own independent application window. */
 #seedProgramOverlay.is-echo-active{
   display:grid;
-  grid-template-columns:minmax(0,min(820px,calc(100vw - 410px))) minmax(280px,340px);
+  grid-template-columns:minmax(0,min(820px,calc(100vw - 28px)));
   align-items:center;
   align-content:center;
   justify-content:center;
   gap:16px;
-  overflow:auto;
+  overflow:hidden;
   padding:14px;
 }
 #seedProgramOverlay.is-echo-active #seedProgramWindow{
@@ -125,10 +125,13 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
   box-sizing:border-box;
   display:flex;
   flex-direction:column;
-  width:100%;
+  position:absolute;
+  z-index:30;
+  width:min(340px,calc(100vw - 28px));
   min-width:0;
   max-height:min(78dvh,680px);
   min-height:250px;
+  margin:0;
   overflow:hidden;
   border:1px solid #0000FF;
   background:#05050d;
@@ -191,8 +194,12 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
     max-width:100%;
   }
   .seed-echo-program-window{
+    position:relative;
+    left:auto;
+    top:auto;
     width:min(560px,100%);
     max-height:min(70dvh,540px);
+    margin:0 auto;
   }
   .seed-echo-window-body{padding:14px 11px}
 }
