@@ -470,13 +470,13 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;}
-    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;
+    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;createSessionData();
   }
 
   function beginGame(){
-    byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedResult").hidden=true;
+    byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     document.body.classList.add("seed-performance-mode");
     renderFiles();renderActiveFrequency();updateLayer(0);
