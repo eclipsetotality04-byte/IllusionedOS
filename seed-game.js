@@ -336,8 +336,9 @@
     byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedResult").hidden=true;
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     renderFiles();renderActiveFrequency();updateLayer(0);
-    if(!audio){audio=new Audio("./roots(seed%20replacement).mp3");audio.preload="auto";audio.loop=false;audio.volume=.62;}
-    audio.pause();audio.currentTime=0;audioFailed=false;
+    const seedSoundtrackUrl=new URL("./roots%28seed%20replacement%29.mp3?v=20261208-02",document.baseURI).href;
+    if(!audio){audio=new Audio();audio.preload="auto";audio.loop=false;audio.volume=.62;}
+    audio.pause();audio.currentTime=0;audio.src=seedSoundtrackUrl;audio.load();audioFailed=false;
     audio.playbackRate=Number.isFinite(audio.duration)&&audio.duration>0?Math.min(1.25,Math.max(.75,audio.duration/(GAME_DURATION_MS/1000))):.9;
     try{audio.preservesPitch=true;}catch(error){}
     const playPromise=audio.play();
