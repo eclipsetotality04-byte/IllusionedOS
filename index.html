@@ -4338,7 +4338,7 @@ WHAT IS THE SEQUENCE?</div>
       </div>
     </section>
     <header id="loopedDesktopHeader">
-      <span>LOOPED_ILLUSION // SECONDARY ENVIRONMENT</span>
+      <span id="loopedDesktopProcessLabel">LOOPED_ILLUSION // SECONDARY ENVIRONMENT</span>
       <div class="looped-desktop-controls">
         <button id="loopedMinimizeAll" type="button" title="Minimize all open application windows">MINIMIZE ALL</button>
         <button id="loopedDesktopFullscreen" type="button" title="Toggle desktop full screen">FULL SCREEN</button>
@@ -4771,6 +4771,16 @@ const BOOT_DURATION_MS = 17500;
 const SESSION_DURATION_MS = 5 * 60 * 1000;
 
 const $ = id => document.getElementById(id);
+function setIllusionedProcessTitle(processName, desktopName = null) {
+  const desktop = desktopName || ($("loopedDesktop")?.classList.contains("active") ? "DESKTOP 2" : "DESKTOP 1");
+  const process = String(processName || "ENVIRONMENT").trim();
+  document.title = "illusionedOS — " + desktop + " // " + process;
+  const label = $("loopedDesktopProcessLabel");
+  if (label && desktop === "DESKTOP 2") label.textContent = "LOOPED_ILLUSION // " + process;
+}
+function isSeedBalanceAudioActive() {
+  return typeof window.isSeedBalanceAudioActive === "function" && window.isSeedBalanceAudioActive();
+}
 let accessCountdownInterval = null;
 let spreadAudioLockActive = false;
 let spreadOriginalMediaPlay = null;
@@ -5109,7 +5119,10 @@ function prepareLoopedThemeAudio() {
 }
 
 function startLoopedTheme() {
-  if (spreadAudioLockActive) return;
+  if (spreadAudioLockActive || isSeedBalanceAudioActive()) {
+    stopLoopedTheme();
+    return;
+  }
   const audio = $("loopedThemeAudio");
   if (!audio) return;
   stopAudio($("backgroundAudio"));
@@ -5397,6 +5410,7 @@ function resumeSessionTimer() {
 }
 
 function revealDesktop() {
+  setIllusionedProcessTitle("PRIMARY ENVIRONMENT", "DESKTOP 1");
   stopAudio($("bootAudio"));
   stopLoopedTheme();
   $("bootScreen").style.display = "none";
@@ -5407,7 +5421,7 @@ function revealDesktop() {
   // The image stays closed until the visitor presses its desktop icon.
   const background = $("backgroundAudio");
   background.volume = 0.48;
-  safePlay(background, "Background music");
+  if (!isSeedBalanceAudioActive()) safePlay(background, "Background music");
 
   startCodeStream();
   startSessionTimer();
@@ -5546,10 +5560,12 @@ function openHelpWindow() {
   updateVigenereKey();
   $("helpOverlay").classList.add("active");
   $("helpOverlay").setAttribute("aria-hidden", "false");
+  setIllusionedProcessTitle("HELP // SYSTEM GUIDE", "DESKTOP 1");
   $("helpCloseButton").focus();
 }
 function closeHelpWindow() {
   $("helpOverlay").classList.remove("active");
+  setIllusionedProcessTitle("PRIMARY ENVIRONMENT", "DESKTOP 1");
   $("helpOverlay").setAttribute("aria-hidden", "true");
   $("taskbarStartButton").focus();
 }
@@ -7508,6 +7524,7 @@ async function runLoopedCrashTransition() {
 
 async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launchAppAfterBoot = null, primaryBootAlreadyShown = false) {
   if (loopedBootInProgress) return;
+  setIllusionedProcessTitle("FIRMWARE INITIALIZING", "DESKTOP 2");
   loopedBootInProgress = true;
   loopedReturnShortcutAvailable = true;
   pausePrimaryCodeStreams();
@@ -7566,6 +7583,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
     $("loopedBootScreen").setAttribute("aria-hidden", "true");
     $("loopedDesktopStatusLine").textContent = statusLine;
     $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+    setIllusionedProcessTitle("SECONDARY SESSION", "DESKTOP 2");
     updateLoopedClock();
     renderLoopedTaskbarWindows();
     if (loopedSessionStartedAt === null) loopedSessionStartedAt = Date.now();
@@ -7610,6 +7628,7 @@ function renderLoopedTaskbarWindows() {
   });
 }
 function returnToPrimaryDesktop() {
+  setIllusionedProcessTitle("PRIMARY ENVIRONMENT", "DESKTOP 1");
   if (document.fullscreenElement === $("loopedDesktop") && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
@@ -7645,13 +7664,14 @@ function returnToPrimaryDesktop() {
   if ($("payloadScreen").style.display === "block" && !sessionEnded) {
     const background = $("backgroundAudio");
     background.volume = 0.48;
-    safePlay(background, "Background music");
+    if (!isSeedBalanceAudioActive()) safePlay(background, "Background music");
     resumePrimaryCodeStreams();
   }
 }
 
 function returnToLoopedDesktop() {
   if (!loopedReturnShortcutAvailable || sessionEnded || loopedBootInProgress) return;
+  setIllusionedProcessTitle("SECONDARY SESSION", "DESKTOP 2");
   pausePrimaryCodeStreams();
   $("returnToLoopedDesktop").hidden = true;
   $("startMenu").classList.remove("open");
@@ -7773,6 +7793,7 @@ function openLoopedApp(name) {
   $("loopedStartMenu").setAttribute("aria-hidden", "true");
   $("loopedStartButton").setAttribute("aria-expanded", "false");
   $("loopedTaskbarActive").textContent = resolved.toUpperCase() + " // RUNNING";
+  setIllusionedProcessTitle(resolved.toUpperCase(), "DESKTOP 2");
   recordLoopedLog("APPLICATION FOCUSED // " + resolved.toUpperCase(), "APP");
   renderLoopedTaskbarWindows();
   if (resolved === "terminal") $("loopedTerminalInput").focus();
@@ -8008,6 +8029,7 @@ function closeLoopedAppWindow(button) {
   }
   recordLoopedLog("WINDOW CLOSED // " + id.replace("looped", "").replace("Window", "").toUpperCase(), "APP");
   $("loopedTaskbarActive").textContent = "SECONDARY SESSION // READY";
+  setIllusionedProcessTitle("SECONDARY SESSION", "DESKTOP 2");
   renderLoopedTaskbarWindows();
 }
 
