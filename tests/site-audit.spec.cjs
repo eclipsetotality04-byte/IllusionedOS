@@ -120,7 +120,27 @@ test("all three access terminal credentials authorize and the maze canvas remain
     await page.locator("#accessForm button[type='submit']").click();
     await expect(page.locator("#accessError")).toContainText(credential.expected);
     await expect(page.locator("#gateScreen")).toHaveCSS("display","none");
-    await expect(page.locator("#bootScreen")).toHaveCSS("display","flex");
+    const startup = await page.evaluate(() => ({
+      bootStarted,
+      sessionEnded,
+      himAdminEntry,
+      secondaryEntry: startupSecondaryEntry,
+      bootDisplay: document.querySelector("#bootScreen").style.display,
+      payloadDisplay: document.querySelector("#payloadScreen").style.display
+    }));
+    expect(startup.bootStarted).toBe(true);
+    expect(startup.sessionEnded).toBe(false);
+    if (credential.code.toUpperCase() === "HIM") {
+      expect(startup.himAdminEntry).toBe(true);
+      expect(startup.bootDisplay).toBe("none");
+      expect(startup.payloadDisplay).toBe("block");
+    } else {
+      expect(startup.bootDisplay).toBe("flex");
+      expect(startup.himAdminEntry).toBe(false);
+      expect(startup.secondaryEntry).toBe(
+        credential.code === "TG9vcGVkX0lsbHVzaW9u" ? "desktop" : null
+      );
+    }
     expect(errors).toEqual([]);
     await page.close();
   }
