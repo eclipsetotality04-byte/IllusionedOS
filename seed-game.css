@@ -104,19 +104,40 @@ body.spread-phase-four #seedProgramOverlay{animation:seedSpreadPhaseFourGlitch .
  .seed-corruption-word,.seed-corruption-pixel{display:none}
 }
 
-/* The echo mechanic creates a real second, independently playable tuner. */
+/* The echo tuner is a separate panel with its own randomized control. */
 #seedFrequencyPanels{display:block}
-#seedFrequencyPanels.is-duplicated{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 #seedFrequencyPanels>#seedFrequencyPanel{width:min(560px,100%);margin:16px auto}
-#seedFrequencyPanels.is-duplicated>#seedFrequencyPanel{width:100%;margin:16px 0}
-#seedFrequencyPanelDuplicate{width:100%;min-width:0;margin:16px 0;padding:clamp(14px,3vw,22px);border:1px solid #0000FF;background:rgba(5,5,23,.97);box-shadow:0 0 28px rgba(0,0,255,.28),inset 0 0 18px rgba(0,0,255,.06)}
-#seedFrequencyPanelDuplicate[hidden]{display:none!important}
 .seed-duplicate-label{margin:0 0 8px;color:#aaaaff;font-size:9px;font-weight:700;letter-spacing:.14em}
 #seedFrequencyPanel.is-echo-source{border-color:#7777aa;box-shadow:0 0 12px rgba(0,0,255,.08)}
 #seedFrequencyPanel.is-echo-source .seed-channel-status{color:#8181b8}
-#seedFrequencyPanelDuplicate .seed-channel-status{color:#c7c7ff}
+.seed-echo-independent-panel{
+  box-sizing:border-box;
+  width:min(560px,100%);
+  margin:16px auto;
+  padding:clamp(14px,2.6vw,22px);
+  border:1px solid #0000FF;
+  background:rgba(5,5,23,.98);
+  color:#e7e7ff;
+  box-shadow:0 0 32px rgba(0,0,255,.42),inset 0 0 18px rgba(0,0,255,.08);
+}
+.seed-echo-independent-panel.is-floating{
+  z-index:30;
+  margin:0;
+  max-width:calc(100vw - 24px);
+  overflow:auto;
+  background:rgba(3,3,18,.99);
+  border:1px solid #5555ff;
+  box-shadow:0 0 38px rgba(0,0,255,.68),0 0 0 1px rgba(0,0,255,.25);
+}
+.seed-echo-independent-panel .seed-channel-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.seed-echo-independent-panel .seed-frequency-wave{height:48px;margin:10px 0}
+.seed-echo-independent-panel .seed-range-row{display:flex;align-items:center;gap:10px}
+.seed-echo-independent-panel .seed-range-row input{min-width:0;flex:1}
+.seed-echo-independent-panel .seed-readout{white-space:nowrap}
+.seed-echo-independent-panel .seed-scan-button{width:100%;margin-top:12px}
+.seed-echo-independent-panel .seed-channel-status{color:#c7c7ff}
+.seed-echo-independent-panel.is-inline{position:relative;margin:18px auto 12px}
 @media(max-width:620px){
- #seedFrequencyPanels.is-duplicated{grid-template-columns:1fr;gap:4px}
- #seedFrequencyPanels.is-duplicated>#seedFrequencyPanel{margin:10px auto 4px}
- #seedFrequencyPanelDuplicate{margin:4px auto 12px;padding:14px 11px}
+ .seed-echo-independent-panel.is-inline{padding:14px 11px}
+ .seed-echo-independent-panel.is-floating{max-width:calc(100vw - 24px)}
 }
