@@ -965,7 +965,7 @@
       advanceMatchedFrequency();
       return;
     }
-    if(status)status.textContent="ECHO MISMATCH // REFERENCE UNRESOLVED.";
+    if(status)status.textContent=difference>0?"SIGNAL TOO HIGH // DECREASE OUTPUT.":"SIGNAL TOO LOW // INCREASE OUTPUT.";
   }
 
   function requireEchoSolve(solveKey){
@@ -993,7 +993,7 @@
       advanceMatchedFrequency();
       return;
     }
-    byId("seedFrequencyStatus").textContent="SIGNAL MISMATCH // REFERENCE UNRESOLVED.";
+    byId("seedFrequencyStatus").textContent=difference>0?"SIGNAL TOO HIGH // DECREASE OUTPUT.":"SIGNAL TOO LOW // INCREASE OUTPUT.";
   }
   function allChannelsMatched(){
     if(elapsedMs<LAYER_TWO_AT_MS){
