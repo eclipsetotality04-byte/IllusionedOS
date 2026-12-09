@@ -152,11 +152,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /IllusionedSFX\?\.play\("balloon"\)/, "converted Puppet choice must use a balloon notification sound");
   assert.match(seedGame, /recallInput\.length===recallSequence\.length\?"recallInput":"puzzlePartial"/, "partial recall progress must use its own sound");
   assert.match(html, /IllusionedSFX\?\.play\("exclamation"\)/, "native validation alerts must have audible feedback");
-  assert.match(sfx, /return "menuCommand"/, "start menu actions must use menu-command feedback");
-  assert.match(sfx, /return "minimize"/, "minimize actions must have separate feedback");
-  assert.match(sfx, /return "unlock"/, "unlock controls must use the unlock sound");
-  assert.ok(sfx.indexOf('if(type==="checkbox"||type==="radio")') < sfx.indexOf('if(tag==="input"||tag==="textarea")'), "toggle controls must be classified before generic text inputs");
-  assert.match(seedGame, /recallInput\.length===recallSequence\.length\?"recallInput":"puzzlePartial"/, "partial recall progress must use its own sound");
+  assert.match(retroSfx, /return "menuCommand"/, "start menu actions must use menu-command feedback");
+  assert.match(retroSfx, /return "minimize"/, "minimize actions must have separate feedback");
+  assert.match(retroSfx, /return "unlock"/, "unlock controls must use the unlock sound");
+  assert.ok(retroSfx.indexOf('if(type==="checkbox"||type==="radio")') < retroSfx.indexOf('if(tag==="input"||tag==="textarea")'), "toggle controls must be classified before generic text inputs");
+
   assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceGlitch"/, "NO to YES transition must play its dedicated glitch sound");
   assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceResolve"/, "YES reveal must play its resolving cue");
   assert.match(retroSfx, /case "puppetChoiceGlitch"/, "choice corruption sound must be registered");
