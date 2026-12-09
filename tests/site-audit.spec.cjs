@@ -174,6 +174,13 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /IllusionedSFX\?\.play\("seedTraceCapture"/, "successful icon captures play their dedicated sound");
   assert.match(seedGame, /SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000/, "the continuous icon stream uses a readable one-second cadence");
   assert.match(seedGame, /IllusionedSFX\?\.play\("recallComplete"\)/, "completed memory sequence must play a success cue");
+  assert.match(seedGame, /function startRecallDisruption\(\)/, "final color recall starts its own disruption effects");
+  assert.match(seedGame, /function disruptRecallPanel\(\)/, "the final recall panel periodically moves and glitches");
+  assert.match(seedGame, /function scheduleRecallColorSwap\(\)/, "final recall colors are periodically remapped");
+  assert.match(seedGame, /const expected=mappedRecallColor\(recallSequence\[recallInput\.length\]\)/, "recall answers use the currently displayed color mapping");
+  assert.match(seedGame, /const visibleColor=mappedRecallColor\(color\)/, "sequence playback reflects the current color mapping");
+  assert.match(seedStyles, /\.seed-recall-error\.is-disrupted/, "the recall panel has a distinct glitch-disruption state");
+  assert.match(seedStyles, /@keyframes seedRecallPanelGlitch/, "the recall panel disruption uses a dedicated glitch animation");
 
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
@@ -184,7 +191,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-banner-blue-01"></script>'), "SEED motion update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-recall-disruption-01"></script>'), "SEED recall update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2192,8 +2199,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-banner-blue-01/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-banner-blue-01/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-recall-disruption-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-recall-disruption-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");

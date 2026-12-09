@@ -805,7 +805,7 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
-    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();recallSeenSequences.clear();
+    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
@@ -1603,10 +1603,72 @@
   ];
   const RECALL_LENGTHS=[3,3,3,3,3];
   let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false,recallSeenSequences=new Set();
+  let recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
+  let recallDisruptionTimer=null,recallColorSwapTimer=null,recallDisruptionFlashTimer=null;
 
   function clearRecallTimers(){
     recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
     recallPlayback=false;
+  }
+  function mappedRecallColor(color){return recallColorMap[color]||color;}
+  function renderRecallColorMapping(){
+    const buttons=byId("seedRecallColors")?.querySelectorAll("button[data-recall-color]");
+    if(!buttons)return;
+    buttons.forEach(button=>{
+      const logical=button.dataset.recallLogical||button.dataset.recallColor;
+      button.dataset.recallLogical=logical;
+      const visible=mappedRecallColor(logical);
+      button.dataset.recallColor=visible;
+      button.setAttribute("aria-label",RECALL_COLORS.find(item=>item.id===visible)?.label||visible.toUpperCase());
+      button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red");
+      button.classList.add("recall-"+visible);
+    });
+  }
+  function scheduleRecallColorSwap(){
+    if(currentStage!=="recall"||finished)return;
+    const delay=3900+Math.floor(Math.random()*1900);
+    recallColorSwapTimer=window.setTimeout(()=>{
+      recallColorSwapTimer=null;
+      const keys=RECALL_COLORS.map(item=>item.id);
+      const first=Math.floor(Math.random()*keys.length);
+      let second=Math.floor(Math.random()*(keys.length-1));
+      if(second>=first)second++;
+      const a=keys[first],b=keys[second],value=recallColorMap[a];
+      recallColorMap[a]=recallColorMap[b];recallColorMap[b]=value;
+      renderRecallColorMapping();
+      byId("seedRecallStatus").textContent="COLOR INDEX SHIFT // "+RECALL_COLORS.find(item=>item.id===a).label+" ↔ "+RECALL_COLORS.find(item=>item.id===b).label;
+      window.IllusionedSFX?.playUi("glitchTick");
+      scheduleRecallColorSwap();
+    },delay);
+  }
+  function disruptRecallPanel(){
+    if(currentStage!=="recall"||finished)return;
+    const panel=byId("seedRecallError");
+    if(!panel||panel.hidden)return;
+    const mobile=window.matchMedia("(max-width:700px)").matches;
+    const capX=mobile?9:24,capY=mobile?7:18;
+    panel.style.setProperty("--recall-shift-x",((Math.random()*2-1)*capX).toFixed(1)+"px");
+    panel.style.setProperty("--recall-shift-y",((Math.random()*2-1)*capY).toFixed(1)+"px");
+    panel.classList.add("is-disrupted");
+    if(recallDisruptionFlashTimer!==null)window.clearTimeout(recallDisruptionFlashTimer);
+    recallDisruptionFlashTimer=window.setTimeout(()=>{panel.classList.remove("is-disrupted");recallDisruptionFlashTimer=null;},210);
+  }
+  function startRecallDisruption(){
+    stopRecallDisruption();
+    recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
+    const panel=byId("seedRecallError");
+    if(panel){panel.style.setProperty("--recall-shift-x","0px");panel.style.setProperty("--recall-shift-y","0px");panel.classList.remove("is-disrupted");}
+    renderRecallColorMapping();
+    recallDisruptionTimer=window.setInterval(disruptRecallPanel,1650);
+    scheduleRecallColorSwap();
+  }
+  function stopRecallDisruption(){
+    if(recallDisruptionTimer!==null)window.clearInterval(recallDisruptionTimer);
+    if(recallColorSwapTimer!==null)window.clearTimeout(recallColorSwapTimer);
+    if(recallDisruptionFlashTimer!==null)window.clearTimeout(recallDisruptionFlashTimer);
+    recallDisruptionTimer=null;recallColorSwapTimer=null;recallDisruptionFlashTimer=null;
+    const panel=byId("seedRecallError");
+    if(panel){panel.classList.remove("is-disrupted");panel.style.setProperty("--recall-shift-x","0px");panel.style.setProperty("--recall-shift-y","0px");}
   }
   function ensureRecallRuntime(){
     if(!startedAt||finished||!overlay||overlay.hidden||byId("seedGame").hidden)return;
@@ -1633,7 +1695,7 @@
     stopSeedSortPanelDrift();stopSeedIllusionChallenge();
     clearDuplicateFrequencyPanel();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
-    clearRecallTimers();currentStage="recall";currentRecallStage=0;recallSeenSequences.clear();
+    clearRecallTimers();currentStage="recall";currentRecallStage=0;recallSeenSequences.clear();startRecallDisruption();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedResult").hidden=true;
     byId("seedRecallError").hidden=false;
     syncHimSkipControls();
@@ -1681,8 +1743,9 @@
     const steps=recallSequence.length;
     recallSequence.forEach((color,index)=>{
       const showTimer=window.setTimeout(()=>{
-        cue.className="seed-recall-cue is-"+color;
-        cue.textContent=RECALL_COLORS.find(item=>item.id===color).label;
+        const visibleColor=mappedRecallColor(color);
+        cue.className="seed-recall-cue is-"+visibleColor;
+        cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
         window.IllusionedSFX?.play("recall"+color.charAt(0).toUpperCase()+color.slice(1));
       },index*850);
       const hideTimer=window.setTimeout(()=>{
@@ -1700,7 +1763,7 @@
   }
   function handleRecallColor(color){
     if(currentStage!=="recall"||finished||recallPlayback||recallInput.length>=recallSequence.length)return;
-    const expected=recallSequence[recallInput.length];
+    const expected=mappedRecallColor(recallSequence[recallInput.length]);
     if(color!==expected){
       window.IllusionedSFX?.play("enk");
       recallInput=[];byId("seedRecallProgress").textContent="INPUT // 00 / "+String(recallSequence.length).padStart(2,"0");
@@ -1732,7 +1795,7 @@
     }
   }
 
-  function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function completeGame(){stopRecallDisruption();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     window.IllusionedSFX?.play("successFanfare");
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();cancelSeedAudioFade();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
@@ -1791,7 +1854,7 @@
     if(!overlay)return false;
     const wasVisible=!overlay.hidden;
     stopBalanceRestoredMusic();cancelSeedAudioFade();
-    clearRecallTimers();
+    clearRecallTimers();stopRecallDisruption();
     clearDuplicateFrequencyPanel();
     closeHimSkipPrompt(false);
     stopSeedPngCorruption();

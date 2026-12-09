@@ -379,12 +379,15 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 
 
 /* Three-step post-frequency recall error sequence. */
-.seed-recall-error{max-width:680px;margin:24px auto;padding:clamp(18px,4vw,34px);border:1px solid rgba(0,0,255,.42);background:rgba(0,0,35,.28);box-shadow:inset 0 0 34px rgba(0,0,255,.08),0 0 22px rgba(0,0,255,.08);min-height:260px}
+.seed-recall-error{--recall-shift-x:0px;--recall-shift-y:0px;position:relative;isolation:isolate;max-width:680px;margin:24px auto;padding:clamp(18px,4vw,34px);border:1px solid rgba(0,0,255,.42);background:rgba(0,0,35,.28);box-shadow:inset 0 0 34px rgba(0,0,255,.08),0 0 22px rgba(0,0,255,.08);min-height:260px;transform:translate3d(var(--recall-shift-x),var(--recall-shift-y),0);transition:transform .42s cubic-bezier(.2,.75,.25,1),filter .12s,border-color .12s}
+.seed-recall-error.is-disrupted{filter:brightness(1.32) contrast(1.2);border-color:#0000FF;box-shadow:inset 0 0 42px rgba(0,0,255,.2),0 0 26px rgba(0,0,255,.28);animation:seedRecallPanelGlitch .21s steps(2,end)}
+.seed-recall-error.is-disrupted:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,255,.17) 6px,transparent 7px);mix-blend-mode:screen}
+@keyframes seedRecallPanelGlitch{0%,100%{clip-path:inset(0)}25%{clip-path:inset(3% 0 68% 0)}50%{clip-path:inset(42% 0 28% 0)}75%{clip-path:inset(76% 0 4% 0)}}
 .seed-recall-meta{display:flex;justify-content:space-between;gap:12px;margin:0 0 24px;color:rgba(0,0,255,.78);font-size:11px;font-weight:700;letter-spacing:.13em}
 #seedRecallTitle{max-width:560px;line-height:1.12}
 #seedRecallCopy{max-width:560px;min-height:4.8em;line-height:1.8}
 #seedRecallStatus{margin:24px 0;color:rgba(0,0,255,.72);font-size:11px;letter-spacing:.1em}
-@media(max-width:700px){.seed-recall-error{margin:14px 0;padding:18px 14px;min-height:0}.seed-recall-meta{font-size:9px;letter-spacing:.08em}#seedRecallCopy{min-height:0}}
+@media(max-width:700px){.seed-recall-error{margin:14px 0;padding:18px 14px;min-height:0;transition:transform .48s cubic-bezier(.2,.75,.25,1),filter .12s,border-color .12s}.seed-recall-meta{font-size:9px;letter-spacing:.08em}#seedRecallCopy{min-height:0}}
 
 /* Randomized color-recall sequence minigame. */
 .seed-recall-cue{width:clamp(110px,22vw,150px);height:clamp(90px,17vw,118px);margin:22px auto 12px;display:grid;place-items:center;border:1px solid rgba(110,130,255,.42);background:rgba(0,0,20,.55);color:rgba(190,200,255,.72);font-size:12px;font-weight:800;letter-spacing:.2em;transition:background .12s,border-color .12s,box-shadow .12s}
