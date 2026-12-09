@@ -48,7 +48,7 @@
     "ringIn","ringIn2","ringOut","ringOut1","ringOut2","ring1","ring2","ring3","ring4","ring5","ring6","ring8","ring9","ring10",
     "alarm","alarm1","alarm2","alarm3","alarm4","alarm5","alarm6","alarm7","alarm8","alarm9","alarm10",
     "notify","notify2","hardwareConnected","hardwareRemove","printComplete","userAccountControl",
-    "default","defaultSound","puzzlePartial","glitchTick","searchResult","scrollTick"
+    "default","defaultSound","glitchTick","searchResult","scrollTick"
   ]);
 
   const SOUND_CATALOG = Object.freeze(Object.fromEntries([

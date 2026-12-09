@@ -150,6 +150,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /IllusionedSFX\?\.play\("hardwareFail"\)/, "audio decode failure must use a device-failure cue");
   assert.match(html, /IllusionedSFX\?\.play\("informationBar"\)/, "SPREAD permission prompt must use the information-bar sound");
   assert.match(html, /IllusionedSFX\?\.play\("balloon"\)/, "converted Puppet choice must use a balloon notification sound");
+  assert.match(seedGame, /recallInput\.length===recallSequence\.length\?"recallInput":"puzzlePartial"/, "partial recall progress must use its own sound");
   assert.match(html, /IllusionedSFX\?\.play\("exclamation"\)/, "native validation alerts must have audible feedback");
   assert.match(sfx, /return "menuCommand"/, "start menu actions must use menu-command feedback");
   assert.match(sfx, /return "minimize"/, "minimize actions must have separate feedback");
@@ -2049,7 +2050,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
   await page.locator("#retroSfxProbe").click();
   await page.waitForFunction(() => window.__retroSfxStarts > 0);
   await page.evaluate(() => {
-    ["ting","enk","frequencyEcho","fileSuccess","recallWhite","recallBlue","recallYellow","recallRed",
+    ["ting","enk","frequencyEcho","fileSuccess","puzzlePartial","recallWhite","recallBlue","recallYellow","recallRed",
      "recallComplete","trapWarning","trapSet","mazeClear","mazeFinalClear","terminalAccept","terminalReject"].forEach(name => {
       window.IllusionedSFX.play(name);
     });
@@ -2067,6 +2068,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
        window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
      });
     if (window.IllusionedSFX.play("speechDisambiguation") !== false) throw new Error("placeholder sound unexpectedly played");
+    if (window.IllusionedSFX.play("puzzlePartial") === false) throw new Error("partial recall feedback must be an active sound");
     if (!window.IllusionedSFX.list().includes("shutdownUnderwater")) throw new Error("future-use sound catalogue is incomplete");
     if (!window.IllusionedSFX.list().includes("ringIn2") || !window.IllusionedSFX.list().includes("recycleBin1")) throw new Error("numbered reference aliases are missing");
     if (window.IllusionedSFX.play("startupDangerousCreatures") !== false) throw new Error("themed startup should remain a placeholder");
