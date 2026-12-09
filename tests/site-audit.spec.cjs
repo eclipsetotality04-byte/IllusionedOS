@@ -921,7 +921,7 @@ test("maze corner spawns, random distant exits, 10-second 25-percent illusion bu
       startPuppetMazeStage(stageIndex);puppetMazeState.phase="playing";
       const chaser=puppetMazeState.chasers[0],now=Date.now();
       const hint=schedulePuppetMazeTrapHint(chaser,1500,now);
-      const location=hint&&{x:hint.x,y:hint.y,outsideBuffer:Math.max(Math.abs(hint.x-puppetMazeState.player.x),Math.abs(hint.y-puppetMazeState.player.y))>3,open:puppetMazeState.grid[hint.y][hint.x]!=="#",notExit:hint.x!==puppetMazeState.exit.x||hint.y!==puppetMazeState.exit.y,notChaser:!puppetMazeState.chasers.some(item=>item.x===hint.x&&item.y===hint.y)};
+      const location=hint&&{x:hint.x,y:hint.y,notPlayer:hint.x!==puppetMazeState.player.x||hint.y!==puppetMazeState.player.y,open:puppetMazeState.grid[hint.y][hint.x]!=="#",notExit:hint.x!==puppetMazeState.exit.x||hint.y!==puppetMazeState.exit.y,notChaser:!puppetMazeState.chasers.some(item=>item.x===hint.x&&item.y===hint.y)};
       updatePuppetMazeTrapHints(now);
       const marked=!document.querySelector("#puppetMazeTrapHint").hidden;
       updatePuppetMazeTrapHints(hint.spawnAt+1);
@@ -935,12 +935,12 @@ test("maze corner spawns, random distant exits, 10-second 25-percent illusion bu
     return {result,stageThreeHasNoHint:stageThreeHint===null};
   });
   expect(hints.result.length).toBe(2);
-  expect(hints.result.every(item=>item.location&&item.location.outsideBuffer&&item.location.open&&item.location.notExit&&item.location.notChaser&&item.marked&&item.spawned)).toBe(true);
+  expect(hints.result.every(item=>item.location&&item.location.notPlayer&&item.location.open&&item.location.notExit&&item.location.notChaser&&item.marked&&item.spawned)).toBe(true);
   expect(hints.stageThreeHasNoHint).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test("Stage 4–5 Illusionaries place traps anywhere outside the three-cell player buffer", async ({ page }) => {
+test("Stage 4–5 Illusionaries can place warning traps near the player without occupying protected tiles", async ({ page }) => {
   await enterHim(page);
   await page.evaluate(() => startPuppetMazeMinigame());
   await page.waitForFunction(() => puppetMazeTrapImage && puppetMazeTrapImage.complete && puppetMazeTrapImage.naturalWidth > 0);
@@ -960,7 +960,7 @@ test("Stage 4–5 Illusionaries place traps anywhere outside the three-cell play
             x: location.x,
             y: location.y,
             open: puppetMazeState.grid[location.y][location.x] !== "#",
-            outsideBuffer: Math.max(Math.abs(location.x - start.x), Math.abs(location.y - start.y)) > 3,
+            notPlayer: location.x !== start.x || location.y !== start.y,
             notExit: location.x !== puppetMazeState.exit.x || location.y !== puppetMazeState.exit.y,
             notChaser: !puppetMazeState.chasers.some(chaser => chaser.x === location.x && chaser.y === location.y)
           });
@@ -970,9 +970,37 @@ test("Stage 4–5 Illusionaries place traps anywhere outside the three-cell play
     return result;
   });
   expect(samples.length).toBeGreaterThanOrEqual(24);
-  expect(samples.every(sample => sample.open && sample.outsideBuffer && sample.notExit && sample.notChaser)).toBe(true);
+  expect(samples.every(sample => sample.open && sample.notPlayer && sample.notExit && sample.notChaser)).toBe(true);
   expect(new Set(samples.filter(sample => sample.stage === 4).map(sample => sample.x + "," + sample.y)).size).toBeGreaterThan(1);
   expect(new Set(samples.filter(sample => sample.stage === 5).map(sample => sample.x + "," + sample.y)).size).toBeGreaterThan(1);
+
+  const nearbyWarning = await page.evaluate(() => {
+    startPuppetMazeStage(3);
+    puppetMazeState.phase = "playing";
+    const { player, grid, exit, chasers } = puppetMazeState;
+    let candidate = null;
+    for (let y = 0; y < grid.length && !candidate; y += 1) {
+      for (let x = 0; x < grid[y].length; x += 1) {
+        const distance = Math.max(Math.abs(x - player.x), Math.abs(y - player.y));
+        if (distance < 1 || distance > 3 || grid[y][x] === "#" ||
+            (x === exit.x && y === exit.y) ||
+            chasers.some(chaser => chaser.x === x && chaser.y === y)) continue;
+        candidate = { x, y };
+        break;
+      }
+    }
+    if (!candidate) return { candidate: false, retained: false, spawned: false };
+    const chaser = chasers[0], now = Date.now();
+    chaser.pendingTrapHint = { ...candidate, spawnAt: now + 250 };
+    updatePuppetMazeTrapHints(now);
+    const retained = chaser.pendingTrapHint &&
+      chaser.pendingTrapHint.x === candidate.x && chaser.pendingTrapHint.y === candidate.y;
+    updatePuppetMazeTrapHints(now + 251);
+    const spawned = puppetMazeState.traps.some(trap => trap.x === candidate.x && trap.y === candidate.y);
+    stopPuppetMazeTimers();
+    return { candidate: true, retained, spawned };
+  });
+  expect(nearbyWarning).toEqual({ candidate: true, retained: true, spawned: true });
 
   const stageThree = await page.evaluate(() => {
     startPuppetMazeStage(2);

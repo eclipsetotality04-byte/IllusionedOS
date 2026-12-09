@@ -8429,8 +8429,6 @@ function choosePuppetMazeTrapLocation(){
  const candidates=[];
  for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
   if(grid[y][x]==="#")continue;
-  // Keep traps at least four cells away on either axis: a three-cell safety square.
-  if(Math.max(Math.abs(x-player.x),Math.abs(y-player.y))<=3)continue;
   if(x===exit.x&&y===exit.y)continue;
   if(occupied.has(x+","+y))continue;
   candidates.push({x,y});
@@ -8459,11 +8457,11 @@ function updatePuppetMazeTrapHints(now=Date.now()){
   let hint=chaser.pendingTrapHint;
   if(!hint){schedulePuppetMazeTrapHint(chaser,1400,now);hint=chaser.pendingTrapHint;}
   if(!hint)return;
-  const tooClose=Math.max(Math.abs(hint.x-puppetMazeState.player.x),Math.abs(hint.y-puppetMazeState.player.y))<=3;
   const occupied=chasers.some(other=>other.x===hint.x&&other.y===hint.y);
   const invalid=puppetMazeState.grid[hint.y]?.[hint.x]==="#"||
    (hint.x===puppetMazeState.exit.x&&hint.y===puppetMazeState.exit.y)||
-   tooClose||occupied||puppetMazeHasTrapAt(hint.x,hint.y);
+   (hint.x===puppetMazeState.player.x&&hint.y===puppetMazeState.player.y)||
+   occupied||puppetMazeHasTrapAt(hint.x,hint.y);
   if(invalid){
    const remaining=Math.max(650,hint.spawnAt-now);
    chaser.pendingTrapHint=null;schedulePuppetMazeTrapHint(chaser,remaining,now);hint=chaser.pendingTrapHint;
