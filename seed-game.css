@@ -422,3 +422,43 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   .seed-him-skip-card .seed-actions{display:grid;grid-template-columns:minmax(0,1fr)}
   .seed-him-skip-card .seed-actions .seed-button{width:100%;min-height:48px}
 }
+
+
+/* EARLY TRACE RECOVERY // drifting archive window and separated illusionary marks. */
+#seedProgramWindow.seed-sort-drifting{position:fixed;left:0;top:0;z-index:6;margin:0;transform:none!important;transition:none!important;will-change:left,top}
+#seedProgramWindow[hidden],#seedIllusionChallenge[hidden]{display:none!important}
+.seed-illusion-challenge{position:fixed;inset:0;z-index:80;overflow:hidden;color:#e7e7ff;font:12px/1.55 "Roboto Mono",monospace}
+.seed-illusion-status{position:relative;z-index:5;display:grid;justify-items:center;gap:5px;width:min(520px,calc(100vw - 28px));margin:clamp(12px,3vh,28px) auto 0;padding:12px 15px;border:1px solid rgba(90,90,255,.72);background:rgba(3,3,18,.9);box-shadow:0 0 24px rgba(0,0,255,.22);text-align:center;pointer-events:none}
+.seed-illusion-kicker{margin:0;color:#8585ff;font-size:9px;letter-spacing:.18em}
+.seed-illusion-status h2{margin:0;color:#fff;font-size:clamp(12px,2vw,16px);letter-spacing:.1em}
+.seed-illusion-copy{margin:0;color:#a4a4c8;font-size:9px;letter-spacing:.08em}
+.seed-illusion-readouts{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,3vw,24px);margin-top:3px;color:#8e8eff;font-size:9px;letter-spacing:.1em}
+.seed-illusion-readouts strong{color:#fff;font-variant-numeric:tabular-nums}
+#seedIllusionIconField{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.seed-illusion-icon{position:absolute;display:grid;place-items:center;width:clamp(46px,5.6vw,62px);aspect-ratio:1;padding:3px;border:1px solid rgba(115,115,255,.82);border-radius:2px;background:rgba(3,3,24,.76);box-shadow:0 0 13px rgba(0,0,255,.36),inset 0 0 8px rgba(75,75,255,.18);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.seed-illusion-icon img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.seed-illusion-icon::before,.seed-illusion-icon::after{content:"";position:absolute;inset:4px;background:url("./illusionaryicon.png?v=illusionary-20261206") center/contain no-repeat;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.seed-illusion-icon[data-glitch="0"] img{filter:contrast(1.35) hue-rotate(38deg);animation:seedIconSplit 1.8s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="0"]::before{opacity:.52;clip-path:inset(0 0 54% 0);transform:translate(-3px,-1px);animation:seedIconSliceA 1.45s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="1"] img{filter:brightness(1.22) saturate(.65);animation:seedIconPulse 2.25s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="1"]::after{opacity:.38;clip-path:inset(48% 0 0 0);transform:translate(3px,1px);animation:seedIconSliceB 1.9s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="2"] img{filter:contrast(1.7) brightness(1.08);animation:seedIconRaster 1.35s steps(3,end) infinite}
+.seed-illusion-icon[data-glitch="2"]::before{opacity:.3;clip-path:inset(34% 0 38% 0);transform:translate(2px,0);animation:seedIconSliceB 1.2s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="3"] img{filter:hue-rotate(125deg) contrast(1.25);animation:seedIconGhost 2.1s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="3"]::after{opacity:.42;transform:translate(-4px,2px);animation:seedIconEcho 2s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="4"] img{filter:invert(.22) contrast(1.55);animation:seedIconTear 1.65s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="4"]::before{opacity:.34;clip-path:inset(0 42% 0 0);transform:translate(2px,-2px);animation:seedIconSliceA 1.75s steps(2,end) infinite reverse}
+.seed-illusion-icon[data-glitch="5"] img{filter:brightness(1.4) hue-rotate(205deg);animation:seedIconStutter 1.55s steps(2,end) infinite}
+.seed-illusion-icon[data-glitch="5"]::after{opacity:.3;clip-path:inset(15% 0 62% 0);transform:translate(0,3px);animation:seedIconSliceB 1.3s steps(2,end) infinite reverse}
+.seed-illusion-icon:hover,.seed-illusion-icon:focus-visible{outline:1px solid #fff;outline-offset:4px;box-shadow:0 0 22px rgba(125,125,255,.82)}
+@keyframes seedIconSplit{0%,100%{transform:translate(0,0);filter:contrast(1.35) hue-rotate(38deg)}19%{transform:translate(-2px,0);filter:contrast(2) hue-rotate(90deg)}21%{transform:translate(2px,1px)}23%{transform:translate(0,0)}}
+@keyframes seedIconPulse{0%,100%{opacity:1;transform:scale(1)}43%{opacity:.72;transform:scale(.96)}46%{opacity:1;transform:scale(1.02)}}
+@keyframes seedIconRaster{0%,100%{clip-path:inset(0)}31%{clip-path:inset(4% 0 51% 0)}34%{clip-path:inset(0)}69%{clip-path:inset(58% 0 3% 0)}72%{clip-path:inset(0)}}
+@keyframes seedIconGhost{0%,100%{transform:translate(0,0)}25%{transform:translate(2px,-1px)}27%{transform:translate(-2px,1px)}29%{transform:translate(0,0)}}
+@keyframes seedIconTear{0%,100%{transform:skewX(0);clip-path:inset(0)}17%{transform:skewX(4deg);clip-path:inset(0 0 40% 0)}20%{transform:skewX(-2deg);clip-path:inset(0)}76%{transform:skewX(-3deg);clip-path:inset(55% 0 0 0)}79%{transform:skewX(0);clip-path:inset(0)}}
+@keyframes seedIconStutter{0%,100%{transform:translate(0,0) scale(1)}11%{transform:translate(3px,0) scale(.98)}13%{transform:translate(-2px,1px)}15%{transform:translate(0,0)}63%{filter:brightness(1.8) hue-rotate(280deg)}66%{filter:brightness(1.4) hue-rotate(205deg)}}
+@keyframes seedIconSliceA{0%,100%{opacity:.42}42%{opacity:.1;transform:translate(-5px,0)}45%{opacity:.6;transform:translate(4px,1px)}}
+@keyframes seedIconSliceB{0%,100%{opacity:.3}28%{opacity:.65;transform:translate(4px,-1px)}31%{opacity:.12;transform:translate(-3px,2px)}}
+@keyframes seedIconEcho{0%,100%{opacity:.3;transform:translate(-4px,2px)}50%{opacity:.62;transform:translate(3px,-2px)}}
+@media(max-width:620px){#seedProgramWindow.seed-sort-drifting{max-height:84dvh}.seed-illusion-status{padding:10px 9px}.seed-illusion-readouts{gap:9px;font-size:8px}.seed-illusion-icon{width:48px}}
+@media(prefers-reduced-motion:reduce){#seedProgramWindow.seed-sort-drifting{position:relative!important;left:auto!important;top:auto!important;will-change:auto}.seed-illusion-icon,.seed-illusion-icon img,.seed-illusion-icon::before,.seed-illusion-icon::after{animation:none!important;transition:none!important}}

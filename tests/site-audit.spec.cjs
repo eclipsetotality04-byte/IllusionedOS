@@ -50,6 +50,30 @@ function watchPageErrors(page) {
   return errors;
 }
 
+async function launchSeedForTest(page) {
+  await enterHim(page);
+  await page.locator('#loopedTerminalLauncher').click();
+  await page.locator('#loopedTerminalInput').fill('seed.exe');
+  await page.locator('#loopedTerminalInput').press('Enter');
+  await expect(page.locator('#seedPreflight')).toBeVisible();
+  await page.locator('#seedPreflightProceed').click();
+  await expect(page.locator('#seedGame')).toBeVisible();
+}
+async function finishSeedFrequencies(page) {
+  const submit=async value=>{
+    await page.locator('#seedFrequencyRange').evaluate((input,next)=>{input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));},value);
+    await expect(page.locator('#seedFrequencyCheck')).toBeEnabled({timeout:18000});
+    await page.locator('#seedFrequencyCheck').click();
+    const echo=page.locator('#seedEchoProgramWindow');
+    if(await echo.count()&&await echo.isVisible()){
+      await page.locator('#seedFrequencyRangeDuplicate').evaluate((input,next)=>{input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));},value);
+      await expect(page.locator('#seedFrequencyCheckDuplicate')).toBeEnabled({timeout:18000});
+      await page.locator('#seedFrequencyCheckDuplicate').click();await expect(echo).toHaveCount(0);
+    }
+  };
+  for(const value of [47,62,39,76,54,83,68,32,71,91])await submit(value);
+}
+
 test("static source, IDs, buttons, and local assets are consistent", async () => {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -138,7 +162,15 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-ambient-messages-01"></script>'), "SEED ambient-message update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-sort-illusion-01"></script>'), "SEED interaction update must use a fresh cache version");
+  assert.match(seedGame, /EARLY_ILLUSION_MIN_REMAINING_MS = 120000/, "two minutes remaining gates the icon hunt");
+  assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
+  assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
+  assert.match(seedGame, /tickCountdown\("seed-illusion-idle"/, "icon inactivity uses the shared countdown tick");
+  assert.match(seedGame, /function startSeedSortPanelDrift/, "the archive sort panel moves continuously");
+  assert.match(seedStyles, /#seedProgramWindow\.seed-sort-drifting/, "the whole SEED window has a drifting state");
+  assert.match(seedStyles, /seed-illusion-icon\[data-glitch="5"\]/, "the icon marks have individual glitch effects");
+  assert.match(html, /seedIllusionFailurePending/, "the maze retry route recognizes icon-hunt failures");
   assert.match(seedGame, /const LAYER_TWO_AT_MS = 90000/, "SEED Layer 2 must begin at 1:30");
   assert.match(seedGame, /wordRate=layer===1\?2600:1050/, "SEED text corruption should use the current bounded Layer 2 rate");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
@@ -1892,6 +1924,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await expect(page.locator("#seedFrequencyRange")).toBeEnabled();
   await expect(page.locator("#seedFrequencyRange")).toHaveCount(1);
   await expect(page.locator("#seedFileSort")).toBeHidden();
+  const clockBase=await page.evaluate(()=>{const native=performance.now.bind(performance);window.__seedTestNativeNow=native;Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+1000});return native();});
 
   const submitFrequencyPanel = async (rangeSelector, scanSelector, value) => {
     await page.locator(rangeSelector).evaluate((input, nextValue) => {
@@ -1930,12 +1963,42 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await setActiveFrequency(32);
   await setActiveFrequency(71);
   await setActiveFrequency(91);
+  await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
+  await expect(page.locator("#seedIllusionIconField .seed-illusion-icon")).toHaveCount(6,{timeout:6000});
+  await page.locator("#seedIllusionIconField .seed-illusion-icon").evaluateAll(nodes=>nodes.forEach((node,index)=>{node.style.left=(24+(index%3)*110)+"px";node.style.top=(135+Math.floor(index/3)*105)+"px";}));
+  for(let index=0;index<6;index++)await page.locator("#seedIllusionIcon-"+index).click({force:true});
+  await expect(page.locator("#seedIllusionChallenge")).toBeHidden();
   await expect(page.locator("#seedStageTitle")).toHaveText("SIGNALS HELD");
   await expect(page.locator("#seedFrequencyPanel")).toBeHidden();
   await expect(page.locator("#seedFileSort")).toBeHidden();
-  await page.locator("#seedGameExit").click();
+  await page.evaluate(()=>{const native=window.__seedTestNativeNow;Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+91000});});
+  await expect(page.locator("#seedFileSort")).toBeVisible({timeout:5000});
+  await expect(page.locator("#seedProgramWindow")).toHaveClass(/seed-sort-drifting/);
+  const previousLeft=await page.locator("#seedProgramWindow").evaluate(panel=>panel.style.left);
+  await page.waitForFunction(previous=>document.querySelector("#seedProgramWindow")?.style.left!==previous,previousLeft,{timeout:5000});
   await expect(page.locator("#seedProgramOverlay")).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+
+test("SEED illusion trace inactivity reuses the maze crash sequence and retry route", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await launchSeedForTest(page);
+  await page.evaluate(()=>{const native=performance.now.bind(performance);window.__seedTestNativeNow=native;Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+1000});});
+  await finishSeedFrequencies(page);
+  await expect(page.locator('#seedIllusionChallenge')).toBeVisible();
+  await expect(page.locator('#seedIllusionIconField .seed-illusion-icon').first()).toBeVisible();
+  await page.evaluate(()=>{const native=window.__seedTestNativeNow;Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+11200});});
+  await expect(page.locator('#crashScreen')).toHaveClass(/maze-failure/,{timeout:5000});
+  await expect(page.locator('#mazeFailureImage')).toBeVisible();
+  await expect(page.locator('#mazeFailureMessage')).toBeVisible();
+  await expect(page.locator('#mazeFailureActions')).toBeVisible();
+  await page.locator('#mazeFailureRetry').click({force:true});
+  await expect(page.locator('#crashScreen')).not.toHaveClass(/active/);
+  await expect(page.locator('#seedPreflight')).toBeVisible();
+  await expect(page.locator('#seedGame')).toBeHidden();
+  const flags=await page.evaluate(()=>({sort:window.seedSortFailurePending,trace:window.seedIllusionFailurePending}));
+  expect(flags).toEqual({sort:false,trace:false});expect(errors).toEqual([]);
 });
 
 test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling meeting date", async ({ page }) => {
@@ -2030,8 +2093,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261208-final-polish-21/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-sonic-library-01/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-sort-illusion-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-sort-illusion-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");

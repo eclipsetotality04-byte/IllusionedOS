@@ -2,6 +2,11 @@
   "use strict";
   const GAME_DURATION_MS = 210000;
   const LAYER_TWO_AT_MS = 90000;
+  const EARLY_ILLUSION_MIN_REMAINING_MS = 120000;
+  const SEED_ILLUSION_ICON_COUNT = 6;
+  const SEED_ILLUSION_NO_INPUT_MS = 10000;
+  const SEED_ILLUSION_SPAWN_INTERVAL_MS = 520;
+  const SEED_ILLUSION_SPREAD_MS = 4200;
   const CODE_REWARD = "736565642e6578652d3035";
   const BASE_CHANNELS = [
     {id:1,targets:[47],tolerance:5},{id:2,targets:[62],tolerance:4},
@@ -62,6 +67,7 @@
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
+  let seedSortDriftFrame=null,seedIllusionFrame=null,seedIllusionSpawnTimer=null,seedIllusionDeadlineAt=0,seedIllusionSpawned=0,seedIllusionCaptured=0,seedIllusionActive=false,seedIllusionIcons=new Map();
   let seedResumePrimaryBackgroundAudio=false,seedResumeLoopedAudioContext=false;
   let ambientMessageTimeout=null,ambientTypingTimer=null,ambientMessageNode=null,lastAmbientMessageIndex=-1;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
@@ -187,8 +193,49 @@
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
   function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const echoActive=!!byId("seedEchoProgramWindow"),bounds=panel.getBoundingClientRect(),freeX=echoActive?14:Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=echoActive?16:Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
-  function queueSeedPanelMove(){if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);}
-  function resetSeedPanelPosition(){const panel=byId("seedProgramWindow");if(!panel)return;panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");panel.dataset.seedScreenPosition="center";}
+
+  function queueSeedPanelMove(){
+    const panel=byId("seedProgramWindow");if(panel?.classList.contains("seed-sort-drifting"))return;
+    if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
+    panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);
+  }
+  function stopSeedSortPanelDrift(){
+    if(seedSortDriftFrame!==null)window.cancelAnimationFrame(seedSortDriftFrame);
+    seedSortDriftFrame=null;
+    const panel=byId("seedProgramWindow");if(!panel)return;
+    panel.classList.remove("seed-sort-drifting");
+    panel.style.removeProperty("left");panel.style.removeProperty("top");panel.style.removeProperty("width");
+  }
+  function startSeedSortPanelDrift(){
+    stopSeedSortPanelDrift();
+    const panel=byId("seedProgramWindow");
+    if(!panel||overlay.hidden||(typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+    panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");
+    const rect=panel.getBoundingClientRect(),margin=12,width=Math.max(200,Math.min(rect.width,window.innerWidth-margin*2));
+    panel.classList.add("seed-sort-drifting");panel.style.width=width+"px";
+    let x=Math.max(margin,Math.min(Math.max(margin,window.innerWidth-width-margin),rect.left));
+    let y=Math.max(margin,Math.min(Math.max(margin,window.innerHeight-rect.height-margin),rect.top));
+    let vx=(Math.random()<.5?-1:1)*(30+Math.random()*12),vy=(Math.random()<.5?-1:1)*(22+Math.random()*10);
+    let last=performance.now();
+    panel.style.left=x+"px";panel.style.top=y+"px";panel.dataset.seedScreenPosition="SORT-DRIFT";
+    const frame=()=>{
+      if(!panel.isConnected||finished||currentStage!=="files"||overlay.hidden){stopSeedSortPanelDrift();return;}
+      const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+      const bounds=panel.getBoundingClientRect(),maxX=Math.max(margin,window.innerWidth-bounds.width-margin),maxY=Math.max(margin,window.innerHeight-bounds.height-margin);
+      const nx=x+vx*dt,ny=y+vy*dt;
+      if(nx<=margin){x=margin;vx=Math.abs(vx);}else if(nx>=maxX){x=maxX;vx=-Math.abs(vx);}else x=nx;
+      if(ny<=margin){y=margin;vy=Math.abs(vy);}else if(ny>=maxY){y=maxY;vy=-Math.abs(vy);}else y=ny;
+      panel.style.left=x+"px";panel.style.top=y+"px";
+      seedSortDriftFrame=window.requestAnimationFrame(frame);
+    };
+    seedSortDriftFrame=window.requestAnimationFrame(frame);
+  }
+  function resetSeedPanelPosition(){
+    stopSeedSortPanelDrift();
+    const panel=byId("seedProgramWindow");if(!panel)return;
+    panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");
+    panel.dataset.seedScreenPosition="center";
+  }
   function spawnAndMarkSeedNodes(layerId,spawn){
     const layer=document.getElementById(layerId);
     if(!layer){spawn();return;}
@@ -509,6 +556,10 @@
     skipPrompt.setAttribute("aria-labelledby","seedHimSkipTitle");
     skipPrompt.innerHTML='<section class="seed-him-skip-card"><p class="seed-kicker">HIM ADMIN // STAGE OVERRIDE</p><h2 id="seedHimSkipTitle" class="seed-heading">CONFIRM STAGE SKIP?</h2><p id="seedHimSkipCopy" class="seed-copy"></p><div class="seed-actions"><button id="seedHimSkipCancel" class="seed-button secondary" type="button">CANCEL</button><button id="seedHimSkipConfirm" class="seed-button" type="button">CONFIRM SKIP</button></div></section>';
     overlay.appendChild(skipPrompt);
+    const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
+    illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
+    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">THE MARKS HAVE SEPARATED</h2><p class="seed-illusion-copy">THEY ARE MOVING OUT OF RANGE.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">0 / 6</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
+    overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
     byId("seedGameExit").addEventListener("click",closeProgram);
@@ -620,6 +671,7 @@
   }
 
   function resetGameState(){
+    stopSeedIllusionChallenge();stopSeedSortPanelDrift();
     stopBalanceRestoredMusic();cancelSeedAudioFade();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
@@ -627,13 +679,15 @@
     if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
     elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
-    nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
+    nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
 
   function beginGame(){
     window.IllusionedSFX?.play("boot");
     if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("SEED.EXE // FREQUENCY RECOVERY");
     byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
+    stopSeedIllusionChallenge();stopSeedSortPanelDrift();
+    byId("seedProgramWindow").hidden=false;byId("seedIllusionChallenge").hidden=true;
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     document.body.classList.add("seed-performance-mode");
     renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
@@ -1008,23 +1062,130 @@
     byId("seedFrequencyStatus").textContent=difference>0?"SIGNAL TOO HIGH // DECREASE OUTPUT.":"SIGNAL TOO LOW // INCREASE OUTPUT.";
   }
   function allChannelsMatched(){
+    if(GAME_DURATION_MS-elapsedMs>=EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
       byId("seedStageKicker").textContent="FREQUENCIES 01–05 // ACCEPTED";
       byId("seedStageTitle").textContent="SIGNALS HELD";
       byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
-      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";
-      syncHimSkipControls();
+      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";syncHimSkipControls();
     }else beginFileSort();
   }
-
+  function beginSeedIllusionChallenge(){
+    if(finished||!overlay)return;
+    stopSeedIllusionChallenge();clearInterference();currentStage="illusions";
+    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedProgramWindow").hidden=true;
+    const challenge=byId("seedIllusionChallenge"),field=byId("seedIllusionIconField");
+    if(!challenge||!field){byId("seedProgramWindow").hidden=false;beginFileSort();return;}
+    challenge.hidden=false;overlay.setAttribute("aria-labelledby","seedIllusionHeading");
+    seedIllusionActive=true;seedIllusionSpawned=0;seedIllusionCaptured=0;seedIllusionIcons.clear();
+    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;field.replaceChildren();
+    byId("seedIllusionProgress").textContent="0 / "+SEED_ILLUSION_ICON_COUNT;
+    byId("seedIllusionCountdown").textContent="10S";window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
+    spawnNextSeedIllusionIcon();
+    if(seedIllusionSpawned<SEED_ILLUSION_ICON_COUNT)seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
+    const reducedMotion=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!reducedMotion)seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
+    updateSeedIllusionChallenge(performance.now());
+    logAdmin("SEED.EXE // EARLY FREQUENCY CLEAR // ILLUSIONARY TRACE RECOVERY REQUIRED");
+  }
+  function spawnNextSeedIllusionIcon(){
+    if(!seedIllusionActive||seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT){
+      if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;return;
+    }
+    const index=seedIllusionSpawned,targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],field=byId("seedIllusionIconField");
+    if(!field)return;
+    const button=document.createElement("button");button.type="button";button.className="seed-illusion-icon";
+    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(index);
+    button.setAttribute("aria-label","Capture illusionary mark "+(index+1)+" of "+SEED_ILLUSION_ICON_COUNT);
+    const image=document.createElement("img");image.src="./illusionaryicon.png?v=illusionary-20261206";image.alt="";image.draggable=false;
+    button.appendChild(image);field.appendChild(button);
+    const size=button.getBoundingClientRect().width||56,vw=window.innerWidth,vh=window.innerHeight;
+    const sx=Math.max(12,Math.min(vw-size-12,(vw-size)/2+(Math.random()-.5)*130));
+    const sy=Math.max(88,Math.min(vh-size-12,(vh-size)/2+(Math.random()-.5)*120));
+    const tx=Math.max(12,Math.min(vw-size-12,vw*targets[index][0]-size/2));
+    const ty=Math.max(88,Math.min(vh-size-12,vh*targets[index][1]-size/2));
+    button.style.left=sx+"px";button.style.top=sy+"px";
+    const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const state={element:button,index,size,sx,sy,tx,ty,start:performance.now(),duration:reduced?0:SEED_ILLUSION_SPREAD_MS+(index%3)*220,phase:index*1.17};
+    seedIllusionIcons.set(index,state);
+    if(reduced){button.style.left=tx+"px";button.style.top=ty+"px";}
+    button.addEventListener("click",()=>captureSeedIllusionIcon(index));seedIllusionSpawned++;
+    if(seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT&&seedIllusionSpawnTimer!==null){window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;}
+  }
+  function animateSeedIllusionIcons(){
+    if(!seedIllusionActive){seedIllusionFrame=null;return;}
+    const now=performance.now(),vw=window.innerWidth,vh=window.innerHeight;
+    seedIllusionIcons.forEach(state=>{
+      const p=state.duration?Math.max(0,Math.min(1,(now-state.start)/state.duration)):1;
+      const ease=1-Math.pow(1-p,3),wander=Math.max(0,(now-state.start-state.duration)/1000);
+      let x=state.sx+(state.tx-state.sx)*ease,y=state.sy+(state.ty-state.sy)*ease;
+      if(p>=1){x=state.tx+Math.sin(wander*.62+state.phase)*10;y=state.ty+Math.cos(wander*.54+state.phase)*8;}
+      state.element.style.left=Math.max(12,Math.min(vw-state.size-12,x))+"px";
+      state.element.style.top=Math.max(88,Math.min(vh-state.size-12,y))+"px";
+    });
+    seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
+  }
+  function updateSeedIllusionChallenge(now){
+    if(!seedIllusionActive||currentStage!=="illusions")return;
+    const remaining=seedIllusionDeadlineAt-now,seconds=Math.max(0,Math.ceil(remaining/1000));
+    const countdown=byId("seedIllusionCountdown");if(countdown)countdown.textContent=String(seconds).padStart(2,"0")+"S";
+    const gameLeft=Math.max(0,Math.ceil((GAME_DURATION_MS-elapsedMs)/1000)),clock=byId("seedIllusionGameClock");
+    if(clock)clock.textContent=String(Math.floor(gameLeft/60)).padStart(2,"0")+":"+String(gameLeft%60).padStart(2,"0");
+    window.IllusionedSFX?.tickCountdown("seed-illusion-idle",seconds,{intensity:.58});
+    if(remaining<=0)failSeedIllusionChallenge();
+  }
+  function captureSeedIllusionIcon(index){
+    if(!seedIllusionActive||currentStage!=="illusions")return;
+    const state=seedIllusionIcons.get(index);if(!state)return;
+    state.element.remove();seedIllusionIcons.delete(index);seedIllusionCaptured++;
+    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;
+    window.IllusionedSFX?.resetCountdown("seed-illusion-idle");window.IllusionedSFX?.playUi("filePick");
+    byId("seedIllusionProgress").textContent=seedIllusionCaptured+" / "+SEED_ILLUSION_ICON_COUNT;
+    updateSeedIllusionChallenge(performance.now());
+    if(seedIllusionCaptured>=SEED_ILLUSION_ICON_COUNT&&seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT)completeSeedIllusionChallenge();
+  }
+  function stopSeedIllusionChallenge(){
+    seedIllusionActive=false;
+    if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;
+    if(seedIllusionFrame!==null)window.cancelAnimationFrame(seedIllusionFrame);seedIllusionFrame=null;
+    seedIllusionIcons.forEach(state=>state.element.remove());seedIllusionIcons.clear();
+    const field=byId("seedIllusionIconField");if(field)field.replaceChildren();
+    const challenge=byId("seedIllusionChallenge");if(challenge)challenge.hidden=true;
+    seedIllusionDeadlineAt=0;window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
+    if(overlay)overlay.setAttribute("aria-labelledby","seedProgramTitle");
+  }
+  function completeSeedIllusionChallenge(){
+    if(!seedIllusionActive)return;
+    stopSeedIllusionChallenge();byId("seedProgramWindow").hidden=false;
+    elapsedMs=Math.min(GAME_DURATION_MS,performance.now()-startedAt);
+    if(elapsedMs<LAYER_TWO_AT_MS){
+      currentStage="waiting";byId("seedStageKicker").textContent="FREQUENCIES 01–05 // ACCEPTED";
+      byId("seedStageTitle").textContent="SIGNALS HELD";byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
+      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";syncHimSkipControls();
+      logAdmin("SEED.EXE // ILLUSIONARY TRACE RECOVERED // ARCHIVE SORT PENDING LAYER 2");
+    }else beginFileSort();
+  }
+  function failSeedIllusionChallenge(){
+    if(!seedIllusionActive||finished)return;
+    stopSeedIllusionChallenge();finished=true;stopSeedPngCorruption();stopAmbientMessages();
+    stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
+    if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
+    if(overlay)overlay.hidden=true;window.seedIllusionFailurePending=true;
+    logAdmin("SEED.EXE // ILLUSIONARY TRACE LOST // MAZE FAILURE SCREEN");
+    if(typeof triggerPuppetMazeFailure==="function")triggerPuppetMazeFailure();
+    else{window.seedIllusionFailurePending=false;if(typeof showSpreadFinalScreen==="function")showSpreadFinalScreen();}
+  }
   function beginFileSort(){
+    stopSeedIllusionChallenge();stopSeedSortPanelDrift();byId("seedProgramWindow").hidden=false;
+
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
     byId("seedStageKicker").textContent="LAYER 2 // ARCHIVE RECONSTRUCTION";
     byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
     byId("seedStageCopy").textContent="FIVE RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
     byId("seedFileStatus").textContent="ARCHIVE // FIVE UNFILED RECORDS.";
     syncHimSkipControls();
+    resetSeedPanelPosition();startSeedSortPanelDrift();
     logAdmin("SEED.EXE // FIVE PRIMARY FREQUENCIES STABILIZED // ARCHIVE SORT ENABLED");
   }
 
@@ -1046,7 +1207,7 @@
     window.IllusionedSFX?.playUi("filePick");
   }
 
-  function failSortingGame(){stopSeedPngCorruption();
+  function failSortingGame(){stopSeedIllusionChallenge();stopSeedPngCorruption();
     if(finished)return;
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
@@ -1093,6 +1254,7 @@
   }
 
   function startFinalSync(){
+    stopSeedSortPanelDrift();stopSeedIllusionChallenge();
     window.IllusionedSFX?.play("sync");
     restoreNormalAfterData();
     currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500;byId("seedFileSort").hidden=true;
@@ -1174,6 +1336,7 @@
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
     updateSeedBackgroundSpread(elapsedMs);
+    if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
     if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
     if(elapsedMs>=GAME_DURATION_MS)failGame();
   }
@@ -1296,6 +1459,7 @@
     tick();
   }
   function beginRecallErrorSequence(){
+    stopSeedSortPanelDrift();stopSeedIllusionChallenge();
     clearDuplicateFrequencyPanel();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     clearRecallTimers();currentStage="recall";currentRecallStage=0;recallSeenSequences.clear();
@@ -1415,7 +1579,7 @@
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function failGame(){stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
     window.IllusionedSFX?.play("glitchBurst");
@@ -1479,7 +1643,7 @@
     return wasVisible;
   }
 
-  function closeProgram(){stopBalanceRestoredMusic();cancelSeedAudioFade();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function closeProgram(){stopSeedIllusionChallenge();stopSeedSortPanelDrift();stopBalanceRestoredMusic();cancelSeedAudioFade();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
