@@ -76,16 +76,21 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
-  const soundGroupBlock = retroSfx.match(/const SOUND_GROUPS = Object\\.freeze\\(\\{([\\s\\S]*?)\\n  \\}\\);/);
-  assert.ok(soundGroupBlock, "sound catalogue groups must be declared");
-  const advertisedSounds = [...soundGroupBlock[1].matchAll(/"([^"]+)"/g)].map(match => match[1]);
+  assert.match(retroSfx, /let volume = 0\.85/, "system effects should start at a clearly audible level");
+  assert.match(retroSfx, /peak\*activeIntensity\*2\.15/, "sound layers should use the normalized output envelope");
+  assert.ok(!retroSfx.includes('control.closest("#seedProgramOverlay'), "SEED controls should receive delegated fallback sounds");
+  const groupStart = retroSfx.indexOf("const SOUND_GROUPS");
+  const groupEnd = retroSfx.indexOf("\n  });", groupStart);
+  assert.ok(groupStart >= 0 && groupEnd > groupStart, "sound catalogue groups must be declared");
+  const soundGroupBlock = retroSfx.slice(groupStart, groupEnd);
+  const advertisedSounds = [...soundGroupBlock.matchAll(/"([^"]+)"/g)].map(match => match[1]);
   const implementedSounds = new Set([...retroSfx.matchAll(/case "([^"]+)":/g)].map(match => match[1]));
   for (const soundName of new Set(advertisedSounds)) {
     assert.ok(implementedSounds.has(soundName), "active catalogue sound needs an implementation: " + soundName);
   }
-  assert.match(retroSfx, /let volume = 0\.94/, "system effects should start at a clearly audible level");
-  assert.match(retroSfx, /activeIntensity \* 2\.6/, "tone effects should use normalized audible output gain");
-  assert.match(retroSfx, /activeIntensity \* 2\.25/, "noise effects should use normalized audible output gain");
+
+
+
   assert.match(retroSfx, /case "ting"/, "frequency success ting must be available");
   assert.match(retroSfx, /case "enk"/, "frequency error enkk must be available");
   assert.match(retroSfx, /case "trapWarning"/, "maze trap warning sound must be available");
