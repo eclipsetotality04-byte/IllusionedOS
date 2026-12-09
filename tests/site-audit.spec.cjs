@@ -78,7 +78,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
-  assert.match(retroSfx, /input:\\?\(\[type=/, "ordinary text and password fields must be included in delegated focus feedback");
+  assert.ok(retroSfx.includes("input:not([type=\'range\']),textarea"), "ordinary text and password fields must be included in delegated focus feedback");
   assert.ok(html.includes('id="recyclingBinOverlay" data-sfx="windowClose"'), "modal backdrop dismissal must have window-close feedback");
   assert.ok(html.includes('id="spectrogramOverlay" data-sfx="windowClose"'), "Spectrogram backdrop dismissal must have window-close feedback");
   assert.match(retroSfx, /case "textInput"/, "typed prompt fields must have a separate key-entry sound");
