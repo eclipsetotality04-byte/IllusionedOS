@@ -176,7 +176,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-dodge-01"></script>'), "SEED motion update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-teleport-01"></script>'), "SEED motion update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -184,7 +184,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /function startSeedSortPanelDrift/, "the archive sort panel moves continuously");
   assert.match(seedStyles, /\.seed-window-floating/, "SEED windows move and resize as a unit");
   assert.match(seedGame, /function startSeedPanelMotion/, "SEED windows use the shared bounded motion engine");
-  assert.match(seedGame, /seedWindowMotionStates\.has\(panel\)/, "frequency-step jumps must not override continuous window movement");
+  assert.match(seedGame, /seedWindowMotionStates\.has\(panel\)/, "teleports update the active motion state instead of replacing continuous movement");
+  assert.match(seedGame, /function teleportSeedPanel\(/, "SEED can teleport a panel while its motion loop remains active");
+  assert.match(seedGame, /panel\.dataset\.seedTeleportCount=String\(state\.teleportCount\)/, "SEED panel teleports expose a verifiable event count");
+  assert.match(seedGame, /const rangeX=Math\.min\(18,Math\.max\(0,maxX-minX\)\),rangeY=Math\.min\(14,Math\.max\(0,maxY-minY\)\)/, "mobile teleports stay within small viewport-safe offsets");
+  assert.match(seedStyles, /seedPanelTeleportFlash/, "SEED teleports use a brief system-glitch flash");
   assert.match(seedStyles, /seed-illusion-icon\[data-glitch="5"\]/, "the six repeating visual variants have individual glitch effects");
   assert.match(seedGame, /variant=index%SEED_ILLUSION_ICON_COUNT/, "the icon glitch variants repeat for the entire timed phase");
   assert.match(seedGame, /seedIllusionSpawnTimer=window\.setInterval\(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS\)/, "icons keep spawning until the clock reaches 2:00");
@@ -2006,6 +2010,36 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
 });
 
 
+test("SEED mobile milestone teleports stay inside the screen and keep controls usable", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await page.setViewportSize({width:390,height:844});
+  await launchSeedForTest(page);
+  const panel=page.locator("#seedProgramWindow");
+  await expect(panel).toHaveClass(/seed-window-floating/);
+  await expect(panel).toHaveAttribute("data-seed-teleport-count","0");
+  await page.locator("#seedFrequencyRange").evaluate(input=>{
+    input.value="47";input.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:18000});
+  await page.locator("#seedFrequencyCheck").click({force:true});
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 02");
+  await expect(panel).toHaveAttribute("data-seed-teleport-count","1");
+  const bounds=await panel.evaluate(element=>{
+    const rect=element.getBoundingClientRect();
+    return{left:rect.left,right:rect.right,width:window.innerWidth};
+  });
+  expect(bounds.left).toBeGreaterThanOrEqual(-1);
+  expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
+  await page.locator("#seedFrequencyRange").evaluate(input=>{
+    input.value="62";input.dispatchEvent(new Event("input",{bubbles:true}));
+  });
+  await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:18000});
+  await page.locator("#seedFrequencyCheck").click({force:true});
+  await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 03");
+  await expect(panel).toHaveAttribute("data-seed-teleport-count","2");
+  expect(errors).toEqual([]);
+});
+
 test("SEED illusion inactivity resets on capture and maze retry restarts SEED", async ({ page }) => {
   const errors=watchPageErrors(page);
   await launchSeedForTest(page);
@@ -2132,8 +2166,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-motion-03/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-motion-03/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-teleport-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-teleport-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");

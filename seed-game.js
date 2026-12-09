@@ -194,11 +194,68 @@
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
-  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden||seedWindowMotionStates.has(panel))return;const echoActive=!!byId("seedEchoProgramWindow"),bounds=panel.getBoundingClientRect(),freeX=echoActive?14:Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=echoActive?16:Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
+  function teleportSeedPanel(panel,state){
+    const mobile=window.innerWidth<=760,viewW=Math.max(1,overlay.clientWidth||window.innerWidth),viewH=Math.max(1,overlay.clientHeight||window.innerHeight),margin=mobile?8:14;
+    const scaledW=state.width*state.scale,scaledH=state.height*state.scale;
+    const minX=margin,maxX=Math.max(margin,viewW-scaledW-margin),minY=margin,maxY=Math.max(margin,viewH-scaledH-margin);
+    const fromX=state.x,fromY=state.y;
+    let nextX=fromX,nextY=fromY;
+    if(mobile){
+      // Phone-sized jumps stay intentionally short: controls remain near their
+      // previous touch location and the complete panel remains inside the viewport.
+      const rangeX=Math.min(18,Math.max(0,maxX-minX)),rangeY=Math.min(14,Math.max(0,maxY-minY));
+      const lowX=Math.max(minX,fromX-rangeX),highX=Math.min(maxX,fromX+rangeX);
+      const lowY=Math.max(minY,fromY-rangeY),highY=Math.min(maxY,fromY+rangeY);
+      const minShift=Math.min(7,Math.hypot(highX-lowX,highY-lowY)*.38);
+      for(let attempt=0;attempt<18;attempt++){
+        nextX=lowX+Math.random()*(highX-lowX);nextY=lowY+Math.random()*(highY-lowY);
+        if(Math.hypot(nextX-fromX,nextY-fromY)>=minShift)break;
+      }
+      if(Math.hypot(nextX-fromX,nextY-fromY)<2){
+        if(highX-lowX>=3)nextX=fromX<=(lowX+highX)/2?highX:lowX;
+        else if(highY-lowY>=3)nextY=fromY<=(lowY+highY)/2?highY:lowY;
+      }
+    }else{
+      const availableDistance=Math.hypot(maxX-minX,maxY-minY),minShift=Math.min(165,availableDistance*.28);
+      for(let attempt=0;attempt<24;attempt++){
+        nextX=minX+Math.random()*(maxX-minX);nextY=minY+Math.random()*(maxY-minY);
+        if(Math.hypot(nextX-fromX,nextY-fromY)>=minShift)break;
+      }
+      if(Math.hypot(nextX-fromX,nextY-fromY)<minShift){
+        const corners=[[minX,minY],[maxX,minY],[minX,maxY],[maxX,maxY]];
+        corners.sort((a,b)=>Math.hypot(b[0]-fromX,b[1]-fromY)-Math.hypot(a[0]-fromX,a[1]-fromY));
+        [nextX,nextY]=corners[0];
+      }
+    }
+    state.x=Math.max(minX,Math.min(maxX,nextX));state.y=Math.max(minY,Math.min(maxY,nextY));
+    if(Math.abs(state.x-fromX)>1)state.vx=Math.abs(state.vx)*(state.x>fromX?1:-1);
+    if(Math.abs(state.y-fromY)>1)state.vy=Math.abs(state.vy)*(state.y>fromY?1:-1);
+    state.lastFrame=null;
+    state.teleportCount=(state.teleportCount||0)+1;
+    panelMoveIndex++;
+    panel.dataset.seedTeleportCount=String(state.teleportCount);
+    panel.dataset.seedScreenPosition="TELEPORT-"+panelMoveIndex;
+    panel.classList.remove("seed-panel-teleporting");void panel.offsetWidth;panel.classList.add("seed-panel-teleporting");
+    if(state.teleportFlashTimer!==null)window.clearTimeout(state.teleportFlashTimer);
+    state.teleportFlashTimer=window.setTimeout(()=>{panel.classList.remove("seed-panel-teleporting");state.teleportFlashTimer=null;},360);
+    window.IllusionedSFX?.play("glitchTick",{intensity:mobile?.34:.52});
+  }
+
+  function moveSeedPanel(){
+    const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;
+    const state=seedWindowMotionStates.get(panel);
+    if(state)teleportSeedPanel(panel,state);
+    else{
+      const echoActive=!!byId("seedEchoProgramWindow"),bounds=panel.getBoundingClientRect();
+      const freeX=echoActive?14:Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=echoActive?16:Math.max(0,(window.innerHeight-bounds.height)/2-8);
+      const xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;
+      panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");
+      panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;
+    }
+    if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);
+  }
 
   function queueSeedPanelMove(){
-    const panel=byId("seedProgramWindow");
-    if(panel&&seedWindowMotionStates.has(panel))return;
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);
   }
@@ -206,8 +263,9 @@
     const state=panel&&seedWindowMotionStates.get(panel);
     if(!state)return;
     if(state.frame!==null)window.cancelAnimationFrame(state.frame);
+    if(state.teleportFlashTimer!==null)window.clearTimeout(state.teleportFlashTimer);
     seedWindowMotionStates.delete(panel);
-    panel.classList.remove("seed-window-floating","seed-sort-drifting");
+    panel.classList.remove("seed-window-floating","seed-sort-drifting","seed-panel-teleporting");
     Object.entries(state.original).forEach(([key,value])=>{
       if(value)panel.style.setProperty(key,value);
       else panel.style.removeProperty(key);
@@ -237,7 +295,7 @@
     const x0=relativeSecondary?0:Math.max(margin,Math.min(boundW-width-margin,rect.left-overlayRect.left));
     const y0=relativeSecondary?0:Math.max(margin,Math.min(boundH-height-margin,rect.top-overlayRect.top));
     const state={
-      frame:null,original,relativeSecondary,mobile,width,height,x:x0,y:y0,
+      frame:null,original,relativeSecondary,mobile,width,height,x:x0,y:y0,teleportCount:0,teleportFlashTimer:null,
       vx:(Math.random()<.5?-1:1)*(relativeSecondary?8+Math.random()*9:mobile?14+Math.random()*15:34+Math.random()*30),
       vy:(Math.random()<.5?-1:1)*(relativeSecondary?6+Math.random()*7:mobile?10+Math.random()*14:24+Math.random()*26),
       scale:1,scaleFrom:1,scaleTo:1,scaleStartedAt:0,scaleDuration:900,nextScaleAt:0,lastFrame:null
@@ -246,6 +304,7 @@
     panel.style.setProperty("--seed-float-x",relativeSecondary?"0px":x0+"px");
     panel.style.setProperty("--seed-float-y",relativeSecondary?"0px":y0+"px");
     panel.style.setProperty("--seed-float-scale","1");
+    panel.dataset.seedTeleportCount="0";
     panel.dataset.seedScreenPosition="FLOAT-"+Math.round(x0)+"-"+Math.round(y0);
     const animate=now=>{
       if(!panel.isConnected||panel.hidden||overlay.hidden||!seedWindowMotionStates.has(panel)){
