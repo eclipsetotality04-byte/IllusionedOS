@@ -5,7 +5,7 @@
   let context = null;
   let masterGain = null;
   let compressor = null;
-  let volume = 0.78;
+  let volume = 0.85;
   let activeIntensity = 1;
   let activeSpeed = 1;
   let activePan = 0;
@@ -82,7 +82,7 @@
   }
 
   function envelope(gain,start,duration,peak,attack,release) {
-    const safePeak=Math.min(0.46,Math.max(0.0002,peak*activeIntensity));
+    const safePeak=Math.min(0.46,Math.max(0.0002,peak*activeIntensity*2.15));
     const a=Math.max(0.003,Math.min(attack||0.008,duration*0.45));
     const r=Math.max(a+0.004,duration-(release||0.025));
     gain.gain.setValueAtTime(0.0001,start);
