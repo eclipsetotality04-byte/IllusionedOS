@@ -4,7 +4,7 @@
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   let context = null;
   let masterGain = null;
-  let volume = 0.82;
+  let volume = 0.94;
   const lastUiSoundAt = new Map();
 
   function getContext() {
@@ -49,7 +49,7 @@
     }
 
     envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, (level || 0.07) * activeIntensity), start + Math.min(0.012, length / 3));
+    envelope.gain.exponentialRampToValueAtTime(Math.min(0.30, Math.max(0.0002, (level || 0.07) * activeIntensity * 2.6)), start + Math.min(0.012, length / 3));
     envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
     lastNode.connect(envelope);
     envelope.connect(masterGain);
@@ -83,7 +83,7 @@
     if (toFrequency) filter.frequency.exponentialRampToValueAtTime(Math.max(90, toFrequency), start + length);
 
     envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, (level || 0.055) * activeIntensity), start + Math.min(0.008, length / 3));
+    envelope.gain.exponentialRampToValueAtTime(Math.min(0.25, Math.max(0.0002, (level || 0.055) * activeIntensity * 2.25)), start + Math.min(0.008, length / 3));
     envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
     source.connect(filter);
     filter.connect(envelope);

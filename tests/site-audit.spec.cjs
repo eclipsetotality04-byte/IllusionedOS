@@ -71,6 +71,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
+  assert.match(retroSfx, /let volume = 0\.94/, "system effects should start at a clearly audible level");
+  assert.match(retroSfx, /activeIntensity \* 2\.6/, "tone effects should use normalized audible output gain");
+  assert.match(retroSfx, /activeIntensity \* 2\.25/, "noise effects should use normalized audible output gain");
   assert.match(retroSfx, /case "ting"/, "frequency success ting must be available");
   assert.match(retroSfx, /case "enk"/, "frequency error enkk must be available");
   assert.match(retroSfx, /case "trapWarning"/, "maze trap warning sound must be available");
