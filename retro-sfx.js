@@ -579,7 +579,10 @@
     if(/\b(no|cancel|back|dismiss|reject)\b/.test(label))return "cancel";
     if(/\b(yes|ok|okay|confirm|accept|continue|authorize|unlock)\b/.test(label))return "confirm";
     if(/\b(delete|remove|empty|discard|erase)\b/.test(label))return "fileDelete";
+    if(/\b(move|transfer)\b/.test(label))return "fileMove";
     if(/\b(search|find)\b/.test(label))return "searchStart";
+    if(/\b(open|launch|start|run|play)\b/.test(label))return "windowOpen";
+    if(/\b(stop|quit|exit)\b/.test(label))return "windowClose";
     if(/\b(submit|send|verify|check|apply|save)\b/.test(label))return "formSubmit";
     if(/\b(open file|view file)\b/.test(label))return "fileOpen";
     if(/\b(retry|replay|restart)\b/.test(label))return "navigationBack";

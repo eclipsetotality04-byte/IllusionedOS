@@ -83,6 +83,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /let volume = 0\.85/, "system effects should start at a clearly audible level");
   assert.match(retroSfx, /peak\*activeIntensity\*2\.15/, "sound layers should use the normalized output envelope");
   assert.ok(!retroSfx.includes('control.closest("#seedProgramOverlay'), "SEED controls should receive delegated fallback sounds");
+  assert.match(retroSfx, /launch\|start\|run\|play/, "launch controls must map to the opening sound family");
+  assert.match(retroSfx, /move\|transfer/, "move controls must map to file movement feedback");
   const groupStart = retroSfx.indexOf("const SOUND_GROUPS");
   const groupEnd = retroSfx.indexOf("\n  });", groupStart);
   assert.ok(groupStart >= 0 && groupEnd > groupStart, "sound catalogue groups must be declared");
