@@ -1898,3 +1898,36 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
 });
+
+test("retro sound effects activate from touch and pointer input", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__retroSfxStarts = 0;
+    class FakeParam { setValueAtTime() {} exponentialRampToValueAtTime() {} setTargetAtTime() {} }
+    const fakeNode = () => ({
+      gain: new FakeParam(), frequency: new FakeParam(), Q: new FakeParam(),
+      connect() { return this; }, start() { window.__retroSfxStarts += 1; }, stop() {}
+    });
+    class FakeAudioContext {
+      constructor() { this.state = "suspended"; this.currentTime = 0; this.sampleRate = 8000; this.destination = {}; }
+      resume() { this.state = "running"; return Promise.resolve(); }
+      createGain() { return fakeNode(); }
+      createOscillator() { return fakeNode(); }
+      createBiquadFilter() { return fakeNode(); }
+      createBuffer(_channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+      createBufferSource() { return fakeNode(); }
+    }
+    Object.defineProperty(window, "AudioContext", { configurable: true, value: FakeAudioContext });
+  });
+
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => {
+    const button = document.createElement("button");
+    button.id = "retroSfxProbe";
+    button.type = "button";
+    button.textContent = "SOUND PROBE";
+    document.body.append(button);
+  });
+  await page.locator("#retroSfxProbe").click();
+  await page.waitForFunction(() => window.__retroSfxStarts > 0);
+  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(0);
+});
