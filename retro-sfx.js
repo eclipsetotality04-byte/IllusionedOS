@@ -28,8 +28,8 @@
   function playTone(frequency, endFrequency, duration, delay, waveform, level, filterFrequency) {
     const audio = getContext();
     if (!audio || !masterGain) return;
-    const start = audio.currentTime + (delay || 0);
-    const length = Math.max(0.025, duration || 0.1);
+    const start = audio.currentTime + Math.max(0, delay || 0) * activeSpeed;
+    const length = Math.max(0.025, (duration || 0.1) * activeSpeed);
     const oscillator = audio.createOscillator();
     const envelope = audio.createGain();
     let lastNode = oscillator;
@@ -49,7 +49,7 @@
     }
 
     envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, level || 0.07), start + Math.min(0.012, length / 3));
+    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, (level || 0.07) * activeIntensity), start + Math.min(0.012, length / 3));
     envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
     lastNode.connect(envelope);
     envelope.connect(masterGain);
@@ -70,8 +70,8 @@
   function playStaticBurst(duration, delay, level, fromFrequency, toFrequency) {
     const audio = getContext();
     if (!audio || !masterGain) return;
-    const length = Math.max(0.018, duration);
-    const start = audio.currentTime + (delay || 0);
+    const length = Math.max(0.018, duration * activeSpeed);
+    const start = audio.currentTime + Math.max(0, delay || 0) * activeSpeed;
     const source = audio.createBufferSource();
     const filter = audio.createBiquadFilter();
     const envelope = audio.createGain();
@@ -83,7 +83,7 @@
     if (toFrequency) filter.frequency.exponentialRampToValueAtTime(Math.max(90, toFrequency), start + length);
 
     envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, level || 0.055), start + Math.min(0.008, length / 3));
+    envelope.gain.exponentialRampToValueAtTime(Math.max(0.0002, (level || 0.055) * activeIntensity), start + Math.min(0.008, length / 3));
     envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
     source.connect(filter);
     filter.connect(envelope);
@@ -92,8 +92,289 @@
     source.stop(start + length + 0.01);
   }
 
-  function playNow(name) {
+
+  // Original Web Audio designs inspired by broad system-sound categories.
+  // No Microsoft recordings or exact sound motifs are embedded.
+  let activeIntensity = 1;
+  let activeSpeed = 1;
+
+  const SOUND_GROUPS = Object.freeze({
+    ui: ["click", "windowOpen", "windowClose", "maximize", "restore", "defaultSound", "exclamation", "unlock", "navigationStart"],
+    startup: ["boot", "startup", "startupSoft", "shutdown", "shutdownSoft", "welcomeSound", "taDaaa", "microsoftSound", "logOn", "logOff", "logOn2", "logOnLandscape", "logOnCalligraphy"],
+    chimes: ["ding", "chimes", "chord", "ting", "frequencyEcho", "recallWhite", "recallBlue", "recallYellow", "recallRed", "recallInput", "recallComplete", "successFanfare"],
+    rings: ["ringIn", "ringOut", "ring1", "ring2", "ring3", "ring4", "ring5", "ring6", "ring8", "ring9", "ring10"],
+    alarms: ["alarm", "alarm1", "alarm3", "alarm4", "alarm5", "alarm6", "alarm7", "alarm8", "alarm10", "criticalBattery", "batteryCritical"],
+    notifications: ["notify", "notify2"],
+    hardware: ["hardwareConnect", "hardwareConnected", "hardwareRemove", "hardwareFail"],
+    recycle: ["recycle1", "recycle2"],
+    printing: ["printComplete"],
+    security: ["userAccountControl", "terminalAccept", "terminalReject", "keyAccept", "puzzlePartial"],
+    signal: ["glitchTick", "glitchBurst", "glitchCrash", "interference", "sync"],
+    maze: ["mazeStart", "mazeStep", "chaserStep", "trapWarning", "trapSet", "mazeClear", "mazeFinalClear", "mazeCaught"],
+    terminal: ["terminalInput", "tuneTick", "enk", "filePick", "fileSuccess", "fileReject"]
+  });
+
+  const PLACEHOLDER_SOUNDS = Object.freeze([
+    "emailNotification", "messagingNotification", "calendarNotification", "newMail",
+    "speechDisambiguation", "speechMisrecognition", "irBegin", "irInter", "proximityConnection",
+    "themeDangerousCreatures", "themeJungle", "themeRobotz", "themeSpace",
+    "themeGoldenEra", "themeUnderwater"
+  ]);
+
+  const SOUND_CATALOG = Object.freeze(Object.fromEntries([
+    ...Object.entries(SOUND_GROUPS).flatMap(([group, names]) =>
+      names.map(name => [name, Object.freeze({ status: "active", group })])
+    ),
+    ...PLACEHOLDER_SOUNDS.map(name => [name, Object.freeze({ status: "placeholder", group: "future" })])
+  ]));
+
+  function playBell(frequency, duration, delay, level) {
+    playTone(frequency, frequency * 0.997, duration || 0.22, delay || 0, "sine", level || 0.075, 7600);
+    playTone(frequency * 2.015, frequency * 2.008, (duration || 0.22) * 0.72, delay || 0, "sine", (level || 0.075) * 0.24, 8400);
+    playTone(frequency * 3.91, frequency * 3.88, (duration || 0.22) * 0.42, (delay || 0) + 0.004, "sine", (level || 0.075) * 0.095, 9000);
+  }
+
+  function playChord(notes, duration, delay, level, waveform) {
+    notes.forEach((frequency, index) => {
+      playTone(frequency, frequency * 0.999, duration || 0.2, (delay || 0) + index * 0.009, waveform || "triangle", (level || 0.06) / Math.max(1, Math.sqrt(notes.length)), 5200);
+    });
+  }
+
+  function playMechanicalTick(delay, pitch) {
+    playStaticBurst(0.018, delay || 0, 0.045, 2900, 1500);
+    playTone(pitch || 820, (pitch || 820) * 0.72, 0.032, delay || 0, "square", 0.042, 2400);
+  }
+
+  function playRingPattern(variant) {
+    const patterns = {
+      1: [620, 740], 2: [523, 784], 3: [698, 880], 4: [587, 784],
+      5: [740, 988], 6: [659, 831], 8: [784, 988], 9: [554, 740], 10: [659, 988]
+    };
+    const pair = patterns[variant] || patterns[2];
+    const pulse = variant % 3 === 0 ? 0.24 : 0.19;
+    for (let repeat = 0; repeat < 3; repeat += 1) {
+      const start = repeat * (pulse * 2 + 0.32);
+      playBell(pair[0], pulse, start, 0.055);
+      playBell(pair[1], pulse, start + pulse * 0.82, 0.052);
+    }
+  }
+
+  function playAlarmPattern(variant) {
+    const patterns = {
+      1: [880, 660, 880, 660], 3: [740, 740, 587, 587],
+      4: [880, 784, 880, 784], 5: [988, 784, 988, 784],
+      6: [698, 880, 698, 880], 7: [784, 659, 784, 659],
+      8: [932, 740, 932, 740], 10: [1046, 784, 1046, 784]
+    };
+    const notes = patterns[variant] || patterns[3];
+    notes.forEach((frequency, index) => {
+      const delay = index * (variant === 10 ? 0.16 : 0.23);
+      playTone(frequency, frequency * (index % 2 ? 0.94 : 1.015), 0.13, delay, "square", 0.055, 2400);
+      if (index % 2 === 0) playTone(frequency * 0.5, frequency * 0.49, 0.095, delay + 0.018, "triangle", 0.025, 900);
+    });
+  }
+
+  function playNotificationPattern(kind) {
+    const patterns = {
+      email: [784, 988, 1174],
+      message: [587, 784, 988],
+      calendar: [659, 659, 880],
+      gentle: [523, 659, 784]
+    };
+    const notes = patterns[kind] || patterns.gentle;
+    notes.forEach((frequency, index) => playBell(frequency, 0.16 + index * 0.025, index * 0.085, 0.047));
+  }
+
+  function playNow(name, options) {
+    const previousIntensity = activeIntensity;
+    const previousSpeed = activeSpeed;
+    const requestedIntensity = Number(options?.intensity);
+    const requestedSpeed = Number(options?.speed);
+    activeIntensity = Number.isFinite(requestedIntensity) ? Math.min(2, Math.max(0, requestedIntensity)) : 1;
+    activeSpeed = Number.isFinite(requestedSpeed) ? Math.min(2.5, Math.max(0.4, requestedSpeed)) : 1;
+    try {
     switch (name) {
+
+      case "ding":
+        playBell(988, 0.28, 0, 0.095);
+        break;
+      case "chimes":
+        [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => playBell(frequency, 0.42, index * 0.13, 0.068));
+        break;
+      case "chord":
+        playChord([523.25, 659.25, 783.99, 987.77], 0.54, 0, 0.075, "sine");
+        break;
+      case "startup":
+        playTone(146.83, 293.66, 0.34, 0, "triangle", 0.055, 1600);
+        playTone(293.66, 587.33, 0.38, 0.22, "sine", 0.064, 3200);
+        playChord([392, 493.88, 587.33], 0.48, 0.52, 0.085, "triangle");
+        playBell(783.99, 0.42, 0.76, 0.065);
+        break;
+      case "startupSoft":
+        playTone(196, 392, 0.46, 0, "sine", 0.055, 2200);
+        playBell(587.33, 0.34, 0.28, 0.055);
+        playBell(783.99, 0.42, 0.55, 0.052);
+        break;
+      case "shutdown":
+        playChord([783.99, 659.25, 523.25], 0.27, 0, 0.07, "triangle");
+        playTone(392, 196, 0.52, 0.34, "sine", 0.065, 1500);
+        break;
+      case "shutdownSoft":
+        playBell(659.25, 0.26, 0, 0.055);
+        playTone(523.25, 349.23, 0.52, 0.18, "sine", 0.06, 2200);
+        break;
+      case "welcomeSound":
+        playBell(523.25, 0.22, 0, 0.055);
+        playBell(659.25, 0.24, 0.16, 0.058);
+        playBell(783.99, 0.34, 0.34, 0.06);
+        break;
+      case "taDaaa":
+        playTone(392, 587.33, 0.19, 0, "triangle", 0.07, 3400);
+        playTone(523.25, 783.99, 0.2, 0.13, "triangle", 0.075, 4200);
+        playChord([783.99, 987.77, 1174.66], 0.42, 0.3, 0.11, "sine");
+        break;
+      case "microsoftSound":
+        playBell(659.25, 0.24, 0, 0.05);
+        playBell(783.99, 0.28, 0.2, 0.055);
+        playBell(587.33, 0.3, 0.42, 0.052);
+        break;
+      case "logOn":
+        playTone(293.66, 440, 0.28, 0, "triangle", 0.06, 2600);
+        playBell(587.33, 0.3, 0.22, 0.06);
+        break;
+      case "logOn2":
+        playTone(261.63, 523.25, 0.3, 0, "sine", 0.055, 3200);
+        playChord([523.25, 659.25, 783.99], 0.34, 0.26, 0.078, "triangle");
+        break;
+      case "logOnLandscape":
+        playTone(220, 330, 0.34, 0, "triangle", 0.05, 2200);
+        playBell(440, 0.34, 0.25, 0.055);
+        playBell(659.25, 0.4, 0.53, 0.055);
+        break;
+      case "logOnCalligraphy":
+        playBell(493.88, 0.36, 0, 0.05);
+        playBell(659.25, 0.36, 0.19, 0.055);
+        playBell(880, 0.48, 0.38, 0.06);
+        break;
+      case "logOff":
+        playBell(783.99, 0.19, 0, 0.05);
+        playTone(659.25, 440, 0.31, 0.14, "sine", 0.055, 2300);
+        playTone(349.23, 220, 0.36, 0.34, "triangle", 0.045, 1200);
+        break;
+      case "ringIn":
+        playRingPattern(2);
+        break;
+      case "ringOut":
+        playTone(784, 622, 0.2, 0, "sine", 0.06, 3800);
+        playTone(659.25, 493.88, 0.24, 0.23, "sine", 0.055, 3200);
+        playTone(523.25, 392, 0.26, 0.5, "triangle", 0.05, 2400);
+        break;
+      case "ring1":
+      case "ring2":
+      case "ring3":
+      case "ring4":
+      case "ring5":
+      case "ring6":
+      case "ring8":
+      case "ring9":
+      case "ring10":
+        playRingPattern(Number(name.slice(4)));
+        break;
+      case "alarm":
+        playAlarmPattern(3);
+        break;
+      case "alarm1":
+        playAlarmPattern(1);
+        break;
+      case "alarm3":
+        playAlarmPattern(3);
+        break;
+      case "alarm4":
+        playAlarmPattern(4);
+        break;
+      case "alarm5":
+        playAlarmPattern(5);
+        break;
+      case "alarm6":
+        playAlarmPattern(6);
+        break;
+      case "alarm7":
+        playAlarmPattern(7);
+        break;
+      case "alarm8":
+        playAlarmPattern(8);
+        break;
+      case "alarm10":
+        playAlarmPattern(10);
+        break;
+      case "criticalBattery":
+      case "batteryCritical":
+        playTone(523.25, 392, 0.19, 0, "square", 0.065, 1300);
+        playTone(392, 293.66, 0.2, 0.25, "square", 0.067, 1100);
+        playTone(293.66, 196, 0.27, 0.52, "triangle", 0.075, 800);
+        break;
+      case "notify2":
+        playNotificationPattern("gentle");
+        break;
+      case "hardwareConnect":
+      case "hardwareConnected":
+        playStaticBurst(0.025, 0, 0.035, 1500, 3500);
+        playTone(330, 660, 0.18, 0.025, "triangle", 0.06, 2600);
+        playBell(880, 0.2, 0.16, 0.055);
+        break;
+      case "hardwareRemove":
+        playStaticBurst(0.035, 0, 0.04, 2600, 800);
+        playTone(880, 440, 0.2, 0.025, "triangle", 0.055, 2200);
+        playTone(440, 220, 0.18, 0.17, "sine", 0.05, 1200);
+        break;
+      case "hardwareFail":
+        playStaticBurst(0.06, 0, 0.085, 1900, 420);
+        playTone(280, 150, 0.23, 0.02, "sawtooth", 0.08, 900);
+        break;
+      case "recycle1":
+        playStaticBurst(0.11, 0, 0.035, 1700, 420);
+        playTone(560, 350, 0.19, 0.015, "sine", 0.045, 1900);
+        playTone(350, 220, 0.21, 0.13, "triangle", 0.04, 1300);
+        break;
+      case "recycle2":
+        playTone(440, 660, 0.12, 0, "triangle", 0.05, 2400);
+        playStaticBurst(0.08, 0.08, 0.03, 700, 2300);
+        playBell(783.99, 0.18, 0.18, 0.05);
+        break;
+      case "navigationStart":
+        playTone(440, 587.33, 0.075, 0, "triangle", 0.045, 3200);
+        playTone(587.33, 880, 0.11, 0.07, "sine", 0.05, 4400);
+        break;
+      case "printComplete":
+        playMechanicalTick(0, 760);
+        playMechanicalTick(0.09, 980);
+        playTone(587.33, 783.99, 0.16, 0.2, "triangle", 0.06, 4200);
+        break;
+      case "userAccountControl":
+        playTone(220, 220, 0.18, 0, "triangle", 0.06, 1300);
+        playTone(330, 330, 0.16, 0.19, "triangle", 0.055, 1700);
+        playBell(523.25, 0.22, 0.35, 0.055);
+        break;
+      case "exclamation":
+        playTone(880, 880, 0.085, 0, "square", 0.055, 2300);
+        playTone(660, 660, 0.11, 0.12, "square", 0.06, 1900);
+        break;
+      case "defaultSound":
+        playBell(659.25, 0.2, 0, 0.055);
+        break;
+      case "maximize":
+        playTone(440, 587.33, 0.09, 0, "triangle", 0.055, 3500);
+        playTone(587.33, 783.99, 0.11, 0.075, "triangle", 0.06, 4300);
+        break;
+      case "restore":
+        playTone(783.99, 587.33, 0.12, 0, "triangle", 0.055, 3600);
+        playTone(587.33, 440, 0.13, 0.095, "sine", 0.05, 2800);
+        break;
+      case "unlock":
+        playMechanicalTick(0, 920);
+        playMechanicalTick(0.075, 1260);
+        playBell(880, 0.18, 0.14, 0.05);
+        break;
       case "click":
         playTone(1046, 780, 0.045, 0, "triangle", 0.09, 4200);
         playTone(660, 520, 0.035, 0.012, "sine", 0.065, 2600);
@@ -258,28 +539,33 @@
         return false;
     }
     return true;
+    } finally {
+      activeIntensity = previousIntensity;
+      activeSpeed = previousSpeed;
+    }
   }
 
-  function play(name) {
+  function play(name, options) {
+    if (!SOUND_CATALOG[name] || SOUND_CATALOG[name].status !== "active") return false;
     const audio = getContext();
     if (!audio) return false;
     if (audio.state === "suspended") {
-      audio.resume().then(() => playNow(name)).catch(error => {
+      audio.resume().then(() => playNow(name, options)).catch(error => {
         console.warn("Retro sound playback could not start.", error);
       });
       return true;
     }
-    return playNow(name);
+    return playNow(name, options);
   }
 
-  function playUi(name) {
+  function playUi(name, options) {
     const now = performance.now();
-    const limits = { tuneTick: 95, mazeStep: 75, chaserStep: 520, trapWarning: 260 };
+    const limits = { tuneTick: 95, mazeStep: 75, chaserStep: 520, trapWarning: 260, hardwareConnect: 180, recycle1: 180, recycle2: 180 };
     const limit = limits[name] || 48;
     const previous = lastUiSoundAt.get(name) || 0;
-    if (now - previous < limit) return;
+    if (now - previous < limit) return false;
     lastUiSoundAt.set(name, now);
-    play(name);
+    return play(name, options);
   }
 
   function setVolume(nextVolume) {
@@ -348,6 +634,16 @@
     play,
     playUi,
     setVolume,
-    get available() { return Boolean(AudioContextClass); }
+    list(group) {
+      if (group && SOUND_GROUPS[group]) return SOUND_GROUPS[group].slice();
+      if (group === "future") return PLACEHOLDER_SOUNDS.slice();
+      return Object.keys(SOUND_CATALOG);
+    },
+    get(name) { return SOUND_CATALOG[name] || null; },
+    has(name) { return Object.prototype.hasOwnProperty.call(SOUND_CATALOG, name); },
+    get catalog() { return SOUND_CATALOG; },
+    get placeholders() { return PLACEHOLDER_SOUNDS; },
+    get available() { return Boolean(AudioContextClass); },
+    get volume() { return volume; }
   });
 })();

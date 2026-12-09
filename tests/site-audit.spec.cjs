@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-audio-activation-02"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-system-sfx-02"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -75,6 +75,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /case "enk"/, "frequency error enkk must be available");
   assert.match(retroSfx, /case "trapWarning"/, "maze trap warning sound must be available");
   assert.match(retroSfx, /case "recallWhite"/, "memory color cues must have distinct sounds");
+  assert.match(retroSfx, /const SOUND_GROUPS/, "system sound catalogue must expose grouped families");
+  assert.match(retroSfx, /const PLACEHOLDER_SOUNDS/, "unused reference categories must be named placeholders");
+  assert.match(retroSfx, /playRingPattern/, "reusable ring patterns must be available");
+  assert.match(retroSfx, /playAlarmPattern/, "reusable alarm patterns must be available");
   assert.match(seedGame, /IllusionedSFX\?\.play\("ting"\)/, "correct frequency alignment must play a success sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("enk"\)/, "incorrect frequency alignment must play an error sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("fileSuccess"\)/, "correct archive filing must chime");
@@ -1971,6 +1975,19 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
       window.IllusionedSFX.play(name);
     });
   });
-  await page.waitForFunction(() => window.__retroSfxStarts > 15);
-  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(15);
+  await page.evaluate(() => {
+    ["ding","chimes","chord","startup","startupSoft","shutdown","shutdownSoft","welcomeSound","taDaaa",
+     "microsoftSound","logOn","logOff","logOn2","ringIn","ringOut","ring1","ring2","ring3","ring4",
+     "ring5","ring6","ring8","ring9","ring10","alarm","alarm1","alarm3","alarm4","alarm5","alarm6",
+     "alarm7","alarm8","alarm10","criticalBattery","batteryCritical","hardwareConnect","hardwareConnected",
+     "hardwareRemove","hardwareFail","recycle1","recycle2","navigationStart","printComplete",
+     "userAccountControl","exclamation","defaultSound","maximize","restore","unlock","notify2"].forEach(name => {
+       window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
+     });
+    if (window.IllusionedSFX.play("speechDisambiguation") !== false) throw new Error("placeholder sound unexpectedly played");
+    if (!window.IllusionedSFX.list().includes("themeUnderwater")) throw new Error("future-use sound catalogue is incomplete");
+    if (!window.IllusionedSFX.placeholders.includes("speechMisrecognition")) throw new Error("speech placeholder is missing");
+  });
+  await page.waitForFunction(() => window.__retroSfxStarts > 80);
+  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(80);
 });
