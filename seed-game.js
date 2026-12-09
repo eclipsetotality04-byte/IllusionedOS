@@ -1317,9 +1317,18 @@
     showSeedDodgeNotice(button);
     window.IllusionedSFX?.play("seedTraceDodge",{intensity:.92});
   }
+  function awardSeedTraceTimeBonus(){
+    if(Math.random()>=.5||!startedAt)return false;
+    const now=performance.now();
+    startedAt+=1000;
+    elapsedMs=Math.max(0,now-startedAt);
+    window.IllusionedSFX?.playUi("ting");
+    return true;
+  }
   function captureSeedIllusionIcon(index,event){
     if(!seedIllusionActive||currentStage!=="illusions")return;
     const state=seedIllusionIcons.get(index);if(!state)return;
+    awardSeedTraceTimeBonus();
     seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;
     window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     if(Math.random()<SEED_ILLUSION_DODGE_CHANCE){
@@ -1611,13 +1620,14 @@
   const RECALL_LENGTHS=[3,3,3,3,3];
   let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false,recallSeenSequences=new Set();
   let recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
+  let recallRoundColorMap={...recallColorMap},recallPendingColorSwap=null;
   let recallDisruptionTimer=null,recallColorSwapTimer=null,recallDisruptionFlashTimer=null;
 
   function clearRecallTimers(){
     recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
     recallPlayback=false;
   }
-  function mappedRecallColor(color){return recallColorMap[color]||color;}
+  function mappedRecallColor(color){return recallRoundColorMap[color]||color;}
   function renderRecallColorMapping(){
     const buttons=byId("seedRecallColors")?.querySelectorAll("button[data-recall-color]");
     if(!buttons)return;
@@ -1640,10 +1650,9 @@
       const first=Math.floor(Math.random()*keys.length);
       let second=Math.floor(Math.random()*(keys.length-1));
       if(second>=first)second++;
-      const a=keys[first],b=keys[second],value=recallColorMap[a];
-      recallColorMap[a]=recallColorMap[b];recallColorMap[b]=value;
-      renderRecallColorMapping();
-      byId("seedRecallStatus").textContent="COLOR INDEX SHIFT // "+RECALL_COLORS.find(item=>item.id===a).label+" ↔ "+RECALL_COLORS.find(item=>item.id===b).label;
+      const a=keys[first],b=keys[second];
+      recallPendingColorSwap={a,b};
+      byId("seedRecallStatus").textContent="COLOR INDEX SHIFT QUEUED // "+RECALL_COLORS.find(item=>item.id===a).label+" ↔ "+RECALL_COLORS.find(item=>item.id===b).label;
       window.IllusionedSFX?.playUi("glitchTick");
       scheduleRecallColorSwap();
     },delay);
@@ -1716,6 +1725,13 @@
     ensureRecallRuntime();
     syncHimSkipControls();
     clearRecallTimers();recallInput=[];
+    if(recallPendingColorSwap){
+      const {a,b}=recallPendingColorSwap,value=recallColorMap[a];
+      recallColorMap[a]=recallColorMap[b];recallColorMap[b]=value;
+      recallPendingColorSwap=null;
+    }
+    recallRoundColorMap={...recallColorMap};
+    renderRecallColorMapping();
     const length=RECALL_LENGTHS[currentRecallStage];
     let candidateSequence="";
     do{

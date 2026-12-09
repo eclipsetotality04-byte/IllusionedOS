@@ -178,6 +178,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /function disruptRecallPanel\(\)/, "the final recall panel periodically moves and glitches");
   assert.match(seedGame, /function scheduleRecallColorSwap\(\)/, "final recall colors are periodically remapped");
   assert.match(seedGame, /const expected=mappedRecallColor\(recallSequence\[recallInput\.length\]\)/, "recall answers use the currently displayed color mapping");
+  assert.match(seedGame, /let recallRoundColorMap=\{\.\.\.recallColorMap\},recallPendingColorSwap=null/, "each recall round keeps a stable color mapping");
+  assert.match(seedGame, /if\(recallPendingColorSwap\)\{[\s\S]*?recallRoundColorMap=\{\.\.\.recallColorMap\}/, "color swaps apply between rounds instead of changing answers mid-sequence");
+  assert.match(seedGame, /function awardSeedTraceTimeBonus\(\)[\s\S]*?Math\.random\(\)>=\.5[\s\S]*?startedAt\+=1000/, "residual icon clicks have a 50 percent chance to add one second");
+  assert.match(seedGame, /awardSeedTraceTimeBonus\(\);\s*seedIllusionDeadlineAt=/, "the time bonus is rolled for every icon click, including dodges");
   assert.match(seedGame, /const visibleColor=mappedRecallColor\(color\)/, "sequence playback reflects the current color mapping");
   assert.match(seedStyles, /\.seed-recall-error\.is-disrupted/, "the recall panel has a distinct glitch-disruption state");
   assert.match(seedStyles, /@keyframes seedRecallPanelGlitch/, "the recall panel disruption uses a dedicated glitch animation");
