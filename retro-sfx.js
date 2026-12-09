@@ -558,7 +558,9 @@
     const previous=countdownLastValues.get(id);
     countdownLastValues.set(id,next);
     if(previous===undefined||previous===next||document.hidden)return false;
-    play("countdownTick",options||{intensity:0.72});
+    // Wait for a trusted interaction to unlock Web Audio; avoid autoplay warnings
+    // from long-running countdowns on the untouched access screen.
+    if(context&&context.state==="running")playNow("countdownTick",options||{intensity:0.72});
     return true;
   }
 

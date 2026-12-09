@@ -80,6 +80,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
   assert.match(retroSfx, /case "countdownTick"/, "countdowns must have a dedicated clock tick");
   assert.match(retroSfx, /function tickCountdown/, "countdown sound helper must deduplicate frequent timer refreshes");
+  assert.match(retroSfx, /if\(context&&context\.state==="running"\)playNow\("countdownTick"/, "countdown audio must respect the browser user-gesture gate");
   assert.match(html, /tickCountdown\("access-deadline"/, "access countdown must tick once per changed second");
   assert.match(html, /tickCountdown\("test-key-proceed"/, "Test-Key countdown must tick once per displayed second");
   assert.match(html, /tickCountdown\("puppet-maze-release"/, "Puppet Maze release countdown must tick");
