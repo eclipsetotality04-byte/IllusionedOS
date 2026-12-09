@@ -6591,8 +6591,7 @@ function verifySpectrogramFragment(index){
     $("spectrogramPuzzleStatus").textContent="FRAGMENT MISMATCH // CHECK THE COPIED CHARACTERS.";
     return;
   }
-    window.IllusionedSFX?.play("ting");
-answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
+  answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
   if(index===4){
     window.IllusionedSFX?.play("successFanfare");
     const recovered=SPECTROGRAM_HEX_FRAGMENTS.join("");
@@ -6601,6 +6600,7 @@ answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
     $("spectrogramPuzzleStatus").textContent="ALL FIVE FRAGMENTS VERIFIED // RECOVERY COMPLETE.";
     return;
   }
+  window.IllusionedSFX?.play("ting");
   const next=index+1,nextRow=document.querySelector('.spectrogram-puzzle-row[data-row="'+next+'"]');
   nextRow.hidden=false;
   document.querySelector('#spectrogramInspectMarkers button[data-inspect="'+next+'"]').disabled=false;
@@ -6648,23 +6648,27 @@ $("spectrogramClose").addEventListener("click",closeSpectrogramInspector);
 $("spectrogramOverlay").addEventListener("click",event=>{if(event.target===$("spectrogramOverlay"))closeSpectrogramInspector();});
 $("spectrogramFileInput").addEventListener("change",async event=>{
   const file=event.target.files&&event.target.files[0];if(!file)return;
+  window.IllusionedSFX?.playUi("filePick");
   $("spectrogramFileName").textContent=file.name;$("spectrogramStatus").textContent="DECODING AUDIO...";
   try{
     const bytes=await file.arrayBuffer(),AudioContextClass=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextClass)throw new Error("Web Audio is unavailable in this browser.");
     const audioContext=new AudioContextClass(),buffer=await audioContext.decodeAudioData(bytes.slice(0));
     drawAudioSpectrogram(buffer);
+    window.IllusionedSFX?.play("sync");
     const url=URL.createObjectURL(file),player=$("spectrogramAudio");
     if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
     player.src=url;player.dataset.objectUrl=url;await audioContext.close();
-  }catch(error){$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
+  }catch(error){window.IllusionedSFX?.play("enk");$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
 });
 $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
   if (!secureBoardReached) {
+    window.IllusionedSFX?.play("terminalReject");
     $("spectrogramLoadPuzzle").hidden = true;
     $("spectrogramStatus").textContent = "ACCESS DENIED // SECURE BOARD NOT REACHED.";
     return;
   }
+  window.IllusionedSFX?.playUi("filePick");
   $("spectrogramFileName").textContent="PUZZLE 03 AUDIO";
   $("spectrogramStatus").textContent="LOADING ARCHIVED AUDIO...";
   let audioContext;
@@ -6676,16 +6680,18 @@ $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
     audioContext=new AudioContextClass();
     const buffer=await audioContext.decodeAudioData(bytes.slice(0));
     drawAudioSpectrogram(buffer);
+    window.IllusionedSFX?.play("sync");
     $("spectrogramInspectMarkers").dataset.loaded="true";
     $("spectrogramPuzzle").dataset.loaded="true";
     $("spectrogramPuzzleStatus").textContent="INSPECT REGION 01 TO BEGIN RECOVERY.";
     const player=$("spectrogramAudio"),blob=new Blob([bytes],{type:"audio/mpeg"}),url=URL.createObjectURL(blob);
     if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
     player.src=url;player.dataset.objectUrl=url;
-  }catch(error){$("spectrogramStatus").textContent="UNABLE TO LOAD ARCHIVE // "+error.message;}
+  }catch(error){window.IllusionedSFX?.play("enk");$("spectrogramStatus").textContent="UNABLE TO LOAD ARCHIVE // "+error.message;}
   finally{if(audioContext)await audioContext.close().catch(()=>{});}
 });
 $("spectrogramReset").addEventListener("click",()=>{
+  window.IllusionedSFX?.play("windowClose");
   resetSpectrogramPuzzle();$("spectrogramStage").style.width="100%";
   const canvas=$("spectrogramCanvas"),ctx=canvas.getContext("2d");canvas.width=900;canvas.height=420;
   ctx.fillStyle="#050505";ctx.fillRect(0,0,900,420);
@@ -8598,6 +8604,7 @@ function startPuppetMazeChaserLoop(){
   });
   planned.forEach((p,i)=>{
    const chaser=chasers[i];
+   if(p.x!==chaser.x||p.y!==chaser.y)window.IllusionedSFX?.playUi("chaserStep");
    if((p.x!==chaser.x||p.y!==chaser.y)&&puppetMazeStageIndex===2&&Date.now()>=(chaser.nextTrapAt||0)){
     placePuppetMazeTrap(chaser.x,chaser.y);chaser.nextTrapAt=Date.now()+2000;
    }
@@ -8782,7 +8789,6 @@ $("mazeFailureRetry").addEventListener("click",retryPuppetMazeAfterFailure);
 $("mazeFailureRestart").addEventListener("click",()=>window.location.reload());
 function puppetMazeCaught(){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;
-  window.IllusionedSFX?.play("mazeCaught");
  puppetMazeState.phase="caught";puppetMazeRunActive=false;window.IllusionedSFX?.play("mazeCaught");stopPuppetMazeTimers();
  $("puppetMazePhase").textContent="SIGNAL LOST";$("puppetMazeStatus").textContent="CAUGHT // SYSTEM CORRUPTION DETECTED.";
  document.body.classList.add("maze-failure-corrupted");
@@ -8872,8 +8878,8 @@ function skipAllPuppetMazesWithHimOverride(){
 }
 
 function startPuppetMazeMinigame(isReplay=false){
- window.IllusionedSFX?.play("mazeStart");
  if(sessionEnded)return;
+ window.IllusionedSFX?.play("mazeStart");
  setIllusionedProcessTitle("PUPPET MAZE // SESSION");
  puppetMazeMinimized=false;puppetTerminalMinimized=false;puppetTerminalWasSessionTimerPaused=false;$("puppetMazeRestore").hidden=true;
  $("puppetTerminalBody").classList.remove("maze-complete");
