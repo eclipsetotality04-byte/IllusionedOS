@@ -1193,6 +1193,8 @@
     byId("seedFrequencyStatus").textContent=difference>0?"SIGNAL TOO HIGH // DECREASE OUTPUT.":"SIGNAL TOO LOW // INCREASE OUTPUT.";
   }
   function allChannelsMatched(){
+    // Read the live clock at the transition, not only the last 500ms ticker snapshot.
+    if(startedAt)elapsedMs=Math.max(elapsedMs,Math.min(GAME_DURATION_MS,performance.now()-startedAt));
     if(GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;

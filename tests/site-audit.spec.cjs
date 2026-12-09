@@ -163,7 +163,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /function dodgeSeedIllusionIcon/, "dodging icons make an evasive movement");
   assert.match(seedGame, /function showSeedDodgeNotice/, "dodging icons display a pixel-style DODGE notice");
   assert.match(seedStyles, /\.seed-illusion-dodge-label/, "the DODGE notice uses its own pixel-font overlay");
-  assert.match(seedGame, /button\.dataset\.sfx="seedTraceCapture"/, "generated icon buttons request the dedicated capture sound");
+  assert.match(seedGame, /button\.dataset\.sfx="off"/, "icon click sounds are selected after the capture or dodge outcome is known");
+  assert.match(seedGame, /IllusionedSFX\?\.play\("seedTraceCapture"/, "successful icon captures play their dedicated sound");
   assert.match(seedGame, /SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000/, "the continuous icon stream uses a readable one-second cadence");
   assert.match(seedGame, /IllusionedSFX\?\.play\("recallComplete"\)/, "completed memory sequence must play a success cue");
 
@@ -180,6 +181,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
+  assert.match(seedGame, /elapsedMs=Math\.max\(elapsedMs,Math\.min\(GAME_DURATION_MS,performance\.now\(\)-startedAt\)\)/, "the final frequency checks the live clock at the Layer 2 handoff");
   assert.match(seedGame, /tickCountdown\("seed-illusion-idle"/, "icon inactivity uses the shared countdown tick");
   assert.match(seedGame, /function startSeedSortPanelDrift/, "the archive sort panel moves continuously");
   assert.match(seedStyles, /\.seed-window-floating/, "SEED windows move and resize as a unit");
@@ -1996,7 +1998,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
   await expect(page.locator("#seedFrequencyPanel")).toBeHidden();
   await expect(page.locator("#seedFileSort")).toBeHidden();
-  await page.evaluate(()=>{const native=window.__seedTestNativeNow;Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+90010});});
+  await page.evaluate(base=>{Object.defineProperty(performance,"now",{configurable:true,value:()=>base+90010});},clockBase);
   await expect(page.locator("#seedGameClock")).toHaveText("02:00");
   await expect(page.locator("#seedFileSort")).toBeVisible({timeout:5000});
   await expect(page.locator("#seedIllusionChallenge")).toBeHidden();
