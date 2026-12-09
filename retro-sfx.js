@@ -474,7 +474,7 @@
         case "recycle1":
           playNoise(0.32,0,0.13,4600,420,{type:"bandpass",q:0.8,flavor:"grain"});playThud(0.26,65,0.12);break;
         case "recycleBin1":
-          playNoise(0.19,0,0.11,2800,850,{type:"bandpass",q:2.4,flavor:"crackle"});playWoodKnock(0.14,112,0.12);playTone(330,165,0.25,0.19,"triangle",0.075,1100);break;
+          playWhoosh(0,0.16,0.055,-1,-0.12);playWoodKnock(0.105,132,0.105,0.12);playMetalStrike(0.22,420,0.06,0.18);break;
         case "recycle2":
           playNoise(0.16,0,0.085,2300,620,{type:"lowpass",flavor:"soft"});playWoodKnock(0.12,130,0.1);playMetalStrike(0.22,520,0.07);break;
         case "printComplete":
@@ -596,6 +596,7 @@
     if(type==="file")return "filePick";
     if(type==="checkbox"||type==="radio")return ()=>control.checked?"toggleOn":"toggleOff";
     if(tag==="input"||tag==="textarea")return "formFocus";
+    if(control.matches("#recyclingBinLauncher,#loopedRecyclingBinLauncher"))return "recycleBin1";
     if(control.closest("#startMenu,#loopedStartMenu")||control.matches("#taskbarStartButton,#loopedStartButton"))return "menuCommand";
     const label=[control.getAttribute("aria-label"),control.getAttribute("title"),control.textContent,control.value]
       .filter(Boolean).join(" ").trim().toLowerCase();

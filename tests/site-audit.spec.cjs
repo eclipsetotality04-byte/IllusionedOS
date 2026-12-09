@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-06"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-07"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -152,6 +152,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /IllusionedSFX\?\.play\("balloon"\)/, "converted Puppet choice must use a balloon notification sound");
   assert.match(seedGame, /recallInput\.length===recallSequence\.length\?"recallInput":"puzzlePartial"/, "partial recall progress must use its own sound");
   assert.match(html, /IllusionedSFX\?\.play\("exclamation"\)/, "native validation alerts must have audible feedback");
+  assert.match(retroSfx, /control\.matches\("#recyclingBinLauncher,#loopedRecyclingBinLauncher"\)return "recycleBin1"/, "both Recycling Bin launchers must use the distinct open cue");
+  assert.match(retroSfx, /case "recycleBin1":[\s\S]*?playWhoosh/, "Recycle Bin open cue must differ from empty/restore");
   assert.match(retroSfx, /return "menuCommand"/, "start menu actions must use menu-command feedback");
   assert.match(retroSfx, /return "minimize"/, "minimize actions must have separate feedback");
   assert.match(retroSfx, /return "unlock"/, "unlock controls must use the unlock sound");
