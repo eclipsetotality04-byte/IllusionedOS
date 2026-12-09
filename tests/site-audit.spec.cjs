@@ -79,13 +79,14 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /const PLACEHOLDER_SOUNDS/, "unused reference categories must be named placeholders");
   assert.match(retroSfx, /playRingPattern/, "reusable ring patterns must be available");
   assert.match(retroSfx, /playAlarmPattern/, "reusable alarm patterns must be available");
+  const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
+  const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
+
   assert.match(seedGame, /IllusionedSFX\?\.play\("ting"\)/, "correct frequency alignment must play a success sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("enk"\)/, "incorrect frequency alignment must play an error sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("fileSuccess"\)/, "correct archive filing must chime");
   assert.match(seedGame, /IllusionedSFX\?\.play\("recallComplete"\)/, "completed memory sequence must play a success cue");
 
-  const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
-  const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /const LAYER_TWO_AT_MS = 90000/, "SEED Layer 2 must begin at 1:30");
