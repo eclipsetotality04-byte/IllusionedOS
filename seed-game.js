@@ -50,6 +50,11 @@
   const BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
+  const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
+  const AMBIENT_MESSAGE_HOLD_MIN_MS=1900;
+  const AMBIENT_MESSAGE_HOLD_VARIANCE_MS=900;
+  const AMBIENT_MESSAGE_GAP_MIN_MS=650;
+  const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
@@ -554,12 +559,12 @@
         window.clearInterval(ambientTypingTimer);ambientTypingTimer=null;
         ambientMessageTimeout=window.setTimeout(()=>{
           node.remove();ambientMessageNode=null;
-          ambientMessageTimeout=window.setTimeout(spawnAmbientMessage,1800+Math.random()*2600);
-        },2600+Math.random()*2200);
+          ambientMessageTimeout=window.setTimeout(spawnAmbientMessage,AMBIENT_MESSAGE_GAP_MIN_MS+Math.random()*AMBIENT_MESSAGE_GAP_VARIANCE_MS);
+        },AMBIENT_MESSAGE_HOLD_MIN_MS+Math.random()*AMBIENT_MESSAGE_HOLD_VARIANCE_MS);
       }
     },105+Math.random()*55);
   }
-  function startAmbientMessages(){stopAmbientMessages();ambientMessageTimeout=window.setTimeout(spawnAmbientMessage,1400);}
+  function startAmbientMessages(){stopAmbientMessages();ambientMessageTimeout=window.setTimeout(spawnAmbientMessage,AMBIENT_MESSAGE_INITIAL_DELAY_MS);}
 
   function logAdmin(message){try{if(typeof recordLoopedLog==="function")recordLoopedLog(message,"ADMIN");}catch(error){}}
   function pauseSeedBackgroundAudio(){

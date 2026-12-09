@@ -131,6 +131,14 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
+  assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
+  assert.match(seedGame, /AMBIENT_MESSAGE_HOLD_MIN_MS=1900/, "typed messages should not linger too long");
+  assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS=650/, "the next typed message should start with a shorter pause");
+  assert.match(seedGame, /AMBIENT_MESSAGE_HOLD_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_HOLD_VARIANCE_MS/, "ambient message visibility should use the shorter randomized hold");
+  assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
+  assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
+  assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-ambient-messages-01"></script>'), "SEED ambient-message update must use a fresh cache version");
   assert.match(seedGame, /const LAYER_TWO_AT_MS = 90000/, "SEED Layer 2 must begin at 1:30");
   assert.match(seedGame, /wordRate=layer===1\?2600:1050/, "SEED text corruption should use the current bounded Layer 2 rate");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
