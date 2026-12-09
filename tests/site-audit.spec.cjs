@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-07"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-08"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -2086,7 +2086,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
     const futureOnly = ["criticalStop","lowBattery","popUpBlocked","ringOut2","alarm2","speechOff",
       "speechSleep","irEnd","proximityNotification","startupTravel","logOnCharacterTheme",
       "startupBaseball","startupLeonardoDaVinci","startupNature","shutdownRobotz","startupSports",
-      "shutdown60sUSA","startupUnderwater","startupUtopia"];
+      "shutdown60sUSA","startupUnderwater","startupUtopia","hardwareDisconnected","newMessage"];
     futureOnly.forEach(name => {
       if (window.IllusionedSFX.play(name) !== false) throw new Error("unused reference sound must stay a placeholder: " + name);
     });
