@@ -99,14 +99,14 @@
   let activeSpeed = 1;
 
   const SOUND_GROUPS = Object.freeze({
-    ui: ["click", "windowOpen", "windowClose", "maximize", "restore", "defaultSound", "exclamation", "unlock", "navigationStart"],
+    ui: ["click", "windowOpen", "windowClose", "maximize", "restore", "default", "defaultSound", "exclamation", "unlock", "navigationStart"],
     startup: ["boot", "startup", "startupSoft", "shutdown", "shutdownSoft", "welcomeSound", "taDaaa", "microsoftSound", "logOn", "logOff", "logOn2", "logOnLandscape", "logOnCalligraphy"],
     chimes: ["ding", "chimes", "chord", "ting", "frequencyEcho", "recallWhite", "recallBlue", "recallYellow", "recallRed", "recallInput", "recallComplete", "successFanfare"],
-    rings: ["ringIn", "ringOut", "ring1", "ring2", "ring3", "ring4", "ring5", "ring6", "ring8", "ring9", "ring10"],
+    rings: ["ringIn", "ringIn2", "ringOut", "ring1", "ring2", "ring3", "ring4", "ring5", "ring6", "ring8", "ring9", "ring10"],
     alarms: ["alarm", "alarm1", "alarm3", "alarm4", "alarm5", "alarm6", "alarm7", "alarm8", "alarm10", "criticalBattery", "batteryCritical"],
     notifications: ["notify", "notify2"],
     hardware: ["hardwareConnect", "hardwareConnected", "hardwareRemove", "hardwareFail"],
-    recycle: ["recycle1", "recycle2"],
+    recycle: ["recycle1", "recycleBin1", "recycle2"],
     printing: ["printComplete"],
     security: ["error", "userAccountControl", "terminalAccept", "terminalReject", "keyAccept", "puzzlePartial"],
     signal: ["glitchTick", "glitchBurst", "glitchCrash", "interference", "sync"],
@@ -115,10 +115,10 @@
   });
 
   const PLACEHOLDER_SOUNDS = Object.freeze([
-    "emailNotification", "messagingNotification", "calendarNotification", "newMail",
+    "emailNotification", "messagingNotification", "calendarNotification", "notifyCalendar", "newMail",
     "speechDisambiguation", "speechMisrecognition", "irBegin", "irInter", "proximityConnection",
-    "themeDangerousCreatures", "themeJungle", "themeRobotz", "themeSpace",
-    "themeGoldenEra", "themeUnderwater"
+    "startupDangerousCreatures", "startupJungle", "shutdownMusica", "startupRobotz",
+    "shutdownSpace", "startupGoldenEra", "shutdownUnderwater"
   ]);
 
   const SOUND_CATALOG = Object.freeze(Object.fromEntries([
@@ -262,6 +262,7 @@
         playTone(349.23, 220, 0.36, 0.34, "triangle", 0.045, 1200);
         break;
       case "ringIn":
+      case "ringIn2":
         playRingPattern(2);
         break;
       case "ringOut":
@@ -332,6 +333,7 @@
         playTone(280, 150, 0.23, 0.02, "sawtooth", 0.08, 900);
         break;
       case "recycle1":
+      case "recycleBin1":
         playStaticBurst(0.11, 0, 0.035, 1700, 420);
         playTone(560, 350, 0.19, 0.015, "sine", 0.045, 1900);
         playTone(350, 220, 0.21, 0.13, "triangle", 0.04, 1300);
@@ -359,6 +361,7 @@
         playTone(880, 880, 0.085, 0, "square", 0.055, 2300);
         playTone(660, 660, 0.11, 0.12, "square", 0.06, 1900);
         break;
+      case "default":
       case "defaultSound":
         playBell(659.25, 0.2, 0, 0.055);
         break;

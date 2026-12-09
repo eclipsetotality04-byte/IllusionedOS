@@ -1991,7 +1991,9 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
        window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
      });
     if (window.IllusionedSFX.play("speechDisambiguation") !== false) throw new Error("placeholder sound unexpectedly played");
-    if (!window.IllusionedSFX.list().includes("themeUnderwater")) throw new Error("future-use sound catalogue is incomplete");
+    if (!window.IllusionedSFX.list().includes("shutdownUnderwater")) throw new Error("future-use sound catalogue is incomplete");
+    if (!window.IllusionedSFX.list().includes("ringIn2") || !window.IllusionedSFX.list().includes("recycleBin1")) throw new Error("numbered reference aliases are missing");
+    if (window.IllusionedSFX.play("startupDangerousCreatures") !== false) throw new Error("themed startup should remain a placeholder");
     if (!window.IllusionedSFX.placeholders.includes("speechMisrecognition")) throw new Error("speech placeholder is missing");
   });
   await page.waitForFunction(() => window.__retroSfxStarts > 80);
