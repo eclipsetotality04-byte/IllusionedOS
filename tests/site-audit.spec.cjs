@@ -163,6 +163,13 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /function dodgeSeedIllusionIcon/, "dodging icons make an evasive movement");
   assert.match(seedGame, /function showSeedDodgeNotice/, "dodging icons display a pixel-style DODGE notice");
   assert.match(seedStyles, /\.seed-illusion-dodge-label/, "the DODGE notice uses its own pixel-font overlay");
+  assert.match(seedGame, /id="seedIllusionHeading">IT CONTINUES TO SPREAD\.<\/h2>/, "the residual-trace heading uses the updated SEED message");
+  assert.match(seedStyles, /\.seed-illusion-status\{[^}]*border:1px solid #0000FF;/, "the residual-trace panel uses the site blue hex border");
+  assert.match(seedStyles, /\.seed-illusion-kicker\{margin:0;color:#0000FF;/, "the residual-trace kicker uses pure system blue");
+  assert.match(seedStyles, /\.seed-illusion-status h2\{margin:0;color:#0000FF;/, "the residual-trace heading uses pure system blue");
+  assert.match(seedStyles, /\.seed-illusion-copy\{margin:0;color:#0000FF;/, "the residual-trace copy uses pure system blue");
+  assert.match(seedStyles, /\.seed-illusion-readouts\{[^}]*color:#0000FF;/, "the residual-trace readouts use pure system blue");
+  assert.match(seedStyles, /\.seed-illusion-readouts strong\{color:#0000FF;/, "the residual-trace countdown uses pure system blue");
   assert.match(seedGame, /button\.dataset\.sfx="off"/, "icon click sounds are selected after the capture or dodge outcome is known");
   assert.match(seedGame, /IllusionedSFX\?\.play\("seedTraceCapture"/, "successful icon captures play their dedicated sound");
   assert.match(seedGame, /SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000/, "the continuous icon stream uses a readable one-second cadence");
@@ -177,7 +184,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-teleport-01"></script>'), "SEED motion update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-banner-blue-01"></script>'), "SEED motion update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2044,8 +2051,8 @@ test("SEED mobile milestone teleports stay inside the screen and keep controls u
   };
   await submit(47,true);
   await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 02");
+  await expect.poll(async()=>Number(await panel.getAttribute("data-seed-teleport-count"))).toBeGreaterThan(0);
   const firstCount=Number(await panel.getAttribute("data-seed-teleport-count"));
-  expect(firstCount).toBeGreaterThan(0);
   const bounds=await panel.evaluate(element=>{
     const rect=element.getBoundingClientRect();
     return{left:rect.left,right:rect.right,width:window.innerWidth};
@@ -2054,8 +2061,8 @@ test("SEED mobile milestone teleports stay inside the screen and keep controls u
   expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
   await submit(62);
   await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 03");
+  await expect.poll(async()=>Number(await panel.getAttribute("data-seed-teleport-count"))).toBeGreaterThan(firstCount);
   const secondCount=Number(await panel.getAttribute("data-seed-teleport-count"));
-  expect(secondCount).toBeGreaterThan(firstCount);
   expect(errors).toEqual([]);
 });
 
@@ -2185,8 +2192,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-teleport-01/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-teleport-01/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-banner-blue-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-banner-blue-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
