@@ -67,10 +67,15 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sfx-audibility-01"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-01"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
+  assert.match(retroSfx, /function playWoodKnock/, "mechanical UI sounds must have a dedicated wood transient");
+  assert.match(retroSfx, /function playMetalStrike/, "metallic system sounds must have a separate synthesis model");
+  assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
+  assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
+  assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
   assert.match(retroSfx, /let volume = 0\.94/, "system effects should start at a clearly audible level");
   assert.match(retroSfx, /activeIntensity \* 2\.6/, "tone effects should use normalized audible output gain");
   assert.match(retroSfx, /activeIntensity \* 2\.25/, "noise effects should use normalized audible output gain");
@@ -2018,7 +2023,9 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
      "alarm7","alarm8","alarm10","criticalBattery","batteryCritical","hardwareConnect","hardwareConnected",
      "hardwareRemove","hardwareFail","recycle1","recycle2","navigationStart","printComplete",
      "userAccountControl","exclamation","defaultSound","maximize","restore","unlock","notify2",
-     "puppetChoiceGlitch","puppetChoiceResolve"].forEach(name => {
+     "puppetChoiceGlitch","puppetChoiceResolve","navigationBack","tabSwitch","toggleOn","toggleOff",
+     "formFocus","formSubmit","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop",
+     "searchStart","searchResult","scrollTick"].forEach(name => {
        window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
      });
     if (window.IllusionedSFX.play("speechDisambiguation") !== false) throw new Error("placeholder sound unexpectedly played");
@@ -2027,6 +2034,16 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
     if (window.IllusionedSFX.play("startupDangerousCreatures") !== false) throw new Error("themed startup should remain a placeholder");
     if (!window.IllusionedSFX.placeholders.includes("speechMisrecognition")) throw new Error("speech placeholder is missing");
   });
-  await page.waitForFunction(() => window.__retroSfxStarts > 80);
-  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(80);
+  await page.evaluate(() => {
+    const expected = ["hardwareConnect","hardwareConnected","hardwareRemove","hardwareFail",
+      "recycle1","recycleBin1","recycle2","printComplete","alarm1","alarm3","alarm4","alarm5",
+      "alarm6","alarm7","alarm8","alarm10","ring1","ring2","ring3","ring4","ring5","ring6",
+      "ring8","ring9","ring10","startup","startupSoft","shutdown","shutdownSoft","windowOpen",
+      "windowClose","maximize","restore","notify","notify2","error","exclamation","unlock"];
+    expected.forEach(name => {
+      if (!window.IllusionedSFX.play(name)) throw new Error("sound could not be scheduled: " + name);
+    });
+  });
+  await page.waitForFunction(() => window.__retroSfxStarts > 160);
+  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(160);
 });

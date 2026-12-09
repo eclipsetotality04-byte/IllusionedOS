@@ -4,665 +4,662 @@
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   let context = null;
   let masterGain = null;
-  let volume = 0.94;
+  let compressor = null;
+  let volume = 0.78;
+  let activeIntensity = 1;
+  let activeSpeed = 1;
+  let activePan = 0;
   const lastUiSoundAt = new Map();
+  let pendingGenericTimer = null;
+  let lastPointerControl = null;
+  let lastPointerAt = 0;
+
+  const SOUND_GROUPS = Object.freeze({
+    ui: ["click","windowOpen","windowClose","maximize","restore","default","defaultSound","exclamation","unlock","navigationStart","navigationBack","tabSwitch","toggleOn","toggleOff","formFocus","formSubmit","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop","searchStart","searchResult","scrollTick"],
+    startup: ["boot","startup","startupSoft","shutdown","shutdownSoft","welcomeSound","taDaaa","microsoftSound","logOn","logOff","logOn2","logOnLandscape","logOnCalligraphy"],
+    chimes: ["ding","chimes","chord","ting","frequencyEcho","recallWhite","recallBlue","recallYellow","recallRed","recallInput","recallComplete","successFanfare"],
+    rings: ["ringIn","ringIn2","ringOut","ring1","ring2","ring3","ring4","ring5","ring6","ring8","ring9","ring10"],
+    alarms: ["alarm","alarm1","alarm3","alarm4","alarm5","alarm6","alarm7","alarm8","alarm10","criticalBattery","batteryCritical"],
+    notifications: ["notify","notify2"],
+    hardware: ["hardwareConnect","hardwareConnected","hardwareRemove","hardwareFail"],
+    recycle: ["recycle1","recycleBin1","recycle2"],
+    printing: ["printComplete"],
+    security: ["error","userAccountControl","terminalAccept","terminalReject","keyAccept","puzzlePartial"],
+    signal: ["glitchTick","glitchBurst","glitchCrash","interference","sync"],
+    choice: ["puppetChoiceGlitch","puppetChoiceResolve"],
+    maze: ["mazeStart","mazeStep","chaserStep","trapWarning","trapSet","mazeClear","mazeFinalClear","mazeCaught"],
+    terminal: ["terminalInput","tuneTick","enk","filePick","fileSuccess","fileReject"]
+  });
+
+  const PLACEHOLDER_SOUNDS = Object.freeze([
+    "emailNotification","messagingNotification","calendarNotification","notifyCalendar","newMail",
+    "speechDisambiguation","speechMisrecognition","irBegin","irInter","proximityConnection",
+    "startupDangerousCreatures","startupJungle","shutdownMusica","startupRobotz",
+    "shutdownSpace","startupGoldenEra","shutdownUnderwater"
+  ]);
+
+  const SOUND_CATALOG = Object.freeze(Object.fromEntries([
+    ...Object.entries(SOUND_GROUPS).flatMap(([group,names]) => names.map(name => [name,Object.freeze({status:"active",group})])),
+    ...PLACEHOLDER_SOUNDS.map(name => [name,Object.freeze({status:"placeholder",group:"future"})])
+  ]));
 
   function getContext() {
     if (!AudioContextClass) return null;
     if (!context || context.state === "closed") {
       try {
-        context = new AudioContextClass({ latencyHint: "interactive" });
+        context = new AudioContextClass({latencyHint:"interactive"});
         masterGain = context.createGain();
         masterGain.gain.value = volume;
-        masterGain.connect(context.destination);
+        let output = masterGain;
+        if (typeof context.createDynamicsCompressor === "function") {
+          compressor = context.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-14,context.currentTime);
+          compressor.knee.setValueAtTime(10,context.currentTime);
+          compressor.ratio.setValueAtTime(3,context.currentTime);
+          compressor.attack.setValueAtTime(0.006,context.currentTime);
+          compressor.release.setValueAtTime(0.14,context.currentTime);
+          masterGain.connect(compressor);
+          output = compressor;
+        }
+        output.connect(context.destination);
       } catch (error) {
-        console.warn("Retro sound effects are unavailable in this browser.", error);
-        context = null;
-        masterGain = null;
+        console.warn("IllusionedOS sound engine unavailable.",error);
+        context = null; masterGain = null; compressor = null;
         return null;
       }
     }
     return context;
   }
 
-  function playTone(frequency, endFrequency, duration, delay, waveform, level, filterFrequency) {
-    const audio = getContext();
-    if (!audio || !masterGain) return;
-    const start = audio.currentTime + Math.max(0, delay || 0) * activeSpeed;
-    const length = Math.max(0.025, (duration || 0.1) * activeSpeed);
-    const oscillator = audio.createOscillator();
-    const envelope = audio.createGain();
-    let lastNode = oscillator;
-
-    oscillator.type = waveform || "sine";
-    oscillator.frequency.setValueAtTime(Math.max(25, frequency), start);
-    if (endFrequency && endFrequency !== frequency) {
-      oscillator.frequency.exponentialRampToValueAtTime(Math.max(25, endFrequency), start + length);
+  function connectPan(node,audio,pan) {
+    if (pan && typeof audio.createStereoPanner === "function") {
+      const panner=audio.createStereoPanner();
+      panner.pan.setValueAtTime(Math.max(-1,Math.min(1,pan+activePan)),audio.currentTime);
+      node.connect(panner); panner.connect(masterGain);
+    } else {
+      node.connect(masterGain);
     }
-
-    if (filterFrequency) {
-      const filter = audio.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(filterFrequency, start);
-      oscillator.connect(filter);
-      lastNode = filter;
-    }
-
-    envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(Math.min(0.30, Math.max(0.0002, (level || 0.07) * activeIntensity * 2.6)), start + Math.min(0.012, length / 3));
-    envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    lastNode.connect(envelope);
-    envelope.connect(masterGain);
-    oscillator.start(start);
-    oscillator.stop(start + length + 0.025);
   }
 
-  function makeNoiseBuffer(audio, duration) {
-    const length = Math.max(1, Math.floor(audio.sampleRate * duration));
-    const buffer = audio.createBuffer(1, length, audio.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      samples[i] = (Math.random() * 2 - 1) * (0.72 + Math.random() * 0.28);
+  function envelope(gain,start,duration,peak,attack,release) {
+    const safePeak=Math.min(0.46,Math.max(0.0002,peak*activeIntensity));
+    const a=Math.max(0.003,Math.min(attack||0.008,duration*0.45));
+    const r=Math.max(a+0.004,duration-(release||0.025));
+    gain.gain.setValueAtTime(0.0001,start);
+    gain.gain.exponentialRampToValueAtTime(safePeak,start+a);
+    gain.gain.setValueAtTime(safePeak,start+r);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+  }
+
+  function playTone(frequency,endFrequency,duration,delay,waveform,level,filterFrequency,options) {
+    const audio=getContext(); if(!audio||!masterGain)return;
+    const opts=options||{};
+    const start=audio.currentTime+Math.max(0,delay||0)*activeSpeed;
+    const length=Math.max(0.025,(duration||0.1)*activeSpeed);
+    const oscillator=audio.createOscillator();
+    const gain=audio.createGain();
+    oscillator.type=waveform||"sine";
+    oscillator.frequency.setValueAtTime(Math.max(25,frequency),start);
+    if(endFrequency&&endFrequency!==frequency) oscillator.frequency.exponentialRampToValueAtTime(Math.max(25,endFrequency),start+length);
+    let last=oscillator;
+    if(filterFrequency) {
+      const filter=audio.createBiquadFilter();
+      filter.type=opts.filterType||"lowpass";
+      filter.frequency.setValueAtTime(filterFrequency,start);
+      if(opts.filterEnd)filter.frequency.exponentialRampToValueAtTime(Math.max(80,opts.filterEnd),start+length);
+      if(filter.Q)filter.Q.setValueAtTime(opts.q||0.8,start);
+      oscillator.connect(filter); last=filter;
+    }
+    envelope(gain,start,length,(level||0.1),opts.attack||0.008,opts.release||0.025);
+    last.connect(gain); connectPan(gain,audio,opts.pan||0);
+    oscillator.start(start); oscillator.stop(start+length+0.02);
+  }
+
+  function makeNoiseBuffer(audio,duration,flavor) {
+    const length=Math.max(1,Math.floor(audio.sampleRate*duration));
+    const buffer=audio.createBuffer(1,length,audio.sampleRate);
+    const samples=buffer.getChannelData(0);
+    let last=0;
+    for(let i=0;i<length;i++) {
+      const white=Math.random()*2-1;
+      if(flavor==="soft") {last=last*0.78+white*0.22;samples[i]=last;}
+      else if(flavor==="grain") {samples[i]=Math.round(white*5)/5;}
+      else if(flavor==="crackle") {samples[i]=Math.random()<0.16?white*1.4:white*0.22;}
+      else samples[i]=white*(0.68+Math.random()*0.32);
     }
     return buffer;
   }
 
-  function playStaticBurst(duration, delay, level, fromFrequency, toFrequency) {
-    const audio = getContext();
-    if (!audio || !masterGain) return;
-    const length = Math.max(0.018, duration * activeSpeed);
-    const start = audio.currentTime + Math.max(0, delay || 0) * activeSpeed;
-    const source = audio.createBufferSource();
-    const filter = audio.createBiquadFilter();
-    const envelope = audio.createGain();
-
-    source.buffer = makeNoiseBuffer(audio, length);
-    filter.type = "bandpass";
-    filter.Q.setValueAtTime(0.9, start);
-    filter.frequency.setValueAtTime(fromFrequency || 2100, start);
-    if (toFrequency) filter.frequency.exponentialRampToValueAtTime(Math.max(90, toFrequency), start + length);
-
-    envelope.gain.setValueAtTime(0.0001, start);
-    envelope.gain.exponentialRampToValueAtTime(Math.min(0.25, Math.max(0.0002, (level || 0.055) * activeIntensity * 2.25)), start + Math.min(0.008, length / 3));
-    envelope.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    source.connect(filter);
-    filter.connect(envelope);
-    envelope.connect(masterGain);
-    source.start(start);
-    source.stop(start + length + 0.01);
+  function playNoise(duration,delay,level,fromFrequency,toFrequency,options) {
+    const audio=getContext(); if(!audio||!masterGain)return;
+    const opts=options||{};
+    const length=Math.max(0.018,duration*activeSpeed);
+    const start=audio.currentTime+Math.max(0,delay||0)*activeSpeed;
+    const source=audio.createBufferSource();
+    const filter=audio.createBiquadFilter();
+    const gain=audio.createGain();
+    source.buffer=makeNoiseBuffer(audio,length,opts.flavor);
+    filter.type=opts.type||"bandpass";
+    filter.Q.setValueAtTime(opts.q||1.1,start);
+    filter.frequency.setValueAtTime(Math.max(80,fromFrequency||1800),start);
+    if(toFrequency)filter.frequency.exponentialRampToValueAtTime(Math.max(80,toFrequency),start+length);
+    envelope(gain,start,length,level||0.1,opts.attack||0.004,opts.release||0.02);
+    source.connect(filter);filter.connect(gain);connectPan(gain,audio,opts.pan||0);
+    source.start(start);source.stop(start+length+0.015);
   }
 
-
-  // Original Web Audio designs inspired by broad system-sound categories.
-  // No Microsoft recordings or exact sound motifs are embedded.
-  let activeIntensity = 1;
-  let activeSpeed = 1;
-
-  const SOUND_GROUPS = Object.freeze({
-    ui: ["click", "windowOpen", "windowClose", "maximize", "restore", "default", "defaultSound", "exclamation", "unlock", "navigationStart"],
-    startup: ["boot", "startup", "startupSoft", "shutdown", "shutdownSoft", "welcomeSound", "taDaaa", "microsoftSound", "logOn", "logOff", "logOn2", "logOnLandscape", "logOnCalligraphy"],
-    chimes: ["ding", "chimes", "chord", "ting", "frequencyEcho", "recallWhite", "recallBlue", "recallYellow", "recallRed", "recallInput", "recallComplete", "successFanfare"],
-    rings: ["ringIn", "ringIn2", "ringOut", "ring1", "ring2", "ring3", "ring4", "ring5", "ring6", "ring8", "ring9", "ring10"],
-    alarms: ["alarm", "alarm1", "alarm3", "alarm4", "alarm5", "alarm6", "alarm7", "alarm8", "alarm10", "criticalBattery", "batteryCritical"],
-    notifications: ["notify", "notify2"],
-    hardware: ["hardwareConnect", "hardwareConnected", "hardwareRemove", "hardwareFail"],
-    recycle: ["recycle1", "recycleBin1", "recycle2"],
-    printing: ["printComplete"],
-    security: ["error", "userAccountControl", "terminalAccept", "terminalReject", "keyAccept", "puzzlePartial"],
-    signal: ["glitchTick", "glitchBurst", "glitchCrash", "interference", "sync"],
-    choice: ["puppetChoiceGlitch", "puppetChoiceResolve"],
-    maze: ["mazeStart", "mazeStep", "chaserStep", "trapWarning", "trapSet", "mazeClear", "mazeFinalClear", "mazeCaught"],
-    terminal: ["terminalInput", "tuneTick", "enk", "filePick", "fileSuccess", "fileReject"]
-  });
-
-  const PLACEHOLDER_SOUNDS = Object.freeze([
-    "emailNotification", "messagingNotification", "calendarNotification", "notifyCalendar", "newMail",
-    "speechDisambiguation", "speechMisrecognition", "irBegin", "irInter", "proximityConnection",
-    "startupDangerousCreatures", "startupJungle", "shutdownMusica", "startupRobotz",
-    "shutdownSpace", "startupGoldenEra", "shutdownUnderwater"
-  ]);
-
-  const SOUND_CATALOG = Object.freeze(Object.fromEntries([
-    ...Object.entries(SOUND_GROUPS).flatMap(([group, names]) =>
-      names.map(name => [name, Object.freeze({ status: "active", group })])
-    ),
-    ...PLACEHOLDER_SOUNDS.map(name => [name, Object.freeze({ status: "placeholder", group: "future" })])
-  ]));
-
-  function playBell(frequency, duration, delay, level) {
-    playTone(frequency, frequency * 0.997, duration || 0.22, delay || 0, "sine", level || 0.075, 7600);
-    playTone(frequency * 2.015, frequency * 2.008, (duration || 0.22) * 0.72, delay || 0, "sine", (level || 0.075) * 0.24, 8400);
-    playTone(frequency * 3.91, frequency * 3.88, (duration || 0.22) * 0.42, (delay || 0) + 0.004, "sine", (level || 0.075) * 0.095, 9000);
+  function playMetalStrike(delay,pitch,level,pan) {
+    const f=pitch||620, v=level||0.12;
+    playTone(f,f*0.985,0.34,delay||0,"sine",v,7800,{release:0.12,pan:pan||0});
+    playTone(f*1.49,f*1.46,0.23,(delay||0)+0.003,"sine",v*0.42,8200,{release:0.09,pan:(pan||0)-0.08});
+    playTone(f*2.37,f*2.31,0.14,(delay||0)+0.008,"triangle",v*0.2,9000,{release:0.06,pan:(pan||0)+0.08});
+    playNoise(0.022,delay||0,v*0.34,6200,2200,{type:"highpass",q:0.7,flavor:"crackle",pan:pan||0});
   }
 
-  function playChord(notes, duration, delay, level, waveform) {
-    notes.forEach((frequency, index) => {
-      playTone(frequency, frequency * 0.999, duration || 0.2, (delay || 0) + index * 0.009, waveform || "triangle", (level || 0.06) / Math.max(1, Math.sqrt(notes.length)), 5200);
+  function playWoodKnock(delay,pitch,level,pan) {
+    const f=pitch||210,v=level||0.12;
+    playNoise(0.026,delay||0,v*0.5,1700,550,{type:"bandpass",q:2.2,flavor:"crackle",pan:pan||0});
+    playTone(f,f*0.62,0.11,delay||0,"triangle",v,900,{release:0.035,pan:pan||0});
+    playTone(f*2.25,f*1.6,0.046,(delay||0)+0.006,"sine",v*0.22,3200,{release:0.02,pan:pan||0});
+  }
+
+  function playThud(delay,pitch,level) {
+    const f=pitch||90,v=level||0.16;
+    playNoise(0.12,delay||0,v*0.42,240,120,{type:"lowpass",q:0.8,flavor:"soft"});
+    playTone(f,f*0.48,0.24,delay||0,"sine",v,420,{release:0.08});
+    playTone(f*2.6,f*1.1,0.055,(delay||0)+0.006,"triangle",v*0.22,1200,{release:0.02});
+  }
+
+  function playWhoosh(delay,duration,level,direction,pan) {
+    const d=duration||0.32,rev=direction||1;
+    playNoise(d,delay||0,level||0.1,rev>0?420:6800,rev>0?6800:420,{type:"bandpass",q:0.65,flavor:"soft",attack:0.035,release:0.04,pan:pan||0});
+    playTone(rev>0?180:720,rev>0?620:140,d,delay||0,"sine",(level||0.1)*0.34,1500,{filterType:"lowpass",release:0.035,pan:pan||0});
+  }
+
+  function playPluck(delay,pitch,level,style,pan) {
+    const f=pitch||440,v=level||0.12;
+    const wave=style==="wire"?"sawtooth":style==="soft"?"sine":"triangle";
+    playTone(f,f*(style==="wire"?0.72:0.91),0.19,delay||0,wave,v,style==="wire"?2200:5200,{release:0.075,pan:pan||0});
+    playTone(f*2.03,f*1.71,0.085,(delay||0)+0.004,"sine",v*0.28,7000,{release:0.035,pan:pan||0});
+    if(style==="wood")playNoise(0.014,delay||0,v*0.28,3600,1500,{type:"highpass",q:1.2,flavor:"crackle",pan:pan||0});
+  }
+
+  function playBell(frequency,duration,delay,level,shape) {
+    const f=frequency||600,d=duration||0.22,v=level||0.1;
+    const ratios=shape==="glass"?[1,2.71,4.13]:shape==="hollow"?[1,1.48,2.03]:[1,2.01,3.87];
+    const levels=[v,v*0.31,v*0.11];
+    ratios.forEach((ratio,i)=>playTone(f*ratio,f*ratio*0.997,d*(1-i*0.19),delay||0,"sine",levels[i],9000,{release:d*0.55,pan:(i-1)*0.06}));
+  }
+
+  function playBuzz(frequency,duration,delay,level,shape) {
+    const f=frequency||180,d=duration||0.18,v=level||0.14;
+    playTone(f,f*(shape==="down"?0.54:shape==="up"?1.34:0.92),d,delay||0,shape==="rough"?"sawtooth":"square",v,shape==="rough"?1250:1900,{release:0.04,filterType:"lowpass"});
+    playTone(f*1.98,f*1.3,d*0.64,(delay||0)+0.006,"triangle",v*0.28,3200,{release:0.035});
+  }
+
+  function playPulses(frequencies,pattern,level,waveform,baseDelay) {
+    const step=pattern||[0.11,0.12,0.3];
+    let time=baseDelay||0;
+    frequencies.forEach((f,i)=>{
+      playTone(f,f*(i%2?0.86:1.02),step[i%step.length],time,waveform||"square",level||0.12,2600,{release:0.025,pan:(i%2?0.17:-0.17)});
+      time+=step[i%step.length]+(i%2?0.075:0.045);
     });
   }
 
-  function playMechanicalTick(delay, pitch) {
-    playStaticBurst(0.018, delay || 0, 0.045, 2900, 1500);
-    playTone(pitch || 820, (pitch || 820) * 0.72, 0.032, delay || 0, "square", 0.042, 2400);
+  function playGlitchBurst(variant,baseDelay,level) {
+    const v=level||0.18,offset=baseDelay||0;
+    const sets={
+      tick:[[0.028,3100,500],[0.018,500,5200]],
+      burst:[[0.055,4400,380],[0.034,700,5100],[0.07,2800,160],[0.022,900,5900]],
+      crash:[[0.12,1300,100],[0.055,420,5700],[0.16,5200,100],[0.045,600,3600],[0.09,3600,140]],
+      shred:[[0.042,4800,600],[0.022,500,5800],[0.06,2200,180],[0.028,700,4600],[0.085,5400,240],[0.024,330,3200]]
+    };
+    const parts=sets[variant]||sets.burst;
+    let t=offset;
+    parts.forEach((p,i)=>{
+      playNoise(p[0],t,v*(0.7+(i%3)*0.18),p[1],p[2],{type:"bandpass",q:1.8,flavor:i%2?"grain":"crackle",pan:(i%2?0.62:-0.62)});
+      t+=p[0]*0.82+(i%2?0.022:0.009);
+    });
+    if(variant==="crash") {
+      playThud(offset,58,v*1.05);
+      playBuzz(92,0.42,offset+0.02,v*0.62,"down");
+    } else if(variant==="shred") {
+      playBuzz(210,0.31,offset+0.04,v*0.55,"rough");
+      playTone(1700,110,0.27,offset+0.17,"sawtooth",v*0.32,2100,{filterType:"bandpass",filterEnd:320});
+    } else if(variant==="burst") {
+      playTone(310,58,0.36,offset,"sawtooth",v*0.56,980,{filterType:"lowpass",filterEnd:420});
+      playTone(2200,240,0.16,offset+0.08,"square",v*0.24,2600,{filterType:"bandpass"});
+    } else {
+      playTone(680,130,0.12,offset,"sawtooth",v*0.36,1800);
+    }
   }
 
   function playRingPattern(variant) {
-    const patterns = {
-      1: [620, 740], 2: [523, 784], 3: [698, 880], 4: [587, 784],
-      5: [740, 988], 6: [659, 831], 8: [784, 988], 9: [554, 740], 10: [659, 988]
-    };
-    const pair = patterns[variant] || patterns[2];
-    const pulse = variant % 3 === 0 ? 0.24 : 0.19;
-    for (let repeat = 0; repeat < 3; repeat += 1) {
-      const start = repeat * (pulse * 2 + 0.32);
-      playBell(pair[0], pulse, start, 0.055);
-      playBell(pair[1], pulse, start + pulse * 0.82, 0.052);
+    switch(variant) {
+      case 1:
+        playBuzz(520,0.22,0,0.13,"rough");playBuzz(690,0.2,0.34,0.13,"rough");playNoise(0.06,0.55,0.06,2800,600,{type:"bandpass",flavor:"crackle"});break;
+      case 2:
+        playMetalStrike(0,540,0.15,-0.25);playMetalStrike(0.38,810,0.12,0.25);playMetalStrike(1.12,540,0.15,-0.25);playMetalStrike(1.5,810,0.12,0.25);break;
+      case 3:
+        [0,0.24,0.68,0.92].forEach((t,i)=>playPluck(t,[880,1174,988,1318][i],0.13,"wire",i%2?0.45:-0.45));break;
+      case 4:
+        playWoodKnock(0,185,0.16,-0.2);playWoodKnock(0.21,245,0.14,0.2);playWoodKnock(0.85,185,0.16,-0.2);playWoodKnock(1.06,245,0.14,0.2);break;
+      case 5:
+        [0,0.21,0.63,0.84].forEach((t,i)=>playBell([740,622,831,698][i],0.26,t,0.11,"glass"));break;
+      case 6:
+        playBuzz(148,0.34,0,0.16,"rough");playNoise(0.11,0.37,0.07,900,2700,{type:"bandpass",flavor:"grain"});playBuzz(185,0.29,0.66,0.15,"rough");break;
+      case 8:
+        [0,0.1,0.2,0.58,0.68,0.78].forEach((t,i)=>playPluck(t,[659,784,988,587,740,880][i],0.105,"soft",i%2?0.2:-0.2));break;
+      case 9:
+        playWoodKnock(0,138,0.17);playBell(932,0.35,0.15,0.105,"hollow");playWoodKnock(0.72,165,0.16);playBell(784,0.34,0.87,0.10,"hollow");break;
+      case 10:
+        playBuzz(410,0.15,0,0.12,"rough");playBuzz(610,0.15,0.2,0.12,"rough");playBuzz(820,0.15,0.4,0.12,"rough");playNoise(0.12,0.66,0.06,3900,900,{type:"highpass"});break;
+      default:
+        playRingPattern(2);
     }
   }
 
   function playAlarmPattern(variant) {
-    const patterns = {
-      1: [880, 660, 880, 660], 3: [740, 740, 587, 587],
-      4: [880, 784, 880, 784], 5: [988, 784, 988, 784],
-      6: [698, 880, 698, 880], 7: [784, 659, 784, 659],
-      8: [932, 740, 932, 740], 10: [1046, 784, 1046, 784]
-    };
-    const notes = patterns[variant] || patterns[3];
-    notes.forEach((frequency, index) => {
-      const delay = index * (variant === 10 ? 0.16 : 0.23);
-      playTone(frequency, frequency * (index % 2 ? 0.94 : 1.015), 0.13, delay, "square", 0.055, 2400);
-      if (index % 2 === 0) playTone(frequency * 0.5, frequency * 0.49, 0.095, delay + 0.018, "triangle", 0.025, 900);
-    });
-  }
-
-  function playNotificationPattern(kind) {
-    const patterns = {
-      email: [784, 988, 1174],
-      message: [587, 784, 988],
-      calendar: [659, 659, 880],
-      gentle: [523, 659, 784]
-    };
-    const notes = patterns[kind] || patterns.gentle;
-    notes.forEach((frequency, index) => playBell(frequency, 0.16 + index * 0.025, index * 0.085, 0.047));
-  }
-
-  function playNow(name, options) {
-    const previousIntensity = activeIntensity;
-    const previousSpeed = activeSpeed;
-    const requestedIntensity = Number(options?.intensity);
-    const requestedSpeed = Number(options?.speed);
-    activeIntensity = Number.isFinite(requestedIntensity) ? Math.min(2, Math.max(0, requestedIntensity)) : 1;
-    activeSpeed = Number.isFinite(requestedSpeed) ? Math.min(2.5, Math.max(0.4, requestedSpeed)) : 1;
-    try {
-    switch (name) {
-
-      case "ding":
-        playBell(988, 0.28, 0, 0.095);
-        break;
-      case "chimes":
-        [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => playBell(frequency, 0.42, index * 0.13, 0.068));
-        break;
-      case "chord":
-        playChord([523.25, 659.25, 783.99, 987.77], 0.54, 0, 0.075, "sine");
-        break;
-      case "startup":
-        playTone(146.83, 293.66, 0.34, 0, "triangle", 0.055, 1600);
-        playTone(293.66, 587.33, 0.38, 0.22, "sine", 0.064, 3200);
-        playChord([392, 493.88, 587.33], 0.48, 0.52, 0.085, "triangle");
-        playBell(783.99, 0.42, 0.76, 0.065);
-        break;
-      case "startupSoft":
-        playTone(196, 392, 0.46, 0, "sine", 0.055, 2200);
-        playBell(587.33, 0.34, 0.28, 0.055);
-        playBell(783.99, 0.42, 0.55, 0.052);
-        break;
-      case "shutdown":
-        playChord([783.99, 659.25, 523.25], 0.27, 0, 0.07, "triangle");
-        playTone(392, 196, 0.52, 0.34, "sine", 0.065, 1500);
-        break;
-      case "shutdownSoft":
-        playBell(659.25, 0.26, 0, 0.055);
-        playTone(523.25, 349.23, 0.52, 0.18, "sine", 0.06, 2200);
-        break;
-      case "welcomeSound":
-        playBell(523.25, 0.22, 0, 0.055);
-        playBell(659.25, 0.24, 0.16, 0.058);
-        playBell(783.99, 0.34, 0.34, 0.06);
-        break;
-      case "taDaaa":
-        playTone(392, 587.33, 0.19, 0, "triangle", 0.07, 3400);
-        playTone(523.25, 783.99, 0.2, 0.13, "triangle", 0.075, 4200);
-        playChord([783.99, 987.77, 1174.66], 0.42, 0.3, 0.11, "sine");
-        break;
-      case "microsoftSound":
-        playBell(659.25, 0.24, 0, 0.05);
-        playBell(783.99, 0.28, 0.2, 0.055);
-        playBell(587.33, 0.3, 0.42, 0.052);
-        break;
-      case "logOn":
-        playTone(293.66, 440, 0.28, 0, "triangle", 0.06, 2600);
-        playBell(587.33, 0.3, 0.22, 0.06);
-        break;
-      case "logOn2":
-        playTone(261.63, 523.25, 0.3, 0, "sine", 0.055, 3200);
-        playChord([523.25, 659.25, 783.99], 0.34, 0.26, 0.078, "triangle");
-        break;
-      case "logOnLandscape":
-        playTone(220, 330, 0.34, 0, "triangle", 0.05, 2200);
-        playBell(440, 0.34, 0.25, 0.055);
-        playBell(659.25, 0.4, 0.53, 0.055);
-        break;
-      case "logOnCalligraphy":
-        playBell(493.88, 0.36, 0, 0.05);
-        playBell(659.25, 0.36, 0.19, 0.055);
-        playBell(880, 0.48, 0.38, 0.06);
-        break;
-      case "logOff":
-        playBell(783.99, 0.19, 0, 0.05);
-        playTone(659.25, 440, 0.31, 0.14, "sine", 0.055, 2300);
-        playTone(349.23, 220, 0.36, 0.34, "triangle", 0.045, 1200);
-        break;
-      case "ringIn":
-      case "ringIn2":
-        playRingPattern(2);
-        break;
-      case "ringOut":
-        playTone(784, 622, 0.2, 0, "sine", 0.06, 3800);
-        playTone(659.25, 493.88, 0.24, 0.23, "sine", 0.055, 3200);
-        playTone(523.25, 392, 0.26, 0.5, "triangle", 0.05, 2400);
-        break;
-      case "ring1":
-      case "ring2":
-      case "ring3":
-      case "ring4":
-      case "ring5":
-      case "ring6":
-      case "ring8":
-      case "ring9":
-      case "ring10":
-        playRingPattern(Number(name.slice(4)));
-        break;
-      case "alarm":
-        playAlarmPattern(3);
-        break;
-      case "alarm1":
-        playAlarmPattern(1);
-        break;
-      case "alarm3":
-        playAlarmPattern(3);
-        break;
-      case "alarm4":
-        playAlarmPattern(4);
-        break;
-      case "alarm5":
-        playAlarmPattern(5);
-        break;
-      case "alarm6":
-        playAlarmPattern(6);
-        break;
-      case "alarm7":
-        playAlarmPattern(7);
-        break;
-      case "alarm8":
-        playAlarmPattern(8);
-        break;
-      case "alarm10":
-        playAlarmPattern(10);
-        break;
-      case "criticalBattery":
-      case "batteryCritical":
-        playTone(523.25, 392, 0.19, 0, "square", 0.065, 1300);
-        playTone(392, 293.66, 0.2, 0.25, "square", 0.067, 1100);
-        playTone(293.66, 196, 0.27, 0.52, "triangle", 0.075, 800);
-        break;
-      case "notify2":
-        playNotificationPattern("gentle");
-        break;
-      case "hardwareConnect":
-      case "hardwareConnected":
-        playStaticBurst(0.025, 0, 0.035, 1500, 3500);
-        playTone(330, 660, 0.18, 0.025, "triangle", 0.06, 2600);
-        playBell(880, 0.2, 0.16, 0.055);
-        break;
-      case "hardwareRemove":
-        playStaticBurst(0.035, 0, 0.04, 2600, 800);
-        playTone(880, 440, 0.2, 0.025, "triangle", 0.055, 2200);
-        playTone(440, 220, 0.18, 0.17, "sine", 0.05, 1200);
-        break;
-      case "hardwareFail":
-        playStaticBurst(0.06, 0, 0.085, 1900, 420);
-        playTone(280, 150, 0.23, 0.02, "sawtooth", 0.08, 900);
-        break;
-      case "recycle1":
-      case "recycleBin1":
-        playStaticBurst(0.11, 0, 0.035, 1700, 420);
-        playTone(560, 350, 0.19, 0.015, "sine", 0.045, 1900);
-        playTone(350, 220, 0.21, 0.13, "triangle", 0.04, 1300);
-        break;
-      case "recycle2":
-        playTone(440, 660, 0.12, 0, "triangle", 0.05, 2400);
-        playStaticBurst(0.08, 0.08, 0.03, 700, 2300);
-        playBell(783.99, 0.18, 0.18, 0.05);
-        break;
-      case "navigationStart":
-        playTone(440, 587.33, 0.075, 0, "triangle", 0.045, 3200);
-        playTone(587.33, 880, 0.11, 0.07, "sine", 0.05, 4400);
-        break;
-      case "printComplete":
-        playMechanicalTick(0, 760);
-        playMechanicalTick(0.09, 980);
-        playTone(587.33, 783.99, 0.16, 0.2, "triangle", 0.06, 4200);
-        break;
-      case "userAccountControl":
-        playTone(220, 220, 0.18, 0, "triangle", 0.06, 1300);
-        playTone(330, 330, 0.16, 0.19, "triangle", 0.055, 1700);
-        playBell(523.25, 0.22, 0.35, 0.055);
-        break;
-      case "exclamation":
-        playTone(880, 880, 0.085, 0, "square", 0.055, 2300);
-        playTone(660, 660, 0.11, 0.12, "square", 0.06, 1900);
-        break;
-      case "default":
-      case "defaultSound":
-        playBell(659.25, 0.2, 0, 0.055);
-        break;
-      case "maximize":
-        playTone(440, 587.33, 0.09, 0, "triangle", 0.055, 3500);
-        playTone(587.33, 783.99, 0.11, 0.075, "triangle", 0.06, 4300);
-        break;
-      case "restore":
-        playTone(783.99, 587.33, 0.12, 0, "triangle", 0.055, 3600);
-        playTone(587.33, 440, 0.13, 0.095, "sine", 0.05, 2800);
-        break;
-      case "unlock":
-        playMechanicalTick(0, 920);
-        playMechanicalTick(0.075, 1260);
-        playBell(880, 0.18, 0.14, 0.05);
-        break;
-      case "click":
-        playTone(1046, 780, 0.045, 0, "triangle", 0.09, 4200);
-        playTone(660, 520, 0.035, 0.012, "sine", 0.065, 2600);
-        break;
-      case "windowOpen":
-        playTone(523.25, 523.25, 0.095, 0, "triangle", 0.14, 5200);
-        playTone(659.25, 659.25, 0.105, 0.075, "triangle", 0.12, 5200);
-        playTone(783.99, 783.99, 0.15, 0.15, "sine", 0.11, 5200);
-        break;
-      case "windowClose":
-        playTone(783.99, 783.99, 0.09, 0, "triangle", 0.11, 4200);
-        playTone(523.25, 392, 0.14, 0.065, "sine", 0.085, 3000);
-        break;
-      case "notify":
-        playTone(587.33, 587.33, 0.12, 0, "sine", 0.12, 5200);
-        playTone(783.99, 783.99, 0.13, 0.105, "sine", 0.12, 5200);
-        playTone(987.77, 987.77, 0.19, 0.215, "triangle", 0.055, 5200);
-        break;
-      case "error":
-        playTone(246.94, 164.81, 0.24, 0, "square", 0.12, 980);
-        playTone(185, 146.83, 0.26, 0.045, "triangle", 0.095, 760);
-        break;
-      case "glitchTick":
-        playStaticBurst(0.045, 0, 0.11, 3400, 900);
-        playTone(480, 115, 0.11, 0.015, "sawtooth", 0.075, 1800);
-        break;
-      case "glitchBurst":
-        playStaticBurst(0.052, 0, 0.12, 3200, 650);
-        playStaticBurst(0.038, 0.072, 0.105, 900, 2600);
-        playStaticBurst(0.064, 0.153, 0.13, 2600, 180);
-        playStaticBurst(0.032, 0.244, 0.095, 700, 3600);
-        playTone(148, 48, 0.34, 0, "sawtooth", 0.1, 1100);
-        playTone(920, 260, 0.16, 0.08, "square", 0.06, 2400);
-        break;
-      case "glitchCrash":
-        playStaticBurst(0.09, 0, 0.14, 1450, 120);
-        playStaticBurst(0.055, 0.105, 0.12, 480, 3400);
-        playStaticBurst(0.1, 0.19, 0.14, 3000, 150);
-        playTone(128, 35, 0.52, 0, "sawtooth", 0.16, 520);
-        playTone(740, 82, 0.25, 0.035, "square", 0.075, 1600);
-        break;
-      case "ting":
-        playTone(1760, 1480, 0.16, 0, "sine", 0.16, 6200);
-        playTone(2637, 2180, 0.13, 0.018, "sine", 0.065, 7200);
-        break;
-      case "enk":
-        playTone(210, 132, 0.17, 0, "square", 0.145, 980);
-        playTone(96, 68, 0.21, 0.018, "sawtooth", 0.10, 520);
-        break;
-      case "frequencyEcho":
-        playTone(430, 660, 0.12, 0, "triangle", 0.10, 2800);
-        playTone(880, 1180, 0.14, 0.10, "sine", 0.09, 5200);
-        break;
-      case "boot":
-        playTone(220, 440, 0.18, 0, "triangle", 0.075, 2600);
-        playTone(440, 880, 0.18, 0.15, "sine", 0.09, 4800);
-        break;
-      case "tuneTick":
-        playTone(1320, 1100, 0.026, 0, "square", 0.055, 3200);
-        break;
-      case "filePick":
-        playTone(880, 740, 0.055, 0, "triangle", 0.08, 3800);
-        break;
-      case "fileSuccess":
-        playTone(659.25, 659.25, 0.095, 0, "sine", 0.085, 5200);
-        playTone(880, 880, 0.10, 0.075, "sine", 0.10, 5600);
-        playTone(1174.66, 1174.66, 0.17, 0.15, "triangle", 0.11, 6200);
-        break;
-      case "fileReject":
-        playTone(250, 168, 0.19, 0, "square", 0.13, 980);
-        playTone(128, 86, 0.18, 0.06, "triangle", 0.095, 600);
-        break;
-      case "recallWhite":
-        playTone(1046.5, 1046.5, 0.17, 0, "sine", 0.10, 5000);
-        break;
-      case "recallBlue":
-        playTone(783.99, 783.99, 0.17, 0, "sine", 0.10, 4400);
-        break;
-      case "recallYellow":
-        playTone(659.25, 659.25, 0.17, 0, "sine", 0.10, 4200);
-        break;
-      case "recallRed":
-        playTone(523.25, 523.25, 0.17, 0, "sine", 0.10, 3600);
-        break;
-      case "recallInput":
-        playTone(960, 1120, 0.07, 0, "triangle", 0.075, 4200);
-        break;
-      case "recallComplete":
-        playTone(523.25, 523.25, 0.11, 0, "sine", 0.075, 4000);
-        playTone(659.25, 659.25, 0.11, 0.10, "sine", 0.085, 4400);
-        playTone(783.99, 783.99, 0.11, 0.20, "sine", 0.095, 5000);
-        playTone(1046.5, 1046.5, 0.20, 0.30, "triangle", 0.11, 5600);
-        break;
-      case "successFanfare":
-        playTone(523.25, 523.25, 0.15, 0, "triangle", 0.10, 4600);
-        playTone(659.25, 659.25, 0.15, 0.13, "triangle", 0.11, 5000);
-        playTone(783.99, 783.99, 0.16, 0.26, "sine", 0.12, 5400);
-        playTone(1046.5, 1046.5, 0.25, 0.40, "sine", 0.13, 6200);
-        break;
-      case "sync":
-        playTone(330, 660, 0.22, 0, "triangle", 0.085, 2800);
-        playTone(660, 990, 0.22, 0.18, "sine", 0.095, 5200);
-        break;
-      case "interference":
-        playStaticBurst(0.052, 0, 0.10, 2800, 800);
-        playTone(330, 115, 0.18, 0.015, "sawtooth", 0.07, 1500);
-        break;
-      case "puppetChoiceGlitch":
-        playStaticBurst(0.082, 0, 0.19, 4200, 520);
-        playTone(118, 42, 0.56, 0, "sawtooth", 0.18, 980);
-        playTone(1480, 240, 0.19, 0.035, "square", 0.12, 2600);
-        playStaticBurst(0.05, 0.15, 0.15, 850, 3600);
-        playTone(220, 72, 0.24, 0.27, "sawtooth", 0.14, 720);
-        playStaticBurst(0.064, 0.34, 0.17, 3600, 260);
-        playTone(920, 180, 0.22, 0.43, "square", 0.11, 2200);
-        break;
-      case "puppetChoiceResolve":
-        playStaticBurst(0.035, 0, 0.075, 1400, 3900);
-        playTone(330, 520, 0.13, 0.012, "square", 0.12, 3200);
-        playTone(520, 880, 0.16, 0.105, "triangle", 0.115, 4200);
-        playTone(880, 1174.66, 0.22, 0.23, "sine", 0.105, 5600);
-        break;
-      case "mazeStart":
-        playTone(392, 392, 0.11, 0, "triangle", 0.07, 3200);
-        playTone(587.33, 587.33, 0.13, 0.11, "triangle", 0.08, 4200);
-        break;
-      case "mazeStep":
-        playStaticBurst(0.018, 0, 0.045, 850, 420);
-        playTone(145, 110, 0.045, 0, "triangle", 0.045, 900);
-        break;
-      case "chaserStep":
-        playTone(88, 62, 0.10, 0, "sine", 0.075, 360);
-        break;
-      case "trapWarning":
-        playTone(740, 740, 0.09, 0, "square", 0.075, 1800);
-        playTone(560, 560, 0.10, 0.12, "square", 0.075, 1500);
-        break;
-      case "trapSet":
-        playStaticBurst(0.038, 0, 0.085, 1800, 520);
-        playTone(180, 92, 0.13, 0.01, "triangle", 0.09, 720);
-        break;
-      case "mazeClear":
-        playTone(659.25, 659.25, 0.12, 0, "triangle", 0.10, 4800);
-        playTone(880, 880, 0.13, 0.11, "triangle", 0.11, 5200);
-        playTone(1174.66, 1174.66, 0.20, 0.24, "sine", 0.12, 6200);
-        break;
-      case "mazeFinalClear":
-        playTone(523.25, 523.25, 0.13, 0, "triangle", 0.10, 4800);
-        playTone(659.25, 659.25, 0.13, 0.12, "triangle", 0.10, 5200);
-        playTone(783.99, 783.99, 0.15, 0.24, "sine", 0.11, 5600);
-        playTone(1046.5, 1046.5, 0.20, 0.38, "sine", 0.12, 6200);
-        playTone(1318.51, 1318.51, 0.28, 0.56, "triangle", 0.13, 6800);
-        break;
-      case "mazeCaught":
-        playTone(190, 75, 0.32, 0, "sawtooth", 0.11, 850);
-        playStaticBurst(0.10, 0.10, 0.09, 1600, 240);
-        break;
-      case "terminalInput":
-        playTone(620, 520, 0.055, 0, "square", 0.055, 2000);
-        break;
-      case "terminalAccept":
-        playTone(740, 740, 0.09, 0, "sine", 0.095, 4200);
-        playTone(988, 988, 0.14, 0.10, "triangle", 0.11, 5200);
-        break;
-      case "terminalReject":
-        playTone(230, 150, 0.17, 0, "square", 0.11, 900);
-        break;
-      case "keyAccept":
-        playTone(880, 880, 0.10, 0, "triangle", 0.10, 5000);
-        playTone(1174.66, 1174.66, 0.16, 0.10, "sine", 0.12, 6000);
-        break;
-      case "puzzlePartial":
-        playTone(660, 660, 0.11, 0, "triangle", 0.08, 4200);
-        playTone(180, 130, 0.12, 0.13, "triangle", 0.055, 800);
-        break;
+    switch(variant) {
+      case 1:
+        playPulses([920,640,920,640,920,640],[0.075,0.075],0.15,"square");break;
+      case 3:
+        playPulses([510,510,330,510,510,330],[0.09,0.09,0.16],0.14,"sawtooth");break;
+      case 4:
+        playBuzz(118,0.34,0,0.19,"down");playBuzz(154,0.25,0.43,0.16,"down");playThud(0.82,72,0.12);break;
+      case 5:
+        playPulses([1480,1220,980,1480,1220,980],[0.065,0.065],0.11,"triangle");break;
+      case 6:
+        playNoise(0.09,0,0.12,2600,750,{type:"bandpass",flavor:"crackle"});playNoise(0.09,0.18,0.12,2600,750,{type:"bandpass",flavor:"crackle"});playBuzz(240,0.21,0.39,0.15,"rough");playNoise(0.09,0.69,0.12,2600,750,{type:"bandpass",flavor:"crackle"});break;
+      case 7:
+        playBell(1046,0.16,0,0.13,"glass");playThud(0.22,95,0.12);playBell(880,0.16,0.5,0.13,"glass");playThud(0.72,95,0.12);break;
+      case 8:
+        playBuzz(260,0.45,0,0.13,"up");playBuzz(390,0.45,0.48,0.13,"down");playBuzz(260,0.45,0.96,0.13,"up");break;
+      case 10:
+        playGlitchBurst("burst",0,0.12);playBuzz(76,0.56,0.12,0.18,"rough");playPulses([1200,560,1200,560],[0.08,0.12],0.1,"square",0.55);break;
       default:
-        return false;
-    }
-    return true;
-    } finally {
-      activeIntensity = previousIntensity;
-      activeSpeed = previousSpeed;
+        playAlarmPattern(3);
     }
   }
 
-  function play(name, options) {
-    if (!SOUND_CATALOG[name] || SOUND_CATALOG[name].status !== "active") return false;
-    const audio = getContext();
-    if (!audio) return false;
-    if (audio.state === "suspended") {
-      audio.resume().then(() => playNow(name, options)).catch(error => {
-        console.warn("Retro sound playback could not start.", error);
-      });
+  function playStartup() {
+    playWhoosh(0,0.72,0.12,1,-0.2);
+    playTone(92,184,0.8,0,"sine",0.11,460,{release:0.25});
+    playPluck(0.34,392,0.1,"soft",-0.15);
+    playMetalStrike(0.68,650,0.1,0.22);
+    playTone(260,520,0.55,0.78,"triangle",0.1,2400,{release:0.2});
+  }
+
+  function playShutdown() {
+    playWhoosh(0,0.82,0.13,-1,0.1);
+    playTone(390,82,0.9,0,"sine",0.13,880,{release:0.34});
+    playThud(0.54,68,0.1);
+  }
+
+  function playNotification(kind) {
+    if(kind==="mail") {
+      playNoise(0.08,0,0.055,1800,600,{type:"bandpass",flavor:"soft"});
+      playBell(932,0.2,0.06,0.1,"glass");
+    } else if(kind==="message") {
+      playPluck(0,740,0.11,"soft",-0.15);playPluck(0.13,988,0.12,"soft",0.15);
+    } else {
+      playWoodKnock(0,215,0.09);playBell(784,0.24,0.12,0.085,"hollow");
+    }
+  }
+
+  function playNow(name,options) {
+    const oldIntensity=activeIntensity,oldSpeed=activeSpeed,oldPan=activePan;
+    const opts=options||{};
+    activeIntensity=Number.isFinite(Number(opts.intensity))?Math.max(0,Math.min(1.6,Number(opts.intensity))):1;
+    activeSpeed=Number.isFinite(Number(opts.speed))?Math.max(0.55,Math.min(1.8,Number(opts.speed))):1;
+    activePan=Number.isFinite(Number(opts.pan))?Math.max(-1,Math.min(1,Number(opts.pan))):0;
+    try {
+      switch(name) {
+        case "click":
+          playWoodKnock(0,245,0.13);playNoise(0.014,0.004,0.055,5200,2400,{type:"highpass",q:1.1,flavor:"crackle"});break;
+        case "windowOpen":
+          playWhoosh(0,0.24,0.115,1,-0.25);playWoodKnock(0.08,205,0.09);playMetalStrike(0.19,760,0.095,0.2);break;
+        case "windowClose":
+          playWhoosh(0,0.19,0.095,-1,0.18);playThud(0.105,88,0.15);playWoodKnock(0.13,170,0.08);break;
+        case "maximize":
+          playWhoosh(0,0.38,0.11,1,0.1);playMetalStrike(0.31,890,0.09);break;
+        case "restore":
+          playWhoosh(0,0.28,0.095,-1,-0.1);playWoodKnock(0.19,185,0.1);break;
+        case "default": case "defaultSound":
+          playMetalStrike(0,705,0.12);break;
+        case "exclamation":
+          playBuzz(370,0.17,0,0.15,"rough");playNoise(0.05,0.2,0.1,3000,800,{type:"bandpass",flavor:"crackle"});break;
+        case "unlock":
+          playWoodKnock(0,165,0.12);playWoodKnock(0.11,235,0.11);playMetalStrike(0.23,945,0.1);break;
+        case "navigationStart":
+          playWhoosh(0,0.25,0.11,1,0.28);playPluck(0.18,920,0.09,"wire",0.15);break;
+        case "navigationBack":
+          playWhoosh(0,0.23,0.095,-1,-0.2);playPluck(0.13,520,0.08,"soft",-0.1);break;
+        case "tabSwitch":
+          playWoodKnock(0,265,0.08);playPluck(0.045,840,0.075,"wire",0.2);break;
+        case "toggleOn":
+          playWoodKnock(0,300,0.09);playPluck(0.065,660,0.085,"soft");break;
+        case "toggleOff":
+          playWoodKnock(0,230,0.09);playTone(520,330,0.11,0.05,"triangle",0.075,1900);break;
+        case "formFocus":
+          playPluck(0,640,0.047,"soft");break;
+        case "formSubmit":
+          playWoodKnock(0,170,0.12);playWhoosh(0.04,0.19,0.075,1);break;
+        case "confirm":
+          playPluck(0,523,0.11,"wood");playMetalStrike(0.1,790,0.1);playPluck(0.21,1040,0.085,"soft");break;
+        case "cancel":
+          playWoodKnock(0,200,0.12);playTone(420,245,0.24,0.055,"triangle",0.085,1700,{release:0.08});break;
+        case "fileOpen":
+          playWoodKnock(0,185,0.11);playNoise(0.1,0.04,0.065,1200,4300,{type:"bandpass",flavor:"soft"});playMetalStrike(0.14,530,0.07);break;
+        case "fileDelete":
+          playNoise(0.19,0,0.12,3300,380,{type:"bandpass",q:1.6,flavor:"grain"});playThud(0.15,75,0.12);break;
+        case "fileMove":
+          playWhoosh(0,0.21,0.08,1,-0.2);playWoodKnock(0.2,165,0.11,0.2);break;
+        case "dragStart":
+          playWoodKnock(0,195,0.08);break;
+        case "drop":
+          playThud(0,105,0.09);playNoise(0.025,0,0.045,2200,800,{type:"bandpass",flavor:"crackle"});break;
+        case "searchStart":
+          playWhoosh(0,0.34,0.06,1);playTone(330,990,0.32,0,"sine",0.07,2400);break;
+        case "searchResult":
+          playMetalStrike(0,845,0.09);playPluck(0.12,1120,0.075,"soft");break;
+        case "scrollTick":
+          playNoise(0.013,0,0.04,4300,2200,{type:"highpass",flavor:"crackle"});break;
+        case "boot":
+          playThud(0,58,0.13);playWhoosh(0.12,0.48,0.1,1);playBuzz(170,0.34,0.25,0.07,"up");break;
+        case "startup": playStartup();break;
+        case "startupSoft":
+          playWhoosh(0,0.72,0.065,1);playBell(554,0.45,0.37,0.075,"glass");playBell(831,0.5,0.73,0.07,"glass");break;
+        case "shutdown": playShutdown();break;
+        case "shutdownSoft":
+          playTone(440,130,0.72,0,"sine",0.08,1200,{release:0.22});playWhoosh(0.18,0.5,0.055,-1);break;
+        case "welcomeSound":
+          playWoodKnock(0,180,0.075);playBell(660,0.23,0.11,0.09,"hollow");playBell(880,0.3,0.34,0.085,"glass");break;
+        case "taDaaa":
+          playBuzz(240,0.19,0,0.08,"up");playPluck(0.14,660,0.12,"wire");playMetalStrike(0.32,990,0.12);playBell(1320,0.44,0.55,0.095,"glass");break;
+        case "microsoftSound":
+          playTone(174,220,0.44,0,"sine",0.07,900);playPluck(0.17,466,0.08,"soft");playPluck(0.4,622,0.09,"wood");break;
+        case "logOn":
+          playWhoosh(0,0.28,0.065,1);playWoodKnock(0.22,165,0.08);playBell(698,0.31,0.31,0.085,"glass");break;
+        case "logOff":
+          playBell(698,0.2,0,0.075,"hollow");playWhoosh(0.14,0.48,0.08,-1);playTone(310,105,0.56,0.15,"sine",0.075,950);break;
+        case "logOn2":
+          playThud(0,76,0.09);playPluck(0.11,392,0.09,"wood");playPluck(0.3,587,0.1,"wood");playMetalStrike(0.48,784,0.08);break;
+        case "logOnLandscape":
+          playWhoosh(0,0.5,0.07,1,-0.45);playTone(220,440,0.52,0.05,"triangle",0.08,1500,{pan:-0.2});playMetalStrike(0.49,660,0.08,0.3);break;
+        case "logOnCalligraphy":
+          playNoise(0.28,0,0.055,5400,1800,{type:"bandpass",flavor:"soft"});playMetalStrike(0.17,520,0.085,-0.2);playMetalStrike(0.47,780,0.085,0.2);break;
+        case "ding": playMetalStrike(0,980,0.14);break;
+        case "chimes":
+          playBell(523,0.52,0,0.09,"glass");playBell(698,0.52,0.16,0.085,"glass");playBell(880,0.6,0.34,0.085,"glass");playBell(1174,0.72,0.54,0.09,"glass");break;
+        case "chord":
+          playTone(196,196,0.66,0,"sawtooth",0.045,650,{release:0.2});playTone(293.66,293.66,0.66,0,"triangle",0.07,1300,{release:0.2});playTone(392,392,0.66,0,"sine",0.08,2300,{release:0.2});playTone(587,587,0.58,0,"sine",0.055,3900,{release:0.2});break;
+        case "ting": playBell(1420,0.21,0,0.14,"glass");break;
+        case "frequencyEcho":
+          playTone(260,980,0.27,0,"sine",0.1,2600,{filterEnd:5900});playNoise(0.14,0.12,0.045,1800,5200,{type:"bandpass",flavor:"soft"});break;
+        case "recallWhite":
+          playBell(1174,0.2,0,0.115,"glass");playNoise(0.08,0,0.03,5900,2800,{type:"highpass"});break;
+        case "recallBlue":
+          playTone(660,420,0.24,0,"sine",0.11,2100,{release:0.09});playNoise(0.085,0,0.05,1800,420,{type:"lowpass",flavor:"soft"});break;
+        case "recallYellow":
+          playWoodKnock(0,295,0.12);playPluck(0.035,740,0.085,"wood");break;
+        case "recallRed":
+          playBuzz(190,0.2,0,0.12,"rough");playThud(0.07,80,0.06);break;
+        case "recallInput":
+          playWoodKnock(0,320,0.07);playPluck(0.035,920,0.075,"wire");break;
+        case "recallComplete":
+          playWoodKnock(0,145,0.09);playPluck(0.12,494,0.085,"wood");playPluck(0.25,659,0.095,"wood");playMetalStrike(0.41,988,0.09);playBell(1318,0.5,0.57,0.085,"glass");break;
+        case "successFanfare":
+          playThud(0,70,0.065);playBuzz(220,0.26,0.03,0.06,"up");playMetalStrike(0.22,587,0.1);playMetalStrike(0.39,784,0.105);playBell(1174,0.58,0.6,0.1,"glass");break;
+        case "ringIn": playRingPattern(2);break;
+        case "ringIn2": playRingPattern(5);break;
+        case "ringOut": playRingPattern(1);playWhoosh(1.2,0.42,0.06,-1);break;
+        case "ring1": playRingPattern(1);break;
+        case "ring2": playRingPattern(2);break;
+        case "ring3": playRingPattern(3);break;
+        case "ring4": playRingPattern(4);break;
+        case "ring5": playRingPattern(5);break;
+        case "ring6": playRingPattern(6);break;
+        case "ring8": playRingPattern(8);break;
+        case "ring9": playRingPattern(9);break;
+        case "ring10": playRingPattern(10);break;
+        case "alarm": playAlarmPattern(3);break;
+        case "alarm1": playAlarmPattern(1);break;
+        case "alarm3": playAlarmPattern(3);break;
+        case "alarm4": playAlarmPattern(4);break;
+        case "alarm5": playAlarmPattern(5);break;
+        case "alarm6": playAlarmPattern(6);break;
+        case "alarm7": playAlarmPattern(7);break;
+        case "alarm8": playAlarmPattern(8);break;
+        case "alarm10": playAlarmPattern(10);break;
+        case "criticalBattery": case "batteryCritical":
+          playBuzz(170,0.25,0,0.16,"down");playBuzz(128,0.29,0.32,0.16,"down");playThud(0.65,58,0.13);break;
+        case "notify": playNotification("message");break;
+        case "notify2": playNotification("calendar");break;
+        case "hardwareConnect":
+          playNoise(0.055,0,0.11,5100,1300,{type:"bandpass",q:2.2,flavor:"crackle"});playMetalStrike(0.035,840,0.085);playPluck(0.18,600,0.085,"wire");break;
+        case "hardwareConnected":
+          playWoodKnock(0,155,0.095);playBell(1046,0.25,0.09,0.09,"glass");break;
+        case "hardwareRemove":
+          playNoise(0.05,0,0.09,1200,5400,{type:"bandpass",flavor:"crackle"});playTone(850,220,0.25,0.04,"triangle",0.09,2600);playWoodKnock(0.26,180,0.07);break;
+        case "hardwareFail":
+          playGlitchBurst("tick",0,0.12);playBuzz(155,0.33,0.04,0.18,"rough");break;
+        case "recycle1": case "recycleBin1":
+          playNoise(0.32,0,0.13,4600,420,{type:"bandpass",q:0.8,flavor:"grain"});playThud(0.26,65,0.12);break;
+        case "recycle2":
+          playNoise(0.16,0,0.085,2300,620,{type:"lowpass",flavor:"soft"});playWoodKnock(0.12,130,0.1);playMetalStrike(0.22,520,0.07);break;
+        case "printComplete":
+          playWoodKnock(0,135,0.13);playNoise(0.24,0.05,0.08,3400,650,{type:"bandpass",flavor:"soft"});playWoodKnock(0.36,180,0.1);playMetalStrike(0.5,740,0.06);break;
+        case "userAccountControl":
+          playThud(0,75,0.11);playBuzz(220,0.17,0.14,0.075,"rough");playBell(510,0.23,0.34,0.08,"hollow");break;
+        case "error":
+          playBuzz(215,0.25,0,0.18,"down");playThud(0.17,65,0.095);break;
+        case "terminalAccept":
+          playWoodKnock(0,170,0.075);playPluck(0.07,740,0.09,"wire");playMetalStrike(0.19,920,0.08);break;
+        case "terminalReject":
+          playBuzz(175,0.19,0,0.13,"rough");playWoodKnock(0.13,110,0.1);break;
+        case "keyAccept":
+          playWoodKnock(0,175,0.1);playPluck(0.1,880,0.09,"wood");playPluck(0.2,1174,0.095,"soft");break;
+        case "puzzlePartial":
+          playPluck(0,620,0.075,"soft");playBuzz(120,0.14,0.12,0.085,"down");break;
+        case "glitchTick": playGlitchBurst("tick",0,0.16);break;
+        case "glitchBurst": playGlitchBurst("burst",0,0.18);break;
+        case "glitchCrash": playGlitchBurst("crash",0,0.22);break;
+        case "interference":
+          playGlitchBurst("shred",0,0.12);playTone(80,420,0.5,0.02,"sawtooth",0.09,1300,{filterEnd:420});break;
+        case "sync":
+          playNoise(0.18,0,0.055,320,5600,{type:"bandpass",flavor:"soft"});playTone(180,720,0.34,0,"sine",0.095,2600,{filterEnd:5200});playPluck(0.29,980,0.075,"soft");break;
+        case "puppetChoiceGlitch":
+          playGlitchBurst("shred",0,0.23);playBuzz(66,0.65,0.02,0.19,"rough");playTone(2100,115,0.42,0.05,"sawtooth",0.12,2500,{filterType:"bandpass",filterEnd:420});playGlitchBurst("burst",0.28,0.14);break;
+        case "puppetChoiceResolve":
+          playWhoosh(0,0.22,0.1,1,0.2);playWoodKnock(0.11,165,0.09);playPluck(0.22,520,0.095,"wire");playMetalStrike(0.35,880,0.09);playBell(1174,0.42,0.5,0.085,"glass");break;
+        case "mazeStart":
+          playThud(0,64,0.11);playWhoosh(0.12,0.24,0.06,1);playBuzz(120,0.22,0.25,0.09,"up");break;
+        case "mazeStep":
+          playWoodKnock(0,115,0.09);break;
+        case "chaserStep":
+          playThud(0,54,0.085);playNoise(0.026,0,0.045,520,180,{type:"lowpass",flavor:"soft"});break;
+        case "trapWarning":
+          playNoise(0.045,0,0.06,4200,1400,{type:"bandpass",flavor:"crackle"});playBuzz(550,0.11,0.04,0.1,"rough");playBuzz(370,0.12,0.19,0.1,"rough");break;
+        case "trapSet":
+          playThud(0,72,0.11);playNoise(0.1,0.02,0.1,1800,350,{type:"lowpass",flavor:"crackle"});break;
+        case "mazeClear":
+          playWoodKnock(0,145,0.08);playMetalStrike(0.13,680,0.09);playBell(1046,0.34,0.31,0.09,"glass");break;
+        case "mazeFinalClear":
+          playStartup();playMetalStrike(0.9,1174,0.09);break;
+        case "mazeCaught":
+          playGlitchBurst("crash",0,0.2);playThud(0.22,50,0.14);break;
+        case "terminalInput":
+          playNoise(0.012,0,0.04,3900,2100,{type:"highpass",flavor:"crackle"});playTone(720,510,0.027,0,"square",0.04,2300);break;
+        case "tuneTick":
+          playNoise(0.014,0,0.04,4800,2700,{type:"highpass",flavor:"crackle"});playTone(980,760,0.023,0,"triangle",0.035,3200);break;
+        case "enk":
+          playBuzz(145,0.19,0,0.18,"down");playNoise(0.065,0.04,0.07,1100,280,{type:"lowpass",flavor:"crackle"});break;
+        case "filePick":
+          playWoodKnock(0,230,0.075);playPluck(0.045,680,0.06,"soft");break;
+        case "fileSuccess":
+          playNoise(0.055,0,0.05,2400,5700,{type:"highpass",flavor:"soft"});playPluck(0.04,587,0.09,"wood");playMetalStrike(0.16,988,0.08);break;
+        case "fileReject":
+          playNoise(0.065,0,0.08,1700,480,{type:"bandpass",flavor:"grain"});playBuzz(120,0.18,0.04,0.13,"rough");break;
+        default: return false;
+      }
+      return true;
+    } finally {
+      activeIntensity=oldIntensity;activeSpeed=oldSpeed;activePan=oldPan;
+    }
+  }
+
+  function primeAudio() {
+    const audio=getContext();
+    if(audio&&audio.state==="suspended")audio.resume().catch(error=>console.warn("Audio resume was blocked.",error));
+    return Boolean(audio);
+  }
+
+  function cancelPendingGeneric() {
+    if(pendingGenericTimer!==null) {
+      window.clearTimeout(pendingGenericTimer);
+      pendingGenericTimer=null;
+    }
+  }
+
+  function play(name,options) {
+    if(!SOUND_CATALOG[name]||SOUND_CATALOG[name].status!=="active")return false;
+    if(pendingGenericTimer!==null&&performance.now()-lastPointerAt<220)cancelPendingGeneric();
+    const audio=getContext(); if(!audio)return false;
+    if(audio.state==="suspended") {
+      audio.resume().then(()=>playNow(name,options)).catch(error=>console.warn("Sound playback could not start.",error));
       return true;
     }
-    return playNow(name, options);
+    return playNow(name,options);
   }
 
-  function playUi(name, options) {
-    const now = performance.now();
-    const limits = { tuneTick: 95, mazeStep: 75, chaserStep: 520, trapWarning: 260, hardwareConnect: 180, recycle1: 180, recycle2: 180 };
-    const limit = limits[name] || 48;
-    const previous = lastUiSoundAt.get(name) || 0;
-    if (now - previous < limit) return false;
-    lastUiSoundAt.set(name, now);
-    return play(name, options);
+  function playUi(name,options) {
+    const now=performance.now();
+    const limits={tuneTick:82,mazeStep:76,chaserStep:360,trapWarning:240,terminalInput:48,scrollTick:45,formFocus:220};
+    const limit=limits[name]||42;
+    if(now-(lastUiSoundAt.get(name)||0)<limit)return false;
+    lastUiSoundAt.set(name,now);
+    return play(name,options);
   }
 
   function setVolume(nextVolume) {
-    const parsed = Number(nextVolume);
-    if (!Number.isFinite(parsed)) return;
-    volume = Math.min(1, Math.max(0, parsed));
-    if (masterGain && context) masterGain.gain.setTargetAtTime(volume, context.currentTime, 0.025);
+    const value=Number(nextVolume);
+    if(!Number.isFinite(value))return;
+    volume=Math.max(0,Math.min(1,value));
+    if(masterGain&&context)masterGain.gain.setTargetAtTime(volume,context.currentTime,0.035);
   }
-
-  let lastPointerControl = null;
-  let lastPointerAt = 0;
 
   function findSoundControl(target) {
-    if (!(target instanceof Element)) return null;
-    return target.closest("button, [role='button'], .desktop-icon, .looped-desktop-icon, .taskbar-window-button");
+    if(!(target instanceof Element))return null;
+    return target.closest("button,[role='button'],a,.desktop-icon,.looped-desktop-icon,.taskbar-window-button,select,input[type='button'],input[type='submit'],input[type='reset'],input[type='checkbox'],input[type='radio'],input[type='file'],summary");
   }
 
-  function activateControl(control) {
-    if (!control || control.disabled) return;
-    if (control.closest("#seedProgramOverlay, #puppetMazePanel, #spectrogramOverlay")) return;
-    const explicit = control.getAttribute("data-sfx");
-    if (explicit === "off" || control.closest("[data-sfx='off']")) return;
-    if (explicit) { playUi(explicit); return; }
-    const label = [control.getAttribute("aria-label"), control.getAttribute("title"), control.textContent]
+  function resolveControlSound(control) {
+    if(!control||control.disabled)return null;
+    const explicit=control.getAttribute("data-sfx");
+    if(explicit==="off"||control.closest("[data-sfx='off']"))return null;
+    if(explicit)return explicit;
+    const tag=control.tagName.toLowerCase();
+    const type=(control.getAttribute("type")||"").toLowerCase();
+    if(tag==="select")return "tabSwitch";
+    if(type==="file")return "filePick";
+    if(type==="checkbox"||type==="radio")return ()=>control.checked?"toggleOn":"toggleOff";
+    const label=[control.getAttribute("aria-label"),control.getAttribute("title"),control.textContent,control.value]
       .filter(Boolean).join(" ").trim().toLowerCase();
-    if (/\b(minimize|close window|close panel|exit window)\b/.test(label) || /^(×|✕|_|\u00d7)$/.test(label)) {
-      playUi("windowClose");
-    } else if (/\b(maximize|restore window|open window)\b/.test(label) ||
-               control.matches(".desktop-icon, .looped-desktop-icon, .taskbar-window-button, [id$='Launcher']")) {
-      playUi(/\bmaximize\b/.test(label) ? "maximize" : /\brestore window\b/.test(label) ? "restore" : "windowOpen");
+    if(/\b(minimize|close window|close panel|exit window|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "windowClose";
+    if(/\bmaximize\b/.test(label))return "maximize";
+    if(/\b(restore window|restore session)\b/.test(label))return "restore";
+    if(/\b(no|cancel|back|dismiss|reject)\b/.test(label))return "cancel";
+    if(/\b(yes|ok|okay|confirm|accept|continue|authorize|unlock)\b/.test(label))return "confirm";
+    if(/\b(delete|remove|empty|discard|erase)\b/.test(label))return "fileDelete";
+    if(/\b(search|find)\b/.test(label))return "searchStart";
+    if(/\b(submit|send|verify|check|apply|save)\b/.test(label))return "formSubmit";
+    if(/\b(open file|view file)\b/.test(label))return "fileOpen";
+    if(/\b(retry|replay|restart)\b/.test(label))return "navigationBack";
+    if(/\b(sort|filter|next|previous|tab)\b/.test(label))return "tabSwitch";
+    if(control.matches(".desktop-icon,.looped-desktop-icon,.taskbar-window-button,[id$='Launcher']"))return "windowOpen";
+    if(tag==="a")return "navigationStart";
+    return "click";
+  }
+
+  function queueControlSound(control) {
+    const resolved=resolveControlSound(control);
+    if(!resolved)return;
+    cancelPendingGeneric();
+    const run=()=>{
+      pendingGenericTimer=null;
+      const sound=typeof resolved==="function"?resolved():resolved;
+      if(sound)playUi(sound);
+    };
+    if(typeof resolved==="string"&&control.hasAttribute("data-sfx")) {
+      run();
     } else {
-      playUi("click");
+      pendingGenericTimer=window.setTimeout(run,72);
     }
   }
 
-  // Resume audio synchronously from pointer input for mobile Safari and embedded browsers.
-  document.addEventListener("pointerdown", event => {
-    if (!event.isTrusted) return;
-    const control = findSoundControl(event.target);
-    if (!control) return;
-    lastPointerControl = control;
-    lastPointerAt = performance.now();
-    activateControl(control);
-  }, true);
+  document.addEventListener("pointerdown",event=>{
+    if(!event.isTrusted)return;
+    const control=findSoundControl(event.target);
+    if(!control)return;
+    primeAudio();
+    lastPointerControl=control;lastPointerAt=performance.now();
+    queueControlSound(control);
+  },true);
 
-  // Keep keyboard and assistive-technology activation audible too.
-  document.addEventListener("click", event => {
-    if (!event.isTrusted) return;
-    const control = findSoundControl(event.target);
-    if (!control) return;
-    if (control === lastPointerControl && performance.now() - lastPointerAt < 800) return;
-    activateControl(control);
-  }, true);
+  document.addEventListener("click",event=>{
+    if(!event.isTrusted)return;
+    const control=findSoundControl(event.target);
+    if(!control)return;
+    if(control===lastPointerControl&&performance.now()-lastPointerAt<850)return;
+    primeAudio();
+    lastPointerAt=performance.now();
+    queueControlSound(control);
+  },true);
 
-  document.addEventListener("input", event => {
-    const target = event.target;
-    if (target instanceof HTMLInputElement && target.type === "range") playUi("tuneTick");
-  }, true);
+  document.addEventListener("input",event=>{
+    const target=event.target;
+    if(target instanceof HTMLInputElement&&target.type==="range")playUi("tuneTick");
+  },true);
 
-  document.addEventListener("submit", event => {
-    if (performance.now() - lastPointerAt < 800) return;
-    if (event.target instanceof HTMLFormElement) playUi("terminalInput");
-  }, true);
+  document.addEventListener("change",event=>{
+    const target=event.target;
+    if(target instanceof HTMLSelectElement)playUi("tabSwitch");
+    else if(target instanceof HTMLInputElement&&target.type==="file")playUi("filePick");
+  },true);
 
-  window.IllusionedSFX = Object.freeze({
-    play,
-    playUi,
-    setVolume,
-    list(group) {
-      if (group && SOUND_GROUPS[group]) return SOUND_GROUPS[group].slice();
-      if (group === "future") return PLACEHOLDER_SOUNDS.slice();
-      return Object.keys(SOUND_CATALOG);
-    },
-    get(name) { return SOUND_CATALOG[name] || null; },
-    has(name) { return Object.prototype.hasOwnProperty.call(SOUND_CATALOG, name); },
-    get catalog() { return SOUND_CATALOG; },
-    get placeholders() { return PLACEHOLDER_SOUNDS; },
-    get available() { return Boolean(AudioContextClass); },
-    get volume() { return volume; }
+  document.addEventListener("keydown",event=>{
+    const target=event.target;
+    if(!(target instanceof HTMLElement)||!event.isTrusted)return;
+    if(target.matches("#puppetTerminalInput,#loopedTerminalInput,#loopedCommandInput,[data-terminal-input]"))playUi("terminalInput");
+  },true);
+
+  document.addEventListener("focusin",event=>{
+    const target=event.target;
+    if(target instanceof HTMLElement&&target.matches("input:not([type='range']),textarea,select"))playUi("formFocus");
+  },true);
+
+  document.addEventListener("submit",event=>{
+    if(!(event.target instanceof HTMLFormElement))return;
+    primeAudio();
+    playUi("formSubmit");
+  },true);
+
+  document.addEventListener("dragstart",event=>{
+    if(event.isTrusted)playUi("dragStart");
+  },true);
+  document.addEventListener("drop",event=>{
+    if(event.isTrusted)playUi("drop");
+  },true);
+
+  window.IllusionedSFX=Object.freeze({
+    play,playUi,setVolume,
+    list(group){if(group&&SOUND_GROUPS[group])return SOUND_GROUPS[group].slice();if(group==="future")return PLACEHOLDER_SOUNDS.slice();return Object.keys(SOUND_CATALOG);},
+    get(name){return SOUND_CATALOG[name]||null;},
+    has(name){return Object.prototype.hasOwnProperty.call(SOUND_CATALOG,name);},
+    get catalog(){return SOUND_CATALOG;},
+    get placeholders(){return PLACEHOLDER_SOUNDS;},
+    get available(){return Boolean(AudioContextClass);},
+    get volume(){return volume;}
   });
 })();
