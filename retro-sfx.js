@@ -583,9 +583,9 @@
   }
 
   function queueControlSound(control) {
+    cancelPendingGeneric();
     const resolved=resolveControlSound(control);
     if(!resolved)return;
-    cancelPendingGeneric();
     const run=()=>{
       pendingGenericTimer=null;
       const sound=typeof resolved==="function"?resolved():resolved;
