@@ -6120,6 +6120,7 @@ function confirmRecycleBinRestore() {
     return;
   }
   closeRecycleBinRestoreConfirmation();
+  window.IllusionedSFX?.play("recycle2");
   recycleBinFiles = recycleBinFiles.filter(item => item.id !== file.id);
   recycleBinSelectedFileId = null;
   closeRecycleBinProperties();
@@ -6136,6 +6137,7 @@ function closeRecycleBinEmptyConfirmation() {
   $("recyclingBinEmptyConfirmOverlay").setAttribute("aria-hidden", "true");
 }
 function confirmRecycleBinEmpty() {
+  window.IllusionedSFX?.play("recycle1");
   recycleBinFiles = recycleBinFiles.filter(file => file.restricted);
   recycleBinSelectedFileId = null;
   closeRecycleBinEmptyConfirmation();
@@ -6655,11 +6657,11 @@ $("spectrogramFileInput").addEventListener("change",async event=>{
     if(!AudioContextClass)throw new Error("Web Audio is unavailable in this browser.");
     const audioContext=new AudioContextClass(),buffer=await audioContext.decodeAudioData(bytes.slice(0));
     drawAudioSpectrogram(buffer);
-    window.IllusionedSFX?.play("sync");
+    window.IllusionedSFX?.play("hardwareConnect");
     const url=URL.createObjectURL(file),player=$("spectrogramAudio");
     if(player.dataset.objectUrl)URL.revokeObjectURL(player.dataset.objectUrl);
     player.src=url;player.dataset.objectUrl=url;await audioContext.close();
-  }catch(error){window.IllusionedSFX?.play("enk");$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
+  }catch(error){window.IllusionedSFX?.play("hardwareFail");$("spectrogramStatus").textContent="UNABLE TO READ AUDIO // "+error.message;}
 });
 $("spectrogramLoadPuzzle").addEventListener("click",async()=>{
   if (!secureBoardReached) {
@@ -8642,6 +8644,7 @@ function minimizePuppetMaze(){
  $("puppetMazeRestore").hidden=false;
 }
 function restorePuppetMaze(){
+ window.IllusionedSFX?.playUi("restore");
  const terminal=$("puppetTerminalOverlay");
  if(!puppetMazeRunActive){
   if(!puppetTerminalMinimized){
@@ -9917,8 +9920,10 @@ $("accessForm").addEventListener("submit", event => {
       window.clearInterval(accessCountdownInterval);
       accessCountdownInterval = null;
     }
+    window.IllusionedSFX?.play("logOn");
     runBootSequence();
   } else {
+    window.IllusionedSFX?.play("error");
     $("accessInput").value = "";
     $("accessError").textContent = "ACCESS DENIED // INVALID AUTHORIZATION CODE";
     $("accessInput").focus();

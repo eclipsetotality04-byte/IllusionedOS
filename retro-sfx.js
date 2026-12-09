@@ -108,7 +108,7 @@
     hardware: ["hardwareConnect", "hardwareConnected", "hardwareRemove", "hardwareFail"],
     recycle: ["recycle1", "recycle2"],
     printing: ["printComplete"],
-    security: ["userAccountControl", "terminalAccept", "terminalReject", "keyAccept", "puzzlePartial"],
+    security: ["error", "userAccountControl", "terminalAccept", "terminalReject", "keyAccept", "puzzlePartial"],
     signal: ["glitchTick", "glitchBurst", "glitchCrash", "interference", "sync"],
     maze: ["mazeStart", "mazeStep", "chaserStep", "trapWarning", "trapSet", "mazeClear", "mazeFinalClear", "mazeCaught"],
     terminal: ["terminalInput", "tuneTick", "enk", "filePick", "fileSuccess", "fileReject"]
@@ -595,7 +595,7 @@
       playUi("windowClose");
     } else if (/\b(maximize|restore window|open window)\b/.test(label) ||
                control.matches(".desktop-icon, .looped-desktop-icon, .taskbar-window-button, [id$='Launcher']")) {
-      playUi("windowOpen");
+      playUi(/\bmaximize\b/.test(label) ? "maximize" : /\brestore window\b/.test(label) ? "restore" : "windowOpen");
     } else {
       playUi("click");
     }

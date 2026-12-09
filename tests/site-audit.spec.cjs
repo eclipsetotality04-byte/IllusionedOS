@@ -107,6 +107,12 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const buttons = [...html.matchAll(/<button\b([^>]*)>/gi)];
   const missingTypes = buttons.filter(match => !/\btype\s*=/.test(match[1]));
   assert.equal(missingTypes.length, 0, "every button must declare its type");
+  assert.match(html, /IllusionedSFX\?\.play\("logOn"\)/, "successful authorization must use the log-on cue");
+  assert.match(html, /IllusionedSFX\?\.play\("recycle1"\)/, "Recycle Bin empty must use the recycle cue");
+  assert.match(html, /IllusionedSFX\?\.play\("recycle2"\)/, "Recycle Bin restore must use the recycle restore cue");
+  assert.match(html, /IllusionedSFX\?\.playUi\("restore"\)/, "maze restore must use the dedicated restore cue");
+  assert.match(html, /IllusionedSFX\?\.play\("hardwareConnect"\)/, "decoded local audio must confirm device connection");
+  assert.match(html, /IllusionedSFX\?\.play\("hardwareFail"\)/, "audio decode failure must use a device-failure cue");
   assert.match(html, /id="loopedTerminalActionBar"/, "command terminal must have a dedicated override action strip");
   assert.ok(html.includes("min-height:48px"), "mobile override must have a finger-sized touch target");
   assert.doesNotMatch(html, /audioFallback|audio-fallback|ENABLE AUDIO/, "audio fallback prompt must not be present");
