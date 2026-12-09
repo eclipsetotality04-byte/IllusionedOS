@@ -107,6 +107,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /case "ting"/, "frequency success ting must be available");
   assert.match(retroSfx, /case "enk"/, "frequency error enkk must be available");
   assert.match(retroSfx, /case "trapWarning"/, "maze trap warning sound must be available");
+  assert.match(html, /if\(x===player\.x&&y===player\.y\)continue;/, "trap placement must exclude only the player exact tile");
   assert.match(retroSfx, /case "recallWhite"/, "memory color cues must have distinct sounds");
   assert.match(retroSfx, /const SOUND_GROUPS/, "system sound catalogue must expose grouped families");
   assert.match(retroSfx, /const PLACEHOLDER_SOUNDS/, "unused reference categories must be named placeholders");

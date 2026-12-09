@@ -8447,6 +8447,7 @@ function choosePuppetMazeTrapLocation(){
  const candidates=[];
  for(let y=0;y<grid.length;y++)for(let x=0;x<grid[y].length;x++){
   if(grid[y][x]==="#")continue;
+  if(x===player.x&&y===player.y)continue;
   if(x===exit.x&&y===exit.y)continue;
   if(occupied.has(x+","+y))continue;
   candidates.push({x,y});
