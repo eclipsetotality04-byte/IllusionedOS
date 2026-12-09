@@ -4865,7 +4865,7 @@ AWAITING INPUT...</div>
     </div>
   </section>
 </section>
-<script src="./retro-sfx.js?v=20261209-audio-activation-02"></script>
+<script src="./retro-sfx.js?v=20261209-sfx-pack-01"></script>
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
@@ -6508,9 +6508,11 @@ $("spectrogramGateForm").addEventListener("submit",event=>{
   }
   if(compactCode==="36912"){
     spectrogramAccessGranted=true;
+    window.IllusionedSFX?.play("terminalAccept");
     closeSpectrogramGate();
     openSpectrogramInspector();
   }else{
+    window.IllusionedSFX?.play("terminalReject");
     $("spectrogramGateStatus").textContent="SEQUENCE REJECTED // THE HOURS ARE STILL OUT OF ORDER.";
     $("spectrogramGateInput").select();
   }
@@ -6571,6 +6573,7 @@ function resetSpectrogramPuzzle(){
 document.querySelectorAll(".spectrogram-fragment").forEach(input=>input.addEventListener("click",()=>input.select()));
 function inspectSpectrogramFragment(index){
   if(index!==spectrogramInspected+1)return;
+  window.IllusionedSFX?.playUi("filePick");
   const row=document.querySelector('.spectrogram-puzzle-row[data-row="'+index+'"]');
   const fragment=row.querySelector(".spectrogram-fragment"),answer=row.querySelector(".spectrogram-answer");
   fragment.value=SPECTROGRAM_HEX_FRAGMENTS[index];
@@ -6584,11 +6587,14 @@ function verifySpectrogramFragment(index){
   const row=document.querySelector('.spectrogram-puzzle-row[data-row="'+index+'"]');
   const answer=row.querySelector(".spectrogram-answer");
   if(answer.value.trim().toUpperCase()!==SPECTROGRAM_HEX_FRAGMENTS[index]){
+    window.IllusionedSFX?.play("enk");
     $("spectrogramPuzzleStatus").textContent="FRAGMENT MISMATCH // CHECK THE COPIED CHARACTERS.";
     return;
   }
-  answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
+    window.IllusionedSFX?.play("ting");
+answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
   if(index===4){
+    window.IllusionedSFX?.play("successFanfare");
     const recovered=SPECTROGRAM_HEX_FRAGMENTS.join("");
     $("spectrogramRecovered").querySelector("span").textContent=recovered;
     $("spectrogramRecovered").hidden=false;
@@ -8416,7 +8422,7 @@ function placePuppetMazeTrap(x,y){
  const now=Date.now(),traps=activePuppetMazeTraps(now);
  let trap=traps.find(item=>item.x===x&&item.y===y);
  if(trap){trap.placedAt=now;trap.expiresAt=now+5000;return trap;}
- trap={x,y,placedAt:now,expiresAt:now+5000};traps.push(trap);return trap;
+ trap={x,y,placedAt:now,expiresAt:now+5000};traps.push(trap);window.IllusionedSFX?.playUi("trapSet");return trap;
 }
 function choosePuppetMazeTrapLocation(){
  if(!puppetMazeState||puppetMazeStageIndex<3)return null;
@@ -8446,6 +8452,7 @@ function schedulePuppetMazeTrapHint(chaser,delay=1400,now=Date.now()){
  const location=choosePuppetMazeTrapLocation();
  if(!location){chaser.pendingTrapHint=null;return null;}
  chaser.pendingTrapHint={x:location.x,y:location.y,spawnAt:now+Math.max(250,delay)};
+ window.IllusionedSFX?.playUi("trapWarning");
  return chaser.pendingTrapHint;
 }
 function updatePuppetMazeTrapHints(now=Date.now()){
@@ -8775,7 +8782,8 @@ $("mazeFailureRetry").addEventListener("click",retryPuppetMazeAfterFailure);
 $("mazeFailureRestart").addEventListener("click",()=>window.location.reload());
 function puppetMazeCaught(){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;
- puppetMazeState.phase="caught";puppetMazeRunActive=false;stopPuppetMazeTimers();
+  window.IllusionedSFX?.play("mazeCaught");
+ puppetMazeState.phase="caught";puppetMazeRunActive=false;window.IllusionedSFX?.play("mazeCaught");stopPuppetMazeTimers();
  $("puppetMazePhase").textContent="SIGNAL LOST";$("puppetMazeStatus").textContent="CAUGHT // SYSTEM CORRUPTION DETECTED.";
  document.body.classList.add("maze-failure-corrupted");
  puppetMazeCatchTimer=setTimeout(()=>{puppetMazeCatchTimer=null;triggerPuppetMazeFailure();},660);
@@ -8793,7 +8801,7 @@ function resetPuppetTerminalAfterMazeCatch(){
  $("puppetTerminalInput").value="";$("puppetTerminalInput").placeholder="start maze";$("puppetTerminalInput").focus();
 }
 function puppetMazeCompleteStage(){
- if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;puppetMazeState.phase="complete";stopPuppetMazeTimers();
+ if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="playing")return;window.IllusionedSFX?.play(puppetMazeStageIndex>=4?"mazeFinalClear":"mazeClear");puppetMazeState.phase="complete";stopPuppetMazeTimers();
  $("puppetMazeStatus").textContent="EXIT REACHED // MAZE "+String(puppetMazeStageIndex+1).padStart(2,"0")+" CLEARED.";
  if(puppetMazeStageIndex>=4){
   puppetMazeRunActive=false;
@@ -8834,6 +8842,7 @@ function movePuppetMazePlayer(dir){
  const n={x:puppetMazeState.player.x+v[0],y:puppetMazeState.player.y+v[1]};
  if(n.y<0||n.y>=puppetMazeState.grid.length||n.x<0||n.x>=puppetMazeState.grid[0].length||puppetMazeState.grid[n.y][n.x]==="#")return;
  puppetMazeState.player=n;
+ window.IllusionedSFX?.playUi("mazeStep");
  if(puppetMazeStageIndex>=3)updatePuppetMazeTrapHints();
  drawPuppetMaze();
  if(puppetMazeState.chasers.some(chaser=>n.x===chaser.x&&n.y===chaser.y)){puppetMazeCaught();return;}
@@ -8863,6 +8872,7 @@ function skipAllPuppetMazesWithHimOverride(){
 }
 
 function startPuppetMazeMinigame(isReplay=false){
+ window.IllusionedSFX?.play("mazeStart");
  if(sessionEnded)return;
  setIllusionedProcessTitle("PUPPET MAZE // SESSION");
  puppetMazeMinimized=false;puppetTerminalMinimized=false;puppetTerminalWasSessionTimerPaused=false;$("puppetMazeRestore").hidden=true;
@@ -9002,11 +9012,13 @@ $("puppetHexAnswerConfirm").addEventListener("click",()=>{
  const input=$("puppetHexAnswerInput");
  const status=$("puppetHexAnswerStatus");
  if(normalize(input.value)===normalize(expected)){
-  status.textContent="ANSWER KEY 02 VERIFIED // HEX MESSAGE ACCEPTED.";
+  window.IllusionedSFX?.play("ting");
+  status.textContent="ANSWER KEY 02 VERIFIED // HEX MESSAGE ACCEPTED.";;
   status.style.color="#fff";
   puppetMazeHexAnswerValue=input.value.trim();
   updateTestKeyCompletion();
  }else{
+  window.IllusionedSFX?.play("enk");
   status.textContent="ANSWER MISMATCH // INPUT REJECTED."
   status.style.color="#aaa";
  }
@@ -9184,6 +9196,7 @@ $("testKeyProceedButton").addEventListener("click",()=>{
     testKeyProceedInterval=null;
   }
   testKeyProceedState="accepted";
+  window.IllusionedSFX?.play("keyAccept");
   $("testKeyProceedButton").disabled=true;
   $("testKeyProceedButton").textContent="PROCEEDED";
   $("testKeyCountdownBadge").textContent="ACCEPTED";
@@ -9319,16 +9332,19 @@ function openTimeskipDatePrompt(output){
  form.addEventListener("submit",event=>{
   event.preventDefault();
   if(!testKeyAnswersMatch()){
-   status.textContent="AUTHORIZATION REVOKED // TEST-KEY STATE INVALID."
+   window.IllusionedSFX?.play("terminalReject");
+   status.textContent="AUTHORIZATION REVOKED // TEST-KEY STATE INVALID.";
    status.classList.remove("success");
    return;
   }
   if(dateInput.value!==getMeetingDateIso()){
-   status.textContent="DATE REJECTED // SYNCHRONIZATION FAILED."
+   window.IllusionedSFX?.play("enk");
+   status.textContent="DATE REJECTED // SYNCHRONIZATION FAILED.";
    status.classList.remove("success");
    return;
   }
   meetingDatePuzzleUnlocked=true;
+   window.IllusionedSFX?.play("ting");
   dateInput.disabled=true;
   submit.disabled=true;
   status.textContent="DATE ACCEPTED // ACCESS RESTORED."
@@ -9360,12 +9376,14 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
   }
   else if(compactCommand==="timeskip"){
     if(!testKeyAnswersMatch()){
+      window.IllusionedSFX?.play("terminalReject");
       result.textContent="TIMESKIP LOCKED // ACCESS DENIED."
       output.appendChild(result);
     }else if(meetingDatePuzzleUnlocked){
       result.textContent="TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 IS ALREADY UNLOCKED.";
       output.appendChild(result);
     }else{
+      window.IllusionedSFX?.play("terminalAccept");
       result.textContent="TIMESKIP READY // DATE FIELD OPEN."
       output.appendChild(result);
       openTimeskipDatePrompt(output);
@@ -9697,6 +9715,7 @@ $("secureBoardConfirm").addEventListener("click", () => {
   const valid2 = normalize($("secureBoardAnswer2").value) === "LEMNISCATE";
   const valid3 = meetingDatePuzzleUnlocked && SECURE_PUZZLE_03_ANSWER.length > 0 &&
     normalize($("secureBoardAnswer3").value) === normalize(SECURE_PUZZLE_03_ANSWER);
+  window.IllusionedSFX?.play(valid1&&valid2&&valid3?"successFanfare":(valid1||valid2||valid3?"puzzlePartial":"enk"));
   securePuzzleSolved[1] = valid1;
   securePuzzleSolved[2] = valid2;
   securePuzzleSolved[3] = valid3;
@@ -9715,11 +9734,13 @@ $("puppetMessageSubmit").addEventListener("click", () => {
   const submitted = normalize($("puppetMessageInput").value);
   const accepted = submitted === normalize(expected) || submitted === "HORSE" || submitted === "KNIGHT" || submitted === "HORSEKNIGHT";
   if (accepted) {
+    window.IllusionedSFX?.play("keyAccept");
     messageRetrievalAccepted = true;
     status.textContent = "MESSAGE DATA ACCEPTED // RETRIEVAL COMPLETE";
     status.className = "success";
     openSecureBoardWindow();
   } else {
+    window.IllusionedSFX?.play("enk");
     status.textContent = "MESSAGE NOT RECOGNIZED // VERIFY DATA";
     status.className = "";
   }
@@ -10880,6 +10901,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261208-final-polish-21"></script>
+<script src="./seed-game.js?v=20261209-sfx-pack-01"></script>
 </body>
 </html>

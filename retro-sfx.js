@@ -5,7 +5,7 @@
   let context = null;
   let masterGain = null;
   let volume = 0.82;
-  let lastUiSoundAt = 0;
+  const lastUiSoundAt = new Map();
 
   function getContext() {
     if (!AudioContextClass) return null;
@@ -135,6 +135,125 @@
         playTone(128, 35, 0.52, 0, "sawtooth", 0.16, 520);
         playTone(740, 82, 0.25, 0.035, "square", 0.075, 1600);
         break;
+      case "ting":
+        playTone(1760, 1480, 0.16, 0, "sine", 0.16, 6200);
+        playTone(2637, 2180, 0.13, 0.018, "sine", 0.065, 7200);
+        break;
+      case "enk":
+        playTone(210, 132, 0.17, 0, "square", 0.145, 980);
+        playTone(96, 68, 0.21, 0.018, "sawtooth", 0.10, 520);
+        break;
+      case "frequencyEcho":
+        playTone(430, 660, 0.12, 0, "triangle", 0.10, 2800);
+        playTone(880, 1180, 0.14, 0.10, "sine", 0.09, 5200);
+        break;
+      case "boot":
+        playTone(220, 440, 0.18, 0, "triangle", 0.075, 2600);
+        playTone(440, 880, 0.18, 0.15, "sine", 0.09, 4800);
+        break;
+      case "tuneTick":
+        playTone(1320, 1100, 0.026, 0, "square", 0.055, 3200);
+        break;
+      case "filePick":
+        playTone(880, 740, 0.055, 0, "triangle", 0.08, 3800);
+        break;
+      case "fileSuccess":
+        playTone(659.25, 659.25, 0.095, 0, "sine", 0.085, 5200);
+        playTone(880, 880, 0.10, 0.075, "sine", 0.10, 5600);
+        playTone(1174.66, 1174.66, 0.17, 0.15, "triangle", 0.11, 6200);
+        break;
+      case "fileReject":
+        playTone(250, 168, 0.19, 0, "square", 0.13, 980);
+        playTone(128, 86, 0.18, 0.06, "triangle", 0.095, 600);
+        break;
+      case "recallWhite":
+        playTone(1046.5, 1046.5, 0.17, 0, "sine", 0.10, 5000);
+        break;
+      case "recallBlue":
+        playTone(783.99, 783.99, 0.17, 0, "sine", 0.10, 4400);
+        break;
+      case "recallYellow":
+        playTone(659.25, 659.25, 0.17, 0, "sine", 0.10, 4200);
+        break;
+      case "recallRed":
+        playTone(523.25, 523.25, 0.17, 0, "sine", 0.10, 3600);
+        break;
+      case "recallInput":
+        playTone(960, 1120, 0.07, 0, "triangle", 0.075, 4200);
+        break;
+      case "recallComplete":
+        playTone(523.25, 523.25, 0.11, 0, "sine", 0.075, 4000);
+        playTone(659.25, 659.25, 0.11, 0.10, "sine", 0.085, 4400);
+        playTone(783.99, 783.99, 0.11, 0.20, "sine", 0.095, 5000);
+        playTone(1046.5, 1046.5, 0.20, 0.30, "triangle", 0.11, 5600);
+        break;
+      case "successFanfare":
+        playTone(523.25, 523.25, 0.15, 0, "triangle", 0.10, 4600);
+        playTone(659.25, 659.25, 0.15, 0.13, "triangle", 0.11, 5000);
+        playTone(783.99, 783.99, 0.16, 0.26, "sine", 0.12, 5400);
+        playTone(1046.5, 1046.5, 0.25, 0.40, "sine", 0.13, 6200);
+        break;
+      case "sync":
+        playTone(330, 660, 0.22, 0, "triangle", 0.085, 2800);
+        playTone(660, 990, 0.22, 0.18, "sine", 0.095, 5200);
+        break;
+      case "interference":
+        playStaticBurst(0.052, 0, 0.10, 2800, 800);
+        playTone(330, 115, 0.18, 0.015, "sawtooth", 0.07, 1500);
+        break;
+      case "mazeStart":
+        playTone(392, 392, 0.11, 0, "triangle", 0.07, 3200);
+        playTone(587.33, 587.33, 0.13, 0.11, "triangle", 0.08, 4200);
+        break;
+      case "mazeStep":
+        playStaticBurst(0.018, 0, 0.045, 850, 420);
+        playTone(145, 110, 0.045, 0, "triangle", 0.045, 900);
+        break;
+      case "chaserStep":
+        playTone(88, 62, 0.10, 0, "sine", 0.075, 360);
+        break;
+      case "trapWarning":
+        playTone(740, 740, 0.09, 0, "square", 0.075, 1800);
+        playTone(560, 560, 0.10, 0.12, "square", 0.075, 1500);
+        break;
+      case "trapSet":
+        playStaticBurst(0.038, 0, 0.085, 1800, 520);
+        playTone(180, 92, 0.13, 0.01, "triangle", 0.09, 720);
+        break;
+      case "mazeClear":
+        playTone(659.25, 659.25, 0.12, 0, "triangle", 0.10, 4800);
+        playTone(880, 880, 0.13, 0.11, "triangle", 0.11, 5200);
+        playTone(1174.66, 1174.66, 0.20, 0.24, "sine", 0.12, 6200);
+        break;
+      case "mazeFinalClear":
+        playTone(523.25, 523.25, 0.13, 0, "triangle", 0.10, 4800);
+        playTone(659.25, 659.25, 0.13, 0.12, "triangle", 0.10, 5200);
+        playTone(783.99, 783.99, 0.15, 0.24, "sine", 0.11, 5600);
+        playTone(1046.5, 1046.5, 0.20, 0.38, "sine", 0.12, 6200);
+        playTone(1318.51, 1318.51, 0.28, 0.56, "triangle", 0.13, 6800);
+        break;
+      case "mazeCaught":
+        playTone(190, 75, 0.32, 0, "sawtooth", 0.11, 850);
+        playStaticBurst(0.10, 0.10, 0.09, 1600, 240);
+        break;
+      case "terminalInput":
+        playTone(620, 520, 0.055, 0, "square", 0.055, 2000);
+        break;
+      case "terminalAccept":
+        playTone(740, 740, 0.09, 0, "sine", 0.095, 4200);
+        playTone(988, 988, 0.14, 0.10, "triangle", 0.11, 5200);
+        break;
+      case "terminalReject":
+        playTone(230, 150, 0.17, 0, "square", 0.11, 900);
+        break;
+      case "keyAccept":
+        playTone(880, 880, 0.10, 0, "triangle", 0.10, 5000);
+        playTone(1174.66, 1174.66, 0.16, 0.10, "sine", 0.12, 6000);
+        break;
+      case "puzzlePartial":
+        playTone(660, 660, 0.11, 0, "triangle", 0.08, 4200);
+        playTone(180, 130, 0.12, 0.13, "triangle", 0.055, 800);
+        break;
       default:
         return false;
     }
@@ -155,8 +274,11 @@
 
   function playUi(name) {
     const now = performance.now();
-    if (now - lastUiSoundAt < 42) return;
-    lastUiSoundAt = now;
+    const limits = { tuneTick: 95, mazeStep: 75, chaserStep: 520, trapWarning: 260 };
+    const limit = limits[name] || 48;
+    const previous = lastUiSoundAt.get(name) || 0;
+    if (now - previous < limit) return;
+    lastUiSoundAt.set(name, now);
     play(name);
   }
 
@@ -177,6 +299,7 @@
 
   function activateControl(control) {
     if (!control || control.disabled) return;
+    if (control.closest("#seedProgramOverlay, #puppetMazePanel, #spectrogramOverlay")) return;
     const explicit = control.getAttribute("data-sfx");
     if (explicit === "off" || control.closest("[data-sfx='off']")) return;
     if (explicit) { playUi(explicit); return; }
@@ -211,8 +334,19 @@
     activateControl(control);
   }, true);
 
+  document.addEventListener("input", event => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.type === "range") playUi("tuneTick");
+  }, true);
+
+  document.addEventListener("submit", event => {
+    if (performance.now() - lastPointerAt < 800) return;
+    if (event.target instanceof HTMLFormElement) playUi("terminalInput");
+  }, true);
+
   window.IllusionedSFX = Object.freeze({
     play,
+    playUi,
     setVolume,
     get available() { return Boolean(AudioContextClass); }
   });

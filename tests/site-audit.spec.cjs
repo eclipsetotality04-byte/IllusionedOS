@@ -71,6 +71,14 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
+  assert.match(retroSfx, /case "ting"/, "frequency success ting must be available");
+  assert.match(retroSfx, /case "enk"/, "frequency error enkk must be available");
+  assert.match(retroSfx, /case "trapWarning"/, "maze trap warning sound must be available");
+  assert.match(retroSfx, /case "recallWhite"/, "memory color cues must have distinct sounds");
+  assert.match(seedGame, /IllusionedSFX\?\.play\("ting"\)/, "correct frequency alignment must play a success sound");
+  assert.match(seedGame, /IllusionedSFX\?\.play\("enk"\)/, "incorrect frequency alignment must play an error sound");
+  assert.match(seedGame, /IllusionedSFX\?\.play\("fileSuccess"\)/, "correct archive filing must chime");
+  assert.match(seedGame, /IllusionedSFX\?\.play\("recallComplete"\)/, "completed memory sequence must play a success cue");
 
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
@@ -1921,7 +1929,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261208-final-polish-21/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261208-final-polish-21/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-sfx-pack-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -1957,5 +1965,12 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
   });
   await page.locator("#retroSfxProbe").click();
   await page.waitForFunction(() => window.__retroSfxStarts > 0);
-  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    ["ting","enk","frequencyEcho","fileSuccess","recallWhite","recallBlue","recallYellow","recallRed",
+     "recallComplete","trapWarning","trapSet","mazeClear","mazeFinalClear","terminalAccept","terminalReject"].forEach(name => {
+      window.IllusionedSFX.play(name);
+    });
+  });
+  await page.waitForFunction(() => window.__retroSfxStarts > 15);
+  expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(15);
 });
