@@ -99,7 +99,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-seed-trace-capture-01"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-seed-dodge-01"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -158,6 +158,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /IllusionedSFX\?\.play\("enk"\)/, "incorrect frequency alignment must play an error sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("fileSuccess"\)/, "correct archive filing must chime");
   assert.match(retroSfx, /case "seedTraceCapture"/, "SEED icon capture has its own synthesized sound");
+  assert.match(retroSfx, /case "seedTraceDodge"/, "SEED icon evasion has its own synthesized sound");
+  assert.match(seedGame, /SEED_ILLUSION_DODGE_CHANCE = 0\.25/, "SEED icons have a 25 percent dodge chance per capture attempt");
+  assert.match(seedGame, /function dodgeSeedIllusionIcon/, "dodging icons make an evasive movement");
+  assert.match(seedGame, /function showSeedDodgeNotice/, "dodging icons display a pixel-style DODGE notice");
+  assert.match(seedStyles, /\.seed-illusion-dodge-label/, "the DODGE notice uses its own pixel-font overlay");
   assert.match(seedGame, /button\.dataset\.sfx="seedTraceCapture"/, "generated icon buttons request the dedicated capture sound");
   assert.match(seedGame, /SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000/, "the continuous icon stream uses a readable one-second cadence");
   assert.match(seedGame, /IllusionedSFX\?\.play\("recallComplete"\)/, "completed memory sequence must play a success cue");
@@ -171,7 +176,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-motion-03"></script>'), "SEED motion update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-dodge-01"></script>'), "SEED motion update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -1980,7 +1985,9 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await setActiveFrequency(91);
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
   await expect(page.locator("#seedIllusionIcon-6")).toBeVisible({timeout:8000});
+  await page.evaluate(()=>{window.__seedOriginalRandom=Math.random;Math.random=()=>.99;});
   await page.locator("#seedIllusionIcon-0").click({force:true});
+  await page.evaluate(()=>{Math.random=window.__seedOriginalRandom;delete window.__seedOriginalRandom;});
   await expect(page.locator("#seedIllusionProgress")).toHaveText("MARKS CAPTURED: 01");
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
   await expect(page.locator("#seedFrequencyPanel")).toBeHidden();
@@ -2005,7 +2012,15 @@ test("SEED illusion inactivity resets on capture and maze retry restarts SEED", 
   await finishSeedFrequencies(page);
   await expect(page.locator('#seedIllusionChallenge')).toBeVisible();
   await expect(page.locator('#seedIllusionIcon-0')).toBeVisible();
+  await page.evaluate(()=>{window.__seedOriginalRandom=Math.random;Math.random=()=>.1;});
   await page.locator('#seedIllusionIcon-0').click({force:true});
+  await page.evaluate(()=>{Math.random=window.__seedOriginalRandom;delete window.__seedOriginalRandom;});
+  await expect(page.locator('#seedIllusionIcon-0 .seed-illusion-dodge-label')).toHaveText("DODGE");
+  await expect(page.locator('#seedIllusionProgress')).toHaveText("MARKS CAPTURED: 00");
+  await expect(page.locator('#seedIllusionCountdown')).toHaveText("10S");
+  await page.evaluate(()=>{window.__seedOriginalRandom=Math.random;Math.random=()=>.99;});
+  await page.locator('#seedIllusionIcon-0').click({force:true});
+  await page.evaluate(()=>{Math.random=window.__seedOriginalRandom;delete window.__seedOriginalRandom;});
   await expect(page.locator('#seedIllusionProgress')).toHaveText("MARKS CAPTURED: 01");
   await expect(page.locator('#seedIllusionCountdown')).toHaveText("10S");
   await page.evaluate(()=>{window.__seedTestOffset=11200;});

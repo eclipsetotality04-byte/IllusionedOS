@@ -491,3 +491,50 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 @media(prefers-reduced-motion:reduce){
   .seed-window-floating{transform:none!important;transition:none!important;will-change:auto}
 }
+
+
+/* SEED EVADE FEEDBACK // pixel-font notice for the 25% capture dodge. */
+.seed-illusion-dodge-label{
+  position:absolute;
+  z-index:5;
+  top:-25px;
+  left:50%;
+  display:block;
+  padding:6px 7px;
+  border:1px solid rgba(130,130,255,.96);
+  background:rgba(2,2,22,.97);
+  color:#fff;
+  font-family:"Press Start 2P","Roboto Mono",monospace;
+  font-size:7px;
+  font-weight:400;
+  line-height:1.35;
+  letter-spacing:.035em;
+  white-space:nowrap;
+  text-shadow:2px 0 #0000ff,-2px 0 #e52e58,0 0 8px rgba(0,0,255,.95);
+  box-shadow:0 0 12px rgba(0,0,255,.56),inset 0 0 7px rgba(0,0,255,.16);
+  pointer-events:none;
+  transform:translateX(-50%);
+  image-rendering:pixelated;
+  animation:seedDodgeNotice 760ms steps(2,end) forwards;
+}
+.seed-illusion-icon.is-dodging{animation:seedIconDodge 360ms steps(3,end) 1}
+@keyframes seedDodgeNotice{
+  0%{opacity:0;transform:translate(-50%,4px) scale(.86)}
+  12%,68%{opacity:1;transform:translate(-50%,0) scale(1)}
+  72%{opacity:.36;transform:translate(calc(-50% + 2px),-1px)}
+  78%,100%{opacity:0;transform:translate(-50%,-5px) scale(.96)}
+}
+@keyframes seedIconDodge{
+  0%{filter:brightness(1)}
+  25%{filter:brightness(1.8) contrast(1.5)}
+  45%{filter:brightness(.62) contrast(1.8)}
+  70%{filter:brightness(1.45)}
+  100%{filter:brightness(1)}
+}
+@media(max-width:620px){
+  .seed-illusion-dodge-label{top:-23px;padding:5px 6px;font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .seed-illusion-dodge-label{animation:none!important;opacity:1}
+  .seed-illusion-icon.is-dodging{animation:none!important}
+}

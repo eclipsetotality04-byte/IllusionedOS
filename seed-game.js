@@ -4,6 +4,7 @@
   const LAYER_TWO_AT_MS = 90000;
   const EARLY_ILLUSION_MIN_REMAINING_MS = 120000;
   const SEED_ILLUSION_ICON_COUNT = 6;
+  const SEED_ILLUSION_DODGE_CHANCE = 0.25;
   const SEED_ILLUSION_NO_INPUT_MS = 10000;
   const SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000;
   const SEED_ILLUSION_SPREAD_MS = 4200;
@@ -1167,7 +1168,7 @@
     const targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],target=targets[variant];
     const field=byId("seedIllusionIconField");if(!field)return;
     const button=document.createElement("button");button.type="button";button.className="seed-illusion-icon";
-    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(variant);button.dataset.sfx="seedTraceCapture";
+    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(variant);button.dataset.sfx="off";
     button.setAttribute("aria-label","Capture illusionary mark "+(index+1));
     const image=document.createElement("img");image.src="./illusionaryicon.png?v=illusionary-20261206";image.alt="";image.draggable=false;
     button.appendChild(image);field.appendChild(button);
@@ -1182,7 +1183,7 @@
     const state={element:button,index,variant,size,sx,sy,tx,ty,start:performance.now(),duration:reduced?0:SEED_ILLUSION_SPREAD_MS+(variant%3)*220,phase:variant*1.17};
     seedIllusionIcons.set(index,state);
     if(reduced){button.style.left=tx+"px";button.style.top=ty+"px";}
-    button.addEventListener("click",()=>captureSeedIllusionIcon(index));seedIllusionSpawned++;
+    button.addEventListener("click",event=>captureSeedIllusionIcon(index,event));seedIllusionSpawned++;
   }
   function animateSeedIllusionIcons(){
     if(!seedIllusionActive){seedIllusionFrame=null;return;}
@@ -1207,12 +1208,59 @@
     window.IllusionedSFX?.tickCountdown("seed-illusion-idle",seconds,{intensity:.58});
     if(remaining<=0)failSeedIllusionChallenge();
   }
-  function captureSeedIllusionIcon(index){
+  function showSeedDodgeNotice(button){
+    const previous=button.querySelector(".seed-illusion-dodge-label");
+    if(previous)previous.remove();
+    const label=document.createElement("span");
+    label.className="seed-illusion-dodge-label";
+    label.setAttribute("aria-hidden","true");
+    label.textContent="DODGE";
+    button.appendChild(label);
+    label.addEventListener("animationend",()=>label.remove(),{once:true});
+    window.setTimeout(()=>{if(label.isConnected)label.remove();},950);
+    button.classList.remove("is-dodging");
+    void button.offsetWidth;
+    button.classList.add("is-dodging");
+  }
+  function dodgeSeedIllusionIcon(state,event){
+    const button=state.element,bounds=button.getBoundingClientRect();
+    const vw=window.innerWidth,vh=window.innerHeight,mobile=vw<=760;
+    const safeTop=mobile?Math.max(136,Math.round(vh*.18)):104;
+    const minX=12,maxX=Math.max(12,vw-state.size-12);
+    const minY=safeTop,maxY=Math.max(safeTop,vh-state.size-14);
+    const currentX=Math.max(minX,Math.min(maxX,bounds.left));
+    const currentY=Math.max(minY,Math.min(maxY,bounds.top));
+    const pointerX=Number.isFinite(event?.clientX)?event.clientX:bounds.left+bounds.width/2;
+    const pointerY=Number.isFinite(event?.clientY)?event.clientY:bounds.top+bounds.height/2;
+    let dx=currentX+state.size/2-pointerX,dy=currentY+state.size/2-pointerY;
+    let distance=Math.hypot(dx,dy);
+    if(distance<1){const angle=Math.random()*Math.PI*2;dx=Math.cos(angle);dy=Math.sin(angle);distance=1;}
+    const leap=(mobile?82:142)+Math.random()*(mobile?44:74);
+    const jitter=(Math.random()-.5)*(mobile?58:92);
+    const perpendicularX=-dy/distance,perpendicularY=dx/distance;
+    let nextX=Math.max(minX,Math.min(maxX,currentX+dx/distance*leap+perpendicularX*jitter));
+    let nextY=Math.max(minY,Math.min(maxY,currentY+dy/distance*leap+perpendicularY*jitter));
+    if(Math.hypot(nextX-currentX,nextY-currentY)<42){
+      nextX=Math.max(minX,Math.min(maxX,currentX+(currentX<vw/2?1:-1)*Math.min(leap,maxX-minX)));
+      nextY=Math.max(minY,Math.min(maxY,currentY+(currentY<vh/2?1:-1)*Math.min(leap*.55,maxY-minY)));
+    }
+    state.sx=currentX;state.sy=currentY;state.tx=nextX;state.ty=nextY;
+    state.start=performance.now();state.duration=360+Math.random()*180;state.phase+=.73;
+    showSeedDodgeNotice(button);
+    window.IllusionedSFX?.play("seedTraceDodge",{intensity:.92});
+  }
+  function captureSeedIllusionIcon(index,event){
     if(!seedIllusionActive||currentStage!=="illusions")return;
     const state=seedIllusionIcons.get(index);if(!state)return;
-    state.element.remove();seedIllusionIcons.delete(index);seedIllusionCaptured++;
     seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;
     window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
+    if(Math.random()<SEED_ILLUSION_DODGE_CHANCE){
+      dodgeSeedIllusionIcon(state,event);
+      updateSeedIllusionChallenge(performance.now());
+      return;
+    }
+    state.element.remove();seedIllusionIcons.delete(index);seedIllusionCaptured++;
+    window.IllusionedSFX?.play("seedTraceCapture",{intensity:.86});
     byId("seedIllusionProgress").textContent="MARKS CAPTURED: "+String(seedIllusionCaptured).padStart(2,"0");
     updateSeedIllusionChallenge(performance.now());
   }

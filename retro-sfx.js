@@ -26,7 +26,7 @@
     recycle: ["recycle1","recycleBin1","recycle2"],
     printing: ["printComplete"],
     security: ["error","userAccountControl","terminalAccept","terminalReject","keyAccept","puzzlePartial"],
-    signal: ["glitchTick","glitchBurst","glitchCrash","interference","sync"],
+    signal: ["glitchTick","glitchBurst","glitchCrash","interference","sync","seedTraceDodge"],
     choice: ["puppetChoiceGlitch","puppetChoiceResolve"],
     maze: ["mazeStart","mazeStep","chaserStep","trapWarning","trapSet","mazeClear","mazeFinalClear","mazeCaught"],
     terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject","seedTraceCapture"],
@@ -540,6 +540,11 @@
           playNoise(0.026,0,0.062,5600,1250,{type:"bandpass",q:1.7,flavor:"crackle"});
           playPluck(0.03,940,0.055,"wire",0.12);
           playMetalStrike(0.12,1460,0.052,0.16);
+          break;
+        case "seedTraceDodge":
+          playGlitchBurst("tick",0,0.105);
+          playWhoosh(0.018,0.205,0.072,-1,0.34);
+          playTone(980,330,0.145,0.025,"square",0.045,2600,{filterType:"bandpass",filterEnd:620});
           break;
         case "fileSuccess":
           playNoise(0.055,0,0.05,2400,5700,{type:"highpass",flavor:"soft"});playPluck(0.04,587,0.09,"wood");playMetalStrike(0.16,988,0.08);break;
