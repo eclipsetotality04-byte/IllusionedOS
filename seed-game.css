@@ -441,9 +441,9 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 .seed-illusion-readouts{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,3vw,24px);margin-top:3px;color:#0000FF;font-size:9px;letter-spacing:.1em;text-shadow:0 0 6px rgba(0,0,255,.42)}
 .seed-illusion-readouts strong{color:#0000FF;font-variant-numeric:tabular-nums}
 #seedIllusionIconField{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.seed-illusion-icon{position:absolute;display:grid;place-items:center;width:clamp(46px,5.6vw,62px);aspect-ratio:1;padding:3px;border:1px solid rgba(115,115,255,.82);border-radius:2px;background:rgba(3,3,24,.76);box-shadow:0 0 13px rgba(0,0,255,.36),inset 0 0 8px rgba(75,75,255,.18);cursor:pointer;pointer-events:auto;touch-action:manipulation}
+.seed-illusion-icon{position:absolute;display:grid;place-items:center;width:clamp(46px,5.6vw,62px);aspect-ratio:1;padding:3px;border:1px solid rgba(115,115,255,.82);border-radius:2px;background:rgba(3,3,24,.76);box-shadow:0 0 13px rgba(0,0,255,.36),inset 0 0 8px rgba(75,75,255,.18);cursor:pointer;pointer-events:auto;touch-action:manipulation;contain:layout paint;will-change:left,top}
 .seed-illusion-icon img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
-.seed-illusion-icon::before,.seed-illusion-icon::after{content:"";position:absolute;inset:4px;background:url("./illusionaryicon.png?v=illusionary-20261206") center/contain no-repeat;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.seed-illusion-icon::before,.seed-illusion-icon::after{content:"";position:absolute;inset:4px;background:var(--seed-icon-image) center/contain no-repeat;opacity:0;pointer-events:none;mix-blend-mode:screen;will-change:transform,opacity}
 .seed-illusion-icon[data-glitch="0"] img{filter:contrast(1.35) hue-rotate(38deg);animation:seedIconSplit 1.8s steps(2,end) infinite}
 .seed-illusion-icon[data-glitch="0"]::before{opacity:.52;clip-path:inset(0 0 54% 0);transform:translate(-3px,-1px);animation:seedIconSliceA 1.45s steps(2,end) infinite}
 .seed-illusion-icon[data-glitch="1"] img{filter:brightness(1.22) saturate(.65);animation:seedIconPulse 2.25s steps(2,end) infinite}

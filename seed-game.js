@@ -4,6 +4,12 @@
   const LAYER_TWO_AT_MS = 90000;
   const EARLY_ILLUSION_MIN_REMAINING_MS = 120000;
   const SEED_ILLUSION_ICON_COUNT = 6;
+  const SEED_RESIDUAL_ICONS = [
+    "./assets/seed-residual/speakericon.png?v=20261209-residual-icons-01",
+    "./assets/seed-residual/illusionaryicon.png?v=20261209-residual-icons-01",
+    "./assets/seed-residual/escapeicon.png?v=20261209-residual-icons-01",
+    "./assets/seed-residual/spiralicon.png?v=20261209-residual-icons-01"
+  ];
   const SEED_ILLUSION_DODGE_CHANCE = 0.25;
   const SEED_ILLUSION_NO_INPUT_MS = 10000;
   const SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000;
@@ -1231,7 +1237,8 @@
     const button=document.createElement("button");button.type="button";button.className="seed-illusion-icon";
     button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(variant);button.dataset.sfx="off";
     button.setAttribute("aria-label","Capture illusionary mark "+(index+1));
-    const image=document.createElement("img");image.src="./illusionaryicon.png?v=illusionary-20261206";image.alt="";image.draggable=false;
+    const image=document.createElement("img");image.src=SEED_RESIDUAL_ICONS[index%SEED_RESIDUAL_ICONS.length];image.alt="";image.draggable=false;image.width=128;image.height=128;image.decoding="async";image.loading="eager";
+    button.style.setProperty("--seed-icon-image",`url("${SEED_RESIDUAL_ICONS[index%SEED_RESIDUAL_ICONS.length]}")`);
     button.appendChild(image);field.appendChild(button);
     const size=button.getBoundingClientRect().width||56,vw=window.innerWidth,vh=window.innerHeight;
     const safeTop=vw<=760?Math.max(136,Math.round(vh*.18)):104;

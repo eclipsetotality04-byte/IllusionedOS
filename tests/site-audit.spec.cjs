@@ -191,7 +191,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-seed-recall-disruption-01"></script>'), "SEED recall update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-residual-icons-01"></script>'), "SEED residual icon update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -207,6 +207,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedStyles, /seedPanelTeleportFlash/, "SEED teleports use a brief system-glitch flash");
   assert.match(seedStyles, /seed-illusion-icon\[data-glitch="5"\]/, "the six repeating visual variants have individual glitch effects");
   assert.match(seedGame, /variant=index%SEED_ILLUSION_ICON_COUNT/, "the icon glitch variants repeat for the entire timed phase");
+  assert.match(seedGame, /SEED_RESIDUAL_ICONS = \[/, "Layer 1 uses the four supplied residual-trace icons");
+  assert.match(seedGame, /image\.src=SEED_RESIDUAL_ICONS\[index%SEED_RESIDUAL_ICONS\.length\]/, "residual-trace icons rotate through the four supplied images");
+  assert.match(seedStyles, /background:var\(--seed-icon-image\) center\/contain no-repeat/, "glitch ghost layers reuse each mark's own icon image");
   assert.match(seedGame, /seedIllusionSpawnTimer=window\.setInterval\(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS\)/, "icons keep spawning until the clock reaches 2:00");
   assert.doesNotMatch(seedGame, /completeSeedIllusionChallenge/, "capturing six icons must not end the timed challenge");
   assert.match(seedGame, /currentStage==="waiting"\|\|currentStage==="illusions"\)beginFileSort/, "the Layer 2 hand-off must stop icon spawning and clear remaining icons");
@@ -2199,8 +2202,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-seed-recall-disruption-01/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-seed-recall-disruption-01/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-residual-icons-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-residual-icons-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
