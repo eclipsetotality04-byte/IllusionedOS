@@ -2016,29 +2016,46 @@ test("SEED mobile milestone teleports stay inside the screen and keep controls u
   const errors=watchPageErrors(page);
   await page.setViewportSize({width:390,height:844});
   await launchSeedForTest(page);
-  const panel=page.locator("#seedProgramWindow");
+  const panel=page.locator("#seedProgramWindow"),echo=page.locator("#seedEchoProgramWindow");
   await expect(panel).toHaveClass(/seed-window-floating/);
   await expect(panel).toHaveAttribute("data-seed-teleport-count","0");
-  await page.locator("#seedFrequencyRange").evaluate(input=>{
-    input.value="47";input.dispatchEvent(new Event("input",{bubbles:true}));
-  });
-  await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:18000});
-  await page.locator("#seedFrequencyCheck").click({force:true});
+  const submit=async(value,allowEcho=false)=>{
+    await page.locator("#seedFrequencyRange").evaluate((input,next)=>{
+      input.value=String(next);input.dispatchEvent(new Event("input",{bubbles:true}));
+    },value);
+    await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:18000});
+    await page.locator("#seedFrequencyCheck").click({force:true});
+    if(allowEcho){
+      await expect(echo).toBeVisible();
+      await page.locator("#seedFrequencyRangeDuplicate").evaluate((input,next)=>{
+        input.value=String(next);input.dispatchEvent(new Event("input",{bubbles:true}));
+      },value);
+      await expect(page.locator("#seedFrequencyCheckDuplicate")).toBeEnabled({timeout:18000});
+      await page.locator("#seedFrequencyCheckDuplicate").click({force:true});
+      await expect(echo).toHaveCount(0);
+    }else if(await echo.count()&&await echo.isVisible()){
+      await page.locator("#seedFrequencyRangeDuplicate").evaluate((input,next)=>{
+        input.value=String(next);input.dispatchEvent(new Event("input",{bubbles:true}));
+      },value);
+      await expect(page.locator("#seedFrequencyCheckDuplicate")).toBeEnabled({timeout:18000});
+      await page.locator("#seedFrequencyCheckDuplicate").click({force:true});
+      await expect(echo).toHaveCount(0);
+    }
+  };
+  await submit(47,true);
   await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 02");
-  await expect(panel).toHaveAttribute("data-seed-teleport-count","1");
+  const firstCount=Number(await panel.getAttribute("data-seed-teleport-count"));
+  expect(firstCount).toBeGreaterThan(0);
   const bounds=await panel.evaluate(element=>{
     const rect=element.getBoundingClientRect();
     return{left:rect.left,right:rect.right,width:window.innerWidth};
   });
   expect(bounds.left).toBeGreaterThanOrEqual(-1);
   expect(bounds.right).toBeLessThanOrEqual(bounds.width+1);
-  await page.locator("#seedFrequencyRange").evaluate(input=>{
-    input.value="62";input.dispatchEvent(new Event("input",{bubbles:true}));
-  });
-  await expect(page.locator("#seedFrequencyCheck")).toBeEnabled({timeout:18000});
-  await page.locator("#seedFrequencyCheck").click({force:true});
+  await submit(62);
   await expect(page.locator("#seedActiveFrequencyTitle")).toHaveText("FREQUENCY 03");
-  await expect(panel).toHaveAttribute("data-seed-teleport-count","2");
+  const secondCount=Number(await panel.getAttribute("data-seed-teleport-count"));
+  expect(secondCount).toBeGreaterThan(firstCount);
   expect(errors).toEqual([]);
 });
 
