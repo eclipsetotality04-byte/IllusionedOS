@@ -593,15 +593,18 @@
     const type=(control.getAttribute("type")||"").toLowerCase();
     if(tag==="select")return "tabSwitch";
     if(type==="file")return "filePick";
-    if(tag==="input"||tag==="textarea")return "formFocus";
     if(type==="checkbox"||type==="radio")return ()=>control.checked?"toggleOn":"toggleOff";
+    if(tag==="input"||tag==="textarea")return "formFocus";
+    if(control.closest("#startMenu,#loopedStartMenu")||control.matches("#taskbarStartButton,#loopedStartButton"))return "menuCommand";
     const label=[control.getAttribute("aria-label"),control.getAttribute("title"),control.textContent,control.value]
       .filter(Boolean).join(" ").trim().toLowerCase();
-    if(/\b(minimize|close window|close panel|exit window|exit|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "windowClose";
+    if(/\bminimize\b/.test(label))return "minimize";
+    if(/\b(close window|close panel|exit window|exit|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "windowClose";
     if(/\bmaximize\b/.test(label))return "maximize";
     if(/\b(restore window|restore session)\b/.test(label))return "restore";
+    if(/\bunlock\b/.test(label))return "unlock";
     if(/\b(no|cancel|back|dismiss|reject)\b/.test(label))return "cancel";
-    if(/\b(yes|ok|okay|confirm|accept|continue|authorize|unlock)\b/.test(label))return "confirm";
+    if(/\b(yes|ok|okay|confirm|accept|continue|authorize)\b/.test(label))return "confirm";
     if(/\b(delete|remove|empty|discard|erase)\b/.test(label))return "fileDelete";
     if(/\b(move|transfer)\b/.test(label))return "fileMove";
     if(/\b(search|find)\b/.test(label))return "searchStart";

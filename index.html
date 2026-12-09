@@ -5580,6 +5580,7 @@ function showSpreadClockChoicePrompt(period) {
   prompt.setAttribute("aria-labelledby","spreadClockChoiceTitle");
   prompt.innerHTML = '<div class="spread-warning-titlebar"><span id="spreadClockChoiceTitle">03:13 ' + period + ' // SYSTEM EVENT</span><span>AWAITING RESPONSE</span></div><div class="spread-warning-content"><div class="spread-warning-copy"><h2 class="spread-warning-heading">SPREAD.EXE IS READY</h2><p class="spread-warning-time">LOCAL TIME // 03:13 ' + period + '</p><p>SPREAD.EXE has requested permission to begin execution.</p><p class="spread-warning-emphasis">The sequence contains intense visual effects and may cause browser lag or an unresponsive tab.</p></div></div><div class="spread-warning-actions"><button type="button" id="spreadClockChoiceNo">NO</button><button type="button" id="spreadClockChoiceProceed">PROCEED</button></div>';
   document.body.appendChild(prompt);
+  window.IllusionedSFX?.play("informationBar");
   const close = () => prompt.remove();
   $("spreadClockChoiceNo").addEventListener("click",close,{once:true});
   $("spreadClockChoiceProceed").addEventListener("click",() => {
@@ -6728,6 +6729,7 @@ function openNotepadDocument(key) {
   const file = myDocumentFiles[key];
   if (!file) return;
   if (key === "longNote" && !nodeCredentialsAccepted) {
+    window.IllusionedSFX?.play("exclamation");
     window.alert("ACCESS RESTRICTED // NODE CREDENTIALS REQUIRED");
     return;
   }
@@ -6766,6 +6768,7 @@ $("notepadRenameButton").addEventListener("click", () => {
   if (enteredName === null) return;
   const safeName = enteredName.trim().replace(/[\\/:*?"<>|]/g, "").replace(/\.txt$/i, "").trim();
   if (!safeName) {
+    window.IllusionedSFX?.play("exclamation");
     window.alert("Please enter a valid file name.");
     return;
   }
@@ -6906,6 +6909,7 @@ $("payloadScreen").addEventListener("click", event => {
   const note = removeButton.closest(".movable-sticky-note");
   if (!note) return;
   if (note.id === "vigenereStickyNote") {
+    window.IllusionedSFX?.play("exclamation");
     window.alert("PARSE ERROR");
     return;
   }
@@ -9305,6 +9309,7 @@ function showPuppetChoice(){
       window.setTimeout(()=>no.classList.remove("is-yes-glitching"),560);
       no.onclick=()=>startPuppetMazeMinigame();
       $("puppetChoiceStatus").textContent="PATH 02 // READY";
+      window.IllusionedSFX?.play("balloon");
     },760);
   };
 }

@@ -147,6 +147,14 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /IllusionedSFX\?\.playUi\("restore"\)/, "maze restore must use the dedicated restore cue");
   assert.match(html, /IllusionedSFX\?\.play\("hardwareConnect"\)/, "decoded local audio must confirm device connection");
   assert.match(html, /IllusionedSFX\?\.play\("hardwareFail"\)/, "audio decode failure must use a device-failure cue");
+  assert.match(html, /IllusionedSFX\?\.play\("informationBar"\)/, "SPREAD permission prompt must use the information-bar sound");
+  assert.match(html, /IllusionedSFX\?\.play\("balloon"\)/, "converted Puppet choice must use a balloon notification sound");
+  assert.match(html, /IllusionedSFX\?\.play\("exclamation"\)/, "native validation alerts must have audible feedback");
+  assert.match(sfx, /return "menuCommand"/, "start menu actions must use menu-command feedback");
+  assert.match(sfx, /return "minimize"/, "minimize actions must have separate feedback");
+  assert.match(sfx, /return "unlock"/, "unlock controls must use the unlock sound");
+  assert.ok(sfx.indexOf('if(type==="checkbox"||type==="radio")') < sfx.indexOf('if(tag==="input"||tag==="textarea")'), "toggle controls must be classified before generic text inputs");
+  assert.match(seedGame, /recallInput\.length===recallSequence\.length\?"recallInput":"puzzlePartial"/, "partial recall progress must use its own sound");
   assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceGlitch"/, "NO to YES transition must play its dedicated glitch sound");
   assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceResolve"/, "YES reveal must play its resolving cue");
   assert.match(retroSfx, /case "puppetChoiceGlitch"/, "choice corruption sound must be registered");

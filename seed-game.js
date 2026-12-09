@@ -1368,7 +1368,7 @@
       const timer=window.setTimeout(playRecallSequence,850);recallTimers.push(timer);return;
     }
     recallInput.push(color);
-    window.IllusionedSFX?.playUi("recallInput");
+    window.IllusionedSFX?.playUi(recallInput.length===recallSequence.length?"recallInput":"puzzlePartial");
     byId("seedRecallProgress").textContent="INPUT // "+String(recallInput.length).padStart(2,"0")+" / "+String(recallSequence.length).padStart(2,"0");
     if(recallInput.length===recallSequence.length){
       window.IllusionedSFX?.play("recallComplete");
