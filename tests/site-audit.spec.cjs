@@ -76,7 +76,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
-  assert.match(retroSfx, /function queueControlSound\\(control\\) \\{\\s*cancelPendingGeneric\\(\\);/, "silent or overridden controls must cancel any previous generic click");
+  assert.ok(retroSfx.includes("function queueControlSound(control) {\n    cancelPendingGeneric();"), "silent or overridden controls must cancel any previous generic click");
   assert.match(retroSfx, /let volume = 0\.85/, "system effects should start at a clearly audible level");
   assert.match(retroSfx, /peak\*activeIntensity\*2\.15/, "sound layers should use the normalized output envelope");
   assert.ok(!retroSfx.includes('control.closest("#seedProgramOverlay'), "SEED controls should receive delegated fallback sounds");
