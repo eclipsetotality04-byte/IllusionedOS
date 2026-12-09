@@ -67,7 +67,8 @@
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
-  let seedSortDriftFrame=null,seedIllusionFrame=null,seedIllusionSpawnTimer=null,seedIllusionDeadlineAt=0,seedIllusionSpawned=0,seedIllusionCaptured=0,seedIllusionActive=false,seedIllusionIcons=new Map();
+  const seedWindowMotionStates=new Map();
+  let seedIllusionFrame=null,seedIllusionSpawnTimer=null,seedIllusionDeadlineAt=0,seedIllusionSpawned=0,seedIllusionCaptured=0,seedIllusionActive=false,seedIllusionIcons=new Map();
   let seedResumePrimaryBackgroundAudio=false,seedResumeLoopedAudioContext=false;
   let ambientMessageTimeout=null,ambientTypingTimer=null,ambientMessageNode=null,lastAmbientMessageIndex=-1;
   let backgroundSpreadOverlay=null,backgroundSpreadCreatedOverlay=false,backgroundSpreadActive=false,backgroundSpreadLayer=0;
@@ -192,43 +193,110 @@
   function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
-  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;const echoActive=!!byId("seedEchoProgramWindow"),bounds=panel.getBoundingClientRect(),freeX=echoActive?14:Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=echoActive?16:Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
+  function moveSeedPanel(){const panel=byId("seedProgramWindow");if(!panel||overlay.hidden||seedWindowMotionStates.has(panel))return;const echoActive=!!byId("seedEchoProgramWindow"),bounds=panel.getBoundingClientRect(),freeX=echoActive?14:Math.max(0,(window.innerWidth-bounds.width)/2-8),freeY=echoActive?16:Math.max(0,(window.innerHeight-bounds.height)/2-8),xFactor=(Math.random()-.5)*1.9,yFactor=(Math.random()-.5)*1.75;panelMoveIndex++;panel.style.setProperty("--seed-shift-x",Math.round(freeX*xFactor)+"px");panel.style.setProperty("--seed-shift-y",Math.round(freeY*yFactor)+"px");panel.dataset.seedScreenPosition="SHIFT-"+panelMoveIndex;if(echoSolvePending)window.setTimeout(()=>{if(echoSolvePending)positionDuplicateFrequencyPanel(byId("seedFrequencyPanelDuplicate"));},364);}
 
   function queueSeedPanelMove(){
-    const panel=byId("seedProgramWindow");if(panel?.classList.contains("seed-sort-drifting"))return;
+    const panel=byId("seedProgramWindow");
+    if(panel&&seedWindowMotionStates.has(panel))return;
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=window.setTimeout(()=>{panelMoveTimeout=null;moveSeedPanel();},45);
   }
+  function stopSeedPanelMotion(panel){
+    const state=panel&&seedWindowMotionStates.get(panel);
+    if(!state)return;
+    if(state.frame!==null)window.cancelAnimationFrame(state.frame);
+    seedWindowMotionStates.delete(panel);
+    panel.classList.remove("seed-window-floating","seed-sort-drifting");
+    Object.entries(state.original).forEach(([key,value])=>{
+      if(value)panel.style.setProperty(key,value);
+      else panel.style.removeProperty(key);
+    });
+  }
   function stopSeedSortPanelDrift(){
-    if(seedSortDriftFrame!==null)window.cancelAnimationFrame(seedSortDriftFrame);
-    seedSortDriftFrame=null;
-    const panel=byId("seedProgramWindow");if(!panel)return;
-    panel.classList.remove("seed-sort-drifting");
-    panel.style.removeProperty("left");panel.style.removeProperty("top");panel.style.removeProperty("width");
+    [...seedWindowMotionStates.keys()].forEach(stopSeedPanelMotion);
+    const panel=byId("seedProgramWindow");
+    if(panel)panel.classList.remove("seed-sort-drifting");
+  }
+  function startSeedPanelMotion(panel,options={}){
+    if(!panel||!panel.isConnected||overlay.hidden||seedWindowMotionStates.has(panel))return;
+    if(typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const secondary=options.secondary===true,mobile=window.innerWidth<=760,relativeSecondary=secondary&&mobile;
+    const overlayRect=overlay.getBoundingClientRect(),rect=panel.getBoundingClientRect(),margin=mobile?8:14;
+    const width=Math.max(180,Math.min(rect.width,window.innerWidth-margin*2)),height=Math.max(140,rect.height);
+    const original={};
+    ["position","left","top","right","bottom","width","margin","transform","transition","z-index","--seed-float-x","--seed-float-y","--seed-float-scale"].forEach(key=>original[key]=panel.style.getPropertyValue(key));
+    if(!relativeSecondary){
+      panel.style.setProperty("position","absolute");panel.style.setProperty("left","0px");panel.style.setProperty("top","0px");
+      panel.style.setProperty("right","auto");panel.style.setProperty("bottom","auto");
+      panel.style.setProperty("width",width+"px");panel.style.setProperty("margin","0");
+    }
+    panel.classList.add("seed-window-floating");
+    if(options.sortStage===true)panel.classList.add("seed-sort-drifting");
+    const boundW=Math.max(1,overlay.clientWidth||window.innerWidth),boundH=Math.max(1,overlay.clientHeight||window.innerHeight);
+    const x0=relativeSecondary?0:Math.max(margin,Math.min(boundW-width-margin,rect.left-overlayRect.left));
+    const y0=relativeSecondary?0:Math.max(margin,Math.min(boundH-height-margin,rect.top-overlayRect.top));
+    const state={
+      frame:null,original,relativeSecondary,mobile,width,height,x:x0,y:y0,
+      vx:(Math.random()<.5?-1:1)*(relativeSecondary?8+Math.random()*9:mobile?14+Math.random()*15:34+Math.random()*30),
+      vy:(Math.random()<.5?-1:1)*(relativeSecondary?6+Math.random()*7:mobile?10+Math.random()*14:24+Math.random()*26),
+      scale:1,scaleFrom:1,scaleTo:1,scaleStartedAt:0,scaleDuration:900,nextScaleAt:0,lastFrame:null
+    };
+    seedWindowMotionStates.set(panel,state);
+    panel.style.setProperty("--seed-float-x",relativeSecondary?"0px":x0+"px");
+    panel.style.setProperty("--seed-float-y",relativeSecondary?"0px":y0+"px");
+    panel.style.setProperty("--seed-float-scale","1");
+    panel.dataset.seedScreenPosition="FLOAT-"+Math.round(x0)+"-"+Math.round(y0);
+    const animate=now=>{
+      if(!panel.isConnected||panel.hidden||overlay.hidden||!seedWindowMotionStates.has(panel)){
+        stopSeedPanelMotion(panel);return;
+      }
+      const dt=state.lastFrame===null?0:Math.min(.05,Math.max(0,(now-state.lastFrame)/1000));
+      state.lastFrame=now;
+      const viewW=Math.max(1,overlay.clientWidth||window.innerWidth),viewH=Math.max(1,overlay.clientHeight||window.innerHeight);
+      const maxScale=Math.max(.68,Math.min(mobile?1.075:1.16,(viewW-margin*2)/state.width,(viewH-margin*2)/state.height));
+      const minScale=Math.min(maxScale,Math.max(.72,maxScale*(mobile?.89:.82)));
+      if(now>=state.nextScaleAt){
+        state.scaleFrom=state.scale;state.scaleTo=minScale+Math.random()*(maxScale-minScale);
+        state.scaleStartedAt=now;state.scaleDuration=760+Math.random()*1180;
+        state.nextScaleAt=now+state.scaleDuration+720+Math.random()*2500;
+      }
+      const p=Math.max(0,Math.min(1,(now-state.scaleStartedAt)/state.scaleDuration));
+      const eased=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+      state.scale=state.scaleFrom+(state.scaleTo-state.scaleFrom)*eased;
+      const scaledW=state.width*state.scale,scaledH=state.height*state.scale;
+      if(relativeSecondary){
+        const travelX=Math.min(14,Math.max(5,(viewW-state.width)/2+10)),travelY=10;
+        const nx=state.x+state.vx*dt,ny=state.y+state.vy*dt;
+        if(nx<=-travelX){state.x=-travelX;state.vx=Math.abs(state.vx);}
+        else if(nx>=travelX){state.x=travelX;state.vx=-Math.abs(state.vx);}
+        else state.x=nx;
+        if(ny<=-travelY){state.y=-travelY;state.vy=Math.abs(state.vy);}
+        else if(ny>=travelY){state.y=travelY;state.vy=-Math.abs(state.vy);}
+        else state.y=ny;
+        panel.style.setProperty("--seed-float-x",state.x+"px");panel.style.setProperty("--seed-float-y",state.y+"px");
+      }else{
+        const maxX=Math.max(margin,viewW-scaledW-margin),maxY=Math.max(margin,viewH-scaledH-margin);
+        const nx=state.x+state.vx*dt,ny=state.y+state.vy*dt;
+        if(nx<=margin){state.x=margin;state.vx=Math.abs(state.vx)*(0.84+Math.random()*.3);}
+        else if(nx>=maxX){state.x=maxX;state.vx=-Math.abs(state.vx)*(0.84+Math.random()*.3);}
+        else state.x=nx;
+        if(ny<=margin){state.y=margin;state.vy=Math.abs(state.vy)*(0.84+Math.random()*.3);}
+        else if(ny>=maxY){state.y=maxY;state.vy=-Math.abs(state.vy)*(0.84+Math.random()*.3);}
+        else state.y=ny;
+        panel.style.setProperty("--seed-float-x",(state.x-state.width*(1-state.scale)/2)+"px");
+        panel.style.setProperty("--seed-float-y",(state.y-state.height*(1-state.scale)/2)+"px");
+      }
+      panel.style.setProperty("--seed-float-scale",state.scale.toFixed(3));
+      panel.dataset.seedScreenPosition="FLOAT-"+Math.round(state.x)+"-"+Math.round(state.y)+"-"+Math.round(state.scale*100);
+      state.frame=window.requestAnimationFrame(animate);
+    };
+    state.frame=window.requestAnimationFrame(animate);
   }
   function startSeedSortPanelDrift(){
-    stopSeedSortPanelDrift();
-    const panel=byId("seedProgramWindow");
-    if(!panel||overlay.hidden||(typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches))return;
-    panel.style.setProperty("--seed-shift-x","0px");panel.style.setProperty("--seed-shift-y","0px");
-    const rect=panel.getBoundingClientRect(),margin=12,width=Math.max(200,Math.min(rect.width,window.innerWidth-margin*2));
-    panel.classList.add("seed-sort-drifting");panel.style.width=width+"px";
-    let x=Math.max(margin,Math.min(Math.max(margin,window.innerWidth-width-margin),rect.left));
-    let y=Math.max(margin,Math.min(Math.max(margin,window.innerHeight-rect.height-margin),rect.top));
-    let vx=(Math.random()<.5?-1:1)*(30+Math.random()*12),vy=(Math.random()<.5?-1:1)*(22+Math.random()*10);
-    let last=performance.now();
-    panel.style.left=x+"px";panel.style.top=y+"px";panel.dataset.seedScreenPosition="SORT-DRIFT";
-    const frame=()=>{
-      if(!panel.isConnected||finished||currentStage!=="files"||overlay.hidden){stopSeedSortPanelDrift();return;}
-      const now=performance.now(),dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
-      const bounds=panel.getBoundingClientRect(),maxX=Math.max(margin,window.innerWidth-bounds.width-margin),maxY=Math.max(margin,window.innerHeight-bounds.height-margin);
-      const nx=x+vx*dt,ny=y+vy*dt;
-      if(nx<=margin){x=margin;vx=Math.abs(vx);}else if(nx>=maxX){x=maxX;vx=-Math.abs(vx);}else x=nx;
-      if(ny<=margin){y=margin;vy=Math.abs(vy);}else if(ny>=maxY){y=maxY;vy=-Math.abs(vy);}else y=ny;
-      panel.style.left=x+"px";panel.style.top=y+"px";
-      seedSortDriftFrame=window.requestAnimationFrame(frame);
-    };
-    seedSortDriftFrame=window.requestAnimationFrame(frame);
+    const panel=byId("seedProgramWindow");if(!panel||overlay.hidden)return;
+    startSeedPanelMotion(panel,{sortStage:currentStage==="files"});
+    if(currentStage==="files")panel.classList.add("seed-sort-drifting");
+    const echo=byId("seedEchoProgramWindow");if(echo)startSeedPanelMotion(echo,{secondary:true});
   }
   function resetSeedPanelPosition(){
     stopSeedSortPanelDrift();
@@ -455,7 +523,7 @@
           <section id="seedPreflight" class="seed-warning-box" aria-labelledby="seedWarningHeading">
             <p class="seed-kicker">EXECUTION PERMISSION // PRE-FLIGHT CHECK</p>
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
-            <p class="seed-copy">IllusionedOS is failing. SEED.EXE is attempting to terminate the site.</p>
+            <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
             <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
@@ -558,7 +626,7 @@
     overlay.appendChild(skipPrompt);
     const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
     illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
-    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">THE MARKS HAVE SEPARATED</h2><p class="seed-illusion-copy">THEY ARE MOVING OUT OF RANGE.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">0 / 6</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
+    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">THE MARKS HAVE SEPARATED</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
     overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
@@ -704,7 +772,7 @@
     });
     startedAt=performance.now();elapsedMs=0;nextInterferenceAt=INTERFERENCE_INTERVAL_MS;
     window.IllusionedSFX?.resetCountdown("seed-game-clock");
-    stopTicker();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
+    stopTicker();startSeedSortPanelDrift();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
     logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED");
   }
 
@@ -762,6 +830,7 @@
   function clearDuplicateFrequencyPanel(){
     const echoWindow=byId("seedEchoProgramWindow");
     if(echoWindow){
+      stopSeedPanelMotion(echoWindow);
       if(echoWindow._seedResizeHandler)window.removeEventListener("resize",echoWindow._seedResizeHandler);
       echoWindow.remove();
     }
@@ -790,6 +859,7 @@
   function positionDuplicateFrequencyPanel(panel){
     const echoWindow=byId("seedEchoProgramWindow");
     if(!panel||!echoWindow||!echoSolvePending||!overlay||overlay.hidden)return;
+    stopSeedPanelMotion(echoWindow);
 
     const mainWindow=byId("seedProgramWindow");
     if(!mainWindow)return;
@@ -861,6 +931,7 @@
         },100);
       }
     }
+    startSeedPanelMotion(echoWindow,{secondary:true});
   }
 
   function spawnDuplicateFrequencyPanel(){
@@ -1062,7 +1133,7 @@
     byId("seedFrequencyStatus").textContent=difference>0?"SIGNAL TOO HIGH // DECREASE OUTPUT.":"SIGNAL TOO LOW // INCREASE OUTPUT.";
   }
   function allChannelsMatched(){
-    if(GAME_DURATION_MS-elapsedMs>=EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
+    if(GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
       byId("seedStageKicker").textContent="FREQUENCIES 01–05 // ACCEPTED";
@@ -1073,45 +1144,45 @@
   }
   function beginSeedIllusionChallenge(){
     if(finished||!overlay)return;
-    stopSeedIllusionChallenge();clearInterference();currentStage="illusions";
+    stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearInterference();currentStage="illusions";
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedProgramWindow").hidden=true;
     const challenge=byId("seedIllusionChallenge"),field=byId("seedIllusionIconField");
     if(!challenge||!field){byId("seedProgramWindow").hidden=false;beginFileSort();return;}
     challenge.hidden=false;overlay.setAttribute("aria-labelledby","seedIllusionHeading");
     seedIllusionActive=true;seedIllusionSpawned=0;seedIllusionCaptured=0;seedIllusionIcons.clear();
     seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;field.replaceChildren();
-    byId("seedIllusionProgress").textContent="0 / "+SEED_ILLUSION_ICON_COUNT;
+    byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
     byId("seedIllusionCountdown").textContent="10S";window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
+    byId("seedLayerDescription").textContent="THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
     spawnNextSeedIllusionIcon();
-    if(seedIllusionSpawned<SEED_ILLUSION_ICON_COUNT)seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
+    seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
     const reducedMotion=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!reducedMotion)seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
     updateSeedIllusionChallenge(performance.now());
     logAdmin("SEED.EXE // EARLY FREQUENCY CLEAR // ILLUSIONARY TRACE RECOVERY REQUIRED");
   }
   function spawnNextSeedIllusionIcon(){
-    if(!seedIllusionActive||seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT){
-      if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;return;
-    }
-    const index=seedIllusionSpawned,targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],field=byId("seedIllusionIconField");
-    if(!field)return;
+    if(!seedIllusionActive)return;
+    const index=seedIllusionSpawned,variant=index%SEED_ILLUSION_ICON_COUNT;
+    const targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],target=targets[variant];
+    const field=byId("seedIllusionIconField");if(!field)return;
     const button=document.createElement("button");button.type="button";button.className="seed-illusion-icon";
-    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(index);
-    button.setAttribute("aria-label","Capture illusionary mark "+(index+1)+" of "+SEED_ILLUSION_ICON_COUNT);
+    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(variant);button.dataset.sfx="filePick";
+    button.setAttribute("aria-label","Capture illusionary mark "+(index+1));
     const image=document.createElement("img");image.src="./illusionaryicon.png?v=illusionary-20261206";image.alt="";image.draggable=false;
     button.appendChild(image);field.appendChild(button);
     const size=button.getBoundingClientRect().width||56,vw=window.innerWidth,vh=window.innerHeight;
-    const sx=Math.max(12,Math.min(vw-size-12,(vw-size)/2+(Math.random()-.5)*130));
-    const sy=Math.max(88,Math.min(vh-size-12,(vh-size)/2+(Math.random()-.5)*120));
-    const tx=Math.max(12,Math.min(vw-size-12,vw*targets[index][0]-size/2));
-    const ty=Math.max(88,Math.min(vh-size-12,vh*targets[index][1]-size/2));
+    const safeTop=vw<=760?Math.max(136,Math.round(vh*.18)):104;
+    const sx=Math.max(12,Math.min(vw-size-12,(vw-size)/2+(Math.random()-.5)*Math.min(180,vw*.28)));
+    const sy=Math.max(safeTop,Math.min(vh-size-14,(vh-size)/2+(Math.random()-.5)*Math.min(160,vh*.24)));
+    const tx=Math.max(12,Math.min(vw-size-12,vw*target[0]-size/2));
+    const ty=Math.max(safeTop,Math.min(vh-size-14,vh*target[1]-size/2));
     button.style.left=sx+"px";button.style.top=sy+"px";
     const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const state={element:button,index,size,sx,sy,tx,ty,start:performance.now(),duration:reduced?0:SEED_ILLUSION_SPREAD_MS+(index%3)*220,phase:index*1.17};
+    const state={element:button,index,variant,size,sx,sy,tx,ty,start:performance.now(),duration:reduced?0:SEED_ILLUSION_SPREAD_MS+(variant%3)*220,phase:variant*1.17};
     seedIllusionIcons.set(index,state);
     if(reduced){button.style.left=tx+"px";button.style.top=ty+"px";}
     button.addEventListener("click",()=>captureSeedIllusionIcon(index));seedIllusionSpawned++;
-    if(seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT&&seedIllusionSpawnTimer!==null){window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;}
   }
   function animateSeedIllusionIcons(){
     if(!seedIllusionActive){seedIllusionFrame=null;return;}
@@ -1122,7 +1193,8 @@
       let x=state.sx+(state.tx-state.sx)*ease,y=state.sy+(state.ty-state.sy)*ease;
       if(p>=1){x=state.tx+Math.sin(wander*.62+state.phase)*10;y=state.ty+Math.cos(wander*.54+state.phase)*8;}
       state.element.style.left=Math.max(12,Math.min(vw-state.size-12,x))+"px";
-      state.element.style.top=Math.max(88,Math.min(vh-state.size-12,y))+"px";
+      const safeTop=vw<=760?Math.max(136,Math.round(vh*.18)):104;
+      state.element.style.top=Math.max(safeTop,Math.min(vh-state.size-14,y))+"px";
     });
     seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
   }
@@ -1140,10 +1212,9 @@
     const state=seedIllusionIcons.get(index);if(!state)return;
     state.element.remove();seedIllusionIcons.delete(index);seedIllusionCaptured++;
     seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;
-    window.IllusionedSFX?.resetCountdown("seed-illusion-idle");window.IllusionedSFX?.playUi("filePick");
-    byId("seedIllusionProgress").textContent=seedIllusionCaptured+" / "+SEED_ILLUSION_ICON_COUNT;
+    window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
+    byId("seedIllusionProgress").textContent="MARKS CAPTURED: "+String(seedIllusionCaptured).padStart(2,"0");
     updateSeedIllusionChallenge(performance.now());
-    if(seedIllusionCaptured>=SEED_ILLUSION_ICON_COUNT&&seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT)completeSeedIllusionChallenge();
   }
   function stopSeedIllusionChallenge(){
     seedIllusionActive=false;
@@ -1155,23 +1226,12 @@
     seedIllusionDeadlineAt=0;window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     if(overlay)overlay.setAttribute("aria-labelledby","seedProgramTitle");
   }
-  function completeSeedIllusionChallenge(){
-    if(!seedIllusionActive)return;
-    stopSeedIllusionChallenge();byId("seedProgramWindow").hidden=false;
-    elapsedMs=Math.min(GAME_DURATION_MS,performance.now()-startedAt);
-    if(elapsedMs<LAYER_TWO_AT_MS){
-      currentStage="waiting";byId("seedStageKicker").textContent="FREQUENCIES 01–05 // ACCEPTED";
-      byId("seedStageTitle").textContent="SIGNALS HELD";byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
-      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";syncHimSkipControls();
-      logAdmin("SEED.EXE // ILLUSIONARY TRACE RECOVERED // ARCHIVE SORT PENDING LAYER 2");
-    }else beginFileSort();
-  }
   function failSeedIllusionChallenge(){
     if(!seedIllusionActive||finished)return;
     stopSeedIllusionChallenge();finished=true;stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
-    if(overlay)overlay.hidden=true;window.seedIllusionFailurePending=true;
+    if(overlay)overlay.hidden=true;window.seedSortFailurePending=true;window.seedIllusionFailurePending=true;
     logAdmin("SEED.EXE // ILLUSIONARY TRACE LOST // MAZE FAILURE SCREEN");
     if(typeof triggerPuppetMazeFailure==="function")triggerPuppetMazeFailure();
     else{window.seedIllusionFailurePending=false;if(typeof showSpreadFinalScreen==="function")showSpreadFinalScreen();}
@@ -1225,8 +1285,10 @@
   }
 
   function retrySeedAfterSortFailure(){
-    window.seedSortFailurePending=false;
+    window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;
     resetGameState();
+    byId("seedProgramWindow").hidden=false;
+    byId("seedIllusionChallenge").hidden=true;
     byId("seedPreflight").hidden=false;
     byId("seedGame").hidden=true;
     byId("seedResult").hidden=true;
@@ -1276,7 +1338,7 @@
     }else{
       byId("seedLayerLabel").textContent="LAYER 2 // SPREAD PATTERN";
       byId("seedLayerDescription").textContent="SECONDARY CORRUPTION // ARCHIVE AND FINAL SIGNAL ACTIVE.";
-      if(currentStage==="waiting")beginFileSort();
+      if(currentStage==="waiting"||currentStage==="illusions")beginFileSort();
     }
     startEffects(layer);
     logAdmin(layer===1?"SEED.EXE // SPREAD VISUAL LAYER 1 ACTIVE":"SEED.EXE // SPREAD VISUAL LAYER 2 ACTIVE");
