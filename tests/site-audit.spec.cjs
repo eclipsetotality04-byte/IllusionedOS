@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-03"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-04"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -78,6 +78,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
+  assert.match(retroSfx, /input:\\?\(\[type=/, "ordinary text and password fields must be included in delegated focus feedback");
+  assert.ok(html.includes('id="recyclingBinOverlay" data-sfx="windowClose"'), "modal backdrop dismissal must have window-close feedback");
+  assert.ok(html.includes('id="spectrogramOverlay" data-sfx="windowClose"'), "Spectrogram backdrop dismissal must have window-close feedback");
   assert.match(retroSfx, /case "textInput"/, "typed prompt fields must have a separate key-entry sound");
   assert.ok(retroSfx.includes("function queueControlSound(control) {\n    cancelPendingGeneric();"), "silent or overridden controls must cancel any previous generic click");
   assert.match(retroSfx, /let volume = 0\.85/, "system effects should start at a clearly audible level");

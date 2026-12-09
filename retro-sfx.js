@@ -558,7 +558,7 @@
 
   function findSoundControl(target) {
     if(!(target instanceof Element))return null;
-    return target.closest("button,[role='button'],a,.desktop-icon,.looped-desktop-icon,.taskbar-window-button,select,input[type='button'],input[type='submit'],input[type='reset'],input[type='checkbox'],input[type='radio'],input[type='file'],summary");
+    return target.closest("button,[role='button'],a,.desktop-icon,.looped-desktop-icon,.taskbar-window-button,[data-sfx],select,input:not([type='range']),textarea,summary");
   }
 
   function resolveControlSound(control) {
@@ -570,6 +570,7 @@
     const type=(control.getAttribute("type")||"").toLowerCase();
     if(tag==="select")return "tabSwitch";
     if(type==="file")return "filePick";
+    if(tag==="input"||tag==="textarea")return "formFocus";
     if(type==="checkbox"||type==="radio")return ()=>control.checked?"toggleOn":"toggleOff";
     const label=[control.getAttribute("aria-label"),control.getAttribute("title"),control.textContent,control.value]
       .filter(Boolean).join(" ").trim().toLowerCase();

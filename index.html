@@ -4001,7 +4001,7 @@ The silence between them is not empty.</div>
       <button id="spectrogramGateExit" type="button">EXIT RIDDLE</button>
     </section>
   </div>
-  <div id="spectrogramOverlay" aria-hidden="true">
+  <div id="spectrogramOverlay" data-sfx="windowClose" aria-hidden="true">
     <section id="spectrogramWindow" role="dialog" aria-modal="false" aria-labelledby="spectrogramTitle">
       <header id="spectrogramTitlebar"><strong id="spectrogramTitle">SPECTROGRAM INSPECTOR</strong><button id="spectrogramClose" type="button" aria-label="Close Spectrogram Inspector">×</button></header>
       <div id="spectrogramBody">
@@ -4013,7 +4013,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="documentsOverlay" class="documents-overlay" aria-hidden="true">
+  <div id="documentsOverlay" data-sfx="windowClose" class="documents-overlay" aria-hidden="true">
     <section id="documentsWindow" class="documents-window" role="dialog" aria-modal="true" aria-labelledby="documentsTitle">
       <header class="documents-titlebar" id="documentsTitlebar">
         <div class="documents-title">
@@ -4053,7 +4053,7 @@ The silence between them is not empty.</div>
     </section>
   </div>
 
-  <div id="recyclingBinOverlay" class="documents-overlay" aria-hidden="true">
+  <div id="recyclingBinOverlay" data-sfx="windowClose" class="documents-overlay" aria-hidden="true">
     <section id="recyclingBinWindow" class="documents-window" role="dialog" aria-modal="true" aria-labelledby="recyclingBinTitle">
       <header class="documents-titlebar" id="recyclingBinTitlebar">
         <div class="documents-title">
@@ -4091,7 +4091,7 @@ The silence between them is not empty.</div>
     </section>
   </div>
 
-  <div id="recyclingBinPropertiesOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+  <div id="recyclingBinPropertiesOverlay" data-sfx="windowClose" class="recycling-bin-dialog-overlay" aria-hidden="true">
     <section id="recyclingBinPropertiesWindow" class="recycling-bin-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinPropertiesTitle">
       <header class="recycling-bin-dialog-titlebar">
         <strong id="recyclingBinPropertiesTitle">FILE PROPERTIES</strong>
@@ -4110,7 +4110,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="recyclingBinImageOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+  <div id="recyclingBinImageOverlay" data-sfx="windowClose" class="recycling-bin-dialog-overlay" aria-hidden="true">
     <section id="recyclingBinImageWindow" class="recycling-bin-dialog recycling-bin-image-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinImageTitle">
       <header class="recycling-bin-dialog-titlebar">
         <strong id="recyclingBinImageTitle">IMAGE VIEWER // you_were_here.png</strong>
@@ -4124,7 +4124,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="recyclingBinInspectOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+  <div id="recyclingBinInspectOverlay" data-sfx="windowClose" class="recycling-bin-dialog-overlay" aria-hidden="true">
     <section class="recycling-bin-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinInspectTitle">
       <header class="recycling-bin-dialog-titlebar">
         <strong id="recyclingBinInspectTitle">IMAGE INSPECTOR // you_were_here.png</strong>
@@ -4138,7 +4138,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="recyclingBinRestoreConfirmOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+  <div id="recyclingBinRestoreConfirmOverlay" data-sfx="windowClose" class="recycling-bin-dialog-overlay" aria-hidden="true">
     <section id="recyclingBinRestoreConfirmWindow" class="recycling-bin-dialog recycling-bin-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="recyclingBinRestoreConfirmTitle">
       <header class="recycling-bin-dialog-titlebar">
         <strong id="recyclingBinRestoreConfirmTitle">SYSTEM WARNING</strong>
@@ -4151,7 +4151,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="recyclingBinOpenFileOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+  <div id="recyclingBinOpenFileOverlay" data-sfx="windowClose" class="recycling-bin-dialog-overlay" aria-hidden="true">
     <section id="recyclingBinOpenFileWindow" class="recycling-bin-dialog" role="dialog" aria-modal="true" aria-labelledby="recyclingBinOpenFileTitle">
       <header class="recycling-bin-dialog-titlebar">
         <strong id="recyclingBinOpenFileTitle">FILE VIEWER</strong>
@@ -4164,7 +4164,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="recyclingBinEmptyConfirmOverlay" class="recycling-bin-dialog-overlay" aria-hidden="true">
+  <div id="recyclingBinEmptyConfirmOverlay" data-sfx="windowClose" class="recycling-bin-dialog-overlay" aria-hidden="true">
     <section id="recyclingBinEmptyConfirmWindow" class="recycling-bin-dialog recycling-bin-confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="recyclingBinEmptyConfirmTitle">
       <header class="recycling-bin-dialog-titlebar">
         <strong id="recyclingBinEmptyConfirmTitle">EMPTY RECYCLE BIN</strong>
@@ -4178,7 +4178,7 @@ The silence between them is not empty.</div>
     </section>
   </div>
 
-  <div id="notepadOverlay" class="notepad-overlay" aria-hidden="true">
+  <div id="notepadOverlay" data-sfx="windowClose" class="notepad-overlay" aria-hidden="true">
     <section id="notepadWindow" class="notepad-window" role="dialog" aria-modal="true" aria-labelledby="notepadTitle">
       <header class="notepad-titlebar" id="notepadTitlebar">
         <div class="notepad-title">
@@ -4227,7 +4227,7 @@ The silence between them is not empty.</div>
       </div>
       <button id="resetImageAdjustments" type="button">RESET</button>
     </div>
-    <div id="nodeCredentialOverlay" aria-hidden="true">
+    <div id="nodeCredentialOverlay" data-sfx="windowClose" aria-hidden="true">
       <section id="nodeCredentialWindow" role="dialog" aria-modal="true" aria-labelledby="nodeCredentialTitle">
         <header id="nodeCredentialTitlebar">
           <span id="nodeCredentialTitle">PUPPET-LINK</span>
@@ -4313,7 +4313,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="secureFolderOverlay" aria-hidden="true">
+  <div id="secureFolderOverlay" data-sfx="windowClose" aria-hidden="true">
     <section id="secureFolderWindow" role="dialog" aria-modal="false" aria-labelledby="secureFolderTitle">
       <header id="secureFolderTitlebar">
         <strong id="secureFolderTitle">SECURE BOARD</strong>
@@ -4332,7 +4332,7 @@ The silence between them is not empty.</div>
           <span>PUZZLE 02</span>
         </button>
       </div>
-      <div id="securePuzzleDocumentOverlay" aria-hidden="true">
+      <div id="securePuzzleDocumentOverlay" data-sfx="windowClose" aria-hidden="true">
         <section id="securePuzzleDocumentWindow" role="dialog" aria-modal="true" aria-labelledby="securePuzzleDocumentTitle">
           <header id="securePuzzleDocumentTitlebar">
             <div class="secure-puzzle-document-title">
@@ -4350,7 +4350,7 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="loopedAccessOverlay" aria-hidden="true">
+  <div id="loopedAccessOverlay" data-sfx="windowClose" aria-hidden="true">
     <form id="loopedAccessPanel">
       <h2>LOOPED ILLUSION</h2>
       <div class="looped-access-kicker">SECONDARY ENVIRONMENT // IDENTITY RE-CHECK</div>
@@ -4697,7 +4697,7 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
     <button class="start-menu-item" type="button" role="menuitem" data-command="shutdown" aria-disabled="true"><span class="start-menu-glyph">⏻</span><span>Shut down</span></button>
   </div>
 
-  <div id="helpOverlay" aria-hidden="true">
+  <div id="helpOverlay" data-sfx="windowClose" aria-hidden="true">
     <section id="helpWindow" role="dialog" aria-modal="true" aria-labelledby="helpWindowTitle">
       <header id="helpWindowBar">
         <span id="helpWindowTitle">HELP</span>
@@ -4710,7 +4710,7 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
       </div>
     </section>
   </div>
-  <div id="illusionedReportOverlay" class="illusioned-report-overlay" aria-hidden="true"><section class="illusioned-report-window" role="dialog" aria-modal="true" aria-labelledby="illusionedReportTitle"><header class="illusioned-report-titlebar"><span id="illusionedReportTitle">ILLUSIONED_REPORT</span><button id="illusionedReportClose" type="button" aria-label="Close Illusioned Report">×</button></header><pre id="illusionedReportContent">REPORT NOT INITIALIZED.</pre><footer>SOURCE: BROWSER-EXPOSED INFORMATION ONLY</footer></section></div>
+  <div id="illusionedReportOverlay" data-sfx="windowClose" class="illusioned-report-overlay" aria-hidden="true"><section class="illusioned-report-window" role="dialog" aria-modal="true" aria-labelledby="illusionedReportTitle"><header class="illusioned-report-titlebar"><span id="illusionedReportTitle">ILLUSIONED_REPORT</span><button id="illusionedReportClose" type="button" aria-label="Close Illusioned Report">×</button></header><pre id="illusionedReportContent">REPORT NOT INITIALIZED.</pre><footer>SOURCE: BROWSER-EXPOSED INFORMATION ONLY</footer></section></div>
 </section>
 
 <section id="runScreen" aria-label="Run command result">
@@ -4865,7 +4865,7 @@ AWAITING INPUT...</div>
     </div>
   </section>
 </section>
-<script src="./retro-sfx.js?v=20261209-sonic-library-03"></script>
+<script src="./retro-sfx.js?v=20261209-sonic-library-04"></script>
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
