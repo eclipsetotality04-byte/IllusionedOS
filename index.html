@@ -8472,6 +8472,7 @@ function schedulePuppetMazeTrapHint(chaser,delay=1400,now=Date.now()){
 }
 function updatePuppetMazeTrapHints(now=Date.now()){
  if(!puppetMazeState||puppetMazeStageIndex<3||puppetMazeState.phase!=="playing"){
+  window.IllusionedSFX?.resetCountdown("puppet-maze-trap-warning");
   $("puppetMazeTrapHint").hidden=true;$("puppetMazeTrapHint").textContent="";return;
  }
  const chasers=puppetMazeState.chasers||[];
@@ -8495,9 +8496,13 @@ function updatePuppetMazeTrapHints(now=Date.now()){
  });
  const pending=chasers.map(chaser=>chaser.pendingTrapHint).filter(Boolean);
  const element=$("puppetMazeTrapHint");
- if(!pending.length){element.hidden=true;element.textContent="";return;}
+ if(!pending.length){
+  window.IllusionedSFX?.resetCountdown("puppet-maze-trap-warning");
+  element.hidden=true;element.textContent="";return;
+ }
  const nextAt=Math.min(...pending.map(hint=>hint.spawnAt));
  const seconds=Math.max(1,Math.ceil((nextAt-now)/1000));
+ window.IllusionedSFX?.tickCountdown("puppet-maze-trap-warning",seconds,{intensity:0.7});
  element.textContent="WARNING // NEXT TRAP MARKED // "+String(seconds).padStart(2,"0");
  element.hidden=false;
 }

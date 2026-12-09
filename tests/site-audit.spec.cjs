@@ -86,6 +86,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /tickCountdown\("access-deadline"/, "access countdown must tick once per changed second");
   assert.match(html, /tickCountdown\("test-key-proceed"/, "Test-Key countdown must tick once per displayed second");
   assert.match(html, /tickCountdown\("puppet-maze-release"/, "Puppet Maze release countdown must tick");
+  assert.match(html, /tickCountdown\("puppet-maze-trap-warning"/, "Puppet Maze trap warning countdown must tick");
   assert.match(html, /tickCountdown\("spread-initialization"/, "SPREAD initialization countdown must tick");
   assert.match(seedGame, /tickCountdown\("seed-game-clock"/, "SEED.EXE game clock must tick");
   assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
