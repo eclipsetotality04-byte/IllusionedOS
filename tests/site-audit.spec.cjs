@@ -67,10 +67,12 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-02"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-03"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
+  assert.match(retroSfx, /case "criticalBattery":[\s\S]*case "batteryCritical"/, "battery warnings must have separate sound treatments");
+  assert.match(retroSfx, /case "recycle1":[\s\S]*case "recycleBin1"/, "Recycle Bin variants must have separate sound treatments");
   assert.match(retroSfx, /function playWoodKnock/, "mechanical UI sounds must have a dedicated wood transient");
   assert.match(retroSfx, /function playMetalStrike/, "metallic system sounds must have a separate synthesis model");
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");

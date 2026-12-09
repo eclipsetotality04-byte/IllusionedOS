@@ -423,7 +423,8 @@
         case "ring8": playRingPattern(8);break;
         case "ring9": playRingPattern(9);break;
         case "ring10": playRingPattern(10);break;
-        case "alarm": playAlarmPattern(3);break;
+        case "alarm":
+          playBuzz(310,0.18,0,0.12,"rough");playBuzz(240,0.18,0.25,0.12,"rough");playBell(784,0.3,0.54,0.07,"hollow");break;
         case "alarm1": playAlarmPattern(1);break;
         case "alarm3": playAlarmPattern(3);break;
         case "alarm4": playAlarmPattern(4);break;
@@ -432,8 +433,10 @@
         case "alarm7": playAlarmPattern(7);break;
         case "alarm8": playAlarmPattern(8);break;
         case "alarm10": playAlarmPattern(10);break;
-        case "criticalBattery": case "batteryCritical":
-          playBuzz(170,0.25,0,0.16,"down");playBuzz(128,0.29,0.32,0.16,"down");playThud(0.65,58,0.13);break;
+        case "criticalBattery":
+          playBuzz(172,0.2,0,0.16,"down");playBuzz(172,0.2,0.28,0.15,"down");playBuzz(118,0.32,0.59,0.16,"rough");break;
+        case "batteryCritical":
+          playTone(98,52,0.72,0,"sine",0.14,480,{release:0.22});playNoise(0.22,0.06,0.11,560,130,{type:"lowpass",flavor:"soft"});playPulses([440,290,440],[0.1,0.12],0.11,"square",0.78);break;
         case "notify": playNotification("message");break;
         case "notify2": playNotification("calendar");break;
         case "hardwareConnect":
@@ -444,8 +447,10 @@
           playNoise(0.05,0,0.09,1200,5400,{type:"bandpass",flavor:"crackle"});playTone(850,220,0.25,0.04,"triangle",0.09,2600);playWoodKnock(0.26,180,0.07);break;
         case "hardwareFail":
           playGlitchBurst("tick",0,0.12);playBuzz(155,0.33,0.04,0.18,"rough");break;
-        case "recycle1": case "recycleBin1":
+        case "recycle1":
           playNoise(0.32,0,0.13,4600,420,{type:"bandpass",q:0.8,flavor:"grain"});playThud(0.26,65,0.12);break;
+        case "recycleBin1":
+          playNoise(0.19,0,0.11,2800,850,{type:"bandpass",q:2.4,flavor:"crackle"});playWoodKnock(0.14,112,0.12);playTone(330,165,0.25,0.19,"triangle",0.075,1100);break;
         case "recycle2":
           playNoise(0.16,0,0.085,2300,620,{type:"lowpass",flavor:"soft"});playWoodKnock(0.12,130,0.1);playMetalStrike(0.22,520,0.07);break;
         case "printComplete":
@@ -568,7 +573,7 @@
     if(type==="checkbox"||type==="radio")return ()=>control.checked?"toggleOn":"toggleOff";
     const label=[control.getAttribute("aria-label"),control.getAttribute("title"),control.textContent,control.value]
       .filter(Boolean).join(" ").trim().toLowerCase();
-    if(/\b(minimize|close window|close panel|exit window|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "windowClose";
+    if(/\b(minimize|close window|close panel|exit window|exit|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "windowClose";
     if(/\bmaximize\b/.test(label))return "maximize";
     if(/\b(restore window|restore session)\b/.test(label))return "restore";
     if(/\b(no|cancel|back|dismiss|reject)\b/.test(label))return "cancel";
