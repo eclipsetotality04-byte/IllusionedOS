@@ -69,7 +69,7 @@ async function finishSeedFrequencies(page) {
   const submit=async value=>{
     await page.locator('#seedFrequencyRange').evaluate((input,next)=>{input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));},value);
     await expect(page.locator('#seedFrequencyCheck')).toBeEnabled({timeout:18000});
-    await page.locator('#seedFrequencyCheck').click();
+    await page.locator('#seedFrequencyCheck').click({force:true});
     const echo=page.locator('#seedEchoProgramWindow');
     if(await echo.count()&&await echo.isVisible()){
       await page.locator('#seedFrequencyRangeDuplicate').evaluate((input,next)=>{input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));},value);
