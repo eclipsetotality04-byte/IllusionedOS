@@ -28,7 +28,7 @@
     signal: ["glitchTick","glitchBurst","glitchCrash","interference","sync"],
     choice: ["puppetChoiceGlitch","puppetChoiceResolve"],
     maze: ["mazeStart","mazeStep","chaserStep","trapWarning","trapSet","mazeClear","mazeFinalClear","mazeCaught"],
-    terminal: ["terminalInput","tuneTick","enk","filePick","fileSuccess","fileReject"]
+    terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject"]
   });
 
   const PLACEHOLDER_SOUNDS = Object.freeze([
@@ -489,6 +489,8 @@
           playStartup();playMetalStrike(0.9,1174,0.09);break;
         case "mazeCaught":
           playGlitchBurst("crash",0,0.2);playThud(0.22,50,0.14);break;
+        case "textInput":
+          playNoise(0.009,0,0.025,5200,2800,{type:"highpass",flavor:"crackle"});playTone(1150,780,0.019,0,"square",0.022,3400);break;
         case "terminalInput":
           playNoise(0.012,0,0.04,3900,2100,{type:"highpass",flavor:"crackle"});playTone(720,510,0.027,0,"square",0.04,2300);break;
         case "tuneTick":
@@ -535,7 +537,7 @@
 
   function playUi(name,options) {
     const now=performance.now();
-    const limits={tuneTick:82,mazeStep:76,chaserStep:360,trapWarning:240,terminalInput:48,scrollTick:45,formFocus:220};
+    const limits={tuneTick:82,mazeStep:76,chaserStep:360,trapWarning:240,terminalInput:52,textInput:72,scrollTick:45,formFocus:220};
     const limit=limits[name]||42;
     if(now-(lastUiSoundAt.get(name)||0)<limit)return false;
     lastUiSoundAt.set(name,now);
@@ -630,8 +632,18 @@
 
   document.addEventListener("keydown",event=>{
     const target=event.target;
-    if(!(target instanceof HTMLElement)||!event.isTrusted)return;
-    if(target.matches("#puppetTerminalInput,#loopedTerminalInput,#loopedCommandInput,[data-terminal-input]"))playUi("terminalInput");
+    if(!(target instanceof HTMLElement)||!event.isTrusted||event.repeat)return;
+    if(target.matches("#puppetTerminalInput,#loopedTerminalInput,#loopedCommandInput,[data-terminal-input]")) {
+      if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey)playUi("terminalInput");
+    } else if(target.matches("input:not([type='range']):not([type='file']),textarea") &&
+      event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey) {
+      playUi("textInput");
+    }
+  },true);
+
+  document.addEventListener("paste",event=>{
+    const target=event.target;
+    if(event.isTrusted&&target instanceof HTMLElement&&target.matches("input:not([type='range']),textarea"))playUi("textInput");
   },true);
 
   document.addEventListener("focusin",event=>{

@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-01"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-02"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -76,6 +76,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
+  assert.match(retroSfx, /case "textInput"/, "typed prompt fields must have a separate key-entry sound");
   assert.ok(retroSfx.includes("function queueControlSound(control) {\n    cancelPendingGeneric();"), "silent or overridden controls must cancel any previous generic click");
   assert.match(retroSfx, /let volume = 0\.85/, "system effects should start at a clearly audible level");
   assert.match(retroSfx, /peak\*activeIntensity\*2\.15/, "sound layers should use the normalized output envelope");
@@ -2037,7 +2038,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
      "hardwareRemove","hardwareFail","recycle1","recycle2","navigationStart","printComplete",
      "userAccountControl","exclamation","defaultSound","maximize","restore","unlock","notify2",
      "puppetChoiceGlitch","puppetChoiceResolve","navigationBack","tabSwitch","toggleOn","toggleOff",
-     "formFocus","formSubmit","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop",
+     "formFocus","formSubmit","textInput","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop",
      "searchStart","searchResult","scrollTick"].forEach(name => {
        window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
      });
