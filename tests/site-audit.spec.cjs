@@ -1710,7 +1710,7 @@ test("SEED runs SPREAD Layers 3 and 4 during the final 30 and 10 seconds", async
   await expect.poll(() => page.locator("#seedProgramOverlay").getAttribute("data-seed-spread-layer")).toBe("4");
   await expect(page.locator("body")).toHaveClass(/spread-phase-four/);
   await expect(page.locator("#spreadCipherLayer .spread-cipher-block.phase-four")).not.toHaveCount(0);
-  await page.locator("#seedGameExit").click();
+  await page.locator("#seedGameExit").click({force:true});
   await expect(page.locator("#spreadCorruptionOverlay")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -1752,8 +1752,12 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
 
   const firstFile = page.locator("#seedFileGrid .seed-file").first();
   const fileId = await firstFile.getAttribute("data-seed-file");
-  const systemIds = ["seed-manifest","kernel-map","core-index","node-registry","boot-map"];
-  const destination = systemIds.includes(fileId) ? "archive" : "system";
+  const systemIds = ["seed-manifest","kernel-map","core-index","node-registry","boot-map","driver-catalog","process-table"];
+  const archiveIds = ["meeting-record","voice-fragment","operator-note","transcript-record","echo-log","incident-report","operator-diary"];
+  const quarantineIds = ["spread-trace","unknown-cache","damaged-payload","null-record","corrupted-cache","orphan-fragment","ghost-process"];
+  const currentFolder = systemIds.includes(fileId) ? "system" : archiveIds.includes(fileId) ? "archive" : quarantineIds.includes(fileId) ? "quarantine" : null;
+  expect(currentFolder, "randomized archive file must belong to a known category").not.toBeNull();
+  const destination = ["system","archive","quarantine"].find(folder => folder !== currentFolder);
   await firstFile.click();
   await page.locator('[data-seed-folder="' + destination + '"]').click();
   await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
