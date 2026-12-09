@@ -110,6 +110,7 @@
     printing: ["printComplete"],
     security: ["error", "userAccountControl", "terminalAccept", "terminalReject", "keyAccept", "puzzlePartial"],
     signal: ["glitchTick", "glitchBurst", "glitchCrash", "interference", "sync"],
+    choice: ["puppetChoiceGlitch", "puppetChoiceResolve"],
     maze: ["mazeStart", "mazeStep", "chaserStep", "trapWarning", "trapSet", "mazeClear", "mazeFinalClear", "mazeCaught"],
     terminal: ["terminalInput", "tuneTick", "enk", "filePick", "fileSuccess", "fileReject"]
   });
@@ -484,6 +485,21 @@
       case "interference":
         playStaticBurst(0.052, 0, 0.10, 2800, 800);
         playTone(330, 115, 0.18, 0.015, "sawtooth", 0.07, 1500);
+        break;
+      case "puppetChoiceGlitch":
+        playStaticBurst(0.082, 0, 0.19, 4200, 520);
+        playTone(118, 42, 0.56, 0, "sawtooth", 0.18, 980);
+        playTone(1480, 240, 0.19, 0.035, "square", 0.12, 2600);
+        playStaticBurst(0.05, 0.15, 0.15, 850, 3600);
+        playTone(220, 72, 0.24, 0.27, "sawtooth", 0.14, 720);
+        playStaticBurst(0.064, 0.34, 0.17, 3600, 260);
+        playTone(920, 180, 0.22, 0.43, "square", 0.11, 2200);
+        break;
+      case "puppetChoiceResolve":
+        playStaticBurst(0.035, 0, 0.075, 1400, 3900);
+        playTone(330, 520, 0.13, 0.012, "square", 0.12, 3200);
+        playTone(520, 880, 0.16, 0.105, "triangle", 0.115, 4200);
+        playTone(880, 1174.66, 0.22, 0.23, "sine", 0.105, 5600);
         break;
       case "mazeStart":
         playTone(392, 392, 0.11, 0, "triangle", 0.07, 3200);

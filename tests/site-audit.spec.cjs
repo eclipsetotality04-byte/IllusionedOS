@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-system-sfx-02"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sfx-audibility-01"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -117,6 +117,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /IllusionedSFX\?\.playUi\("restore"\)/, "maze restore must use the dedicated restore cue");
   assert.match(html, /IllusionedSFX\?\.play\("hardwareConnect"\)/, "decoded local audio must confirm device connection");
   assert.match(html, /IllusionedSFX\?\.play\("hardwareFail"\)/, "audio decode failure must use a device-failure cue");
+  assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceGlitch"/, "NO to YES transition must play its dedicated glitch sound");
+  assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceResolve"/, "YES reveal must play its resolving cue");
+  assert.match(retroSfx, /case "puppetChoiceGlitch"/, "choice corruption sound must be registered");
+  assert.match(retroSfx, /case "puppetChoiceResolve"/, "choice resolution sound must be registered");
   assert.match(html, /id="loopedTerminalActionBar"/, "command terminal must have a dedicated override action strip");
   assert.ok(html.includes("min-height:48px"), "mobile override must have a finger-sized touch target");
   assert.doesNotMatch(html, /audioFallback|audio-fallback|ENABLE AUDIO/, "audio fallback prompt must not be present");
@@ -1229,6 +1233,25 @@ test("mobile maze direction buttons move once and pause while minimized", async 
 });
 
 
+test("NO puppet path has an audible glitch and resolves into the blue YES choice", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => showPuppetChoice());
+  const no = page.locator("#puppetChoiceNo");
+  await expect(no).toHaveText("2. No");
+  await expect(no).toHaveAttribute("data-sfx", "off");
+
+  await no.click();
+  await expect(no).toHaveClass(/is-glitching/);
+  await expect(no).toContainText("█");
+  await expect(no.locator(".puppet-yes-label")).toContainText("Yes", { timeout: 2500 });
+  await expect(no).not.toBeDisabled();
+  await expect(page.locator("#puppetChoiceStatus")).toHaveText("PATH 02 // READY");
+  await expect(no).toHaveAttribute("onclick", /startPuppetMazeMinigame/);
+  await expect(no).not.toHaveClass(/is-yes-glitching/);
+  expect(errors).toEqual([]);
+});
+
 test("YES puppet path reveals the supplied empty Recycling Bin on both desktops", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
@@ -1991,7 +2014,8 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
      "ring5","ring6","ring8","ring9","ring10","alarm","alarm1","alarm3","alarm4","alarm5","alarm6",
      "alarm7","alarm8","alarm10","criticalBattery","batteryCritical","hardwareConnect","hardwareConnected",
      "hardwareRemove","hardwareFail","recycle1","recycle2","navigationStart","printComplete",
-     "userAccountControl","exclamation","defaultSound","maximize","restore","unlock","notify2"].forEach(name => {
+     "userAccountControl","exclamation","defaultSound","maximize","restore","unlock","notify2",
+     "puppetChoiceGlitch","puppetChoiceResolve"].forEach(name => {
        window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
      });
     if (window.IllusionedSFX.play("speechDisambiguation") !== false) throw new Error("placeholder sound unexpectedly played");

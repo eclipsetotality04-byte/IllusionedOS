@@ -3666,7 +3666,7 @@ body.spread-phase-three #testKeyWindow {
 #timeskipDateStatus.success{color:#fff}
 @media(max-width:600px){#timeskipDatePrompt{padding:12px}#timeskipDateInput,#timeskipDateSubmit{min-height:48px;font-size:12px}}
 @media(max-width:600px){.puppet-choice-screen{min-height:calc(100dvh - 80px);padding-top:9vh;padding-bottom:5vh}.puppet-choice-options{gap:15px}.puppet-choice-button{min-height:56px}#puppetTerminalWindow{height:calc(100dvh - 16px)}#puppetTerminalTitlebar{min-height:42px;flex-basis:42px;font-size:10px}#puppetTerminalBody{gap:10px;padding:10px}#puppetTerminalImagePlaceholder{min-height:118px;width:min(230px,100%)}#puppetTerminalOutput{font-size:12px}#puppetTerminalForm{min-height:54px}}
-@media(prefers-reduced-motion:reduce){.puppet-choice-button.is-glitching{animation:none}}
+@media(prefers-reduced-motion:reduce){.puppet-choice-button.is-glitching,.puppet-choice-button.is-yes-glitching{animation:none}}
 
 #puppetTerminalOverlay .puppet-maze-panel[hidden]{display:none!important}
 #puppetTerminalBody.maze-active #puppetTerminalOutput,#puppetTerminalBody.maze-active #puppetTerminalForm{display:none!important}
@@ -4803,7 +4803,7 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
         <h1 class="puppet-choice-question">will you be my puppet?</h1>
         <div class="puppet-choice-options">
           <button id="puppetChoiceYes" class="puppet-choice-button" type="button">1. Yes</button>
-          <button id="puppetChoiceNo" class="puppet-choice-button" type="button">2. No</button>
+          <button id="puppetChoiceNo" class="puppet-choice-button" type="button" data-sfx="off">2. No</button>
         </div>
         <div id="puppetChoiceStatus" class="puppet-choice-status" aria-live="polite">PATH 01 // STANDING BY</div>
       </div>
@@ -4865,7 +4865,7 @@ AWAITING INPUT...</div>
     </div>
   </section>
 </section>
-<script src="./retro-sfx.js?v=20261209-system-sfx-02"></script>
+<script src="./retro-sfx.js?v=20261209-sfx-audibility-01"></script>
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
@@ -9291,13 +9291,18 @@ function showPuppetChoice(){
     yes.classList.add("is-path-standby");
   };
   no.onclick=()=>{
+    // This choice owns its SFX; suppress the generic button click.
     no.disabled=true;
     no.classList.add("is-glitching");
     no.textContent="2. █̷█̶█̸█̷█̶";
+    window.IllusionedSFX?.play("puppetChoiceGlitch", { intensity: 1.1 });
     window.setTimeout(()=>{
       no.classList.remove("is-glitching");
       no.innerHTML='2. <span class="puppet-yes-label is-permanent">Yes</span>';
+      no.classList.add("is-yes-glitching");
       no.disabled=false;
+      window.IllusionedSFX?.play("puppetChoiceResolve", { intensity: 1.05 });
+      window.setTimeout(()=>no.classList.remove("is-yes-glitching"),560);
       no.onclick=()=>startPuppetMazeMinigame();
       $("puppetChoiceStatus").textContent="PATH 02 // READY";
     },760);
