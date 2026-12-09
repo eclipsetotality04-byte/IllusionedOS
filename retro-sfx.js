@@ -33,9 +33,10 @@
 
   const PLACEHOLDER_SOUNDS = Object.freeze([
     // Reference sounds with no matching IllusionedOS power, mail, speech, or device feature.
-    "noSounds","shutdown1","shutdownBaseball","shutdownInside","shutdownJungle","shutdownMusica",
-    "shutdownSpace","shutdownUnderwater","startupDangerousCreatures","startupJungle","startupMystery",
-    "startupRobotz","startupGoldenEra","startupThe90sUSA","startupTravel",
+    "noSounds","shutdown1","shutdownMusica","shutdownSpace","shutdownUnderwater",
+    "startupBaseball","startupDangerousCreatures","startupJungle","startupLeonardoDaVinci","startupNature",
+    "startupMystery","startupRobotz","startupGoldenEra","startupSports","startupThe90sUSA","startupTravel",
+    "startupUnderwater","startupUtopia","shutdownRobotz","shutdown60sUSA",
     "logOnCharacterTheme","logOffCalligraphyTheme",
     "criticalStop","lowBattery","criticalBattery","batteryCritical","popUpBlocked","popupBlocked",
     "emailNotification","notifyEmail","messagingNotification","calendarNotification","notifyCalendar","notify1","newMail",
