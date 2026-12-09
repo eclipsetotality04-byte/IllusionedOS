@@ -66,6 +66,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.doesNotThrow(() => new Function(scripts[0][1]), "inline JavaScript must parse");
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
+  const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
+  const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
   assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-countdown-tick-02"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
@@ -121,9 +123,6 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /const PLACEHOLDER_SOUNDS/, "unused reference categories must be named placeholders");
   assert.match(retroSfx, /playRingPattern/, "reusable ring patterns must be available");
   assert.match(retroSfx, /playAlarmPattern/, "reusable alarm patterns must be available");
-  const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
-  const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
-
   assert.match(seedGame, /IllusionedSFX\?\.play\("ting"\)/, "correct frequency alignment must play a success sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("enk"\)/, "incorrect frequency alignment must play an error sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("fileSuccess"\)/, "correct archive filing must chime");
