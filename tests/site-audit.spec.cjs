@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-08"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-countdown-tick-01"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -78,6 +78,13 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
+  assert.match(retroSfx, /case "countdownTick"/, "countdowns must have a dedicated clock tick");
+  assert.match(retroSfx, /function tickCountdown/, "countdown sound helper must deduplicate frequent timer refreshes");
+  assert.match(html, /tickCountdown\("access-deadline"/, "access countdown must tick once per changed second");
+  assert.match(html, /tickCountdown\("test-key-proceed"/, "Test-Key countdown must tick once per displayed second");
+  assert.match(html, /tickCountdown\("puppet-maze-release"/, "Puppet Maze release countdown must tick");
+  assert.match(html, /tickCountdown\("spread-initialization"/, "SPREAD initialization countdown must tick");
+  assert.match(seedGame, /tickCountdown\("seed-game-clock"/, "SEED.EXE game clock must tick");
   assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
   assert.match(retroSfx, /case "minimize"/, "minimize must not reuse the close sound");
   assert.match(retroSfx, /case "informationBar"/, "system information prompts need their own cue");
@@ -2051,8 +2058,19 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
   });
   await page.locator("#retroSfxProbe").click();
   await page.waitForFunction(() => window.__retroSfxStarts > 0);
+  const countdownDedupe = await page.evaluate(() => {
+    const sfx = window.IllusionedSFX;
+    sfx.resetCountdown("audit-countdown");
+    const initial = sfx.tickCountdown("audit-countdown","05");
+    const repeatedInitial = sfx.tickCountdown("audit-countdown","05");
+    const changed = sfx.tickCountdown("audit-countdown","04");
+    const repeatedChanged = sfx.tickCountdown("audit-countdown","04");
+    sfx.resetCountdown("audit-countdown");
+    return [initial,repeatedInitial,changed,repeatedChanged];
+  });
+  expect(countdownDedupe).toEqual([false,false,true,false]);
   await page.evaluate(() => {
-    ["ting","enk","frequencyEcho","fileSuccess","puzzlePartial","recallWhite","recallBlue","recallYellow","recallRed",
+    ["countdownTick","ting","enk","frequencyEcho","fileSuccess","puzzlePartial","recallWhite","recallBlue","recallYellow","recallRed",
      "recallComplete","trapWarning","trapSet","mazeClear","mazeFinalClear","terminalAccept","terminalReject"].forEach(name => {
       window.IllusionedSFX.play(name);
     });

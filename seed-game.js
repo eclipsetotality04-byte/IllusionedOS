@@ -644,6 +644,7 @@
       if(description&&!finished)description.textContent="AUDIO UNAVAILABLE // GAMEPLAY CONTINUES WITHOUT SOUND.";
     });
     startedAt=performance.now();elapsedMs=0;nextInterferenceAt=INTERFERENCE_INTERVAL_MS;
+    window.IllusionedSFX?.resetCountdown("seed-game-clock");
     stopTicker();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
     logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED");
   }
@@ -1164,6 +1165,7 @@
     elapsedMs=Math.min(GAME_DURATION_MS,performance.now()-startedAt);
     const remaining=Math.max(0,Math.ceil((GAME_DURATION_MS-elapsedMs)/1000));
     byId("seedGameClock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
+    window.IllusionedSFX?.tickCountdown("seed-game-clock",remaining,{intensity:0.62});
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
     updateSeedBackgroundSpread(elapsedMs);

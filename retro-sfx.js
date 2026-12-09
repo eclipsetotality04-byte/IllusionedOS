@@ -10,6 +10,7 @@
   let activeSpeed = 1;
   let activePan = 0;
   const lastUiSoundAt = new Map();
+  const countdownLastValues = new Map();
   let pendingGenericTimer = null;
   let lastPointerControl = null;
   let lastPointerAt = 0;
@@ -28,7 +29,8 @@
     signal: ["glitchTick","glitchBurst","glitchCrash","interference","sync"],
     choice: ["puppetChoiceGlitch","puppetChoiceResolve"],
     maze: ["mazeStart","mazeStep","chaserStep","trapWarning","trapSet","mazeClear","mazeFinalClear","mazeCaught"],
-    terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject"]
+    terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject"],
+    clock: ["countdownTick"]
   });
 
   const PLACEHOLDER_SOUNDS = Object.freeze([
@@ -519,6 +521,11 @@
           playStartup();playMetalStrike(0.9,1174,0.09);break;
         case "mazeCaught":
           playGlitchBurst("crash",0,0.2);playThud(0.22,50,0.14);break;
+        case "countdownTick":
+          playNoise(0.012,0,0.05,6500,1500,{type:"highpass",q:1.6,flavor:"crackle"});
+          playTone(1880,980,0.026,0,"square",0.048,4400,{attack:0.002,release:0.014});
+          playTone(245,175,0.021,0,"sine",0.024,950,{release:0.012});
+          break;
         case "textInput":
           playNoise(0.009,0,0.025,5200,2800,{type:"highpass",flavor:"crackle"});playTone(1150,780,0.019,0,"square",0.022,3400);break;
         case "terminalInput":
@@ -539,6 +546,20 @@
     } finally {
       activeIntensity=oldIntensity;activeSpeed=oldSpeed;activePan=oldPan;
     }
+  }
+
+  function resetCountdown(key) {
+    countdownLastValues.delete(String(key));
+  }
+
+  function tickCountdown(key,value,options) {
+    const id=String(key);
+    const next=String(value);
+    const previous=countdownLastValues.get(id);
+    countdownLastValues.set(id,next);
+    if(previous===undefined||previous===next||document.hidden)return false;
+    play("countdownTick",options||{intensity:0.72});
+    return true;
   }
 
   function primeAudio() {
@@ -703,7 +724,7 @@
   },true);
 
   window.IllusionedSFX=Object.freeze({
-    play,playUi,setVolume,
+    play,playUi,setVolume,resetCountdown,tickCountdown,
     list(group){if(group&&SOUND_GROUPS[group])return SOUND_GROUPS[group].slice();if(group==="future")return PLACEHOLDER_SOUNDS.slice();return Object.keys(SOUND_CATALOG);},
     get(name){return SOUND_CATALOG[name]||null;},
     has(name){return Object.prototype.hasOwnProperty.call(SOUND_CATALOG,name);},

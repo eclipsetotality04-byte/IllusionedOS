@@ -4865,7 +4865,7 @@ AWAITING INPUT...</div>
     </div>
   </section>
 </section>
-<script src="./retro-sfx.js?v=20261209-sonic-library-08"></script>
+<script src="./retro-sfx.js?v=20261209-countdown-tick-01"></script>
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
@@ -4990,6 +4990,7 @@ function updateAccessCountdown() {
   const seconds = Math.floor((remaining % 60000) / 1000);
   const sign = overdue ? "-" : "";
   display.textContent = `${sign}${String(days).padStart(2, "0")}d  ${String(hours).padStart(2, "0")}h  ${String(minutes).padStart(2, "0")}m  ${String(seconds).padStart(2, "0")}s`;
+  window.IllusionedSFX?.tickCountdown("access-deadline",display.textContent,{intensity:0.58});
 
   if (overdue) {
     const caption = document.querySelector(".access-countdown-caption");
@@ -5043,6 +5044,7 @@ function updateMeetingNoteDate(now = new Date()) {
 }
 
 function startAccessCountdown() {
+  window.IllusionedSFX?.resetCountdown("access-deadline");
   updateAccessCountdown();
   if (accessCountdownInterval !== null) window.clearInterval(accessCountdownInterval);
   accessCountdownInterval = window.setInterval(updateAccessCountdown, 1000);
@@ -8550,6 +8552,7 @@ function stopPuppetMazeTimers(){
 }
 function startPuppetMazeAnalysisCountdown(duration){
  if(sessionEnded||!puppetMazeState||puppetMazeState.phase!=="analyze"||puppetMazeMinimized)return;
+ window.IllusionedSFX?.resetCountdown("puppet-maze-release");
  if(puppetMazeAnalysisTimer!==null)clearInterval(puppetMazeAnalysisTimer);
  const requested=Number(duration);
  const remaining=Math.max(0,Number.isFinite(requested)?requested:5000);
@@ -8563,6 +8566,7 @@ function startPuppetMazeAnalysisCountdown(duration){
   puppetMazeAnalysisRemaining=Math.max(0,puppetMazeAnalysisDeadline-Date.now());
   const seconds=Math.ceil(puppetMazeAnalysisRemaining/1000);
   $("puppetMazeCountdown").textContent=(puppetMazeStageIndex>=3?"ILLUSIONS RELEASE IN: ":"ILLUSION RELEASE IN ")+String(seconds).padStart(2,"0");
+  window.IllusionedSFX?.tickCountdown("puppet-maze-release",seconds,{intensity:0.78});
   if(puppetMazeAnalysisRemaining<=0){
    clearInterval(puppetMazeAnalysisTimer);puppetMazeAnalysisTimer=null;
    puppetMazeAnalysisRemaining=0;puppetMazeAnalysisDeadline=0;
@@ -9130,6 +9134,7 @@ function shutdownTestKeyPanel(reason = "closed") {
 }
 
 function resetTestKeyProceedFlow(){
+  window.IllusionedSFX?.resetCountdown("test-key-proceed");
   if(testKeyProceedInterval!==null){
     window.clearInterval(testKeyProceedInterval);
     testKeyProceedInterval=null;
@@ -9164,6 +9169,7 @@ function updateTestKeyProceedCountdown(){
   const badge=$("testKeyCountdownBadge");
   badge.textContent=display;
   badge.setAttribute("aria-label","PROCEED WINDOW // "+display+" REMAINING");
+  window.IllusionedSFX?.tickCountdown("test-key-proceed",display,{intensity:0.76});
   if(seconds===0){
     if(testKeyProceedInterval!==null){
       window.clearInterval(testKeyProceedInterval);
@@ -9183,6 +9189,7 @@ function updateTestKeyCompletion(){
   }
   if(testKeyProceedState!=="idle")return;
   const controls=$("testKeyProceedControls"),badge=$("testKeyCountdownBadge"),button=$("testKeyProceedButton"),status=$("puppetPathAnswerStatus"),panel=$("testKeyWindow");
+  window.IllusionedSFX?.resetCountdown("test-key-proceed");
   testKeyProceedState="window";
   testKeyProceedDeadline=Date.now()+60000;
   controls.hidden=false;
@@ -10151,6 +10158,7 @@ function showSpreadInspectionWarning(reason) {
     countdown.setAttribute("role","status");
     countdown.setAttribute("aria-live","off");
     let secondsRemaining = 5;
+    window.IllusionedSFX?.resetCountdown("spread-initialization");
     countdown.textContent = "INITIALIZATION // " + secondsRemaining + " SECONDS";
     copy.appendChild(countdown);
 
@@ -10159,6 +10167,7 @@ function showSpreadInspectionWarning(reason) {
 
     spreadLaunchCountdownInterval = window.setInterval(() => {
       secondsRemaining -= 1;
+      window.IllusionedSFX?.tickCountdown("spread-initialization",secondsRemaining,{intensity:0.86});
       if (secondsRemaining > 0) {
         countdown.textContent = "INITIALIZATION // " + secondsRemaining + " SECONDS";
         return;
@@ -10923,6 +10932,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261209-sonic-library-01"></script>
+<script src="./seed-game.js?v=20261209-countdown-tick-01"></script>
 </body>
 </html>
