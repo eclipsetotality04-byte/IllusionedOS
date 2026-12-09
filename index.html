@@ -3736,6 +3736,33 @@ body.spread-phase-three #testKeyWindow {
  #puppetMazeStatus{min-height:38px;font-size:12px}
  #puppetMazeHexNotice{font-size:10px;line-height:1.8}
 }
+/* PUPPET MAZE // MOBILE CONTROLS STAY CLOSE TO THE BOARD. */
+@media (pointer:coarse) and (max-width:1024px){
+  #puppetMazeCanvas{width:min(100%,280px);max-height:32dvh}
+  .puppet-maze-controls{
+    position:relative;
+    z-index:2;
+    grid-template-columns:repeat(3,64px);
+    grid-template-rows:repeat(2,56px);
+    gap:6px;
+    margin:4px auto 8px;
+    padding:5px;
+    background:#000;
+  }
+  .puppet-maze-controls button{
+    width:64px;
+    height:56px;
+    min-width:64px;
+    min-height:56px;
+    font-size:26px;
+    border:2px outset #bdbdbd;
+    background:#111;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .puppet-maze-controls button:active{background:#0000ff;border-color:#fff}
+}
 /* IMAGE VIEWER + INSPECTOR // PURE BLUE ACCENTS */
 #recyclingBinImageOverlay .recycling-bin-dialog,
 #recyclingBinInspectOverlay .recycling-bin-dialog {
@@ -4795,16 +4822,16 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
         <div id="puppetMazeCountdown" class="puppet-maze-countdown" role="status" aria-live="polite">ILLUSION RELEASE IN 05</div>
         <div id="puppetMazeTrapHint" class="puppet-maze-trap-hint" role="status" aria-live="polite" hidden></div>
         <canvas id="puppetMazeCanvas" width="352" height="352" role="img" aria-label="Maze board"></canvas>
-        <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
-        <div id="puppetMazeStatus" role="status" aria-live="polite">BOARD LOADING...</div>
-        <button id="puppetMazeAdminSkip" class="puppet-maze-admin-skip" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ALL 5 MAZES</button>
-        <div class="puppet-maze-progress"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="puppet-maze-controls" aria-label="Maze movement controls">
           <button type="button" data-puppet-maze-dir="up" aria-label="Move up">↑</button>
           <button type="button" data-puppet-maze-dir="left" aria-label="Move left">←</button>
           <button type="button" data-puppet-maze-dir="down" aria-label="Move down">↓</button>
           <button type="button" data-puppet-maze-dir="right" aria-label="Move right">→</button>
         </div>
+        <div class="puppet-maze-legend"><span><i class="puppet-maze-key player"></i> YOU</span><span><i class="puppet-maze-key"></i> EXIT</span><span>FOLLOWER // ILLUSIONARY</span></div>
+        <div id="puppetMazeStatus" role="status" aria-live="polite">BOARD LOADING...</div>
+        <button id="puppetMazeAdminSkip" class="puppet-maze-admin-skip" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ALL 5 MAZES</button>
+        <div class="puppet-maze-progress"><i></i><i></i><i></i><i></i><i></i></div>
         <div id="puppetMazeHexNotice" hidden aria-live="polite"></div>
         <p id="puppetMazeHexPrompt" hidden>HEX PAYLOAD // RECOVERED.</p>
         <div class="puppet-maze-hex-actions">
