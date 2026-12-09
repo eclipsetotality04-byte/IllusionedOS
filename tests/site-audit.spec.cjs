@@ -67,7 +67,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-04"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-sonic-library-05"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -78,6 +78,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
+  assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
+  assert.match(retroSfx, /case "minimize"/, "minimize must not reuse the close sound");
+  assert.match(retroSfx, /case "informationBar"/, "system information prompts need their own cue");
+  assert.match(retroSfx, /case "balloon"/, "notification bubbles need their own cue");
   assert.ok(retroSfx.includes("input:not([type=\'range\']),textarea"), "ordinary text and password fields must be included in delegated focus feedback");
   assert.ok(html.includes('id="recyclingBinOverlay" data-sfx="windowClose"'), "modal backdrop dismissal must have window-close feedback");
   assert.ok(html.includes('id="spectrogramOverlay" data-sfx="windowClose"'), "Spectrogram backdrop dismissal must have window-close feedback");
@@ -2047,7 +2051,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
      "ring5","ring6","ring8","ring9","ring10","alarm","alarm1","alarm3","alarm4","alarm5","alarm6",
      "alarm7","alarm8","alarm10","criticalBattery","batteryCritical","hardwareConnect","hardwareConnected",
      "hardwareRemove","hardwareFail","recycle1","recycle2","navigationStart","printComplete",
-     "userAccountControl","exclamation","defaultSound","maximize","restore","unlock","notify2",
+     "exclamation","maximize","minimize","restore","unlock","menuCommand","informationBar","balloon",
      "puppetChoiceGlitch","puppetChoiceResolve","navigationBack","tabSwitch","toggleOn","toggleOff",
      "formFocus","formSubmit","textInput","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop",
      "searchStart","searchResult","scrollTick"].forEach(name => {
@@ -2060,13 +2064,16 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
     if (!window.IllusionedSFX.placeholders.includes("speechMisrecognition")) throw new Error("speech placeholder is missing");
   });
   await page.evaluate(() => {
-    const expected = ["hardwareConnect","hardwareConnected","hardwareRemove","hardwareFail",
-      "recycle1","recycleBin1","recycle2","printComplete","alarm1","alarm3","alarm4","alarm5",
-      "alarm6","alarm7","alarm8","alarm10","ring1","ring2","ring3","ring4","ring5","ring6",
-      "ring8","ring9","ring10","startup","startupSoft","shutdown","shutdownSoft","windowOpen",
-      "windowClose","maximize","restore","notify","notify2","error","exclamation","unlock"];
+    const expected = ["hardwareConnect","hardwareFail","recycle1","recycleBin1","recycle2","windowOpen",
+      "windowClose","maximize","minimize","restore","error","exclamation","unlock","menuCommand",
+      "informationBar","balloon"];
     expected.forEach(name => {
       if (!window.IllusionedSFX.play(name)) throw new Error("sound could not be scheduled: " + name);
+    });
+    const futureOnly = ["criticalStop","lowBattery","popUpBlocked","ringOut2","alarm2","speechOff",
+      "speechSleep","irEnd","proximityNotification","startupTravel","logOnCharacterTheme"];
+    futureOnly.forEach(name => {
+      if (window.IllusionedSFX.play(name) !== false) throw new Error("unused reference sound must stay a placeholder: " + name);
     });
   });
   await page.waitForFunction(() => window.__retroSfxStarts > 160);

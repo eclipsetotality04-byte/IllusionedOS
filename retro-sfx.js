@@ -15,12 +15,12 @@
   let lastPointerAt = 0;
 
   const SOUND_GROUPS = Object.freeze({
-    ui: ["click","windowOpen","windowClose","maximize","restore","default","defaultSound","exclamation","unlock","navigationStart","navigationBack","tabSwitch","toggleOn","toggleOff","formFocus","formSubmit","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop","searchStart","searchResult","scrollTick"],
+    ui: ["click","windowOpen","windowClose","maximize","minimize","restore","default","defaultSound","exclamation","unlock","menuCommand","navigationStart","navigationBack","tabSwitch","toggleOn","toggleOff","formFocus","formSubmit","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop","searchStart","searchResult","scrollTick"],
     startup: ["boot","startup","startupSoft","shutdown","shutdownSoft","welcomeSound","taDaaa","microsoftSound","logOn","logOff","logOn2","logOnLandscape","logOnCalligraphy"],
     chimes: ["ding","chimes","chord","ting","frequencyEcho","recallWhite","recallBlue","recallYellow","recallRed","recallInput","recallComplete","successFanfare"],
     rings: ["ringIn","ringIn2","ringOut","ring1","ring2","ring3","ring4","ring5","ring6","ring8","ring9","ring10"],
     alarms: ["alarm","alarm1","alarm3","alarm4","alarm5","alarm6","alarm7","alarm8","alarm10","criticalBattery","batteryCritical"],
-    notifications: ["notify","notify2"],
+    notifications: ["notify","notify2","informationBar","balloon"],
     hardware: ["hardwareConnect","hardwareConnected","hardwareRemove","hardwareFail"],
     recycle: ["recycle1","recycleBin1","recycle2"],
     printing: ["printComplete"],
@@ -32,10 +32,23 @@
   });
 
   const PLACEHOLDER_SOUNDS = Object.freeze([
-    "emailNotification","messagingNotification","calendarNotification","notifyCalendar","newMail",
-    "speechDisambiguation","speechMisrecognition","irBegin","irInter","proximityConnection",
-    "startupDangerousCreatures","startupJungle","shutdownMusica","startupRobotz",
-    "shutdownSpace","startupGoldenEra","shutdownUnderwater"
+    // Reference sounds with no matching IllusionedOS power, mail, speech, or device feature.
+    "noSounds","shutdown1","shutdownBaseball","shutdownInside","shutdownJungle","shutdownMusica",
+    "shutdownSpace","shutdownUnderwater","startupDangerousCreatures","startupJungle","startupMystery",
+    "startupRobotz","startupGoldenEra","startupThe90sUSA","startupTravel",
+    "logOnCharacterTheme","logOffCalligraphyTheme",
+    "criticalStop","lowBattery","criticalBattery","batteryCritical","popUpBlocked","popupBlocked",
+    "emailNotification","notifyEmail","messagingNotification","calendarNotification","notifyCalendar","notify1","newMail",
+    "speechDisambiguation","speechMisrecognition","speechOff","speechSleep",
+    "irBegin","irEnd","irInter","proximityConnection","proximityNotification",
+    "blip1",
+    // System sound families not currently used by this site.
+    "startup","startupSoft","shutdown","shutdownSoft","welcomeSound","taDaaa","microsoftSound","logOff",
+    "logOn2","logOnLandscape","logOnCalligraphy","ding","chimes","chord",
+    "ringIn","ringIn2","ringOut","ringOut1","ringOut2","ring1","ring2","ring3","ring4","ring5","ring6","ring8","ring9","ring10",
+    "alarm","alarm1","alarm2","alarm3","alarm4","alarm5","alarm6","alarm7","alarm8","alarm9","alarm10",
+    "notify","notify2","hardwareConnected","hardwareRemove","printComplete","userAccountControl",
+    "default","defaultSound","puzzlePartial","glitchTick","searchResult","scrollTick"
   ]);
 
   const SOUND_CATALOG = Object.freeze(Object.fromEntries([
@@ -317,6 +330,16 @@
       switch(name) {
         case "click":
           playWoodKnock(0,245,0.13);playNoise(0.014,0.004,0.055,5200,2400,{type:"highpass",q:1.1,flavor:"crackle"});break;
+        case "menuCommand":
+          playWoodKnock(0,185,0.095);playPluck(0.038,655,0.075,"wire",0.12);playNoise(0.028,0.07,0.035,2400,4800,{type:"bandpass",q:1.1,flavor:"soft"});break;
+        case "minimize":
+          playWhoosh(0,0.27,0.105,-1,-0.18);playThud(0.2,62,0.105);playWoodKnock(0.225,112,0.055);break;
+        case "informationBar":
+          playWoodKnock(0,245,0.075);playBell(784,0.19,0.035,0.07,"hollow");playTone(440,690,0.14,0.09,"sine",0.05,3600);break;
+        case "balloon":
+          playNoise(0.045,0,0.065,1250,3600,{type:"bandpass",q:1.25,flavor:"soft"});
+          playPluck(0.035,620,0.075,"soft");
+          playBell(988,0.26,0.095,0.07,"hollow");break;
         case "windowOpen":
           playWhoosh(0,0.24,0.115,1,-0.25);playWoodKnock(0.08,205,0.09);playMetalStrike(0.19,760,0.095,0.2);break;
         case "windowClose":
