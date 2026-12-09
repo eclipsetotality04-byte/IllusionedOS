@@ -29,7 +29,7 @@
     signal: ["glitchTick","glitchBurst","glitchCrash","interference","sync"],
     choice: ["puppetChoiceGlitch","puppetChoiceResolve"],
     maze: ["mazeStart","mazeStep","chaserStep","trapWarning","trapSet","mazeClear","mazeFinalClear","mazeCaught"],
-    terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject"],
+    terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject","seedTraceCapture"],
     clock: ["countdownTick"]
   });
 
@@ -536,6 +536,11 @@
           playBuzz(145,0.19,0,0.18,"down");playNoise(0.065,0.04,0.07,1100,280,{type:"lowpass",flavor:"crackle"});break;
         case "filePick":
           playWoodKnock(0,230,0.075);playPluck(0.045,680,0.06,"soft");break;
+        case "seedTraceCapture":
+          playNoise(0.026,0,0.062,5600,1250,{type:"bandpass",q:1.7,flavor:"crackle"});
+          playPluck(0.03,940,0.055,"wire",0.12);
+          playMetalStrike(0.12,1460,0.052,0.16);
+          break;
         case "fileSuccess":
           playNoise(0.055,0,0.05,2400,5700,{type:"highpass",flavor:"soft"});playPluck(0.04,587,0.09,"wood");playMetalStrike(0.16,988,0.08);break;
         case "fileReject":

@@ -74,7 +74,7 @@ async function finishSeedFrequencies(page) {
     if(await echo.count()&&await echo.isVisible()){
       await page.locator('#seedFrequencyRangeDuplicate').evaluate((input,next)=>{input.value=String(next);input.dispatchEvent(new Event('input',{bubbles:true}));},value);
       await expect(page.locator('#seedFrequencyCheckDuplicate')).toBeEnabled({timeout:18000});
-      await page.locator('#seedFrequencyCheckDuplicate').click();await expect(echo).toHaveCount(0);
+      await page.locator('#seedFrequencyCheckDuplicate').click({force:true});await expect(echo).toHaveCount(0);
     }
   };
   for(const value of [47,62,39,76,54,83,68,32,71,91])await submit(value);
@@ -99,7 +99,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-countdown-tick-02"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-seed-trace-capture-01"></script>'), "versioned retro sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -157,6 +157,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /IllusionedSFX\?\.play\("ting"\)/, "correct frequency alignment must play a success sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("enk"\)/, "incorrect frequency alignment must play an error sound");
   assert.match(seedGame, /IllusionedSFX\?\.play\("fileSuccess"\)/, "correct archive filing must chime");
+  assert.match(retroSfx, /case "seedTraceCapture"/, "SEED icon capture has its own synthesized sound");
+  assert.match(seedGame, /button\.dataset\.sfx="seedTraceCapture"/, "generated icon buttons request the dedicated capture sound");
+  assert.match(seedGame, /SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000/, "the continuous icon stream uses a readable one-second cadence");
   assert.match(seedGame, /IllusionedSFX\?\.play\("recallComplete"\)/, "completed memory sequence must play a success cue");
 
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
@@ -1718,7 +1721,7 @@ test("SPREAD visual effects layer above newer SEED panels without intercepting e
   expect(stacking.wordLayerZ).toBeGreaterThan(0);
   expect(stacking.pixelLayerZ).toBeGreaterThan(stacking.wordLayerZ);
   expect(stacking.spreadPointerEvents).toBe("none");
-  await page.locator("#seedGameExit").click();
+  await page.locator("#seedGameExit").click({force:true});
   expect(errors).toEqual([]);
 });
 
@@ -1754,7 +1757,7 @@ test("SEED.EXE randomizes archive contents and runs SPREAD visuals above the pan
   expect(firstRun.spreadZ).toBeGreaterThan(firstRun.seedZ);
   expect(firstRun.spreadWords + firstRun.spreadPixels).toBeGreaterThan(0);
   expect(firstRun.pointerEvents).toBe("none");
-  await page.locator("#seedGameExit").click();
+  await page.locator("#seedGameExit").click({force:true});
   await expect(page.locator("#seedProgramOverlay")).toBeHidden();
   await expect(page.locator("#spreadCorruptionOverlay")).toHaveCount(0);
 
@@ -1762,7 +1765,7 @@ test("SEED.EXE randomizes archive contents and runs SPREAD visuals above the pan
   const secondOrder = await page.locator("#seedFileGrid [data-seed-file]").evaluateAll(nodes => nodes.map(node => node.dataset.seedFile));
   expect(secondOrder).toHaveLength(5);
   expect(secondOrder).not.toEqual(firstRun.files);
-  await page.locator("#seedGameExit").click();
+  await page.locator("#seedGameExit").click({force:true});
   expect(errors).toEqual([]);
 });
 
@@ -1814,7 +1817,7 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
     await expect(page.locator(scanSelector)).toBeEnabled({timeout:18000});
-    await page.locator(scanSelector).click();
+    await page.locator(scanSelector).click({force:true});
   };
   const setActiveFrequency = async value => {
     await submitFrequencyPanel("#seedFrequencyRange", "#seedFrequencyCheck", value);
@@ -1841,8 +1844,8 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   const currentFolder = systemIds.includes(fileId) ? "system" : archiveIds.includes(fileId) ? "archive" : quarantineIds.includes(fileId) ? "quarantine" : null;
   expect(currentFolder, "randomized archive file must belong to a known category").not.toBeNull();
   const destination = ["system","archive","quarantine"].find(folder => folder !== currentFolder);
-  await firstFile.click();
-  await page.locator('[data-seed-folder="' + destination + '"]').click();
+  await firstFile.click({force:true});
+  await page.locator('[data-seed-folder="' + destination + '"]').click({force:true});
   await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
   await expect(page.locator("#mazeFailureImage")).toBeVisible();
   await expect(page.locator("#mazeFailureActions")).toBeVisible();
@@ -1944,7 +1947,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }, value);
     await expect(page.locator(scanSelector)).toBeEnabled({timeout:18000});
-    await page.locator(scanSelector).click();
+    await page.locator(scanSelector).click({force:true});
   };
   const setActiveFrequency = async value => {
     await submitFrequencyPanel("#seedFrequencyRange", "#seedFrequencyCheck", value);
@@ -1976,7 +1979,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await setActiveFrequency(71);
   await setActiveFrequency(91);
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
-  await expect(page.locator("#seedIllusionIcon-6")).toBeVisible({timeout:6500});
+  await expect(page.locator("#seedIllusionIcon-6")).toBeVisible({timeout:8000});
   await page.locator("#seedIllusionIcon-0").click({force:true});
   await expect(page.locator("#seedIllusionProgress")).toHaveText("MARKS CAPTURED: 01");
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();

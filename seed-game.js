@@ -5,7 +5,7 @@
   const EARLY_ILLUSION_MIN_REMAINING_MS = 120000;
   const SEED_ILLUSION_ICON_COUNT = 6;
   const SEED_ILLUSION_NO_INPUT_MS = 10000;
-  const SEED_ILLUSION_SPAWN_INTERVAL_MS = 520;
+  const SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000;
   const SEED_ILLUSION_SPREAD_MS = 4200;
   const CODE_REWARD = "736565642e6578652d3035";
   const BASE_CHANNELS = [
@@ -1167,7 +1167,7 @@
     const targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],target=targets[variant];
     const field=byId("seedIllusionIconField");if(!field)return;
     const button=document.createElement("button");button.type="button";button.className="seed-illusion-icon";
-    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(variant);button.dataset.sfx="filePick";
+    button.id="seedIllusionIcon-"+index;button.dataset.glitch=String(variant);button.dataset.sfx="seedTraceCapture";
     button.setAttribute("aria-label","Capture illusionary mark "+(index+1));
     const image=document.createElement("img");image.src="./illusionaryicon.png?v=illusionary-20261206";image.alt="";image.draggable=false;
     button.appendChild(image);field.appendChild(button);
