@@ -1247,7 +1247,10 @@ test("NO puppet path has an audible glitch and resolves into the blue YES choice
   await expect(no.locator(".puppet-yes-label")).toContainText("Yes", { timeout: 2500 });
   await expect(no).not.toBeDisabled();
   await expect(page.locator("#puppetChoiceStatus")).toHaveText("PATH 02 // READY");
-  await expect(no).toHaveAttribute("onclick", /startPuppetMazeMinigame/);
+  const mazeStartHandler = await no.evaluate(button =>
+    typeof button.onclick === "function" && button.onclick.toString().includes("startPuppetMazeMinigame")
+  );
+  expect(mazeStartHandler).toBe(true);
   await expect(no).not.toHaveClass(/is-yes-glitching/);
   expect(errors).toEqual([]);
 });
