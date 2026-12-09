@@ -4865,6 +4865,7 @@ AWAITING INPUT...</div>
     </div>
   </section>
 </section>
+<script src="./retro-sfx.js"></script>
 <script>
 /* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
 const ACCESS_CODE = "0x49";
@@ -5735,6 +5736,7 @@ function launchRunMode() {
   document.title = "THERE IS NO ESCAPE — illusionedOS";
 }
 function simulateWebsiteCrash() {
+  window.IllusionedSFX?.play("glitchCrash");
   document.body.classList.remove("maze-failure-corrupted");
   $("runScreen").classList.remove("active");
   $("crashScreen").classList.remove("maze-failure");
@@ -8739,6 +8741,7 @@ function triggerPuppetMazeFailure(){
  $("puppetMazeRestore").hidden=true;
  stopPuppetMazeTimers();
  document.querySelectorAll("audio").forEach(audio=>{audio.pause();try{audio.currentTime=0;}catch(error){}});
+ window.IllusionedSFX?.play("glitchCrash");
  $("runScreen").classList.remove("active");
  $("crashMorseMessage").hidden=true;$("mazeFailureImage").hidden=false;
  $("mazeFailureMessage").textContent=nextPuppetMazeFailureMessage();
@@ -10724,6 +10727,7 @@ function startSpreadCorruption(reason) {
   setIllusionedProcessTitle("SPREAD.EXE // EXECUTION");
   releaseSpreadPreflightInputLock();
   spreadCorruptionStarted = true;
+  window.IllusionedSFX?.play("glitchBurst");
   const spreadLocalPeriod = new Date().getHours() >= 12 ? "PM" : "AM";
   window.spreadClockDisplay = "3:13 " + spreadLocalPeriod;
   ensureSpreadOverlay();

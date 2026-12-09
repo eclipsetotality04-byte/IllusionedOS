@@ -1378,6 +1378,7 @@
   }
 
   function completeGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+    window.IllusionedSFX?.play("notify");
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();cancelSeedAudioFade();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
     byId("seedResultTitle").textContent="BALANCE RESTORED";
@@ -1397,6 +1398,7 @@
   function failGame(){clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
+    window.IllusionedSFX?.play("glitchBurst");
     stopBalanceRestoredMusic();cancelSeedAudioFade();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);

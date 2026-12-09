@@ -65,6 +65,13 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.equal(scripts.length, 1, "expected one inline application script");
   assert.doesNotThrow(() => new Function(scripts[0][1]), "inline JavaScript must parse");
 
+  const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
+  assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
+  assert.ok(html.includes('<script src="./retro-sfx.js"></script>'), "retro sound engine must load before the application script");
+  assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
+  assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
+  assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
+
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
