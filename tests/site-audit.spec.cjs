@@ -2013,7 +2013,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261208-final-polish-21/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-sfx-pack-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-sonic-library-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
