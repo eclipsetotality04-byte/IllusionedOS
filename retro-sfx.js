@@ -17,6 +17,7 @@
 
   const SOUND_GROUPS = Object.freeze({
     ui: ["click","windowOpen","windowClose","maximize","minimize","restore","default","defaultSound","exclamation","unlock","menuCommand","navigationStart","navigationBack","tabSwitch","toggleOn","toggleOff","formFocus","formSubmit","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop","searchStart","searchResult","scrollTick"],
+    modern: ["modernClick","modernWindowOpen","modernWindowClose","modernWindowMinimize","modernWindowMaximize","modernWindowRestore","modernMenuCommand","modernNotification","modernConfirm","modernCancel","modernError","modernConnect","modernDisconnect","modernToggleOn","modernToggleOff","modernTabSwitch","modernFormFocus","modernFormSubmit","modernTextInput","modernTuneTick","modernNavigation","modernDragStart","modernDrop","modernStartup","modernUnlock","modernFileOpen","modernFileMove"],
     startup: ["boot","startup","startupSoft","shutdown","shutdownSoft","welcomeSound","taDaaa","microsoftSound","logOn","logOff","logOn2","logOnLandscape","logOnCalligraphy"],
     chimes: ["ding","chimes","chord","ting","frequencyEcho","recallWhite","recallBlue","recallYellow","recallRed","recallInput","recallComplete","successFanfare"],
     rings: ["ringIn","ringIn2","ringOut","ring1","ring2","ring3","ring4","ring5","ring6","ring8","ring9","ring10"],
@@ -31,6 +32,18 @@
     maze: ["mazeStart","mazeStep","chaserStep","trapWarning","trapSet","mazeClear","mazeFinalClear","mazeCaught"],
     terminal: ["terminalInput","textInput","tuneTick","enk","filePick","fileSuccess","fileReject","seedTraceCapture"],
     clock: ["countdownTick"]
+  });
+
+  const MODERN_CONTROL_ALIASES = Object.freeze({
+    click:"modernClick",windowOpen:"modernWindowOpen",windowClose:"modernWindowClose",
+    maximize:"modernWindowMaximize",minimize:"modernWindowMinimize",restore:"modernWindowRestore",
+    menuCommand:"modernMenuCommand",navigationStart:"modernNavigation",navigationBack:"modernNavigation",
+    tabSwitch:"modernTabSwitch",toggleOn:"modernToggleOn",toggleOff:"modernToggleOff",
+    formFocus:"modernFormFocus",formSubmit:"modernFormSubmit",confirm:"modernConfirm",cancel:"modernCancel",
+    fileOpen:"modernFileOpen",fileDelete:"modernError",fileMove:"modernFileMove",
+    dragStart:"modernDragStart",drop:"modernDrop",searchStart:"modernNavigation",
+    searchResult:"modernNotification",informationBar:"modernNotification",balloon:"modernNotification",
+    textInput:"modernTextInput",tuneTick:"modernTuneTick",unlock:"modernUnlock"
   });
 
   const PLACEHOLDER_SOUNDS = Object.freeze([
@@ -324,6 +337,59 @@
     }
   }
 
+  function playModernCue(name) {
+    // Original synthesized OS-style cues: glassy tones and soft envelopes,
+    // rather than reusing legacy mechanical transients.
+    switch(name) {
+      case "modernClick": playTone(820,680,0.038,0,"sine",0.05,5200,{attack:0.003,release:0.018});break;
+      case "modernWindowOpen":
+        playWhoosh(0,0.19,0.065,1,-0.16);playTone(620,940,0.16,0.025,"sine",0.055,4800,{release:0.065});playBell(1174,0.18,0.105,0.035,"glass");break;
+      case "modernWindowClose":
+        playTone(920,590,0.13,0,"sine",0.052,4200,{release:0.06});playWhoosh(0.025,0.16,0.035,-1,0.12);break;
+      case "modernWindowMinimize":
+        playWhoosh(0,0.15,0.055,-1,-0.12);playTone(520,330,0.12,0.015,"sine",0.05,3100,{release:0.055});break;
+      case "modernWindowMaximize":
+        playWhoosh(0,0.18,0.06,1,0.12);playTone(430,760,0.14,0.025,"sine",0.052,3800,{release:0.06});break;
+      case "modernWindowRestore":
+        playTone(740,520,0.09,0,"sine",0.04,4200,{release:0.04});playTone(520,760,0.11,0.075,"sine",0.045,4500,{release:0.05});break;
+      case "modernMenuCommand":
+        playPluck(0,587,0.06,"soft",-0.08);playPluck(0.055,880,0.05,"soft",0.1);break;
+      case "modernNotification":
+        playBell(880,0.2,0,0.045,"glass");playBell(1174,0.24,0.105,0.052,"glass");break;
+      case "modernConfirm":
+        playTone(523,659,0.13,0,"sine",0.055,4400,{release:0.05});playTone(659,880,0.15,0.105,"sine",0.058,5200,{release:0.065});playBell(1174,0.2,0.22,0.04,"glass");break;
+      case "modernCancel":
+        playTone(660,440,0.14,0,"sine",0.048,3200,{release:0.07});playWhoosh(0.035,0.13,0.025,-1);break;
+      case "modernError":
+        playTone(390,310,0.14,0,"sine",0.065,1900,{release:0.065});playTone(310,245,0.13,0.105,"triangle",0.052,1500,{release:0.06});break;
+      case "modernConnect":
+        playTone(520,780,0.13,0,"sine",0.052,4300,{release:0.05});playTone(780,1040,0.15,0.1,"sine",0.055,5100,{release:0.06});playBell(1318,0.19,0.2,0.035,"glass");break;
+      case "modernDisconnect":
+        playTone(1040,780,0.12,0,"sine",0.05,4400,{release:0.05});playTone(780,520,0.16,0.095,"sine",0.05,3600,{release:0.08});break;
+      case "modernToggleOn":
+        playTone(570,850,0.075,0,"sine",0.045,4800,{release:0.03});playTone(850,1010,0.075,0.06,"sine",0.04,5200,{release:0.03});break;
+      case "modernToggleOff": playTone(790,570,0.1,0,"sine",0.045,3900,{release:0.045});break;
+      case "modernTabSwitch": playTone(690,830,0.055,0,"sine",0.038,4600,{release:0.022});break;
+      case "modernFormFocus": playTone(680,760,0.045,0,"sine",0.026,4800,{attack:0.003,release:0.018});break;
+      case "modernFormSubmit":
+        playWhoosh(0,0.13,0.035,1);playTone(520,780,0.12,0.025,"sine",0.045,4100,{release:0.05});break;
+      case "modernTextInput": playTone(1040,860,0.023,0,"sine",0.024,5100,{attack:0.002,release:0.012});break;
+      case "modernTuneTick": playTone(1320,1040,0.027,0,"sine",0.032,5600,{attack:0.002,release:0.012});break;
+      case "modernNavigation":
+        playWhoosh(0,0.17,0.045,1,0.1);playTone(490,740,0.12,0.045,"sine",0.04,3900,{release:0.05});break;
+      case "modernDragStart": playTone(420,520,0.065,0,"sine",0.04,2600,{release:0.03});break;
+      case "modernDrop": playTone(620,420,0.07,0,"sine",0.047,2500,{release:0.035});break;
+      case "modernStartup":
+        playWhoosh(0,0.38,0.055,1,-0.12);playTone(196,392,0.42,0,"sine",0.045,1600,{release:0.15});playBell(523,0.28,0.18,0.04,"glass");playBell(784,0.34,0.37,0.045,"glass");break;
+      case "modernUnlock":
+        playTone(494,659,0.11,0,"sine",0.045,3700,{release:0.045});playTone(659,988,0.15,0.09,"sine",0.05,4900,{release:0.06});break;
+      case "modernFileOpen":
+        playWhoosh(0,0.12,0.04,1,-0.1);playTone(540,820,0.12,0.035,"sine",0.045,3900,{release:0.05});break;
+      case "modernFileMove":
+        playWhoosh(0,0.14,0.04,1,-0.18);playTone(620,520,0.09,0.08,"sine",0.04,3300,{release:0.04});break;
+    }
+  }
+
   function playNow(name,options) {
     const oldIntensity=activeIntensity,oldSpeed=activeSpeed,oldPan=activePan;
     const opts=options||{};
@@ -332,6 +398,16 @@
     activePan=Number.isFinite(Number(opts.pan))?Math.max(-1,Math.min(1,Number(opts.pan))):0;
     try {
       switch(name) {
+        case "modernClick": case "modernWindowOpen": case "modernWindowClose":
+        case "modernWindowMinimize": case "modernWindowMaximize": case "modernWindowRestore":
+        case "modernMenuCommand": case "modernNotification": case "modernConfirm":
+        case "modernCancel": case "modernError": case "modernConnect": case "modernDisconnect":
+        case "modernToggleOn": case "modernToggleOff": case "modernTabSwitch":
+        case "modernFormFocus": case "modernFormSubmit": case "modernTextInput":
+        case "modernTuneTick": case "modernNavigation": case "modernDragStart":
+        case "modernDrop": case "modernStartup": case "modernUnlock": case "modernFileOpen":
+        case "modernFileMove":
+          playModernCue(name);break;
         case "click":
           playWoodKnock(0,245,0.13);playNoise(0.014,0.004,0.055,5200,2400,{type:"highpass",q:1.1,flavor:"crackle"});break;
         case "menuCommand":
@@ -600,7 +676,7 @@
 
   function playUi(name,options) {
     const now=performance.now();
-    const limits={tuneTick:82,mazeStep:76,chaserStep:360,trapWarning:240,terminalInput:52,textInput:72,scrollTick:45,formFocus:220};
+    const limits={modernTuneTick:72,modernTextInput:38,modernFormFocus:200,tuneTick:82,mazeStep:76,chaserStep:360,trapWarning:240,terminalInput:52,textInput:72,scrollTick:45,formFocus:220};
     const limit=limits[name]||42;
     if(now-(lastUiSoundAt.get(name)||0)<limit)return false;
     lastUiSoundAt.set(name,now);
@@ -623,36 +699,36 @@
     if(!control||control.disabled)return null;
     const explicit=control.getAttribute("data-sfx");
     if(explicit==="off"||control.closest("[data-sfx='off']"))return null;
-    if(explicit)return explicit;
+    if(explicit)return MODERN_CONTROL_ALIASES[explicit]||explicit;
     const tag=control.tagName.toLowerCase();
     const type=(control.getAttribute("type")||"").toLowerCase();
-    if(tag==="select")return "tabSwitch";
-    if(type==="file")return "filePick";
-    if(type==="checkbox"||type==="radio")return ()=>control.checked?"toggleOn":"toggleOff";
-    if(tag==="input"||tag==="textarea")return "formFocus";
+    if(tag==="select")return "modernTabSwitch";
+    if(type==="file")return "modernFileOpen";
+    if(type==="checkbox"||type==="radio")return ()=>control.checked?"modernToggleOn":"modernToggleOff";
+    if(tag==="input"||tag==="textarea")return "modernFormFocus";
     if(control.matches("#recyclingBinLauncher,#loopedRecyclingBinLauncher"))return "recycleBin1";
-    if(control.closest("#startMenu,#loopedStartMenu")||control.matches("#taskbarStartButton,#loopedStartButton"))return "menuCommand";
+    if(control.closest("#startMenu,#loopedStartMenu")||control.matches("#taskbarStartButton,#loopedStartButton"))return "modernMenuCommand";
     const label=[control.getAttribute("aria-label"),control.getAttribute("title"),control.textContent,control.value]
       .filter(Boolean).join(" ").trim().toLowerCase();
-    if(/\bminimize\b/.test(label))return "minimize";
-    if(/\b(close window|close panel|exit window|exit|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "windowClose";
-    if(/\bmaximize\b/.test(label))return "maximize";
-    if(/\b(restore window|restore session)\b/.test(label))return "restore";
-    if(/\bunlock\b/.test(label))return "unlock";
-    if(/\b(no|cancel|back|dismiss|reject)\b/.test(label))return "cancel";
-    if(/\b(yes|ok|okay|confirm|accept|continue|authorize)\b/.test(label))return "confirm";
-    if(/\b(delete|remove|empty|discard|erase)\b/.test(label))return "fileDelete";
-    if(/\b(move|transfer)\b/.test(label))return "fileMove";
-    if(/\b(search|find)\b/.test(label))return "searchStart";
-    if(/\b(open|launch|start|run|play)\b/.test(label))return "windowOpen";
-    if(/\b(stop|quit|exit)\b/.test(label))return "windowClose";
-    if(/\b(submit|send|verify|check|apply|save)\b/.test(label))return "formSubmit";
-    if(/\b(open file|view file)\b/.test(label))return "fileOpen";
-    if(/\b(retry|replay|restart)\b/.test(label))return "navigationBack";
-    if(/\b(sort|filter|next|previous|tab)\b/.test(label))return "tabSwitch";
-    if(control.matches(".desktop-icon,.looped-desktop-icon,.taskbar-window-button,[id$='Launcher']"))return "windowOpen";
-    if(tag==="a")return "navigationStart";
-    return "click";
+    if(/\bminimize\b/.test(label))return "modernWindowMinimize";
+    if(/\b(close window|close panel|exit window|exit|close)\b/.test(label)||/^(×|✕|_|x)$/.test(label))return "modernWindowClose";
+    if(/\bmaximize\b/.test(label))return "modernWindowMaximize";
+    if(/\b(restore window|restore session)\b/.test(label))return "modernWindowRestore";
+    if(/\bunlock\b/.test(label))return "modernUnlock";
+    if(/\b(no|cancel|back|dismiss|reject)\b/.test(label))return "modernCancel";
+    if(/\b(yes|ok|okay|confirm|accept|continue|authorize)\b/.test(label))return "modernConfirm";
+    if(/\b(delete|remove|empty|discard|erase)\b/.test(label))return "modernError";
+    if(/\b(move|transfer)\b/.test(label))return "modernFileMove";
+    if(/\b(search|find)\b/.test(label))return "modernNavigation";
+    if(/\b(open|launch|start|run|play)\b/.test(label))return "modernWindowOpen";
+    if(/\b(stop|quit|exit)\b/.test(label))return "modernWindowClose";
+    if(/\b(submit|send|verify|check|apply|save)\b/.test(label))return "modernFormSubmit";
+    if(/\b(open file|view file)\b/.test(label))return "modernFileOpen";
+    if(/\b(retry|replay|restart)\b/.test(label))return "modernNavigation";
+    if(/\b(sort|filter|next|previous|tab)\b/.test(label))return "modernTabSwitch";
+    if(control.matches(".desktop-icon,.looped-desktop-icon,.taskbar-window-button,[id$='Launcher']"))return "modernWindowOpen";
+    if(tag==="a")return "modernNavigation";
+    return "modernClick";
   }
 
   function queueControlSound(control) {
@@ -692,13 +768,13 @@
 
   document.addEventListener("input",event=>{
     const target=event.target;
-    if(target instanceof HTMLInputElement&&target.type==="range")playUi("tuneTick");
+    if(target instanceof HTMLInputElement&&target.type==="range")playUi("modernTuneTick");
   },true);
 
   document.addEventListener("change",event=>{
     const target=event.target;
-    if(target instanceof HTMLSelectElement)playUi("tabSwitch");
-    else if(target instanceof HTMLInputElement&&target.type==="file")playUi("filePick");
+    if(target instanceof HTMLSelectElement)playUi("modernTabSwitch");
+    else if(target instanceof HTMLInputElement&&target.type==="file")playUi("modernFileOpen");
   },true);
 
   document.addEventListener("keydown",event=>{
@@ -708,31 +784,31 @@
       if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey)playUi("terminalInput");
     } else if(target.matches("input:not([type='range']):not([type='file']),textarea") &&
       event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey) {
-      playUi("textInput");
+      playUi("modernTextInput");
     }
   },true);
 
   document.addEventListener("paste",event=>{
     const target=event.target;
-    if(event.isTrusted&&target instanceof HTMLElement&&target.matches("input:not([type='range']),textarea"))playUi("textInput");
+    if(event.isTrusted&&target instanceof HTMLElement&&target.matches("input:not([type='range']),textarea"))playUi("modernTextInput");
   },true);
 
   document.addEventListener("focusin",event=>{
     const target=event.target;
-    if(target instanceof HTMLElement&&target.matches("input:not([type='range']),textarea,select"))playUi("formFocus");
+    if(target instanceof HTMLElement&&target.matches("input:not([type='range']),textarea,select"))playUi("modernFormFocus");
   },true);
 
   document.addEventListener("submit",event=>{
     if(!(event.target instanceof HTMLFormElement))return;
     primeAudio();
-    playUi("formSubmit");
+    playUi("modernFormSubmit");
   },true);
 
   document.addEventListener("dragstart",event=>{
-    if(event.isTrusted)playUi("dragStart");
+    if(event.isTrusted)playUi("modernDragStart");
   },true);
   document.addEventListener("drop",event=>{
-    if(event.isTrusted)playUi("drop");
+    if(event.isTrusted)playUi("modernDrop");
   },true);
 
   window.IllusionedSFX=Object.freeze({

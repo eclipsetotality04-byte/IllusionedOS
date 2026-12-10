@@ -99,7 +99,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
-  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261209-seed-dodge-01"></script>'), "versioned retro sound engine must load before the application script");
+  assert.ok(html.includes('<script src="./retro-sfx.js?v=20261210-modern-ui-sfx-01"></script>'), "versioned modern sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
   assert.match(retroSfx, /case "glitchBurst"/, "digital glitch sound must be available");
   assert.match(retroSfx, /case "glitchCrash"/, "crash glitch sound must be available");
@@ -110,6 +110,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /function playWhoosh/, "navigation effects must have an air-sweep design");
   assert.match(retroSfx, /function playGlitchBurst/, "glitches must use chopped noise textures, not only pitched tones");
   assert.match(retroSfx, /function queueControlSound/, "all prompt controls must have delegated sound coverage");
+  assert.match(retroSfx, /function playModernCue/, "modern system sounds use their own synthesis layer");
+  assert.match(retroSfx, /const MODERN_CONTROL_ALIASES/, "desktop controls route through modern cues");
   assert.match(retroSfx, /case "countdownTick"/, "countdowns must have a dedicated clock tick");
   assert.match(retroSfx, /function tickCountdown/, "countdown sound helper must deduplicate frequent timer refreshes");
   assert.match(retroSfx, /if\(context&&context\.state==="running"\)playNow\("countdownTick"/, "countdown audio must respect the browser user-gesture gate");
@@ -2283,7 +2285,11 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
      "exclamation","maximize","minimize","restore","unlock","menuCommand","informationBar","balloon",
      "puppetChoiceGlitch","puppetChoiceResolve","navigationBack","tabSwitch","toggleOn","toggleOff",
      "formFocus","formSubmit","textInput","confirm","cancel","fileOpen","fileDelete","fileMove","dragStart","drop",
-     "searchStart","searchResult","scrollTick"].forEach(name => {
+     "searchStart","searchResult","scrollTick",
+      "modernClick","modernWindowOpen","modernWindowClose","modernWindowMinimize","modernWindowMaximize","modernWindowRestore",
+      "modernMenuCommand","modernNotification","modernConfirm","modernCancel","modernError","modernConnect","modernDisconnect",
+      "modernToggleOn","modernToggleOff","modernTabSwitch","modernFormFocus","modernFormSubmit","modernTextInput","modernTuneTick",
+      "modernNavigation","modernDragStart","modernDrop","modernStartup","modernUnlock","modernFileOpen","modernFileMove"].forEach(name => {
        window.IllusionedSFX.play(name, { intensity: 0.85, speed: 1.05 });
      });
     if (window.IllusionedSFX.play("speechDisambiguation") !== false) throw new Error("placeholder sound unexpectedly played");
