@@ -1342,6 +1342,35 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .notepad-document::placeholder { color: #777; opacity: 1; }
 .notepad-document::selection { background: #444; color: #fff; }
 .notepad-document:read-only { cursor: text; }
+.notepad-image-document {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 190px;
+  padding: 14px;
+  overflow: auto;
+  background: #050505;
+  color: #c8c8c8;
+}
+.notepad-image-document[hidden] { display: none !important; }
+.notepad-image-document img {
+  display: block;
+  max-width: 100%;
+  max-height: min(340px, 50dvh);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.notepad-image-document p {
+  margin: 0;
+  color: #c8c8c8;
+  font: 13px/1.8 "Roboto Mono", monospace;
+  text-align: center;
+}
 .notepad-status {
   border-top-color: #303030;
   background: #101010;
@@ -4024,7 +4053,7 @@ The silence between them is not empty.</div>
       </header>
       <div class="documents-path">C:\MY DOCUMENTS</div>
       <div class="documents-toolbar">
-        <span>5 OBJECTS</span>
+        <span>6 OBJECTS</span>
         <span>SELECT A FILE TO OPEN</span>
       </div>
       <div class="documents-file-grid" role="list" aria-label="Documents">
@@ -4047,6 +4076,10 @@ The silence between them is not empty.</div>
         <button class="document-file" type="button" role="listitem" data-document="blank">
           <img src="./notepad.png" alt="" width="48" height="48">
           <span id="blankDocumentName">untitled.txt</span>
+        </button>
+        <button class="document-file" type="button" role="listitem" data-document="carlNote">
+          <img src="./notepad.png" alt="" width="48" height="48">
+          <span>carl_was_here.txt</span>
         </button>
       </div>
       <footer class="documents-status">MY DOCUMENTS // LOCAL FILE INDEX</footer>
@@ -4191,6 +4224,10 @@ The silence between them is not empty.</div>
       </header>
       <div class="notepad-menu"><span>File</span><span>Edit</span><span>Format</span><span>View</span><button id="notepadHelpButton" type="button" aria-label="Open Help">Help</button></div>
       <textarea id="notepadDocumentText" class="notepad-document" maxlength="500" spellcheck="false" aria-label="Notepad document text"></textarea>
+      <div id="notepadImageDocument" class="notepad-image-document" hidden>
+        <img id="notepadDocumentImage" alt="Attached image" decoding="async">
+        <p id="notepadDocumentNote"></p>
+      </div>
       <footer class="notepad-status">
         <span id="notepadStatus">READY // TEXT FILE</span>
         <span id="notepadCharacterCount" hidden>0 / 500</span>
@@ -5867,6 +5904,12 @@ const myDocumentFiles = {
   disillusionedPoem: {
     title: "disillusioned.txt",
     content: "D█sillusioned?\n\nThere will be people that ch█se,\nJust like how you once chased them.\nLet them chase after your supplem█nts,\nBecause in truth they’re only missing your nutrients.\n\nThey fed you nothing but your own reflect█on,\nCriticizing you for your selfishness.\nThey only made you give in,\nSo they themselves can give [SIGNAL LOST].\n\n[LINE CORRUPTED]\nWeary not you’ll get used to it,\nUntil they finally latch off you,\nAnd realize you’re just finally a useless piece of j█nk.\nNow you can go and rebuild your new projection.\n\n[BUFFER OVERRUN: ███████████████████████████████████████████]\n\nBy: Illusion"
+  },
+  carlNote: {
+    title: "carl_was_here.txt",
+    type: "image",
+    image: "./Q0FSIFdBIFUyASBSVJFIC4.png",
+    note: "carl was here"
   }
 };
 
@@ -6737,12 +6780,25 @@ function openNotepadDocument(key) {
   }
   activeNotepadDocument = key;
   const editor = $("notepadDocumentText");
-  editor.value = typeof file.content === "function" ? file.content() : file.content;
+  const imageDocument = $("notepadImageDocument");
+  const isImageDocument = file.type === "image";
+
+  editor.hidden = isImageDocument;
+  imageDocument.hidden = !isImageDocument;
+  if (isImageDocument) {
+    $("notepadDocumentImage").src = file.image;
+    $("notepadDocumentImage").alt = file.title;
+    $("notepadDocumentNote").textContent = file.note;
+  } else {
+    editor.value = typeof file.content === "function" ? file.content() : file.content;
+  }
+
   editor.readOnly = key !== "blank";
   editor.placeholder = key === "blank" ? "write here..." : "";
   $("notepadTitle").textContent = file.title + " - Notepad";
   $("notepadRenameButton").hidden = key !== "blank";
-  $("notepadStatus").textContent = key === "blank" ? "EDITABLE TEXT // MAX 500 CHARACTERS" : "READ ONLY // TEXT FILE";
+  $("notepadStatus").textContent = key === "blank" ? "EDITABLE TEXT // MAX 500 CHARACTERS" :
+    isImageDocument ? "IMAGE FILE // VIEW ONLY" : "READ ONLY // TEXT FILE";
   $("notepadCharacterCount").hidden = key !== "blank";
   $("notepadCharacterCount").textContent = editor.value.length + " / 500";
   $("notepadOverlay").classList.add("active");
