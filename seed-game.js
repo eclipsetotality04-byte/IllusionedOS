@@ -27,7 +27,14 @@
     "./assets/seed-goofy/forsaken-meme.webp?v=20261210-goofy-seed-01",
     "./assets/seed-goofy/sols-rng-meme.webp?v=20261210-goofy-seed-01",
     "./assets/seed-goofy/broccoli-stream.webp?v=20261210-goofy-seed-02",
-    "./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02"
+    "./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02",
+    "./dubis%20gut%20gegoof.jpeg?v=20261210-goofy-seed-03",
+    "./goofer.jpeg?v=20261210-goofy-seed-03",
+    "./gooffairs.jpeg?v=20261210-goofy-seed-03",
+    "./goooooff.jpeg?v=20261210-goofy-seed-03",
+    "./pringle%20goof.jpeg?v=20261210-goofy-seed-03",
+    "./veritty%20goof.webp?v=20261210-goofy-seed-03",
+    "./you%20were%20here.png?v=20261210-goofy-seed-03"
   ];
   let goofyResidualTaps=0,goofyTraceSuccessTimer=null,goofyFrequencyInterruptTimer=null;
   let selectedFileInputAccepted=true,goofyRecallImageMap={};
@@ -97,7 +104,14 @@
       {id:"goofy-robered",name:"GET_ROBERED.tmp",hints:["THE EXPERIMENT HAS GONE OFF SCRIPT","A SCIENTIFICLY QUESTIONABLE SURPRISE"],customInput:"GET ROBERED",accepts:["GETROBERED","HAA GET ROBERED"],inputHint:"Complete the phrase: hhaa get ______.",inputMessage:"GET ROBERED // YOU HAVE BEEN SCIENCE'D.",image:"./assets/seed-goofy/mark-rober.webp"},
       {id:"goofy-beans",name:"BEANS_IN_A_TRENCHCOAT.bin",hints:["THREE BEANS CLAIM TO BE ONE PROCESS","THE SYSTEM REQUESTS A SNACK"],customInput:"BEANS",accepts:["BEAN"],inputHint:"What is the kernel's favorite snack?",inputMessage:"BEANS // THE COUNCIL IS PLEASED.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
       {id:"goofy-honk",name:"HONK_PROTOCOL.txt",hints:["THE ONLY KNOWN UNIVERSAL LANGUAGE","A GOOSE HAS ADMIN PRIVILEGES"],customInput:"HONK",accepts:["HONK!","GOOSE"],inputHint:"Type the sound made by the system goose.",inputMessage:"HONK // PROTOCOL ACCEPTED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
-      {id:"goofy-suit-face",name:"SUIT_FACE_MEME.jpg",hints:["A FORMAL MEMO WITH AN UNFORMAL EXPRESSION","THE PORTRAIT DOES NOT MATCH ITS FILE SIGNATURE"],customInput:"SUIT FACE",accepts:["SUIT","FORMAL FACE","PRESIDENTIAL MEME"],inputHint:"Describe the portrait in two words: suit + what?",inputMessage:"SUIT FACE // THE QUARANTINE CLERK HAS QUESTIONS.",image:"./assets/seed-goofy/suit-face-meme.webp"}
+      {id:"goofy-suit-face",name:"SUIT_FACE_MEME.jpg",hints:["A FORMAL MEMO WITH AN UNFORMAL EXPRESSION","THE PORTRAIT DOES NOT MATCH ITS FILE SIGNATURE"],customInput:"SUIT FACE",accepts:["SUIT","FORMAL FACE","PRESIDENTIAL MEME"],inputHint:"Describe the portrait in two words: suit + what?",inputMessage:"SUIT FACE // THE QUARANTINE CLERK HAS QUESTIONS.",image:"./assets/seed-goofy/suit-face-meme.webp"},
+      {id:"goofy-dubis",name:"DUBIS_GUT_GEGOOF.jpeg",hints:["THE FILE NAME HAS ALREADY CONFESSED","A GOOF WAS FOUND IN THE ROOT DIRECTORY"],customInput:"GOOF",accepts:["GOOFY","DUBIS"],inputHint:"What is the obvious state of this file?",inputMessage:"GOOF // CASE CLOSED.",image:"./dubis%20gut%20gegoof.jpeg"},
+      {id:"goofy-goofer",name:"GOOFER_REPORT.jpeg",hints:["THE SUBJECT HAS BEEN IDENTIFIED AS A PROFESSIONAL GOOFER","NO SERIOUSNESS DETECTED"],customInput:"GOOFER",accepts:["GOOF","GOOFY"],inputHint:"What do you call someone who goofs?",inputMessage:"GOOFER // REPORT FILED.",image:"./goofer.jpeg"},
+      {id:"goofy-gooffairs",name:"GOOFFAIRS_CASE.jpeg",hints:["THE AFFAIRS OF THE GOOF ARE NOT FOR SYSTEM EYES","A VERY SILLY CASE FILE"],customInput:"GOOFFAIRS",accepts:["GOOF AFFAIRS","GOOF"],inputHint:"Read the unusual file name and enter its key word.",inputMessage:"GOOFFAIRS // CASE ARCHIVED.",image:"./gooffairs.jpeg"},
+      {id:"goofy-goooooff",name:"GOOOOFF_SIGNAL.jpeg",hints:["THE SIGNAL IS MOSTLY OOOOO","THE FREQUENCY HAS BECOME SILLY"],customInput:"GOOOOFF",accepts:["GOOOOFFF","GOOF"],inputHint:"Type the long goof word shown in the filename.",inputMessage:"GOOOOFF // SIGNAL ACCEPTED.",image:"./goooooff.jpeg"},
+      {id:"goofy-pringle",name:"PRINGLE_GOOF.jpeg",hints:["A CRUNCHY INCIDENT WAS REPORTED","THE SNACK ARCHIVE IS NOT RESPONSIBLE"],customInput:"PRINGLE",accepts:["PRINGLES","CHIPS"],inputHint:"Name the snack brand in the file name.",inputMessage:"PRINGLE // CRUNCH VERIFIED.",image:"./pringle%20goof.jpeg"},
+      {id:"goofy-veritty",name:"VERITTY_GOOF.webp",hints:["A VERITTY HAS BEEN MISPLACED","THE SPELLING IS PART OF THE MYSTERY"],customInput:"VERITTY",accepts:["VERITY","VERITTY GOOF"],inputHint:"Type the unusual name shown in the filename.",inputMessage:"VERITTY // RECORD RESTORED.",image:"./veritty%20goof.webp"},
+      {id:"goofy-you-were-here",name:"YOU_WERE_HERE.png",hints:["A NOTE LEFT BY A VERY SILLY VISITOR","THE FILE REMEMBERS WHO STOPPED BY"],customInput:"YOU WERE HERE",accepts:["YOUWEREHERE","WERE HERE"],inputHint:"What does the note say?",inputMessage:"YOU WERE HERE // VISITOR LOG UPDATED.",image:"./you%20were%20here.png"}
     ]
   };
   const FOLDER_CLUES = {
