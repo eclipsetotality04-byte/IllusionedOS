@@ -1372,6 +1372,27 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   font: 13px/1.8 "Roboto Mono", monospace;
   text-align: center;
 }
+.notepad-image-document p.carl-note-flicker {
+  color: #0000ff;
+  text-shadow: 0 0 4px rgba(0,0,255,.95), 0 0 10px rgba(0,0,255,.8), 0 0 19px rgba(0,0,255,.55);
+  animation: carlNoteBlueFlicker 1.15s steps(2,end) infinite;
+}
+@keyframes carlNoteBlueFlicker {
+  0%,100% { color:#0000ff; opacity:1; text-shadow:0 0 4px rgba(0,0,255,.95),0 0 10px rgba(0,0,255,.8),0 0 19px rgba(0,0,255,.55); transform:translateX(0); }
+  8% { opacity:.28; text-shadow:none; }
+  11% { opacity:1; transform:translateX(-1px); }
+  36% { color:#2424ff; opacity:.82; text-shadow:0 0 2px #0000ff,0 0 13px rgba(0,0,255,.85); }
+  39% { color:#0000ff; opacity:1; transform:translateX(1px); }
+  66% { opacity:.42; text-shadow:0 0 3px rgba(0,0,255,.55); }
+  69% { opacity:1; transform:translateX(0); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .notepad-image-document p.carl-note-flicker {
+    animation:none;
+    color:#0000ff;
+    text-shadow:0 0 4px rgba(0,0,255,.95),0 0 10px rgba(0,0,255,.8);
+  }
+}
 .notepad-status {
   border-top-color: #303030;
   background: #101010;
@@ -5919,7 +5940,7 @@ const myDocumentFiles = {
     title: "carl_was_here.txt",
     type: "image",
     image: "./Q0FSIFdBIFUyASBSVJFIC4.png",
-    note: "carl was here"
+    note: "perfect puppet."
   }
 };
 
@@ -6798,7 +6819,9 @@ function openNotepadDocument(key) {
   if (isImageDocument) {
     $("notepadDocumentImage").src = file.image;
     $("notepadDocumentImage").alt = file.title;
-    $("notepadDocumentNote").textContent = file.note;
+    const imageNote = $("notepadDocumentNote");
+    imageNote.textContent = file.note;
+    imageNote.classList.toggle("carl-note-flicker", key === "carlNote");
   } else {
     editor.value = typeof file.content === "function" ? file.content() : file.content;
   }

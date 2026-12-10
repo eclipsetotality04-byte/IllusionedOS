@@ -2387,3 +2387,17 @@ test("maze crash has a 50 percent corrupted-image transition into the smiley", a
   await expect(image).not.toHaveClass(/is-resolving/,{timeout:2000});
   expect(errors).toEqual([]);
 });
+
+
+test("Carl image note displays perfect puppet with a flickering blue caption", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+  await page.evaluate(()=>openNotepadDocument("carlNote"));
+  const note=page.locator("#notepadDocumentNote");
+  await expect(note).toHaveText("perfect puppet.");
+  await expect(note).toHaveClass(/carl-note-flicker/);
+  await expect(note).toHaveCSS("color","rgb(0, 0, 255)");
+  await expect(note).toHaveCSS("animation-name","carlNoteBlueFlicker");
+  await expect(note).toHaveCSS("animation-iteration-count","infinite");
+  expect(errors).toEqual([]);
+});
