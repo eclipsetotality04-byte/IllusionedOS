@@ -152,7 +152,7 @@
   const AMBIENT_MESSAGE_HOLD_VARIANCE_MS=900;
   const AMBIENT_MESSAGE_GAP_MIN_MS=650;
   const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
-  let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
+  let overlay=null,audio=null,goofyFailureAudio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
@@ -1648,6 +1648,7 @@
   }
   function failSeedIllusionChallenge(){
     if(!seedIllusionActive||finished)return;
+    playGoofyFailureSound();
     stopSeedIllusionChallenge();finished=true;stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
@@ -1745,6 +1746,7 @@
 
   function failSortingGame(){stopSeedIllusionChallenge();stopSeedPngCorruption();
     if(finished)return;
+    playGoofyFailureSound();
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
@@ -1883,6 +1885,20 @@
   }
 
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
+  function playGoofyFailureSound(){
+    if(!goofySeedMode)return;
+    try{
+      if(!goofyFailureAudio){
+        goofyFailureAudio=new Audio("./goofy%20failure.mp3?v=20261210-goofy-failure-01");
+        goofyFailureAudio.preload="auto";
+        goofyFailureAudio.volume=.82;
+      }
+      goofyFailureAudio.pause();
+      goofyFailureAudio.currentTime=0;
+      const playback=goofyFailureAudio.play();
+      if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
+    }catch(error){}
+  }
   function stopAudio(){if(!audio)return;cancelSeedAudioFade();audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
 
   function cancelSeedAudioFade(){
@@ -2227,7 +2243,7 @@
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function failGame(){playGoofyFailureSound();stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
     window.IllusionedSFX?.play("glitchBurst");
