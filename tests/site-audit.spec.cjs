@@ -2381,7 +2381,7 @@ test("maze crash has a 50 percent corrupted-image transition into the smiley", a
     await element.decode();
     return {width:element.naturalWidth,height:element.naturalHeight};
   });
-  expect(suppliedImage).toEqual({width:794,height:792});
+  expect(suppliedImage).toEqual({width:256,height:255});
   await expect(image).toHaveAttribute("src",/smiley_fail\.webp/,{timeout:3000});
   await expect(image).toHaveClass(/is-resolving/);
   await expect(image).not.toHaveClass(/is-resolving/,{timeout:2000});
