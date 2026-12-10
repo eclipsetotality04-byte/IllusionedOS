@@ -723,6 +723,7 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 
 
 /* GOOFY SEED // LOUDER WOBBLE, BOUNCE, AND COLOR CYCLE */
+#seedProgramOverlay.seed-goofy-mode .seed-warning-box,
 #seedProgramOverlay.seed-goofy-mode #seedHud,
 #seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
 #seedProgramOverlay.seed-goofy-mode #seedFileSort,
@@ -754,6 +755,11 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
             seedGoofyTextColor 3.8s linear infinite;
 }
 #seedProgramOverlay.seed-goofy-mode .seed-copy,
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong,
+#seedProgramOverlay.seed-goofy-mode #seedGameExit,
+#seedProgramOverlay.seed-goofy-mode .seed-button,
+#seedProgramOverlay.seed-goofy-mode .seed-recall-cue,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-titlebar strong,
 #seedProgramOverlay.seed-goofy-mode #seedLayerLabel,
 #seedProgramOverlay.seed-goofy-mode #seedLayerDescription,
 #seedProgramOverlay.seed-goofy-mode #seedGameClock,
@@ -915,5 +921,13 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     translate:none!important;
     rotate:none!important;
     scale:none!important;
+  }
+}
+
+
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode #seedRecallError.is-disrupted{
+    animation:none!important;
+    filter:none!important;
   }
 }
