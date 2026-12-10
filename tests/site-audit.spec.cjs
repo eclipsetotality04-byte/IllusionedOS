@@ -2513,7 +2513,9 @@ test("Goofy SEED meme artwork assets are served and decode as WebP", async ({ pa
     "assets/seed-goofy/mark-rober.webp",
     "assets/seed-goofy/levy-rosman.webp",
     "assets/seed-goofy/forsaken-meme.webp",
-    "assets/seed-goofy/sols-rng-meme.webp"
+    "assets/seed-goofy/sols-rng-meme.webp",
+    "assets/seed-goofy/broccoli-stream.webp",
+    "assets/seed-goofy/suit-face-meme.webp"
   ];
   for(const path of paths){
     const response=await page.request.get(new URL(path,SITE_URL).href);
@@ -2524,9 +2526,12 @@ test("Goofy SEED meme artwork assets are served and decode as WebP", async ({ pa
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-01",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-02",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261210-goofy-seed-meme-overhaul-02",SITE_URL).href);
+  expect(cssResponse.ok()).toBe(true);
+  const styles=await cssResponse.text();
   for(const marker of [
     'GOOFY_RESIDUAL_TAPS_REQUIRED=50',
     'function captureGoofyResidualTap',
@@ -2536,8 +2541,23 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     '"echante."',
     '"MARK!!!!!!!!"',
     '"yo i didnt kwot hsi even existed"',
-    '"hhaa get robered."'
+    '"hhaa get robered."',
+    '"./assets/seed-goofy/broccoli-stream.webp?v=20261210-goofy-seed-02"',
+    '"./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02"',
+    'id:"goofy-broccoli"',
+    'id:"goofy-suit-face"',
+    'id="seedGoofySortSteps"',
+    'CREATORS / CHESS / LAB NOTES',
+    'GAME CLIPS / RNG / SAVED RECORDS',
+    'ODD / CURSED / UNKNOWN FILES'
   ])expect(source).toContain(marker);
+  for(const marker of [
+    "seedGoofyPanelBounce",
+    "seedGoofyHeadingBounce",
+    "seedGoofyControlBounce",
+    "seedGoofyTextColor",
+    ".seed-goofy-sort-steps"
+  ])expect(styles).toContain(marker);
 });
 
 
