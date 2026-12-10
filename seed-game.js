@@ -797,7 +797,7 @@
                 <label for="seedFileCustomInput">CUSTOM MEME INPUT // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
                 <small id="seedFileCustomInputHint">A file may require a custom answer before it can be sorted.</small>
                 <div class="seed-file-custom-input-row">
-                  <input id="seedFileCustomInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TYPE THE ANSWER">
+                  <input id="seedFileCustomInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="done" inputmode="text" spellcheck="false" placeholder="TYPE THE ANSWER">
                   <button id="seedFileCustomInputSubmit" class="seed-button secondary" type="button">VERIFY INPUT</button>
                 </div>
                 <p id="seedFileCustomInputStatus" role="status" aria-live="polite">INPUT // WAITING FOR FILE SELECTION.</p>

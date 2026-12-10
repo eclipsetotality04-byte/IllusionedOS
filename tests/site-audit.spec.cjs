@@ -2536,10 +2536,10 @@ test("Goofy SEED artwork assets are served in their native image formats", async
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-03",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-04",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261210-goofy-seed-meme-overhaul-05",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261210-goofy-seed-meme-overhaul-06",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2565,21 +2565,30 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'id:"goofy-you-were-here"',
     'function playGoofyFailureSound',
     'goofy%20failure.mp3',
-    'function quickFile(id)',
-    'data-seed-quick-file',
-    'seed-file-quick',
     'id="seedGoofySortSteps"',
     'CREATORS / CHESS / LAB NOTES',
     'GAME CLIPS / RNG / SAVED RECORDS',
     'ODD / CURSED / UNKNOWN FILES'
   ])expect(source).toContain(marker);
+  expect(source).not.toContain("function quickFile(id)");
+  expect(source).not.toContain("data-seed-quick-file");
+  expect(source).not.toContain("seed-file-quick");
+  expect(styles).not.toContain(".seed-file-quick");
   for(const marker of [
     "seedGoofyPanelBounce",
     "seedGoofyHeadingBounce",
     "seedGoofyControlBounce",
     "seedGoofyTextColor",
-    ".seed-goofy-sort-steps"
+    ".seed-goofy-sort-steps",
+    "font-size:16px",
+    "#seedProgramOverlay.seed-file-input-open #seedFileSort .seed-folder-grid"
   ])expect(styles).toContain(marker);
+  for(const marker of [
+    'overlay.classList.toggle("seed-file-input-open",requiresInput)',
+    'input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})',
+    'input.blur()',
+    'enterkeyhint="done"'
+  ])expect(source).toContain(marker);
 });
 
 
