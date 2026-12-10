@@ -2508,21 +2508,31 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
 });
 
 
-test("Goofy SEED meme artwork assets are served and decode as WebP", async ({ page }) => {
+test("Goofy SEED artwork assets are served in their native image formats", async ({ page }) => {
   const paths=[
-    "assets/seed-goofy/mark-rober.webp",
-    "assets/seed-goofy/levy-rosman.webp",
-    "assets/seed-goofy/forsaken-meme.webp",
-    "assets/seed-goofy/sols-rng-meme.webp",
-    "assets/seed-goofy/broccoli-stream.webp",
-    "assets/seed-goofy/suit-face-meme.webp"
+    ["assets/seed-goofy/mark-rober.webp","image/webp"],
+    ["assets/seed-goofy/levy-rosman.webp","image/webp"],
+    ["assets/seed-goofy/forsaken-meme.webp","image/webp"],
+    ["assets/seed-goofy/sols-rng-meme.webp","image/webp"],
+    ["assets/seed-goofy/broccoli-stream.webp","image/webp"],
+    ["assets/seed-goofy/suit-face-meme.webp","image/webp"],
+    ["dubis%20gut%20gegoof.jpeg","image/jpeg"],
+    ["goofer.jpeg","image/jpeg"],
+    ["gooffairs.jpeg","image/jpeg"],
+    ["goooooff.jpeg","image/jpeg"],
+    ["pringle%20goof.jpeg","image/jpeg"],
+    ["veritty%20goof.webp","image/webp"],
+    ["you%20were%20here.png","image/png"]
   ];
-  for(const path of paths){
+  for(const [path,mime] of paths){
     const response=await page.request.get(new URL(path,SITE_URL).href);
     expect(response.ok(),path+" should be available").toBe(true);
-    expect(response.headers()["content-type"]||"").toContain("image/webp");
+    expect(response.headers()["content-type"]||"").toContain(mime);
     expect((await response.body()).length).toBeGreaterThan(500);
   }
+  const failureSound=await page.request.get(new URL("goofy%20failure.mp3",SITE_URL).href);
+  expect(failureSound.ok()).toBe(true);
+  expect(failureSound.headers()["content-type"]||"").toContain("audio");
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
@@ -2546,6 +2556,18 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     '"./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02"',
     'id:"goofy-broccoli"',
     'id:"goofy-suit-face"',
+    'id:"goofy-dubis"',
+    'id:"goofy-goofer"',
+    'id:"goofy-gooffairs"',
+    'id:"goofy-goooooff"',
+    'id:"goofy-pringle"',
+    'id:"goofy-veritty"',
+    'id:"goofy-you-were-here"',
+    'function playGoofyFailureSound',
+    'goofy%20failure.mp3',
+    'function quickFile(id)',
+    'data-seed-quick-file',
+    'seed-file-quick',
     'id="seedGoofySortSteps"',
     'CREATORS / CHESS / LAB NOTES',
     'GAME CLIPS / RNG / SAVED RECORDS',
