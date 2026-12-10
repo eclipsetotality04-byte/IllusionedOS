@@ -1624,18 +1624,18 @@
   const RECALL_LENGTHS=[3,3,3,3,3];
   let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false,recallSeenSequences=new Set();
   let recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
-  let recallRoundColorMap={...recallColorMap},recallPendingColorSwap=null;
+  let recallRoundColorMap={...recallColorMap},recallActiveCueLogical=null;
   let recallDisruptionTimer=null,recallColorSwapTimer=null,recallDisruptionFlashTimer=null;
 
   function clearRecallTimers(){
     recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
-    recallPlayback=false;
+    recallPlayback=false;recallActiveCueLogical=null;
   }
   function mappedRecallColor(color){return recallRoundColorMap[color]||color;}
   function renderRecallColorMapping(){
     const buttons=byId("seedRecallColors")?.querySelectorAll("button[data-recall-color]");
-    if(!buttons)return;
-    buttons.forEach(button=>{
+    if(buttons)buttons.forEach(button=>{
+      // Keep each button's logical ID fixed while its visible color changes.
       const logical=button.dataset.recallLogical||button.dataset.recallColor;
       button.dataset.recallLogical=logical;
       const visible=mappedRecallColor(logical);
@@ -1644,6 +1644,28 @@
       button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red");
       button.classList.add("recall-"+visible);
     });
+    // If a swap lands while a playback cue is visible, remap that cue too.
+    if(recallActiveCueLogical!==null){
+      const cue=byId("seedRecallCue"),visible=mappedRecallColor(recallActiveCueLogical);
+      if(cue){
+        cue.className="seed-recall-cue is-"+visible;
+        cue.textContent=RECALL_COLORS.find(item=>item.id===visible)?.label||visible.toUpperCase();
+      }
+    }
+  }
+  function applyRecallColorSwap(a,b){
+    const valid=RECALL_COLORS.map(item=>item.id);
+    if(!valid.includes(a)||!valid.includes(b)||a===b)return;
+    // Update the persistent mapping and active round mapping atomically.
+    let value=recallColorMap[a];recallColorMap[a]=recallColorMap[b];recallColorMap[b]=value;
+    value=recallRoundColorMap[a];recallRoundColorMap[a]=recallRoundColorMap[b];recallRoundColorMap[b]=value;
+    renderRecallColorMapping();
+    if(recallActiveCueLogical!==null){
+      const visible=mappedRecallColor(recallActiveCueLogical);
+      window.IllusionedSFX?.play("recall"+visible.charAt(0).toUpperCase()+visible.slice(1));
+    }
+    byId("seedRecallStatus").textContent="COLOR INDEX SHIFT // "+RECALL_COLORS.find(item=>item.id===a).label+" ↔ "+RECALL_COLORS.find(item=>item.id===b).label;
+    window.IllusionedSFX?.playUi("glitchTick");
   }
   function scheduleRecallColorSwap(){
     if(currentStage!=="recall"||finished)return;
@@ -1655,9 +1677,7 @@
       let second=Math.floor(Math.random()*(keys.length-1));
       if(second>=first)second++;
       const a=keys[first],b=keys[second];
-      recallPendingColorSwap={a,b};
-      byId("seedRecallStatus").textContent="COLOR INDEX SHIFT QUEUED // "+RECALL_COLORS.find(item=>item.id===a).label+" ↔ "+RECALL_COLORS.find(item=>item.id===b).label;
-      window.IllusionedSFX?.playUi("glitchTick");
+      applyRecallColorSwap(a,b);
       scheduleRecallColorSwap();
     },delay);
   }
@@ -1676,6 +1696,7 @@
   function startRecallDisruption(){
     stopRecallDisruption();
     recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
+    recallRoundColorMap={...recallColorMap};recallActiveCueLogical=null;
     const panel=byId("seedRecallError");
     if(panel){panel.style.setProperty("--recall-shift-x","0px");panel.style.setProperty("--recall-shift-y","0px");panel.classList.remove("is-disrupted");}
     renderRecallColorMapping();
@@ -1729,11 +1750,6 @@
     ensureRecallRuntime();
     syncHimSkipControls();
     clearRecallTimers();recallInput=[];
-    if(recallPendingColorSwap){
-      const {a,b}=recallPendingColorSwap,value=recallColorMap[a];
-      recallColorMap[a]=recallColorMap[b];recallColorMap[b]=value;
-      recallPendingColorSwap=null;
-    }
     recallRoundColorMap={...recallColorMap};
     renderRecallColorMapping();
     const length=RECALL_LENGTHS[currentRecallStage];
@@ -1770,18 +1786,20 @@
     const steps=recallSequence.length;
     recallSequence.forEach((color,index)=>{
       const showTimer=window.setTimeout(()=>{
-        const visibleColor=mappedRecallColor(color);
+        recallActiveCueLogical=color;
+        const visibleColor=mappedRecallColor(recallActiveCueLogical);
         cue.className="seed-recall-cue is-"+visibleColor;
         cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
-        window.IllusionedSFX?.play("recall"+color.charAt(0).toUpperCase()+color.slice(1));
+        window.IllusionedSFX?.play("recall"+visibleColor.charAt(0).toUpperCase()+visibleColor.slice(1));
       },index*850);
       const hideTimer=window.setTimeout(()=>{
+        if(recallActiveCueLogical===color)recallActiveCueLogical=null;
         cue.className="seed-recall-cue";cue.textContent="—";
       },index*850+560);
       recallTimers.push(showTimer,hideTimer);
     });
     const finishTimer=window.setTimeout(()=>{
-      recallPlayback=false;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
+      recallPlayback=false;recallActiveCueLogical=null;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
       buttons.forEach(button=>button.disabled=false);
       if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=false;
       byId("seedRecallStatus").textContent="INPUT WINDOW // OPEN.";

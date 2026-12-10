@@ -180,8 +180,12 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /handleRecallColor\(recallButton\.dataset\.recallLogical\|\|recallButton\.dataset\.recallColor\)/, "recall clicks resolve through the stable logical button identity");
   assert.match(seedGame, /const expected=recallSequence\[recallInput\.length\]/, "recall answers compare against the immutable round sequence");
   assert.match(seedGame, /function handleRecallColor\(color\)[\s\S]*?if\(color!==expected\)[\s\S]*?playRecallSequence,850/, "an incorrect input replays the same sequence rather than generating a new one");
-  assert.match(seedGame, /let recallRoundColorMap=\{\.\.\.recallColorMap\},recallPendingColorSwap=null/, "each recall round keeps a stable color mapping");
-  assert.match(seedGame, /if\(recallPendingColorSwap\)\{[\s\S]*?recallRoundColorMap=\{\.\.\.recallColorMap\}/, "color swaps apply between rounds instead of changing answers mid-sequence");
+  assert.match(seedGame, /let recallRoundColorMap=\{\.\.\.recallColorMap\},recallActiveCueLogical=null/, "the playback cue is tracked by its stable logical color");
+  assert.match(seedGame, /function applyRecallColorSwap\(a,b\)[\s\S]*?recallColorMap\[a\]=recallColorMap\[b\][\s\S]*?recallRoundColorMap\[a\]=recallRoundColorMap\[b\][\s\S]*?renderRecallColorMapping\(\)/, "live swaps update both canonical and active-round mappings together");
+  assert.match(seedGame, /function scheduleRecallColorSwap\(\)[\s\S]*?applyRecallColorSwap\(a,b\)/, "swaps apply immediately during playback or input");
+  assert.match(seedGame, /button\.dataset\.recallLogical=logical[\s\S]*?button\.dataset\.recallColor=visible/, "button identity stays stable as displayed colors change");
+  assert.match(seedGame, /if\(recallActiveCueLogical!==null\)[\s\S]*?mappedRecallColor\(recallActiveCueLogical\)/, "a mid-playback swap also updates the active sequence cue");
+  assert.doesNotMatch(seedGame, /recallPendingColorSwap/, "there is no between-round-only color swap queue");
   assert.match(seedGame, /function awardSeedTraceTimeBonus\(\)[\s\S]*?currentStage!=="illusions"[\s\S]*?Math\.random\(\)>=\.25[\s\S]*?seedTracePendingBonusSeconds\+\+/, "Residual Trace icon clicks have a 25 percent chance to bank one second");
   assert.doesNotMatch(seedGame.match(/function awardSeedTraceTimeBonus\(\)[\s\S]*?\n  }/)?.[0]||"", /startedAt\s*\+=/, "trace rewards must not change the clock before the Layer 2 handoff");
   assert.match(seedGame, /function beginFileSort\(\)[\s\S]*?seedTraceAppliedBonusSeconds\+=seedTracePendingBonusSeconds;\s*seedTracePendingBonusSeconds=0/, "banked seconds are applied when the 2:00 Layer 2 phase begins");
@@ -201,7 +205,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-banked-trace-bonus-01"></script>'), "SEED bonus and recall timing update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-live-recall-color-swaps-01"></script>'), "SEED live recall color swap update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
