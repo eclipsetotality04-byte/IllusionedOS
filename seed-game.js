@@ -16,6 +16,8 @@
   const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"SECRET SECRET SEED 4",src:"./secret%20secret%20seed4.mp3?v=20261210-seed-soundtracks-01",secret:true});
   let selectedSeedSoundtrack = null;
   let seedChallengeMultiplier = 1;
+  let goofySeedMode = false;
+  let forceGoofySeedMode = false;
   const SEED_ILLUSION_ICON_COUNT = 6;
   const SEED_RESIDUAL_ICONS = [
     "./assets/seed-residual/speakericon.png?v=20261209-residual-icons-01",
@@ -77,6 +79,17 @@
   let BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
+  const GOOFY_AMBIENT_MESSAGES=[
+    "beep boop. please clap.",
+    "the kernel is wearing a tiny hat.",
+    "who gave the files a kazoo?",
+    "ERROR 404: SERIOUSNESS NOT FOUND.",
+    "i am three beans in a trench coat.",
+    "please do not feed the slider after midnight.",
+    "the beans yearn for a little treat.",
+    "HONK // HONK // HONK // HONK"
+  ];
+  const GOOFY_CORRUPTION_WORDS=["BEANS.","BONK.","HONK.","WOBBLE.","GOOFY.","POTATO."];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
   const AMBIENT_MESSAGE_HOLD_MIN_MS=1900;
   const AMBIENT_MESSAGE_HOLD_VARIANCE_MS=900;
@@ -115,13 +128,20 @@
   }
 
   function selectSeedSoundtrack(){
-    const secretRoll=Math.random();
-    if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK;
-    else if(Math.random()<0.65)selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
-    else selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
+    if(forceGoofySeedMode){
+      selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK;
+    }else{
+      const secretRoll=Math.random();
+      if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK;
+      else if(Math.random()<0.65)selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
+      else selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
+    }
+    goofySeedMode=Boolean(selectedSeedSoundtrack.secret);
+    overlay?.classList.toggle("seed-goofy-mode",goofySeedMode);
     setSeedChallengeMultiplier(selectedSeedSoundtrack.secret?2:1);
     logAdmin("SEED.EXE // SOUNDTRACK SELECTED // "+selectedSeedSoundtrack.label+
-      (seedChallengeMultiplier===2?" // DUPLICATE SESSION PROFILE ACTIVE":""));
+      (seedChallengeMultiplier===2?" // DUPLICATE SESSION PROFILE ACTIVE":"")+
+      (goofySeedMode?" // GOOFY PRESENTATION ENABLED":""));
     return selectedSeedSoundtrack;
   }
 
@@ -774,13 +794,63 @@
     ambientMessageTimeout=ambientTypingTimer=null;
     ambientMessageNode?.remove();ambientMessageNode=null;
   }
+  function applyGoofyPresentation(){
+    if(!goofySeedMode||!overlay)return;
+    const stageCopy={
+      channels:{
+        kicker:"SILLY SIGNAL LAB // KEEP YOUR HANDS INSIDE THE WOBBLE",
+        title:"ALIGN THE WOBBLY THING",
+        copy:"The sliders have consumed three juice boxes. Match the numbers before the signal starts eating crayons.",
+        label:"GOOFY MODE // LAYER 1 // PEAK WOBBLE"
+      },
+      files:{
+        kicker:"ARCHIVE OF VERY IMPORTANT GOOFS",
+        title:"SORT THE LITTLE GUYS",
+        copy:"Every file has wandered away and probably needs a tiny hat. Put each one in its correct folder.",
+        label:"GOOFY MODE // LAYER 2 // BEAN SORTING"
+      },
+      final:{
+        kicker:"FINAL BOSS // THE BIG BONK",
+        title:"UN-WOBBLE THE WOBBLE",
+        copy:"One last set of suspiciously wiggly signals. Bring the numbers home, champion of beans.",
+        label:"GOOFY MODE // FINAL LAYER // BIG BONK ENERGY"
+      },
+      recall:{
+        kicker:"MEMORY PARADE // THINK OF A BANANA",
+        title:"REMEMBER THE COLOUR BEANS",
+        copy:"A tiny parade of colours is coming. Remember the order. The colours have asked nicely.",
+        label:"GOOFY MODE // MEMORY PARADE"
+      },
+      waiting:{
+        kicker:"THE WAITING ROOM OF HONK",
+        title:"PLEASE ENJOY THIS BRIEF WOBBLE",
+        copy:"The next stage is putting on its tiny shoes. Please remain extremely silly.",
+        label:"GOOFY MODE // HOLD THE HONK"
+      }
+    };
+    const copy=stageCopy[currentStage]||stageCopy.channels;
+    const titlebar=byId("seedProgramTitle");
+    if(titlebar)titlebar.textContent="SEED.EXE // GOOFY MODE";
+    const kicker=byId("seedStageKicker");
+    const title=byId("seedStageTitle");
+    const description=byId("seedStageCopy");
+    const label=byId("seedLayerLabel");
+    if(kicker)kicker.textContent=copy.kicker;
+    if(title)title.textContent=copy.title;
+    if(description)description.textContent=copy.copy;
+    if(label)label.textContent=copy.label;
+    const layerDescription=byId("seedLayerDescription");
+    if(layerDescription)layerDescription.textContent="SYSTEM STATUS // BEANS SECURED // SILLY LEVELS CRITICAL";
+  }
+
   function spawnAmbientMessage(){
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedAmbientTextLayer");if(!host)return;
-    let index=Math.floor(Math.random()*AMBIENT_MESSAGES.length);
-    if(index===lastAmbientMessageIndex)index=(index+1+Math.floor(Math.random()*(AMBIENT_MESSAGES.length-1)))%AMBIENT_MESSAGES.length;
+    const messages=goofySeedMode?GOOFY_AMBIENT_MESSAGES:AMBIENT_MESSAGES;
+    let index=Math.floor(Math.random()*messages.length);
+    if(index===lastAmbientMessageIndex)index=(index+1+Math.floor(Math.random()*(messages.length-1)))%messages.length;
     lastAmbientMessageIndex=index;
-    const message=AMBIENT_MESSAGES[index],node=document.createElement("span");
+    const message=messages[index],node=document.createElement("span");
     node.className="seed-ambient-message";
     node.style.left=Math.random()<.5?"3%":"auto";
     node.style.right=node.style.left==="auto"?"3%":"auto";
@@ -837,16 +907,30 @@
     }
   }
 
-  function startSeedProgram(source="him"){
+  function startSeedProgram(source="him",options={}){
     if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return false;
     if(source!=="record"&&!hasHimAccess())return false;
+    const requestedGoofyMode=options?.goofy===true;
+    if(requestedGoofyMode&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
+    forceGoofySeedMode=requestedGoofyMode;
+    goofySeedMode=requestedGoofyMode;
+    overlay.classList.remove("seed-goofy-mode");
     previousFocus=document.activeElement;
     if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("SEED.EXE // PRE-FLIGHT");
     if(typeof pauseSessionTimer==="function")pauseSessionTimer();
     if(typeof pausePuppetMazeBackgroundMusic==="function")pausePuppetMazeBackgroundMusic();
     pauseSeedBackgroundAudio();
     resetGameState();syncHimSkipControls();
+    const preflight=byId("seedPreflight");
+    preflight.querySelector(".seed-kicker").textContent=forceGoofySeedMode?"HIM OVERRIDE // GOOFY PRE-FLIGHT CHECK":"EXECUTION PERMISSION // PRE-FLIGHT CHECK";
+    byId("seedWarningHeading").textContent=forceGoofySeedMode?"GOOFY SEED.EXE IS READY":"SEED.EXE IS READY";
+    preflight.querySelector(".seed-copy").textContent=forceGoofySeedMode?
+      "THE BEANS HAVE BREACHED CONTAINMENT. PLEASE SECURE YOUR SILLY GOOSE.":
+      "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
+    preflight.querySelector(".seed-warning-line").textContent=forceGoofySeedMode?
+      "GOOFINESS NOTICE: Expect wobbly headings, suspicious beans, and an unreasonable amount of honking.":
+      "VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.";
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
     byId("seedPreflightProceed").focus();
@@ -862,6 +946,8 @@
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
     selectedSeedSoundtrack=null;setSeedChallengeMultiplier(1);
+    goofySeedMode=forceGoofySeedMode;
+    if(overlay)overlay.classList.remove("seed-goofy-mode");
     elapsedMs=0;startedAt=0;seedTracePendingBonusSeconds=0;seedTraceAppliedBonusSeconds=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
@@ -878,6 +964,7 @@
     selectSeedSoundtrack();
     createSessionData();
     renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
+    applyGoofyPresentation();
     const seedSoundtrackUrl=new URL(selectedSeedSoundtrack.src,document.baseURI).href;
     if(!audio){audio=new Audio();audio.preload="auto";audio.loop=true;audio.volume=.62;}
     audio.pause();
@@ -1546,7 +1633,8 @@
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedCorruptionLayer");if(!host)return;
     const word=document.createElement("span");word.className="seed-corruption-word";
-    word.textContent=CORRUPTION_WORDS[Math.floor(Math.random()*CORRUPTION_WORDS.length)];
+    const words=goofySeedMode?GOOFY_CORRUPTION_WORDS:CORRUPTION_WORDS;
+    word.textContent=words[Math.floor(Math.random()*words.length)];
     word.style.left=(4+Math.random()*76).toFixed(1)+"%";
     word.style.top=(12+Math.random()*72).toFixed(1)+"%";
     word.style.setProperty("--seed-word-life",(layer===1?4200:2600)+Math.floor(Math.random()*900)+"ms");
@@ -1580,6 +1668,7 @@
     window.IllusionedSFX?.tickCountdown("seed-game-clock",remaining,{intensity:0.62});
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
+    applyGoofyPresentation();
     updateSeedBackgroundSpread(elapsedMs);
     if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
     if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500*seedChallengeMultiplier:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
@@ -1976,7 +2065,9 @@
   function closeProgram(){stopSeedIllusionChallenge();stopSeedSortPanelDrift();stopBalanceRestoredMusic();cancelSeedAudioFade();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
-    panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();if(overlay)overlay.hidden=true;
+    panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();
+    forceGoofySeedMode=false;goofySeedMode=false;
+    if(overlay){overlay.classList.remove("seed-goofy-mode");overlay.hidden=true;}
     if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("DESKTOP RESUMED");
     if(typeof resumePuppetMazeBackgroundMusic==="function")resumePuppetMazeBackgroundMusic();
     resumeSeedBackgroundAudio();
@@ -1995,6 +2086,8 @@
     networkState:audio?.networkState||0,
     errorCode:audio?.error?.code??null,
     multiplier:seedChallengeMultiplier,
+    goofyMode:goofySeedMode,
+    forcedGoofyMode:forceGoofySeedMode,
     gameDurationMs:GAME_DURATION_MS,
     layerTwoAtMs:LAYER_TWO_AT_MS,
     channelCount:channels.length,

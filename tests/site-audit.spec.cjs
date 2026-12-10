@@ -121,6 +121,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /tickCountdown\("puppet-maze-trap-warning"/, "Puppet Maze trap warning countdown must tick");
   assert.match(html, /tickCountdown\("spread-initialization"/, "SPREAD initialization countdown must tick");
   assert.match(seedGame, /tickCountdown\("seed-game-clock"/, "SEED.EXE game clock must tick");
+  assert.match(seedGame, /GOOFY_AMBIENT_MESSAGES/, "secret SEED must have a separate goofy ambient message set");
+  assert.match(seedGame, /function applyGoofyPresentation\(/, "secret SEED must have a distinct goofy stage presentation");
+  assert.match(seedGame, /forceGoofySeedMode/, "HIM command must be able to force the secret soundtrack");
   assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
   assert.match(retroSfx, /case "minimize"/, "minimize must not reuse the close sound");
   assert.match(retroSfx, /case "informationBar"/, "system information prompts need their own cue");
@@ -212,7 +215,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-seed-soundtracks-01"></script>'), "SEED soundtrack update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-goofy-seed-command-01"></script>'), "goofy SEED command update must use a fresh cache version");
+  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261210-goofy-seed-mode-01">'), "goofy SEED stylesheet must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2237,8 +2241,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-residual-icons-01/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261210-seed-soundtracks-01/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261210-goofy-seed-mode-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261210-goofy-seed-command-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2454,6 +2458,47 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     expect(state.currentTime).toBeGreaterThan(0);
     expect(state.errorCode).toBeNull();
     expect(state.multiplier).toBe(track.multiplier);
+    expect(state.goofyMode).toBe(track.id==="secret-seed-4");
+    expect(state.forcedGoofyMode).toBe(false);
   }
+  expect(errors).toEqual([]);
+});
+
+
+test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy presentation", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+
+  await page.evaluate(()=>{himAdminEntry=false;});
+  await page.locator("#loopedTerminalInput").fill("goofy seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#loopedTerminalOutput")).toContainText("HIM ADMIN CREDENTIAL REQUIRED");
+  await expect(page.locator("#seedPreflight")).toBeHidden();
+
+  await page.evaluate(()=>{himAdminEntry=true;});
+  await page.locator("#loopedTerminalInput").fill("goofy seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await expect(page.locator("#seedWarningHeading")).toHaveText("GOOFY SEED.EXE IS READY");
+  await expect(page.locator("#seedPreflight")).toContainText("unreasonable amount of honking");
+  await page.locator("#seedPreflightProceed").click();
+  await expect(page.locator("#seedGame")).toBeVisible();
+  await page.waitForFunction(()=>{
+    const state=window.getSeedSoundtrackState?.();
+    return state&&state.readyState>=2&&!state.paused&&state.currentTime>0&&state.errorCode===null;
+  },null,{timeout:15000});
+
+  const state=await page.evaluate(()=>window.getSeedSoundtrackState());
+  expect(state.trackId).toBe("secret-seed-4");
+  expect(state.trackLabel).toBe("SECRET SECRET SEED 4");
+  expect(state.loop).toBe(true);
+  expect(state.multiplier).toBe(2);
+  expect(state.goofyMode).toBe(true);
+  expect(state.forcedGoofyMode).toBe(true);
+  expect(state.gameDurationMs).toBe(420000);
+  await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-goofy-mode/);
+  await expect(page.locator("#seedProgramTitle")).toHaveText("SEED.EXE // GOOFY MODE");
+  await expect(page.locator("#seedStageTitle")).toHaveText("ALIGN THE WOBBLY THING");
   expect(errors).toEqual([]);
 });

@@ -559,3 +559,75 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 @media(prefers-reduced-motion:reduce){
   .seed-window-floating.seed-panel-teleporting{animation:none!important}
 }
+
+
+/* SECRET SEED // GOOFY PRESENTATION */
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar{
+  border-bottom:1px dashed #ffe66b;
+  background:linear-gradient(105deg,#21134b 0%,#3a2457 48%,#15384d 100%);
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong{
+  color:#fff29a;
+  text-shadow:0 0 7px rgba(255,230,107,.65),0 0 13px rgba(120,255,224,.35);
+}
+#seedProgramOverlay.seed-goofy-mode #seedGameExit{
+  border-color:#ffe66b;
+  color:#fff29a;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-kicker{
+  color:#78f4dc;
+  animation:seedGoofyBlink 2.2s steps(2,end) infinite;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-heading{
+  color:#fff29a;
+  text-shadow:2px 2px 0 rgba(91,68,180,.9),0 0 12px rgba(255,230,107,.22);
+  animation:seedGoofyWobble 2.4s ease-in-out infinite;
+  transform-origin:left center;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-button,
+#seedProgramOverlay.seed-goofy-mode .seed-folder{
+  border-style:dashed;
+  border-color:#c1a2ff;
+  background:linear-gradient(115deg,#15113c,#24204a);
+}
+#seedProgramOverlay.seed-goofy-mode .seed-button:not(:disabled):hover,
+#seedProgramOverlay.seed-goofy-mode .seed-folder:not(:disabled):hover,
+#seedProgramOverlay.seed-goofy-mode .seed-file:not(:disabled):hover{
+  transform:rotate(-1deg) translateY(-2px);
+  border-color:#ffe66b;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgressFill,
+#seedProgramOverlay.seed-goofy-mode #seedMatchProgress{
+  background:linear-gradient(90deg,#72f2dc,#ffe66b,#c49aff,#72f2dc);
+  background-size:220% 100%;
+  animation:seedGoofyProgress 3.8s linear infinite;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-frequency-wave{
+  border-color:rgba(255,230,107,.4);
+}
+#seedProgramOverlay.seed-goofy-mode .seed-wave-path{
+  stroke:#8df4dc;
+  filter:drop-shadow(0 0 5px rgba(141,244,220,.8));
+}
+@keyframes seedGoofyWobble{
+  0%,100%{transform:rotate(-.35deg) translateX(0)}
+  28%{transform:rotate(.3deg) translateX(1px)}
+  55%{transform:rotate(-.2deg) translateX(-1px)}
+  78%{transform:rotate(.4deg) translateX(0)}
+}
+@keyframes seedGoofyBlink{
+  0%,100%{opacity:1}
+  46%{opacity:.72}
+  50%{opacity:1}
+}
+@keyframes seedGoofyProgress{
+  to{background-position:220% 0}
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode .seed-kicker,
+  #seedProgramOverlay.seed-goofy-mode .seed-heading,
+  #seedProgramOverlay.seed-goofy-mode #seedProgressFill,
+  #seedProgramOverlay.seed-goofy-mode #seedMatchProgress{
+    animation:none!important;
+  }
+}
