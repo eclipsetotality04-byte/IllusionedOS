@@ -720,3 +720,200 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   .seed-goofy-residual-target:active,.seed-goofy-residual-target.is-tapped{transform:none}
   .seed-frequency-interrupt.is-visible{animation:none;opacity:1;transform:none;clip-path:none}
 }
+
+
+/* GOOFY SEED // LOUDER WOBBLE, BOUNCE, AND COLOR CYCLE */
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError,
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-program-window{
+  animation:seedGoofyPanelBounce 2.15s cubic-bezier(.36,.07,.24,.99) infinite,
+            seedGoofyBorderColor 5.4s linear infinite;
+  transform-origin:center;
+}
+#seedProgramOverlay.seed-goofy-mode #seedHud{animation-delay:-.28s,-.7s}
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel{animation-delay:-.62s,-1.3s}
+#seedProgramOverlay.seed-goofy-mode #seedFileSort{animation-delay:-.14s,-2.1s}
+#seedProgramOverlay.seed-goofy-mode #seedRecallError{animation-delay:-.86s,-2.8s}
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status{animation-delay:-.42s,-3.2s}
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel{animation-delay:-.72s,-3.9s}
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input{animation-delay:-.26s,-4.4s}
+
+#seedProgramOverlay.seed-goofy-mode .seed-heading{
+  animation:seedGoofyHeadingBounce 1.18s cubic-bezier(.35,.05,.25,1) infinite,
+            seedGoofyTextColor 4.4s linear infinite;
+  transform-origin:center left;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-kicker{
+  animation:seedGoofyBlink 1.7s steps(2,end) infinite,
+            seedGoofyTextColor 3.8s linear infinite;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-copy,
+#seedProgramOverlay.seed-goofy-mode #seedLayerLabel,
+#seedProgramOverlay.seed-goofy-mode #seedLayerDescription,
+#seedProgramOverlay.seed-goofy-mode #seedGameClock,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-name,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-count,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-help,
+#seedProgramOverlay.seed-goofy-mode .seed-readout,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-status,
+#seedProgramOverlay.seed-goofy-mode .seed-file strong,
+#seedProgramOverlay.seed-goofy-mode .seed-file small,
+#seedProgramOverlay.seed-goofy-mode .seed-folder strong,
+#seedProgramOverlay.seed-goofy-mode .seed-folder small,
+#seedProgramOverlay.seed-goofy-mode #seedFileStatus,
+#seedProgramOverlay.seed-goofy-mode #seedRecallTitle,
+#seedProgramOverlay.seed-goofy-mode #seedRecallCopy,
+#seedProgramOverlay.seed-goofy-mode #seedRecallProgress,
+#seedProgramOverlay.seed-goofy-mode #seedRecallStatus,
+#seedProgramOverlay.seed-goofy-mode .seed-recall-meta,
+#seedProgramOverlay.seed-goofy-mode .seed-recall-progress,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input label,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input small,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInputStatus,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel p,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualCount,
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps{
+  animation:seedGoofyTextColor 4.4s linear infinite;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-file,
+#seedProgramOverlay.seed-goofy-mode .seed-folder,
+#seedProgramOverlay.seed-goofy-mode .seed-button:not(:disabled){
+  animation:seedGoofyControlBounce 2.35s ease-in-out infinite,
+            seedGoofyBorderColor 4.2s linear infinite;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-file:nth-child(3n+1),
+#seedProgramOverlay.seed-goofy-mode .seed-folder:nth-child(3n+1){animation-delay:-.2s,-.9s}
+#seedProgramOverlay.seed-goofy-mode .seed-file:nth-child(3n+2),
+#seedProgramOverlay.seed-goofy-mode .seed-folder:nth-child(3n+2){animation-delay:-.85s,-1.8s}
+#seedProgramOverlay.seed-goofy-mode .seed-file:nth-child(3n),
+#seedProgramOverlay.seed-goofy-mode .seed-folder:nth-child(3n){animation-delay:-1.45s,-2.7s}
+#seedProgramOverlay.seed-goofy-mode .seed-button:hover,
+#seedProgramOverlay.seed-goofy-mode .seed-folder:hover,
+#seedProgramOverlay.seed-goofy-mode .seed-file:hover{
+  translate:0 -5px;
+  rotate:-1.5deg;
+  border-color:#fff;
+  box-shadow:0 7px 22px rgba(255,110,199,.25),0 0 14px rgba(114,242,220,.24);
+}
+
+@keyframes seedGoofyPanelBounce{
+  0%,100%{translate:0 0;rotate:0deg}
+  18%{translate:0 -4px;rotate:-.35deg}
+  36%{translate:0 1px;rotate:.45deg}
+  54%{translate:0 -2px;rotate:-.25deg}
+  73%{translate:0 2px;rotate:.35deg}
+  88%{translate:0 -1px;rotate:-.1deg}
+}
+@keyframes seedGoofyHeadingBounce{
+  0%,100%{translate:0 0;rotate:0deg;scale:1}
+  22%{translate:0 -5px;rotate:-1deg;scale:1.015}
+  43%{translate:0 2px;rotate:.8deg;scale:.995}
+  65%{translate:0 -3px;rotate:-.55deg;scale:1.008}
+  82%{translate:0 1px;rotate:.35deg;scale:1}
+}
+@keyframes seedGoofyControlBounce{
+  0%,100%{translate:0 0;rotate:0deg}
+  24%{translate:0 -2px;rotate:-.45deg}
+  48%{translate:0 1px;rotate:.45deg}
+  74%{translate:0 -1px;rotate:-.2deg}
+}
+@keyframes seedGoofyTextColor{
+  0%,100%{color:#ff5fa2;text-shadow:0 0 9px rgba(255,95,162,.34)}
+  17%{color:#ffe66b;text-shadow:0 0 10px rgba(255,230,107,.38)}
+  34%{color:#6fffd6;text-shadow:0 0 10px rgba(111,255,214,.38)}
+  51%{color:#91a7ff;text-shadow:0 0 10px rgba(145,167,255,.42)}
+  68%{color:#d88aff;text-shadow:0 0 10px rgba(216,138,255,.4)}
+  85%{color:#ff9d5c;text-shadow:0 0 10px rgba(255,157,92,.38)}
+}
+@keyframes seedGoofyBorderColor{
+  0%,100%{border-color:#ff5fa2}
+  20%{border-color:#ffe66b}
+  40%{border-color:#6fffd6}
+  60%{border-color:#91a7ff}
+  80%{border-color:#d88aff}
+}
+
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps{
+  display:grid;
+  gap:8px;
+  margin:10px 0 14px;
+  padding:12px 12px 12px 34px;
+  border:2px dashed #ff8fca;
+  border-radius:5px;
+  background:linear-gradient(130deg,rgba(255,95,162,.10),rgba(111,255,214,.08),rgba(145,167,255,.11));
+  color:#fff;
+  font-size:clamp(11px,1.6vw,13px);
+  line-height:1.65;
+  box-shadow:0 0 18px rgba(216,138,255,.16);
+}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps[hidden]{display:none!important}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps li{padding:5px 6px 5px 2px}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps li::marker{color:#ffe66b;font-weight:900}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps strong{color:#6fffd6}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps em{font-style:normal;color:#ffe66b;font-weight:900}
+#seedProgramOverlay.seed-goofy-mode .seed-folder-grid{margin-top:12px}
+#seedProgramOverlay.seed-goofy-mode .seed-folder{min-height:66px;border-width:2px}
+#seedProgramOverlay.seed-goofy-mode .seed-folder small{line-height:1.4;white-space:normal}
+#seedProgramOverlay.seed-goofy-mode #seedFileStatus{padding:8px;border:1px dashed rgba(255,230,107,.48);background:rgba(18,13,38,.72)}
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input{border-radius:5px}
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input-row input:focus-visible{outline:2px solid #ffe66b;outline-offset:2px}
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input-status{font-weight:800}
+
+@media(max-width:620px){
+  #seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps{padding:10px 9px 10px 29px;gap:6px;font-size:12px}
+  #seedProgramOverlay.seed-goofy-mode .seed-folder{min-height:60px}
+  #seedProgramOverlay.seed-goofy-mode #seedFileSort{padding-bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode #seedHud,
+  #seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+  #seedProgramOverlay.seed-goofy-mode #seedFileSort,
+  #seedProgramOverlay.seed-goofy-mode #seedRecallError,
+  #seedProgramOverlay.seed-goofy-mode #seedResult,
+  #seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+  #seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+  #seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+  #seedProgramOverlay.seed-goofy-mode .seed-echo-program-window,
+  #seedProgramOverlay.seed-goofy-mode .seed-heading,
+  #seedProgramOverlay.seed-goofy-mode .seed-kicker,
+  #seedProgramOverlay.seed-goofy-mode .seed-file,
+  #seedProgramOverlay.seed-goofy-mode .seed-folder,
+  #seedProgramOverlay.seed-goofy-mode .seed-button:not(:disabled),
+  #seedProgramOverlay.seed-goofy-mode .seed-copy,
+  #seedProgramOverlay.seed-goofy-mode #seedLayerLabel,
+  #seedProgramOverlay.seed-goofy-mode #seedLayerDescription,
+  #seedProgramOverlay.seed-goofy-mode #seedGameClock,
+  #seedProgramOverlay.seed-goofy-mode .seed-channel-name,
+  #seedProgramOverlay.seed-goofy-mode .seed-channel-count,
+  #seedProgramOverlay.seed-goofy-mode .seed-channel-help,
+  #seedProgramOverlay.seed-goofy-mode .seed-readout,
+  #seedProgramOverlay.seed-goofy-mode .seed-channel-status,
+  #seedProgramOverlay.seed-goofy-mode .seed-file strong,
+  #seedProgramOverlay.seed-goofy-mode .seed-file small,
+  #seedProgramOverlay.seed-goofy-mode .seed-folder strong,
+  #seedProgramOverlay.seed-goofy-mode .seed-folder small,
+  #seedProgramOverlay.seed-goofy-mode #seedFileStatus,
+  #seedProgramOverlay.seed-goofy-mode #seedRecallTitle,
+  #seedProgramOverlay.seed-goofy-mode #seedRecallCopy,
+  #seedProgramOverlay.seed-goofy-mode #seedRecallProgress,
+  #seedProgramOverlay.seed-goofy-mode #seedRecallStatus,
+  #seedProgramOverlay.seed-goofy-mode .seed-recall-meta,
+  #seedProgramOverlay.seed-goofy-mode .seed-recall-progress,
+  #seedProgramOverlay.seed-goofy-mode .seed-file-custom-input label,
+  #seedProgramOverlay.seed-goofy-mode .seed-file-custom-input small,
+  #seedProgramOverlay.seed-goofy-mode #seedFileCustomInputStatus,
+  #seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel p,
+  #seedProgramOverlay.seed-goofy-mode #seedGoofyResidualCount,
+  #seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps{
+    animation:none!important;
+    translate:none!important;
+    rotate:none!important;
+    scale:none!important;
+  }
+}
