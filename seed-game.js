@@ -880,6 +880,7 @@
       const target=event.target;if(!(target instanceof Element))return;
       const skipButton=target.closest("[data-him-skip]");if(skipButton){requestHimStageSkip(skipButton.dataset.himSkip);return;}
       const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallColor);return;}
+      const quickFileButton=target.closest("[data-seed-quick-file]");if(quickFileButton){quickFile(quickFileButton.dataset.seedQuickFile);return;}
       const fileButton=target.closest("[data-seed-file]");if(fileButton)selectFile(fileButton.dataset.seedFile);
       const folderButton=target.closest("[data-seed-folder]");if(folderButton)placeSelectedFile(folderButton.dataset.seedFolder);
     });
@@ -1690,14 +1691,22 @@
   function renderFiles(){
     const grid=byId("seedFileGrid");grid.replaceChildren();
     files.forEach(file=>{
+      const card=document.createElement("div");card.className="seed-file-card";
       const button=document.createElement("button");button.type="button";button.className="seed-file";
       button.dataset.seedFile=file.id;button.id="seedFile-"+file.id;button.setAttribute("aria-pressed","false");
       if(goofySeedMode&&file.image){
-        const image=document.createElement("img");image.className="seed-file-meme-thumb";image.src=file.image+"?v=20261210-goofy-seed-01";image.alt="";image.loading="lazy";image.decoding="async";
+        const image=document.createElement("img");image.className="seed-file-meme-thumb";image.src=file.image+"?v=20261210-goofy-seed-03";image.alt="";image.loading="lazy";image.decoding="async";
         button.appendChild(image);
       }
       const name=document.createElement("strong");name.textContent=file.name;
-      const clue=document.createElement("small");clue.textContent=file.clue;button.append(name,clue);grid.appendChild(button);
+      const clue=document.createElement("small");clue.textContent=file.clue;button.append(name,clue);card.appendChild(button);
+      if(goofySeedMode){
+        const quick=document.createElement("button");quick.type="button";quick.className="seed-file-quick";
+        quick.dataset.seedQuickFile=file.id;quick.textContent="QUICK FILE → "+file.destination.toUpperCase();
+        quick.setAttribute("aria-label","Quick file "+file.name+" into "+file.destination);
+        card.appendChild(quick);
+      }
+      grid.appendChild(card);
     });
     const inputPanel=byId("seedFileCustomInputPanel");if(inputPanel)inputPanel.hidden=true;
     selectedFileInputAccepted=true;
@@ -1781,6 +1790,12 @@
   }
   window.retrySeedAfterSortFailure=retrySeedAfterSortFailure;
 
+  function quickFile(id){
+    if(!goofySeedMode||finished||currentStage!=="files"||sortedFiles.has(id))return;
+    const file=files.find(item=>item.id===id);if(!file)return;
+    selectedFile=id;selectedFileInputAccepted=true;
+    placeSelectedFile(file.destination);
+  }
   function placeSelectedFile(folder){
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";window.IllusionedSFX?.play("enk");return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
