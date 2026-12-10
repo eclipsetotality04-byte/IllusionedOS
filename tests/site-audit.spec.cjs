@@ -2355,15 +2355,15 @@ test("SEED soundtrack selection loops and secret SEED 4 doubles every session wo
     delete window.__seedRandomBeforeSoundtrack;
   });
   await expect(page.locator("#seedGame")).toBeVisible();
-  await expect(page.locator("#seedGameClock")).toHaveText("07:00");
+  await expect(page.locator("#seedGameClock")).toHaveText("15:00");
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("secret-seed-4");
   expect(state.trackLabel).toBe("SECRET SECRET SEED 4");
   expect(state.source).toContain("secret%20secret%20seed4.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
-  expect(state.gameDurationMs).toBe(420000);
-  expect(state.layerTwoAtMs).toBe(180000);
+  expect(state.gameDurationMs).toBe(900000);
+  expect(state.layerTwoAtMs).toBe(450000);
   expect(state.channelCount).toBe(10);
   expect(state.fileCount).toBe(10);
   expect(state.finalTargetCount).toBe(10);
@@ -2496,9 +2496,46 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
   expect(state.multiplier).toBe(2);
   expect(state.goofyMode).toBe(true);
   expect(state.forcedGoofyMode).toBe(true);
-  expect(state.gameDurationMs).toBe(420000);
+  expect(state.gameDurationMs).toBe(900000);
+  expect(state.layerTwoAtMs).toBe(450000);
+  expect(state.goofyResidualTapsRequired).toBe(50);
+  expect(state.goofyFileInputRequired).toBe(true);
+  expect(state.fileCount).toBe(10);
   await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-goofy-mode/);
   await expect(page.locator("#seedProgramTitle")).toHaveText("SEED.EXE // GOOFY MODE");
   await expect(page.locator("#seedStageTitle")).toHaveText("ALIGN THE WOBBLY THING");
   expect(errors).toEqual([]);
+});
+
+
+test("Goofy SEED meme artwork assets are served and decode as WebP", async ({ page }) => {
+  const paths=[
+    "assets/seed-goofy/mark-rober.webp",
+    "assets/seed-goofy/levy-rosman.webp",
+    "assets/seed-goofy/forsaken-meme.webp",
+    "assets/seed-goofy/sols-rng-meme.webp"
+  ];
+  for(const path of paths){
+    const response=await page.request.get(new URL(path,SITE_URL).href);
+    expect(response.ok(),path+" should be available").toBe(true);
+    expect(response.headers()["content-type"]||"").toContain("image/webp");
+    expect((await response.body()).length).toBeGreaterThan(500);
+  }
+});
+
+test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
+  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-01",SITE_URL).href);
+  expect(response.ok()).toBe(true);
+  const source=await response.text();
+  for(const marker of [
+    'GOOFY_RESIDUAL_TAPS_REQUIRED=50',
+    'function captureGoofyResidualTap',
+    'function showGoofyFrequencyInterrupt',
+    'function verifySeedFileCustomInput',
+    'goofyRecallImageMap={white:images[0],blue:images[1],yellow:images[2],red:images[3]}',
+    '"echante."',
+    '"MARK!!!!!!!!"',
+    '"yo i didnt kwot hsi even existed"',
+    '"hhaa get robered."'
+  ])expect(source).toContain(marker);
 });
