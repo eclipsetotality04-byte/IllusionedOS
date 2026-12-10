@@ -2526,10 +2526,10 @@ test("Goofy SEED meme artwork assets are served and decode as WebP", async ({ pa
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-02",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-03",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261210-goofy-seed-meme-overhaul-03",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261210-goofy-seed-meme-overhaul-04",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
