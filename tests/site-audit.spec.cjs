@@ -235,7 +235,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /currentStage==="waiting"\|\|currentStage==="illusions"\)beginFileSort/, "the Layer 2 hand-off must stop icon spawning and clear remaining icons");
   assert.match(seedGame, /byId\("seedProgramWindow"\)\.hidden=false;\n    byId\("seedIllusionChallenge"\)\.hidden=true;\n    byId\("seedPreflight"\)\.hidden=false;/, "SEED retry must restore the parent program window before showing pre-flight");
   assert.match(html, /seedIllusionFailurePending/, "the maze retry route recognizes icon-hunt failures");
-  assert.match(seedGame, /const LAYER_TWO_AT_MS = 90000/, "SEED Layer 2 must begin at 1:30");
+  assert.match(seedGame, /const BASE_LAYER_TWO_AT_MS = 90000/, "normal SEED Layer 2 begins at 1:30");
+  assert.match(seedGame, /LAYER_TWO_AT_MS=BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "the secret soundtrack doubles the Layer 2 hand-off time");
   assert.match(seedGame, /wordRate=layer===1\?2600:1050/, "SEED text corruption should use the current bounded Layer 2 rate");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
@@ -2212,7 +2213,8 @@ test("puzzle-facing copy avoids direct answer disclosures and redundant instruct
   expect(seedSource).not.toContain("SIGNAL TOO LOW // INCREASE THE FREQUENCY");
   expect(seedSource).not.toContain("Read the hint attached to each file, then choose its destination.");
   expect(seedSource).not.toContain("Observe the three-color sequence. When it ends, repeat it in the same order.");
-  expect(seedSource).toContain("FIVE RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.");
+  expect(seedSource).toContain('files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED."');
+  expect(seedSource).toContain('All "+files.length+" records must be filed correctly.');
   expect(seedSource).toContain("A fragment returns.");
 });
 
