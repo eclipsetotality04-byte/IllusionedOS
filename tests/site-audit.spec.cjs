@@ -198,6 +198,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedStyles, /@keyframes seedRecallPanelGlitch/, "the recall panel disruption uses a dedicated glitch animation");
 
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
+  assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
+  assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
+  assert.ok(fs.existsSync(path.join(ROOT, "secret secret seed4.mp3")), "secret SEED 4 soundtrack must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
   assert.match(seedGame, /AMBIENT_MESSAGE_HOLD_MIN_MS=1900/, "typed messages should not linger too long");
@@ -206,7 +209,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-live-recall-color-swaps-01"></script>'), "SEED live recall color swap update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-seed-soundtracks-01"></script>'), "SEED soundtrack update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2218,7 +2221,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261209-residual-icons-01/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261209-residual-icons-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261210-seed-soundtracks-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2307,4 +2310,38 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
   });
   await page.waitForFunction(() => window.__retroSfxStarts > 160);
   expect(await page.evaluate(() => window.__retroSfxStarts)).toBeGreaterThan(160);
+});
+
+
+test("SEED soundtrack selection loops and secret SEED 4 doubles every session workload", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.evaluate(() => {
+    window.__seedRandomBeforeSoundtrack=Math.random;
+    Math.random=()=>0;
+  });
+  await page.locator("#seedPreflightProceed").click();
+  await page.evaluate(() => {
+    Math.random=window.__seedRandomBeforeSoundtrack;
+    delete window.__seedRandomBeforeSoundtrack;
+  });
+  await expect(page.locator("#seedGame")).toBeVisible();
+  await expect(page.locator("#seedGameClock")).toHaveText("07:00");
+  const state=await page.evaluate(()=>window.getSeedSoundtrackState());
+  expect(state.trackId).toBe("secret-seed-4");
+  expect(state.trackLabel).toBe("SECRET SECRET SEED 4");
+  expect(state.source).toContain("secret%20secret%20seed4.mp3");
+  expect(state.loop).toBe(true);
+  expect(state.multiplier).toBe(2);
+  expect(state.gameDurationMs).toBe(420000);
+  expect(state.layerTwoAtMs).toBe(180000);
+  expect(state.channelCount).toBe(10);
+  expect(state.fileCount).toBe(10);
+  expect(state.finalTargetCount).toBe(10);
+  expect(state.recallRoundCount).toBe(10);
+  expect(errors).toEqual([]);
 });

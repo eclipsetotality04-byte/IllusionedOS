@@ -1,8 +1,21 @@
 (() => {
   "use strict";
-  const GAME_DURATION_MS = 210000;
-  const LAYER_TWO_AT_MS = 90000;
-  const EARLY_ILLUSION_MIN_REMAINING_MS = 120000;
+  const BASE_GAME_DURATION_MS = 210000;
+  const BASE_LAYER_TWO_AT_MS = 90000;
+  const BASE_EARLY_ILLUSION_MIN_REMAINING_MS = 120000;
+  let GAME_DURATION_MS = BASE_GAME_DURATION_MS;
+  let LAYER_TWO_AT_MS = BASE_LAYER_TWO_AT_MS;
+  let EARLY_ILLUSION_MIN_REMAINING_MS = BASE_EARLY_ILLUSION_MIN_REMAINING_MS;
+
+  const ROOTS_SOUNDTRACK = Object.freeze({id:"roots",label:"ROOTS",src:"./roots%28seed%20replacement%29.mp3?v=20261210-seed-soundtracks-01"});
+  const SEED_SOUNDTRACKS = Object.freeze([
+    Object.freeze({id:"seed",label:"SEED",src:"./seed.mp3?v=20261210-seed-soundtracks-01"}),
+    Object.freeze({id:"seed-2",label:"SEED 2",src:"./seed2.mp3?v=20261210-seed-soundtracks-01"}),
+    Object.freeze({id:"seed-3",label:"SEED 3",src:"./seed3.mp3?v=20261210-seed-soundtracks-01"})
+  ]);
+  const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"SECRET SECRET SEED 4",src:"./secret%20secret%20seed4.mp3?v=20261210-seed-soundtracks-01",secret:true});
+  let selectedSeedSoundtrack = null;
+  let seedChallengeMultiplier = 1;
   const SEED_ILLUSION_ICON_COUNT = 6;
   const SEED_RESIDUAL_ICONS = [
     "./assets/seed-residual/speakericon.png?v=20261209-residual-icons-01",
@@ -55,11 +68,13 @@
     archive:["VOICES AFTER THE ROOM WENT QUIET","A MOMENT THAT OUTLIVED ITS SPEAKER","INK WITHOUT A DESTINATION","THE DATE OUTLIVES THE EVENT","AN ECHO WITH AN ORIGIN"],
     quarantine:["A SHADOW WITHOUT AN OWNER","NO KNOWN HAND TO CLAIM IT","THE EDGES DO NOT MEET","AN EMPTY PLACEHOLDER","ITS SIGNATURE NO LONGER MATCHES"]
   };
-  const INTERFERENCE_INTERVAL_MS = 20000;
-  const INTERFERENCE_HOLD_MS = 1750;
-  const BACKGROUND_SPREAD_LAYER_TWO_AT_MS = LAYER_TWO_AT_MS;
-  const BACKGROUND_SPREAD_LAYER_THREE_AT_MS = GAME_DURATION_MS - 30000;
-  const BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
+  const BASE_INTERFERENCE_INTERVAL_MS = 20000;
+  const BASE_INTERFERENCE_HOLD_MS = 1750;
+  let INTERFERENCE_INTERVAL_MS = BASE_INTERFERENCE_INTERVAL_MS;
+  let INTERFERENCE_HOLD_MS = BASE_INTERFERENCE_HOLD_MS;
+  let BACKGROUND_SPREAD_LAYER_TWO_AT_MS = LAYER_TWO_AT_MS;
+  let BACKGROUND_SPREAD_LAYER_THREE_AT_MS = GAME_DURATION_MS - 30000;
+  let BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
@@ -84,6 +99,31 @@
   let pendingHimSkip=null,himSkipReturnFocus=null,himSkippedStages=[];
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
   function hasHimAccess(){return typeof himAdminEntry!=="undefined"&&himAdminEntry===true;}
+
+  function setSeedChallengeMultiplier(multiplier){
+    seedChallengeMultiplier=multiplier===2?2:1;
+    GAME_DURATION_MS=BASE_GAME_DURATION_MS*seedChallengeMultiplier;
+    LAYER_TWO_AT_MS=BASE_LAYER_TWO_AT_MS*seedChallengeMultiplier;
+    EARLY_ILLUSION_MIN_REMAINING_MS=BASE_EARLY_ILLUSION_MIN_REMAINING_MS*seedChallengeMultiplier;
+    INTERFERENCE_INTERVAL_MS=BASE_INTERFERENCE_INTERVAL_MS*seedChallengeMultiplier;
+    INTERFERENCE_HOLD_MS=BASE_INTERFERENCE_HOLD_MS*seedChallengeMultiplier;
+    BACKGROUND_SPREAD_LAYER_TWO_AT_MS=LAYER_TWO_AT_MS;
+    BACKGROUND_SPREAD_LAYER_THREE_AT_MS=GAME_DURATION_MS-30000*seedChallengeMultiplier;
+    BACKGROUND_SPREAD_LAYER_FOUR_AT_MS=GAME_DURATION_MS-10000*seedChallengeMultiplier;
+    RECALL_LENGTHS=Array.from({length:BASE_RECALL_LENGTHS.length*seedChallengeMultiplier},
+      (_value,index)=>BASE_RECALL_LENGTHS[index%BASE_RECALL_LENGTHS.length]);
+  }
+
+  function selectSeedSoundtrack(){
+    const secretRoll=Math.random();
+    if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK;
+    else if(Math.random()<0.65)selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
+    else selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
+    setSeedChallengeMultiplier(selectedSeedSoundtrack.secret?2:1);
+    logAdmin("SEED.EXE // SOUNDTRACK SELECTED // "+selectedSeedSoundtrack.label+
+      (seedChallengeMultiplier===2?" // DUPLICATE SESSION PROFILE ACTIVE":""));
+    return selectedSeedSoundtrack;
+  }
 
   function syncHimSkipControls(){
     if(!overlay)return;
@@ -197,8 +237,17 @@
   }
 
   function shuffle(items){const shuffled=items.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;}
-  function buildSessionFiles(){return shuffle(Object.entries(FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})))).slice(0,5).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));}
-  function createSessionData(){channels=BASE_CHANNELS.map(channel=>({...channel,targets:channel.targets.slice()}));finalTargets=BASE_FINAL_TARGETS.slice();files=buildSessionFiles();let signature=files.map(file=>file.id).join("|");if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}lastFileOrderSignature=signature;dataEstablished=false;}
+  function buildSessionFiles(count=5){return shuffle(Object.entries(FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})))).slice(0,count).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));}
+  function createSessionData(){
+    channels=Array.from({length:seedChallengeMultiplier},(_value,copyIndex)=>
+      BASE_CHANNELS.map((channel,index)=>({...channel,id:copyIndex*BASE_CHANNELS.length+index+1,targets:channel.targets.slice()}))
+    ).flat();
+    finalTargets=Array.from({length:seedChallengeMultiplier},()=>BASE_FINAL_TARGETS).flat();
+    files=buildSessionFiles(5*seedChallengeMultiplier);
+    let signature=files.map(file=>file.id).join("|");
+    if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}
+    lastFileOrderSignature=signature;dataEstablished=false;
+  }
   function clampValue(value,min,max){return Math.min(max,Math.max(min,value));}
   function updateFrequencyWave(panel=byId("seedFrequencyPanel")){const wave=panel?.querySelector(".seed-frequency-wave"),range=panel?.querySelector('input[type="range"]');if(!wave||!range)return;const value=Number(range.value);wave.style.setProperty("--seed-wave-scale",(.72+value/100*.38).toFixed(2));wave.style.setProperty("--seed-wave-speed",(2.8-value/100*1.15).toFixed(2)+"s");}
   function teleportSeedPanel(panel,state){
@@ -812,6 +861,7 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
+    selectedSeedSoundtrack=null;setSeedChallengeMultiplier(1);
     elapsedMs=0;startedAt=0;seedTracePendingBonusSeconds=0;seedTraceAppliedBonusSeconds=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
@@ -825,8 +875,10 @@
     byId("seedProgramWindow").hidden=false;byId("seedIllusionChallenge").hidden=true;
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     document.body.classList.add("seed-performance-mode");
+    selectSeedSoundtrack();
+    createSessionData();
     renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
-    const seedSoundtrackUrl=new URL("./roots%28seed%20replacement%29.mp3?v=20261208-03",document.baseURI).href;
+    const seedSoundtrackUrl=new URL(selectedSeedSoundtrack.src,document.baseURI).href;
     if(!audio){audio=new Audio();audio.preload="auto";audio.loop=true;audio.volume=.62;}
     audio.pause();
     if(audio.src!==seedSoundtrackUrl){audio.src=seedSoundtrackUrl;audio.load();}
@@ -840,7 +892,7 @@
     startedAt=performance.now();elapsedMs=0;nextInterferenceAt=INTERFERENCE_INTERVAL_MS;
     window.IllusionedSFX?.resetCountdown("seed-game-clock");
     stopTicker();startSeedSortPanelDrift();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
-    logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED");
+    logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED // "+selectedSeedSoundtrack.label);
   }
 
   function renderActiveFrequency(){
@@ -851,9 +903,9 @@
       if(!channel){allChannelsMatched();return;}
       byId("seedStageKicker").textContent="FREQUENCY MATCHING // SITE BALANCE RECOVERY";
       byId("seedStageTitle").textContent="ALIGN THE SIGNAL";
-      byId("seedStageCopy").textContent="ONE SIGNAL. FIVE REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
-      byId("seedActiveFrequencyTitle").textContent="FREQUENCY 0"+channel.id;
-      byId("seedActiveFrequencyCount").textContent=(currentChannelIndex+1)+" / 5";
+      byId("seedStageCopy").textContent="ONE SIGNAL. "+channels.length+" REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
+      byId("seedActiveFrequencyTitle").textContent="FREQUENCY "+String(channel.id).padStart(2,"0");
+      byId("seedActiveFrequencyCount").textContent=(currentChannelIndex+1)+" / "+channels.length;
       byId("seedFrequencyHelp").textContent=channel.targets.length+(channel.targets.length===1?" MATCH REQUIRED.":" MATCHES REQUIRED.");
       byId("seedMatchCount").textContent="MATCH "+(currentMatchIndex+1)+" / "+channel.targets.length;
       byId("seedMatchProgress").style.width=(currentMatchIndex/channel.targets.length*100)+"%";
@@ -865,12 +917,12 @@
     if(currentStage==="final"){
       byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
       byId("seedStageTitle").textContent="STABILIZE THE SIGNAL";
-      byId("seedStageCopy").textContent="FINAL LAYER // FIVE REFERENCES REMAIN.";
-      byId("seedActiveFrequencyTitle").textContent="FINAL FREQUENCY 0"+(currentFinalIndex+1);
-      byId("seedActiveFrequencyCount").textContent=(currentFinalIndex+1)+" / 5";
+      byId("seedStageCopy").textContent="FINAL LAYER // "+finalTargets.length+" REFERENCES REMAIN.";
+      byId("seedActiveFrequencyTitle").textContent="FINAL FREQUENCY "+String(currentFinalIndex+1).padStart(2,"0");
+      byId("seedActiveFrequencyCount").textContent=(currentFinalIndex+1)+" / "+finalTargets.length;
       byId("seedFrequencyHelp").textContent="FINAL SYNCHRONIZATION // ONE MATCH REQUIRED.";
-      byId("seedMatchCount").textContent="FINAL MATCH "+(currentFinalIndex+1)+" / 5";
-      byId("seedMatchProgress").style.width=(currentFinalIndex/5*100)+"%";
+      byId("seedMatchCount").textContent="FINAL MATCH "+(currentFinalIndex+1)+" / "+finalTargets.length;
+      byId("seedMatchProgress").style.width=(currentFinalIndex/finalTargets.length*100)+"%";
       byId("seedFrequencyRange").value="60";byId("seedFrequencyRange").disabled=false;
       byId("seedFrequencyReadout").textContent="60 HZ";byId("seedFrequencyCheck").disabled=false;
       byId("seedFrequencyCheck").textContent="SYNCHRONIZE";byId("seedFrequencyStatus").textContent="FINAL CHANNEL READY.";
@@ -1171,7 +1223,7 @@
 
   function requireEchoSolve(solveKey){
     if(echoSolvePending)return true;
-    const guaranteed=solveKey==="channel:1:0"||solveKey==="channel:3:0";
+    const guaranteed=solveKey==="channel:0:0"||solveKey==="channel:1:0"||solveKey==="channel:3:0";
     if(!guaranteed&&Math.random()>=.10)return false;
     echoSolvePending=true;
     if(!spawnDuplicateFrequencyPanel()){
@@ -1205,7 +1257,7 @@
     if(GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
-      byId("seedStageKicker").textContent="FREQUENCIES 01–05 // ACCEPTED";
+      byId("seedStageKicker").textContent="FREQUENCIES 01–"+String(channels.length).padStart(2,"0")+" // ACCEPTED";
       byId("seedStageTitle").textContent="SIGNALS HELD";
       byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
       byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";syncHimSkipControls();
@@ -1219,7 +1271,7 @@
     if(!challenge||!field){byId("seedProgramWindow").hidden=false;beginFileSort();return;}
     challenge.hidden=false;overlay.setAttribute("aria-labelledby","seedIllusionHeading");
     seedIllusionActive=true;seedIllusionSpawned=0;seedIllusionCaptured=0;seedIllusionIcons.clear();
-    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;field.replaceChildren();
+    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS*seedChallengeMultiplier;field.replaceChildren();
     byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
     byId("seedIllusionCountdown").textContent="10S";window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     byId("seedLayerDescription").textContent="THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
@@ -1232,6 +1284,10 @@
   }
   function spawnNextSeedIllusionIcon(){
     if(!seedIllusionActive)return;
+    if(seedChallengeMultiplier===2&&seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT*seedChallengeMultiplier){
+      if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);
+      seedIllusionSpawnTimer=null;return;
+    }
     const index=seedIllusionSpawned,variant=index%SEED_ILLUSION_ICON_COUNT;
     const targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],target=targets[variant];
     const field=byId("seedIllusionIconField");if(!field)return;
@@ -1249,7 +1305,7 @@
     const ty=Math.max(safeTop,Math.min(vh-size-14,vh*target[1]-size/2));
     button.style.left=sx+"px";button.style.top=sy+"px";
     const reduced=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const state={element:button,index,variant,size,sx,sy,tx,ty,start:performance.now(),duration:reduced?0:SEED_ILLUSION_SPREAD_MS+(variant%3)*220,phase:variant*1.17};
+    const state={element:button,index,variant,size,sx,sy,tx,ty,start:performance.now(),duration:reduced?0:SEED_ILLUSION_SPREAD_MS*seedChallengeMultiplier+(variant%3)*220*seedChallengeMultiplier,phase:variant*1.17};
     seedIllusionIcons.set(index,state);
     if(reduced){button.style.left=tx+"px";button.style.top=ty+"px";}
     button.addEventListener("click",event=>captureSeedIllusionIcon(index,event));seedIllusionSpawned++;
@@ -1329,7 +1385,7 @@
     if(!seedIllusionActive||currentStage!=="illusions")return;
     const state=seedIllusionIcons.get(index);if(!state)return;
     awardSeedTraceTimeBonus();
-    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS;
+    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS*seedChallengeMultiplier;
     window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     if(Math.random()<SEED_ILLUSION_DODGE_CHANCE){
       dodgeSeedIllusionIcon(state,event);
@@ -1371,8 +1427,8 @@
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
     byId("seedStageKicker").textContent="LAYER 2 // ARCHIVE RECONSTRUCTION";
     byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
-    byId("seedStageCopy").textContent="FIVE RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
-    byId("seedFileStatus").textContent="ARCHIVE // FIVE UNFILED RECORDS.";
+    byId("seedStageCopy").textContent=files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
+    byId("seedFileStatus").textContent="ARCHIVE // "+files.length+" UNFILED RECORDS.";
     syncHimSkipControls();
     resetSeedPanelPosition();startSeedSortPanelDrift();
     logAdmin("SEED.EXE // FIVE PRIMARY FREQUENCIES STABILIZED // ARCHIVE SORT ENABLED");
@@ -1448,9 +1504,9 @@
     stopSeedSortPanelDrift();stopSeedIllusionChallenge();
     window.IllusionedSFX?.play("sync");
     restoreNormalAfterData();
-    currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500;byId("seedFileSort").hidden=true;
+    currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500*seedChallengeMultiplier;byId("seedFileSort").hidden=true;
     byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
-    byId("seedStageTitle").textContent="RESTORE THE FIVE SIGNALS";
+    byId("seedStageTitle").textContent="RESTORE THE "+finalTargets.length+" SIGNALS";
     byId("seedStageCopy").textContent="THE RECORDS ARE SEALED. THE FINAL SIGNAL REMAINS.";
     renderActiveFrequency();queueSeedPanelMove();
     logAdmin("SEED.EXE // ARCHIVE SORT COMPLETE // NORMAL VISUAL STATE RESTORED // FINAL SYNC STARTED");
@@ -1621,7 +1677,8 @@
     {id:"white",label:"WHITE"},{id:"blue",label:"BLUE"},
     {id:"yellow",label:"YELLOW"},{id:"red",label:"RED"}
   ];
-  const RECALL_LENGTHS=[3,3,3,3,3];
+  const BASE_RECALL_LENGTHS=[3,3,3,3,3];
+  let RECALL_LENGTHS=BASE_RECALL_LENGTHS.slice();
   let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false,recallSeenSequences=new Set();
   let recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
   let recallRoundColorMap={...recallColorMap},recallDisplaySequence=[];
@@ -1753,16 +1810,16 @@
     }while(recallSeenSequences.has(candidateSequence));
     recallSeenSequences.add(candidateSequence);
     recallSequence=candidateSequence.split("|");
-    byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / 05";
-    byId("seedRecallCode").textContent="RECALL ERROR 0"+(currentRecallStage+1)+" // PATTERN MEMORY";
-    byId("seedRecallTitle").textContent=["TRACE 01.","TRACE 02.","TRACE 03.","TRACE 04.","TRACE 05."][currentRecallStage];
+    byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / "+String(RECALL_LENGTHS.length).padStart(2,"0");
+    byId("seedRecallCode").textContent="RECALL ERROR "+String(currentRecallStage+1).padStart(2,"0")+" // PATTERN MEMORY";
+    byId("seedRecallTitle").textContent="TRACE "+String(currentRecallStage+1).padStart(2,"0")+".";
     byId("seedRecallCopy").textContent=[
       "A fragment returns.",
       "The record shifts.",
       "Nothing remains in its first position.",
       "The signal does not repeat itself.",
       "One trace remains."
-    ][currentRecallStage];
+    ][currentRecallStage%5];
     byId("seedRecallStatus").textContent="SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
     byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
     byId("seedRecallCue").className="seed-recall-cue";
@@ -1788,10 +1845,10 @@
         cue.className="seed-recall-cue is-"+visibleColor;
         cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
         window.IllusionedSFX?.play("recall"+visibleColor.charAt(0).toUpperCase()+visibleColor.slice(1));
-      },index*850);
+      },index*850*seedChallengeMultiplier);
       const hideTimer=window.setTimeout(()=>{
         cue.className="seed-recall-cue";cue.textContent="—";
-      },index*850+560);
+      },index*850*seedChallengeMultiplier+560*seedChallengeMultiplier);
       recallTimers.push(showTimer,hideTimer);
     });
     const finishTimer=window.setTimeout(()=>{
@@ -1799,7 +1856,7 @@
       buttons.forEach(button=>button.disabled=false);
       if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=false;
       byId("seedRecallStatus").textContent="INPUT WINDOW // OPEN.";
-    },steps*850+100);
+    },steps*850*seedChallengeMultiplier+100*seedChallengeMultiplier);
     recallTimers.push(finishTimer);
   }
   function handleRecallColor(color){
@@ -1811,7 +1868,7 @@
       byId("seedRecallStatus").textContent="MISMATCH // SIGNAL RETURNING.";
       byId("seedRecallCue").className="seed-recall-cue";byId("seedRecallCue").textContent="RETRY";
       byId("seedRecallColors").querySelectorAll("button").forEach(button=>button.disabled=true);
-      const timer=window.setTimeout(playRecallSequence,850);recallTimers.push(timer);return;
+      const timer=window.setTimeout(playRecallSequence,850*seedChallengeMultiplier);recallTimers.push(timer);return;
     }
     recallInput.push(color);
     window.IllusionedSFX?.playUi(recallInput.length===recallSequence.length?"recallInput":"puzzlePartial");
@@ -1828,11 +1885,11 @@
       const timer=window.setTimeout(()=>{
         currentRecallStage++;
         if(currentRecallStage>=RECALL_LENGTHS.length){
-          logAdmin("SEED.EXE // ALL FIVE RANDOM THREE-COLOR RECALL PATTERNS ACCEPTED // SESSION CLOCK STOPPED ON PLAYER SUCCESS");
+          logAdmin("SEED.EXE // ALL "+RECALL_LENGTHS.length+" RANDOM THREE-COLOR RECALL PATTERNS ACCEPTED // SESSION CLOCK STOPPED ON PLAYER SUCCESS");
           completeGame();return;
         }
         renderRecallErrorStage();
-      },950);recallTimers.push(timer);
+      },950*seedChallengeMultiplier);recallTimers.push(timer);
     }
   }
 
@@ -1844,7 +1901,7 @@
     if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("BALANCE RESTORED // SEED.EXE");
     byId("seedResultCopy").textContent=himSkippedStages.length?
       "SEED.EXE execution completed. HIM ADMIN OVERRIDE bypassed "+himSkippedStages.length+" stage(s). One recovery code generated.":
-      "Five frequencies stabilized. Five records placed. Final synchronization accepted. One recovery code generated.";
+      channels.length+" frequencies stabilized. "+files.length+" records placed. Final synchronization accepted. One recovery code generated.";
     byId("seedRewardCode").textContent=CODE_REWARD;
     recoveryCodeGenerated=true;
     syncSeedRecoveryCodeToTestKey();
@@ -1929,6 +1986,19 @@
     if(previousFocus&&typeof previousFocus.focus==="function"){try{previousFocus.focus();}catch(error){}}
     logAdmin("SEED.EXE // SESSION CLOSED");
   }
+  window.getSeedSoundtrackState=()=>({
+    trackId:selectedSeedSoundtrack?.id||null,
+    trackLabel:selectedSeedSoundtrack?.label||null,
+    source:audio?.src||"",
+    loop:Boolean(audio?.loop),
+    multiplier:seedChallengeMultiplier,
+    gameDurationMs:GAME_DURATION_MS,
+    layerTwoAtMs:LAYER_TWO_AT_MS,
+    channelCount:channels.length,
+    fileCount:files.length,
+    finalTargetCount:finalTargets.length,
+    recallRoundCount:RECALL_LENGTHS.length
+  });
   window.terminateSeedProgramForSpread=terminateSeedProgramForSpread;
   window.startSeedProgram=startSeedProgram;
 })();
