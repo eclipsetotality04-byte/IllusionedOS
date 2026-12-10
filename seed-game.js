@@ -1284,10 +1284,6 @@
   }
   function spawnNextSeedIllusionIcon(){
     if(!seedIllusionActive)return;
-    if(seedChallengeMultiplier===2&&seedIllusionSpawned>=SEED_ILLUSION_ICON_COUNT*seedChallengeMultiplier){
-      if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);
-      seedIllusionSpawnTimer=null;return;
-    }
     const index=seedIllusionSpawned,variant=index%SEED_ILLUSION_ICON_COUNT;
     const targets=[[.13,.28],[.87,.28],[.16,.76],[.84,.76],[.5,.48],[.5,.88]],target=targets[variant];
     const field=byId("seedIllusionIconField");if(!field)return;
