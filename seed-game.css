@@ -931,3 +931,16 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     filter:none!important;
   }
 }
+
+
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode .seed-warning-box,
+  #seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong,
+  #seedProgramOverlay.seed-goofy-mode #seedGameExit,
+  #seedProgramOverlay.seed-goofy-mode .seed-recall-cue{
+    animation:none!important;
+    translate:none!important;
+    rotate:none!important;
+    scale:none!important;
+  }
+}
