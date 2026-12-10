@@ -712,7 +712,7 @@
     overlay.addEventListener("click",event=>{
       const target=event.target;if(!(target instanceof Element))return;
       const skipButton=target.closest("[data-him-skip]");if(skipButton){requestHimStageSkip(skipButton.dataset.himSkip);return;}
-      const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallColor);return;}
+      const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallLogical||recallButton.dataset.recallColor);return;}
       const fileButton=target.closest("[data-seed-file]");if(fileButton)selectFile(fileButton.dataset.seedFile);
       const folderButton=target.closest("[data-seed-folder]");if(folderButton)placeSelectedFile(folderButton.dataset.seedFolder);
     });
@@ -1786,7 +1786,7 @@
   }
   function handleRecallColor(color){
     if(currentStage!=="recall"||finished||recallPlayback||recallInput.length>=recallSequence.length)return;
-    const expected=mappedRecallColor(recallSequence[recallInput.length]);
+    const expected=recallSequence[recallInput.length];
     if(color!==expected){
       window.IllusionedSFX?.play("enk");
       recallInput=[];byId("seedRecallProgress").textContent="INPUT // 00 / "+String(recallSequence.length).padStart(2,"0");
