@@ -182,7 +182,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /function handleRecallColor\(color\)[\s\S]*?if\(color!==expected\)[\s\S]*?playRecallSequence,850/, "an incorrect input replays the same sequence rather than generating a new one");
   assert.match(seedGame, /let recallRoundColorMap=\{\.\.\.recallColorMap\},recallPendingColorSwap=null/, "each recall round keeps a stable color mapping");
   assert.match(seedGame, /if\(recallPendingColorSwap\)\{[\s\S]*?recallRoundColorMap=\{\.\.\.recallColorMap\}/, "color swaps apply between rounds instead of changing answers mid-sequence");
-  assert.match(seedGame, /function awardSeedTraceTimeBonus\(\)[\s\S]*?Math\.random\(\)>=\.5[\s\S]*?startedAt\+=1000/, "residual icon clicks have a 50 percent chance to add one second");
+  assert.match(seedGame, /function awardSeedTraceTimeBonus\(\)[\s\S]*?currentStage!=="illusions"[\s\S]*?Math\.random\(\)>=\.25[\s\S]*?seedTracePendingBonusSeconds\+\+/, "Residual Trace icon clicks have a 25 percent chance to bank one second");
+  assert.doesNotMatch(seedGame.match(/function awardSeedTraceTimeBonus\(\)[\s\S]*?\n  }/)?.[0]||"", /startedAt\s*\+=/, "trace rewards must not change the clock before the Layer 2 handoff");
+  assert.match(seedGame, /function beginFileSort\(\)[\s\S]*?seedTraceAppliedBonusSeconds\+=seedTracePendingBonusSeconds;\s*seedTracePendingBonusSeconds=0/, "banked seconds are applied when the 2:00 Layer 2 phase begins");
+  assert.match(seedGame, /GAME_DURATION_MS\+seedTraceAppliedBonusSeconds\*1000-elapsedMs/, "applied seconds extend the post-handoff countdown");
+  assert.match(seedGame, /const delay=1800\+Math\.floor\(Math\.random\(\)\*1000\)/, "recall colors switch more frequently while keeping between-round swaps");
   assert.match(seedGame, /awardSeedTraceTimeBonus\(\);\s*seedIllusionDeadlineAt=/, "the time bonus is rolled for every icon click, including dodges");
   assert.match(seedGame, /const visibleColor=mappedRecallColor\(color\)/, "sequence playback reflects the current color mapping");
   assert.match(seedStyles, /\.seed-recall-error\.is-disrupted/, "the recall panel has a distinct glitch-disruption state");
@@ -197,7 +201,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261209-residual-icons-01"></script>'), "SEED residual icon update must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-banked-trace-bonus-01"></script>'), "SEED bonus and recall timing update must use a fresh cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");

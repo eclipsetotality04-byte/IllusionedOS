@@ -71,6 +71,7 @@
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
+  let seedTracePendingBonusSeconds=0,seedTraceAppliedBonusSeconds=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
@@ -811,7 +812,7 @@
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
-    elapsedMs=0;startedAt=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
+    elapsedMs=0;startedAt=0;seedTracePendingBonusSeconds=0;seedTraceAppliedBonusSeconds=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
     selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
@@ -1318,10 +1319,9 @@
     window.IllusionedSFX?.play("seedTraceDodge",{intensity:.92});
   }
   function awardSeedTraceTimeBonus(){
-    if(Math.random()>=.5||!startedAt)return false;
-    const now=performance.now();
-    startedAt+=1000;
-    elapsedMs=Math.max(0,now-startedAt);
+    // Bank rewards during Residual Trace so they cannot delay the 2:00 handoff.
+    if(currentStage!=="illusions"||!seedIllusionActive||!startedAt||Math.random()>=.25)return false;
+    seedTracePendingBonusSeconds++;
     window.IllusionedSFX?.playUi("ting");
     return true;
   }
@@ -1362,6 +1362,10 @@
     else{window.seedIllusionFailurePending=false;if(typeof showSpreadFinalScreen==="function")showSpreadFinalScreen();}
   }
   function beginFileSort(){
+    if(currentStage!=="files"){
+      seedTraceAppliedBonusSeconds+=seedTracePendingBonusSeconds;
+      seedTracePendingBonusSeconds=0;
+    }
     stopSeedIllusionChallenge();stopSeedSortPanelDrift();byId("seedProgramWindow").hidden=false;
 
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
@@ -1516,8 +1520,8 @@
 
   function tick(){
     if(document.hidden||!startedAt||finished||overlay.hidden||byId("seedGame").hidden)return;
-    elapsedMs=Math.min(GAME_DURATION_MS,performance.now()-startedAt);
-    const remaining=Math.max(0,Math.ceil((GAME_DURATION_MS-elapsedMs)/1000));
+    elapsedMs=Math.min(GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000,performance.now()-startedAt);
+    const remaining=Math.max(0,Math.ceil((GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000-elapsedMs)/1000));
     byId("seedGameClock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
     window.IllusionedSFX?.tickCountdown("seed-game-clock",remaining,{intensity:0.62});
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
@@ -1525,7 +1529,7 @@
     updateSeedBackgroundSpread(elapsedMs);
     if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
     if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
-    if(elapsedMs>=GAME_DURATION_MS)failGame();
+    if(elapsedMs>=GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000)failGame();
   }
 
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
@@ -1643,7 +1647,7 @@
   }
   function scheduleRecallColorSwap(){
     if(currentStage!=="recall"||finished)return;
-    const delay=3900+Math.floor(Math.random()*1900);
+    const delay=1800+Math.floor(Math.random()*1000);
     recallColorSwapTimer=window.setTimeout(()=>{
       recallColorSwapTimer=null;
       const keys=RECALL_COLORS.map(item=>item.id);
