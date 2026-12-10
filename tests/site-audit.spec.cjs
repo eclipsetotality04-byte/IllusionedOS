@@ -2539,3 +2539,15 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     '"hhaa get robered."'
   ])expect(source).toContain(marker);
 });
+
+
+test("Carl and Puppet document shows the renamed filename in My Documents and Notepad", async ({ page }) => {
+  await enterHim(page);
+  await page.locator("#documentsLauncher").click();
+  const file=page.locator('[data-document="carlNote"]');
+  await expect(file).toContainText("carl_and_puppet_were_here.txt");
+  await expect(file).not.toContainText("carl_was_here.txt");
+  await file.click();
+  await expect(page.locator("#notepadTitle")).toHaveText("carl_and_puppet_were_here.txt - Notepad");
+  await expect(page.locator("#notepadStatus")).toHaveText("IMAGE FILE // VIEW ONLY");
+});
