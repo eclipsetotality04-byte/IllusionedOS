@@ -713,7 +713,7 @@
     overlay.addEventListener("click",event=>{
       const target=event.target;if(!(target instanceof Element))return;
       const skipButton=target.closest("[data-him-skip]");if(skipButton){requestHimStageSkip(skipButton.dataset.himSkip);return;}
-      const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallLogical||recallButton.dataset.recallColor);return;}
+      const recallButton=target.closest("[data-recall-color]");if(recallButton){handleRecallColor(recallButton.dataset.recallColor);return;}
       const fileButton=target.closest("[data-seed-file]");if(fileButton)selectFile(fileButton.dataset.seedFile);
       const folderButton=target.closest("[data-seed-folder]");if(folderButton)placeSelectedFile(folderButton.dataset.seedFolder);
     });
@@ -1624,18 +1624,19 @@
   const RECALL_LENGTHS=[3,3,3,3,3];
   let recallSequence=[],recallInput=[],recallTimers=[],recallPlayback=false,recallSeenSequences=new Set();
   let recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
-  let recallRoundColorMap={...recallColorMap},recallActiveCueLogical=null;
+  let recallRoundColorMap={...recallColorMap},recallDisplaySequence=[];
   let recallDisruptionTimer=null,recallColorSwapTimer=null,recallDisruptionFlashTimer=null;
 
   function clearRecallTimers(){
     recallTimers.forEach(timer=>window.clearTimeout(timer));recallTimers=[];
-    recallPlayback=false;recallActiveCueLogical=null;
+    recallPlayback=false;
   }
   function mappedRecallColor(color){return recallRoundColorMap[color]||color;}
   function renderRecallColorMapping(){
     const buttons=byId("seedRecallColors")?.querySelectorAll("button[data-recall-color]");
     if(buttons)buttons.forEach(button=>{
-      // Keep each button's logical ID fixed while its visible color changes.
+      // The DOM button keeps its source slot; its data-recall-color is the color
+      // the player can currently see and must press.
       const logical=button.dataset.recallLogical||button.dataset.recallColor;
       button.dataset.recallLogical=logical;
       const visible=mappedRecallColor(logical);
@@ -1644,14 +1645,6 @@
       button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red");
       button.classList.add("recall-"+visible);
     });
-    // If a swap lands while a playback cue is visible, remap that cue too.
-    if(recallActiveCueLogical!==null){
-      const cue=byId("seedRecallCue"),visible=mappedRecallColor(recallActiveCueLogical);
-      if(cue){
-        cue.className="seed-recall-cue is-"+visible;
-        cue.textContent=RECALL_COLORS.find(item=>item.id===visible)?.label||visible.toUpperCase();
-      }
-    }
   }
   function applyRecallColorSwap(a,b){
     const valid=RECALL_COLORS.map(item=>item.id);
@@ -1660,10 +1653,8 @@
     let value=recallColorMap[a];recallColorMap[a]=recallColorMap[b];recallColorMap[b]=value;
     value=recallRoundColorMap[a];recallRoundColorMap[a]=recallRoundColorMap[b];recallRoundColorMap[b]=value;
     renderRecallColorMapping();
-    if(recallActiveCueLogical!==null){
-      const visible=mappedRecallColor(recallActiveCueLogical);
-      window.IllusionedSFX?.play("recall"+visible.charAt(0).toUpperCase()+visible.slice(1));
-    }
+    // A cue already shown stays part of the memorized pattern even if the
+    // mapping changes before that cue fades.
     byId("seedRecallStatus").textContent="COLOR INDEX SHIFT // "+RECALL_COLORS.find(item=>item.id===a).label+" ↔ "+RECALL_COLORS.find(item=>item.id===b).label;
     window.IllusionedSFX?.playUi("glitchTick");
   }
@@ -1672,6 +1663,9 @@
     const delay=1800+Math.floor(Math.random()*1000);
     recallColorSwapTimer=window.setTimeout(()=>{
       recallColorSwapTimer=null;
+      // Keep the buttons fixed during the answer window. The visible sequence
+      // is recorded during playback, so a later swap cannot change its meaning.
+      if(!recallPlayback){scheduleRecallColorSwap();return;}
       const keys=RECALL_COLORS.map(item=>item.id);
       const first=Math.floor(Math.random()*keys.length);
       let second=Math.floor(Math.random()*(keys.length-1));
@@ -1696,7 +1690,7 @@
   function startRecallDisruption(){
     stopRecallDisruption();
     recallColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
-    recallRoundColorMap={...recallColorMap};recallActiveCueLogical=null;
+    recallRoundColorMap={...recallColorMap};recallDisplaySequence=[];
     const panel=byId("seedRecallError");
     if(panel){panel.style.setProperty("--recall-shift-x","0px");panel.style.setProperty("--recall-shift-y","0px");panel.classList.remove("is-disrupted");}
     renderRecallColorMapping();
@@ -1779,6 +1773,7 @@
   }
   function playRecallSequence(){
     clearRecallTimers();recallPlayback=true;recallInput=[];
+    recallDisplaySequence=Array(recallSequence.length).fill(null);
     const cue=byId("seedRecallCue"),buttons=byId("seedRecallColors").querySelectorAll("button");
     buttons.forEach(button=>{button.disabled=true;button.classList.remove("is-active");});
     if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=true;
@@ -1786,20 +1781,21 @@
     const steps=recallSequence.length;
     recallSequence.forEach((color,index)=>{
       const showTimer=window.setTimeout(()=>{
-        recallActiveCueLogical=color;
-        const visibleColor=mappedRecallColor(recallActiveCueLogical);
+        // Store the exact visible color the player sees for this cue. Later
+        // swaps may change the button layout, but never rewrite this round.
+        const visibleColor=mappedRecallColor(color);
+        recallDisplaySequence[index]=visibleColor;
         cue.className="seed-recall-cue is-"+visibleColor;
         cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
         window.IllusionedSFX?.play("recall"+visibleColor.charAt(0).toUpperCase()+visibleColor.slice(1));
       },index*850);
       const hideTimer=window.setTimeout(()=>{
-        if(recallActiveCueLogical===color)recallActiveCueLogical=null;
         cue.className="seed-recall-cue";cue.textContent="—";
       },index*850+560);
       recallTimers.push(showTimer,hideTimer);
     });
     const finishTimer=window.setTimeout(()=>{
-      recallPlayback=false;recallActiveCueLogical=null;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
+      recallPlayback=false;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
       buttons.forEach(button=>button.disabled=false);
       if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=false;
       byId("seedRecallStatus").textContent="INPUT WINDOW // OPEN.";
@@ -1808,7 +1804,7 @@
   }
   function handleRecallColor(color){
     if(currentStage!=="recall"||finished||recallPlayback||recallInput.length>=recallSequence.length)return;
-    const expected=recallSequence[recallInput.length];
+    const expected=recallDisplaySequence[recallInput.length];
     if(color!==expected){
       window.IllusionedSFX?.play("enk");
       recallInput=[];byId("seedRecallProgress").textContent="INPUT // 00 / "+String(recallSequence.length).padStart(2,"0");
