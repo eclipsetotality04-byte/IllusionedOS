@@ -18,6 +18,17 @@
   let seedChallengeMultiplier = 1;
   let goofySeedMode = false;
   let forceGoofySeedMode = false;
+  const GOOFY_RESIDUAL_TAPS_REQUIRED=50;
+  const GOOFY_RESIDUAL_IMAGE="./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01";
+  const GOOFY_FREQUENCY_IMAGE="./assets/seed-goofy/levy-rosman.webp?v=20261210-goofy-seed-01";
+  const GOOFY_RECALL_IMAGES=[
+    "./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01",
+    "./assets/seed-goofy/levy-rosman.webp?v=20261210-goofy-seed-01",
+    "./assets/seed-goofy/forsaken-meme.webp?v=20261210-goofy-seed-01",
+    "./assets/seed-goofy/sols-rng-meme.webp?v=20261210-goofy-seed-01"
+  ];
+  let goofyResidualTaps=0,goofyTraceSuccessTimer=null,goofyFrequencyInterruptTimer=null;
+  let selectedFileInputAccepted=true,goofyRecallImageMap={};
   const SEED_ILLUSION_ICON_COUNT = 6;
   const SEED_RESIDUAL_ICONS = [
     "./assets/seed-residual/speakericon.png?v=20261209-residual-icons-01",
@@ -65,6 +76,26 @@
       {id:"ghost-process",name:"ghost_process.tmp",hints:["A RUNNING TRACE WITH NO REGISTERED NAME","AN INSTANCE THAT DOES NOT APPEAR IN THE LEDGER"]}
     ]
   };
+  const GOOFY_FILE_POOLS = {
+    system:[
+      {id:"goofy-mark-rober",name:"MARK_ROBER_LAB_NOTE.dat",hints:["A VERY SCIENTIFIC NOTE ABOUT CRUNCHING","THE LAB HAS REQUESTED ONE (1) EXPERIMENT"],customInput:"MARK ROBER",accepts:["MARKROBER","MARK","CRUNCHLABS"],inputHint:"Who is the lab's extremely enthusiastic science guy?",inputMessage:"MARK ROBER // EXPERIMENT APPROVED.",image:"./assets/seed-goofy/mark-rober.webp"},
+      {id:"goofy-crunchlabs",name:"CRUNCHLABS_BLUEPRINT.sys",hints:["THE BLUEPRINT IS 100% REAL, PROBABLY","CHECK THE LAB LABEL BEFORE FILING"],customInput:"CRUNCHLABS",accepts:["CRUNCH LABS","CRUNCH"],inputHint:"Enter the name printed on the lab.",inputMessage:"CRUNCHLABS // BLUEPRINT RECOVERED.",image:"./assets/seed-goofy/mark-rober.webp"},
+      {id:"goofy-levy",name:"LEVY_ROSMAN_STREAM.rec",hints:["A STREAM CLIP THAT ESCAPED ITS TAB","THE KNIGHT HAS ENTERED THE CHAT"],customInput:"LEVY ROSMAN",accepts:["LEVYROSMAN","LEVY ROZMAN","LEVY"],inputHint:"Name the chess streamer in the picture.",inputMessage:"LEVY ROSMAN // CHAT HAS BEEN NOTIFIED.",image:"./assets/seed-goofy/levy-rosman.webp"},
+      {id:"goofy-gotham",name:"GOTHAM_CHESS_BLUNDER.log",hints:["A KNIGHT MOVED. THE CHAT DID NOT RECOVER.","THE POSITION IS DEFINITELY NOT A BLUNDER"],customInput:"KNIGHT",accepts:["CHESS","HORSE","HORSEY"],inputHint:"Enter the chess piece that looks like a horse.",inputMessage:"KNIGHT // LEGAL MOVE (ALLEGEDLY).",image:"./assets/seed-goofy/levy-rosman.webp"}
+    ],
+    archive:[
+      {id:"goofy-forsaken",name:"ROBLOX_FORSAKEN_SESSION.log",hints:["ONE SERVER. MANY QUESTIONABLE DECISIONS.","THE LOBBY IS STILL LOADING"],customInput:"FORSAKEN",accepts:["ROBLOX FORSAKEN","ROBLOX"],inputHint:"Name the Roblox game referenced by this record.",inputMessage:"FORSAKEN // SERVER RECORD RESTORED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
+      {id:"goofy-survivor",name:"LAST_SURVIVOR_CLIP.mp4",hints:["THE LAST PLAYER LEFT THE LOBBY","SOMEONE SAID THIS WAS A FREE WIN"],customInput:"LAST SURVIVOR",accepts:["LASTSURVIVOR","SURVIVOR"],inputHint:"What role is still standing?",inputMessage:"LAST SURVIVOR // CLIP FILED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
+      {id:"goofy-sols-rng",name:"SOLS_RNG_AURA_CACHE.dat",hints:["THE AURA IS 0.000000 SOMETHING PROBABLY","ROLL AGAIN. THE CACHE INSISTS."],customInput:"AURA",accepts:["SOLS RNG","SOL'S RNG","RNG"],inputHint:"What are you rolling to obtain?",inputMessage:"AURA // LUCK HAS BEEN REPORTED TO THE SERVER.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
+      {id:"goofy-radiant",name:"RADIANT_DROP_LEDGER.rec",hints:["THE ROLL WAS DEFINITELY WORTH IT","A RARE COLORFUL THING WAS SEEN"],customInput:"RADIANT",accepts:["RADIANT AURA","RADIANTDROP"],inputHint:"Enter the rare aura name hinted in this file.",inputMessage:"RADIANT // RNG APPROVED THE DROP.",image:"./assets/seed-goofy/sols-rng-meme.webp"}
+    ],
+    quarantine:[
+      {id:"goofy-echante",name:"ECHANTE_VOICE_NOTE.wav",hints:["A GREETING FROM A VERY CONFIDENT FILE","THE PRONUNCIATION HAS BEEN QUARANTINED"],customInput:"ECHANTE",accepts:["ECHANTE."],inputHint:"Repeat the ambient word exactly, without the punctuation.",inputMessage:"ECHANTE // BONJOUR, LITTLE FILE.",image:"./assets/seed-goofy/levy-rosman.webp"},
+      {id:"goofy-robered",name:"GET_ROBERED.tmp",hints:["THE EXPERIMENT HAS GONE OFF SCRIPT","A SCIENTIFICLY QUESTIONABLE SURPRISE"],customInput:"GET ROBERED",accepts:["GETROBERED","HAA GET ROBERED"],inputHint:"Complete the phrase: hhaa get ______.",inputMessage:"GET ROBERED // YOU HAVE BEEN SCIENCE'D.",image:"./assets/seed-goofy/mark-rober.webp"},
+      {id:"goofy-beans",name:"BEANS_IN_A_TRENCHCOAT.bin",hints:["THREE BEANS CLAIM TO BE ONE PROCESS","THE SYSTEM REQUESTS A SNACK"],customInput:"BEANS",accepts:["BEAN"],inputHint:"What is the kernel's favorite snack?",inputMessage:"BEANS // THE COUNCIL IS PLEASED.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
+      {id:"goofy-honk",name:"HONK_PROTOCOL.txt",hints:["THE ONLY KNOWN UNIVERSAL LANGUAGE","A GOOSE HAS ADMIN PRIVILEGES"],customInput:"HONK",accepts:["HONK!","GOOSE"],inputHint:"Type the sound made by the system goose.",inputMessage:"HONK // PROTOCOL ACCEPTED.",image:"./assets/seed-goofy/forsaken-meme.webp"}
+    ]
+  };
   const FOLDER_CLUES = {
     system:["THE ROOT STILL KNOWS ITS NAME","FIRST TO EXIST, LAST TO FORGET","NAMES THAT BELONG HERE","SIGNATURES REMAIN INTACT","BUILT INTO THE FRAME"],
     archive:["VOICES AFTER THE ROOM WENT QUIET","A MOMENT THAT OUTLIVED ITS SPEAKER","INK WITHOUT A DESTINATION","THE DATE OUTLIVES THE EVENT","AN ECHO WITH AN ORIGIN"],
@@ -87,7 +118,11 @@
     "i am three beans in a trench coat.",
     "please do not feed the slider after midnight.",
     "the beans yearn for a little treat.",
-    "HONK // HONK // HONK // HONK"
+    "HONK // HONK // HONK // HONK",
+    "echante.",
+    "MARK!!!!!!!!",
+    "yo i didnt kwot hsi even existed",
+    "hhaa get robered."
   ];
   const GOOFY_CORRUPTION_WORDS=["BEANS.","BONK.","HONK.","WOBBLE.","GOOFY.","POTATO."];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
@@ -115,8 +150,8 @@
 
   function setSeedChallengeMultiplier(multiplier){
     seedChallengeMultiplier=multiplier===2?2:1;
-    GAME_DURATION_MS=BASE_GAME_DURATION_MS*seedChallengeMultiplier;
-    LAYER_TWO_AT_MS=BASE_LAYER_TWO_AT_MS*seedChallengeMultiplier;
+    GAME_DURATION_MS=goofySeedMode?900000:BASE_GAME_DURATION_MS*seedChallengeMultiplier;
+    LAYER_TWO_AT_MS=goofySeedMode?450000:BASE_LAYER_TWO_AT_MS*seedChallengeMultiplier;
     EARLY_ILLUSION_MIN_REMAINING_MS=BASE_EARLY_ILLUSION_MIN_REMAINING_MS*seedChallengeMultiplier;
     INTERFERENCE_INTERVAL_MS=BASE_INTERFERENCE_INTERVAL_MS*seedChallengeMultiplier;
     INTERFERENCE_HOLD_MS=BASE_INTERFERENCE_HOLD_MS*seedChallengeMultiplier;
@@ -258,12 +293,20 @@
 
   function shuffle(items){const shuffled=items.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;}
   function buildSessionFiles(count=5){return shuffle(Object.entries(FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})))).slice(0,count).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));}
+  function buildGoofySessionFiles(count=10){
+    const all=Object.entries(GOOFY_FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})));
+    const guaranteedIds=["goofy-mark-rober","goofy-levy","goofy-forsaken","goofy-sols-rng"];
+    const guaranteed=guaranteedIds.map(id=>all.find(file=>file.id===id)).filter(Boolean);
+    const remaining=all.filter(file=>!guaranteedIds.includes(file.id));
+    return shuffle([...guaranteed,...shuffle(remaining).slice(0,Math.max(0,count-guaranteed.length))])
+      .slice(0,count).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));
+  }
   function createSessionData(){
     channels=Array.from({length:seedChallengeMultiplier},(_value,copyIndex)=>
       BASE_CHANNELS.map((channel,index)=>({...channel,id:copyIndex*BASE_CHANNELS.length+index+1,targets:channel.targets.slice()}))
     ).flat();
     finalTargets=Array.from({length:seedChallengeMultiplier},()=>BASE_FINAL_TARGETS).flat();
-    files=buildSessionFiles(5*seedChallengeMultiplier);
+    files=goofySeedMode?buildGoofySessionFiles(5*seedChallengeMultiplier):buildSessionFiles(5*seedChallengeMultiplier);
     let signature=files.map(file=>file.id).join("|");
     if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}
     lastFileOrderSignature=signature;dataEstablished=false;
@@ -637,9 +680,23 @@
   }
 
 
-  function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
+  function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(goofyFrequencyInterruptTimer!==null)window.clearTimeout(goofyFrequencyInterruptTimer);goofyFrequencyInterruptTimer=null;byId("seedGoofyFrequencyInterrupt")?.remove();if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
+  function showGoofyFrequencyInterrupt(){
+    if(!goofySeedMode||!overlay||overlay.hidden)return;
+    let panel=byId("seedGoofyFrequencyInterrupt");
+    if(!panel){
+      panel=document.createElement("div");panel.id="seedGoofyFrequencyInterrupt";panel.className="seed-frequency-interrupt";
+      const image=document.createElement("img");image.src=GOOFY_FREQUENCY_IMAGE;image.alt="Goofy frequency interruption portrait";image.loading="eager";
+      const caption=document.createElement("strong");caption.textContent="LEVY HAS ENTERED THE FREQUENCY CHAT";
+      panel.append(image,caption);overlay.appendChild(panel);
+    }
+    panel.classList.remove("is-visible");void panel.offsetWidth;panel.classList.add("is-visible");
+    if(goofyFrequencyInterruptTimer!==null)window.clearTimeout(goofyFrequencyInterruptTimer);
+    goofyFrequencyInterruptTimer=window.setTimeout(()=>{panel.remove();goofyFrequencyInterruptTimer=null;},1900);
+    window.IllusionedSFX?.playUi("glitchTick");
+  }
   function shiftActiveFrequency(){window.IllusionedSFX?.play("interference");let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),readout=panel?.querySelector(".seed-readout"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range)return false;const direction=Math.random()<.5?-1:1,distance=currentStage==="final"?9+Math.floor(Math.random()*7):6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));if(readout)readout.textContent=range.value+" HZ";if(status)status.textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave(panel);wave?.classList.add("is-interference");window.setTimeout(()=>panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference"),900);return true;}
-  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600*seedChallengeMultiplier:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
+  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){if(goofySeedMode)showGoofyFrequencyInterrupt();const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600*seedChallengeMultiplier:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
   function restoreNormalAfterData(){dataEstablished=true;clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;byId("seedLayerDescription").textContent="DATA ESTABLISHED // FINAL SYNCHRONIZATION STILL REQUIRED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // DATA ESTABLISHED";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD REMAINS ACTIVE UNTIL PROCESS COMPLETION");}
   
 
@@ -708,6 +765,15 @@
               <h3 id="seedFileSortTitle" class="seed-heading">SORT THE FILES</h3>
               <p class="seed-copy">Select one file, then place it in the folder that matches its origin. All five records must be filed correctly.</p>
               <div id="seedFileGrid" class="seed-file-grid"></div>
+              <div id="seedFileCustomInputPanel" class="seed-file-custom-input" hidden>
+                <label for="seedFileCustomInput">CUSTOM MEME INPUT // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
+                <small id="seedFileCustomInputHint">A file may require a custom answer before it can be sorted.</small>
+                <div class="seed-file-custom-input-row">
+                  <input id="seedFileCustomInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TYPE THE ANSWER">
+                  <button id="seedFileCustomInputSubmit" class="seed-button secondary" type="button">VERIFY INPUT</button>
+                </div>
+                <p id="seedFileCustomInputStatus" role="status" aria-live="polite">INPUT // WAITING FOR FILE SELECTION.</p>
+              </div>
               <div class="seed-folder-grid">
                 <button class="seed-folder" data-seed-folder="system" type="button"><strong>SYSTEM</strong><small>CORE / VERIFIED</small></button>
                 <button class="seed-folder" data-seed-folder="archive" type="button"><strong>ARCHIVE</strong><small>RETAINED RECORDS</small></button>
@@ -762,7 +828,7 @@
     overlay.appendChild(skipPrompt);
     const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
     illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
-    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
+    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedGoofyResidualTapPanel" class="seed-goofy-residual-panel" hidden><button id="seedGoofyResidualTarget" class="seed-goofy-residual-target" type="button" aria-label="Tap the Mark Rober residual image 50 times"><img src="./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01" alt="Residual Trace meme image" loading="eager" draggable="false"></button><p>TAP THE RESIDUAL TRACE 50 TIMES TO CONTINUE.</p><strong id="seedGoofyResidualCount" aria-live="polite">00 / 50</strong></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
     overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
@@ -770,6 +836,9 @@
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
     byId("seedPreflightProceed").addEventListener("click",beginGame);
     byId("seedRecallReplay").addEventListener("click",playRecallSequence);
+    byId("seedGoofyResidualTarget").addEventListener("click",captureGoofyResidualTap);
+    byId("seedFileCustomInputSubmit").addEventListener("click",verifySeedFileCustomInput);
+    byId("seedFileCustomInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();verifySeedFileCustomInput();}});
     byId("seedFrequencyCheck").addEventListener("click",checkActiveFrequency);
     byId("seedCopyReward").addEventListener("click",copyReward);
     byId("seedReturnTerminal").addEventListener("click",closeProgram);
@@ -949,7 +1018,7 @@
     goofySeedMode=forceGoofySeedMode;
     if(overlay)overlay.classList.remove("seed-goofy-mode");
     elapsedMs=0;startedAt=0;seedTracePendingBonusSeconds=0;seedTraceAppliedBonusSeconds=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
-    selectedFile=null;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
+    selectedFile=null;selectedFileInputAccepted=true;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;goofyResidualTaps=0;goofyRecallImageMap={};
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
 
@@ -1341,6 +1410,7 @@
   function allChannelsMatched(){
     // Read the live clock at the transition, not only the last 500ms ticker snapshot.
     if(startedAt)elapsedMs=Math.max(elapsedMs,Math.min(GAME_DURATION_MS,performance.now()-startedAt));
+    if(goofySeedMode){beginSeedIllusionChallenge();return;}
     if(GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
@@ -1362,6 +1432,27 @@
     byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
     byId("seedIllusionCountdown").textContent="10S";window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     byId("seedLayerDescription").textContent="THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
+    if(goofySeedMode){
+      goofyResidualTaps=0;
+      const panel=byId("seedGoofyResidualTapPanel"),target=byId("seedGoofyResidualTarget");
+      if(panel)panel.hidden=false;
+      if(field)field.hidden=true;
+      if(target)target.disabled=false;
+      byId("seedIllusionHeading").textContent="MARK NEEDS EXACTLY 50 TAPS.";
+      challenge.querySelector(".seed-illusion-copy").textContent="THE MARK-ROBER RESIDUAL IS STUCK. TAP THE IMAGE 50 TIMES TO RELEASE THE FILES.";
+      const inputLabel=challenge.querySelector(".seed-illusion-readouts span:nth-child(2)");
+      if(inputLabel)inputLabel.firstChild.textContent="TIME LEFT ";
+      byId("seedGoofyResidualCount").textContent="00 / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
+      byId("seedIllusionProgress").textContent="RESIDUAL TAPS: 00 / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
+      seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
+      byId("seedIllusionCountdown").textContent="15:00";
+      byId("seedLayerDescription").textContent="GOOFY RESIDUAL TRACE // 50 IMAGE TAPS REQUIRED // FIFTEEN MINUTES TOTAL.";
+      updateSeedIllusionChallenge(performance.now());
+      logAdmin("GOOFY SEED.EXE // MARK ROBER RESIDUAL TRACE // 50 TAPS REQUIRED");
+      return;
+    }
+    const goofyPanel=byId("seedGoofyResidualTapPanel");if(goofyPanel)goofyPanel.hidden=true;
+    if(field)field.hidden=false;
     spawnNextSeedIllusionIcon();
     seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
     const reducedMotion=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1407,12 +1498,47 @@
     });
     seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
   }
+  function captureGoofyResidualTap(){
+    if(!goofySeedMode||!seedIllusionActive||currentStage!=="illusions"||finished||goofyTraceSuccessTimer!==null)return;
+    goofyResidualTaps=Math.min(GOOFY_RESIDUAL_TAPS_REQUIRED,goofyResidualTaps+1);
+    const count=String(goofyResidualTaps).padStart(2,"0")+" / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
+    byId("seedGoofyResidualCount").textContent=count;
+    byId("seedIllusionProgress").textContent="RESIDUAL TAPS: "+count;
+    window.IllusionedSFX?.play(goofyResidualTaps===GOOFY_RESIDUAL_TAPS_REQUIRED?"recallComplete":"seedTraceCapture",{intensity:.72});
+    const target=byId("seedGoofyResidualTarget");
+    if(target){target.classList.remove("is-tapped");void target.offsetWidth;target.classList.add("is-tapped");}
+    if(goofyResidualTaps>=GOOFY_RESIDUAL_TAPS_REQUIRED){
+      if(target)target.disabled=true;
+      byId("seedIllusionHeading").textContent="50 TAPS // RESIDUAL CERTIFIED.";
+      byId("seedLayerDescription").textContent="MARK RESIDUAL COMPLETE // UNLOCKING MEME ARCHIVE.";
+      challengeTapStatus();
+      logAdmin("GOOFY SEED.EXE // RESIDUAL TRACE ACCEPTED // 50/50 TAPS");
+      goofyTraceSuccessTimer=window.setTimeout(()=>{
+        goofyTraceSuccessTimer=null;
+        if(finished||currentStage!=="illusions")return;
+        stopSeedIllusionChallenge();
+        byId("seedProgramWindow").hidden=false;
+        beginFileSort();
+        applyGoofyPresentation();
+      },650);
+    }
+  }
+  function challengeTapStatus(){
+    const copy=byId("seedIllusionChallenge")?.querySelector(".seed-illusion-copy");
+    if(copy)copy.textContent="50/50 TAPS COMPLETE. THE LITTLE GUY HAS BEEN SUCCESSFULLY PRESSED.";
+  }
   function updateSeedIllusionChallenge(now){
     if(!seedIllusionActive||currentStage!=="illusions")return;
     const remaining=seedIllusionDeadlineAt-now,seconds=Math.max(0,Math.ceil(remaining/1000));
     const countdown=byId("seedIllusionCountdown");if(countdown)countdown.textContent=String(seconds).padStart(2,"0")+"S";
     const gameLeft=Math.max(0,Math.ceil((GAME_DURATION_MS-elapsedMs)/1000)),clock=byId("seedIllusionGameClock");
     if(clock)clock.textContent=String(Math.floor(gameLeft/60)).padStart(2,"0")+":"+String(gameLeft%60).padStart(2,"0");
+    if(goofySeedMode){
+      if(countdown)countdown.textContent=String(Math.floor(gameLeft/60)).padStart(2,"0")+":"+String(gameLeft%60).padStart(2,"0");
+      window.IllusionedSFX?.tickCountdown("seed-game-clock",gameLeft,{intensity:.58});
+      if(gameLeft<=0)failSeedIllusionChallenge();
+      return;
+    }
     window.IllusionedSFX?.tickCountdown("seed-illusion-idle",seconds,{intensity:.58});
     if(remaining<=0)failSeedIllusionChallenge();
   }
@@ -1482,10 +1608,12 @@
   }
   function stopSeedIllusionChallenge(){
     seedIllusionActive=false;
+    if(goofyTraceSuccessTimer!==null)window.clearTimeout(goofyTraceSuccessTimer);goofyTraceSuccessTimer=null;
     if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;
     if(seedIllusionFrame!==null)window.cancelAnimationFrame(seedIllusionFrame);seedIllusionFrame=null;
     seedIllusionIcons.forEach(state=>state.element.remove());seedIllusionIcons.clear();
-    const field=byId("seedIllusionIconField");if(field)field.replaceChildren();
+    const field=byId("seedIllusionIconField");if(field){field.replaceChildren();field.hidden=false;}
+    const goofyPanel=byId("seedGoofyResidualTapPanel");if(goofyPanel)goofyPanel.hidden=true;
     const challenge=byId("seedIllusionChallenge");if(challenge)challenge.hidden=true;
     seedIllusionDeadlineAt=0;window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     if(overlay)overlay.setAttribute("aria-labelledby","seedProgramTitle");
@@ -1513,7 +1641,7 @@
     byId("seedStageCopy").textContent=files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
     byId("seedFileStatus").textContent="ARCHIVE // "+files.length+" UNFILED RECORDS.";
     const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
-    if(fileInstruction)fileInstruction.textContent="Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
+    if(fileInstruction)fileInstruction.textContent=goofySeedMode?"Every meme file has a custom input. Select a file, solve its little prompt, then put it in the correct folder. All "+files.length+" records must be filed correctly.":"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
     syncHimSkipControls();
     resetSeedPanelPosition();startSeedSortPanelDrift();
     logAdmin("SEED.EXE // "+channels.length+" PRIMARY FREQUENCIES STABILIZED // "+files.length+" ARCHIVE RECORDS ENABLED");
@@ -1524,16 +1652,54 @@
     files.forEach(file=>{
       const button=document.createElement("button");button.type="button";button.className="seed-file";
       button.dataset.seedFile=file.id;button.id="seedFile-"+file.id;button.setAttribute("aria-pressed","false");
+      if(goofySeedMode&&file.image){
+        const image=document.createElement("img");image.className="seed-file-meme-thumb";image.src=file.image+"?v=20261210-goofy-seed-01";image.alt="";image.loading="lazy";image.decoding="async";
+        button.appendChild(image);
+      }
       const name=document.createElement("strong");name.textContent=file.name;
       const clue=document.createElement("small");clue.textContent=file.clue;button.append(name,clue);grid.appendChild(button);
     });
+    const inputPanel=byId("seedFileCustomInputPanel");if(inputPanel)inputPanel.hidden=true;
+    selectedFileInputAccepted=true;
   }
 
+  function normalizeGoofyFileInput(value){
+    return String(value||"").trim().toUpperCase().replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ");
+  }
+  function verifySeedFileCustomInput(){
+    if(!goofySeedMode||finished||currentStage!=="files"||!selectedFile)return;
+    const file=files.find(item=>item.id===selectedFile),input=byId("seedFileCustomInput");
+    const status=byId("seedFileCustomInputStatus");
+    if(!file||!file.customInput||!input||!status)return;
+    const accepted=[file.customInput,...(file.accepts||[])].map(normalizeGoofyFileInput);
+    if(accepted.includes(normalizeGoofyFileInput(input.value))){
+      selectedFileInputAccepted=true;
+      status.textContent=file.inputMessage||"INPUT ACCEPTED // FILE UNLOCKED.";
+      window.IllusionedSFX?.play("ting");
+    }else{
+      selectedFileInputAccepted=false;
+      status.textContent="NOPE // TRY AGAIN. CHECK THE FILE CLUE.";
+      window.IllusionedSFX?.play("enk");
+    }
+  }
   function selectFile(id){
     if(finished||currentStage!=="files"||sortedFiles.has(id))return;
-    selectedFile=id;
+    selectedFile=id;selectedFileInputAccepted=!goofySeedMode;
     overlay.querySelectorAll("[data-seed-file]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.seedFile===id?"true":"false"));
-    const file=files.find(item=>item.id===id);if(file)byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
+    const file=files.find(item=>item.id===id);
+    if(file)byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
+    const inputPanel=byId("seedFileCustomInputPanel");
+    if(inputPanel){
+      const requiresInput=goofySeedMode&&Boolean(file?.customInput);
+      inputPanel.hidden=!requiresInput;
+      if(requiresInput){
+        selectedFileInputAccepted=false;
+        byId("seedFileCustomInputLabel").textContent=file.name;
+        byId("seedFileCustomInputHint").textContent=file.inputHint||file.clue;
+        byId("seedFileCustomInput").value="";
+        byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // SOLVE BEFORE FILING.";
+      }
+    }
     window.IllusionedSFX?.playUi("filePick");
   }
 
@@ -1576,11 +1742,12 @@
   function placeSelectedFile(folder){
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";window.IllusionedSFX?.play("enk");return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
+    if(goofySeedMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";window.IllusionedSFX?.play("enk");return;}
     if(file.destination!==folder){window.IllusionedSFX?.play("fileReject");failSortingGame();return;}
     window.IllusionedSFX?.play("fileSuccess");
     sortedFiles.add(file.id);
     const button=byId("seedFile-"+file.id);button.classList.add("is-sorted");button.setAttribute("aria-pressed","false");button.disabled=true;
-    byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";selectedFile=null;
+    byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";selectedFile=null;selectedFileInputAccepted=true;byId("seedFileCustomInputPanel").hidden=true;
     if(sortedFiles.size===files.length)startFinalSync();
     else{overlay.querySelectorAll("[data-seed-file]").forEach(item=>item.setAttribute("aria-pressed","false"));queueSeedPanelMove();}
   }
@@ -1778,16 +1945,27 @@
   function mappedRecallColor(color){return recallRoundColorMap[color]||color;}
   function renderRecallColorMapping(){
     const buttons=byId("seedRecallColors")?.querySelectorAll("button[data-recall-color]");
-    if(buttons)buttons.forEach(button=>{
+    if(buttons)buttons.forEach((button,index)=>{
       // The DOM button keeps its source slot; its data-recall-color is the color
       // the player can currently see and must press.
       const logical=button.dataset.recallLogical||button.dataset.recallColor;
       button.dataset.recallLogical=logical;
       const visible=mappedRecallColor(logical);
       button.dataset.recallColor=visible;
-      button.setAttribute("aria-label",RECALL_COLORS.find(item=>item.id===visible)?.label||visible.toUpperCase());
-      button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red");
-      button.classList.add("recall-"+visible);
+      button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red","recall-image");
+      if(goofySeedMode){
+        button.classList.add("recall-image");
+        button.setAttribute("aria-label","Meme image choice "+(index+1));
+        button.replaceChildren();
+        const src=goofyRecallImageMap[visible];
+        if(src){
+          const image=document.createElement("img");image.src=src;image.alt="";image.draggable=false;image.loading="eager";
+          button.appendChild(image);
+        }
+      }else{
+        button.setAttribute("aria-label",RECALL_COLORS.find(item=>item.id===visible)?.label||visible.toUpperCase());
+        button.classList.add("recall-"+visible);
+      }
     });
   }
   function applyRecallColorSwap(a,b){
@@ -1803,7 +1981,7 @@
     window.IllusionedSFX?.playUi("glitchTick");
   }
   function scheduleRecallColorSwap(){
-    if(currentStage!=="recall"||finished)return;
+    if(currentStage!=="recall"||finished||goofySeedMode)return;
     const delay=1800+Math.floor(Math.random()*1000);
     recallColorSwapTimer=window.setTimeout(()=>{
       recallColorSwapTimer=null;
@@ -1888,7 +2066,14 @@
     ensureRecallRuntime();
     syncHimSkipControls();
     clearRecallTimers();recallInput=[];
-    recallRoundColorMap={...recallColorMap};
+    if(goofySeedMode){
+      const images=shuffle(GOOFY_RECALL_IMAGES);
+      goofyRecallImageMap={white:images[0],blue:images[1],yellow:images[2],red:images[3]};
+      recallRoundColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
+    }else{
+      goofyRecallImageMap={};
+      recallRoundColorMap={...recallColorMap};
+    }
     renderRecallColorMapping();
     const length=RECALL_LENGTHS[currentRecallStage];
     let candidateSequence="";
@@ -1910,7 +2095,7 @@
     byId("seedRecallStatus").textContent="SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
     byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
     byId("seedRecallCue").className="seed-recall-cue";
-    byId("seedRecallCue").textContent="READY";
+    byId("seedRecallCue").replaceChildren();byId("seedRecallCue").textContent="READY";
     byId("seedRecallColors").querySelectorAll("button").forEach(button=>{button.disabled=true;button.classList.remove("is-active");});
     const replay=byId("seedRecallReplay");if(replay)replay.disabled=true;
     playRecallSequence();
@@ -1929,17 +2114,21 @@
         // swaps may change the button layout, but never rewrite this round.
         const visibleColor=mappedRecallColor(color);
         recallDisplaySequence[index]=visibleColor;
-        cue.className="seed-recall-cue is-"+visibleColor;
-        cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
+        cue.className=goofySeedMode?"seed-recall-cue is-goofy-image":"seed-recall-cue is-"+visibleColor;
+        cue.replaceChildren();
+        if(goofySeedMode){
+          const image=document.createElement("img");image.src=goofyRecallImageMap[visibleColor];image.alt="Memorize the meme image";image.draggable=false;
+          cue.appendChild(image);
+        }else cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
         window.IllusionedSFX?.play("recall"+visibleColor.charAt(0).toUpperCase()+visibleColor.slice(1));
       },index*850*seedChallengeMultiplier);
       const hideTimer=window.setTimeout(()=>{
-        cue.className="seed-recall-cue";cue.textContent="—";
+        cue.className="seed-recall-cue";cue.replaceChildren();cue.textContent="—";
       },index*850*seedChallengeMultiplier+560*seedChallengeMultiplier);
       recallTimers.push(showTimer,hideTimer);
     });
     const finishTimer=window.setTimeout(()=>{
-      recallPlayback=false;cue.className="seed-recall-cue";cue.textContent="YOUR TURN";
+      recallPlayback=false;cue.className="seed-recall-cue";cue.replaceChildren();cue.textContent="YOUR TURN";
       buttons.forEach(button=>button.disabled=false);
       if(byId("seedRecallReplay"))byId("seedRecallReplay").disabled=false;
       byId("seedRecallStatus").textContent="INPUT WINDOW // OPEN.";
@@ -2089,6 +2278,9 @@
     goofyMode:goofySeedMode,
     forcedGoofyMode:forceGoofySeedMode,
     gameDurationMs:GAME_DURATION_MS,
+    goofyResidualTaps,
+    goofyResidualTapsRequired:GOOFY_RESIDUAL_TAPS_REQUIRED,
+    goofyFileInputRequired:Boolean(goofySeedMode&&files.some(file=>file.customInput)),
     layerTwoAtMs:LAYER_TWO_AT_MS,
     channelCount:channels.length,
     fileCount:files.length,
