@@ -1986,7 +1986,13 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await page.locator("#loopedTerminalInput").fill("run seed.exe");
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.evaluate(() => {
+    window.__seedRandomBeforeSoundtrack=Math.random;
+    const rolls=[0.9,0.1];let index=0;
+    Math.random=()=>rolls[index++]??0.5;
+  });
   await page.locator("#seedPreflightProceed").click();
+  await page.evaluate(() => {Math.random=window.__seedRandomBeforeSoundtrack;delete window.__seedRandomBeforeSoundtrack;});
   await expect(page.locator("#seedGame")).toBeVisible();
   await expect(page.locator("#seedLayerLabel")).toContainText("LAYER 1");
   await expect(page.locator("#seedGameClock")).toHaveText("03:30");
@@ -2399,5 +2405,55 @@ test("Carl image note displays perfect puppet with a flickering blue caption", a
   await expect(note).toHaveCSS("color","rgb(0, 0, 255)");
   await expect(note).toHaveCSS("animation-name","carlNoteBlueFlicker");
   await expect(note).toHaveCSS("animation-iteration-count","infinite");
+  expect(errors).toEqual([]);
+});
+
+
+test("all five SEED soundtrack choices load, play, and keep looping", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  const tracks=[
+    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.9,0.1],multiplier:1},
+    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1},
+    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1},
+    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1},
+    {id:"secret-seed-4",label:"SECRET SECRET SEED 4",file:"secret%20secret%20seed4.mp3",rolls:[0.01],multiplier:2}
+  ];
+
+  for(const track of tracks){
+    await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+    await enterHim(page);
+    await page.locator("#loopedTerminalLauncher").click();
+    await page.locator("#loopedTerminalInput").fill("seed.exe");
+    await page.locator("#loopedTerminalInput").press("Enter");
+    await expect(page.locator("#seedPreflight")).toBeVisible();
+
+    await page.evaluate(rolls=>{
+      window.__seedRandomBeforeSoundtrack=Math.random;
+      let index=0;
+      Math.random=()=>rolls[index++]??0.5;
+    },track.rolls);
+    await page.locator("#seedPreflightProceed").click();
+    await page.evaluate(()=>{
+      Math.random=window.__seedRandomBeforeSoundtrack;
+      delete window.__seedRandomBeforeSoundtrack;
+    });
+    await expect(page.locator("#seedGame")).toBeVisible();
+
+    await page.waitForFunction(()=>{
+      const state=window.getSeedSoundtrackState?.();
+      return state&&state.readyState>=2&&!state.paused&&state.currentTime>0&&state.errorCode===null;
+    },null,{timeout:15000});
+
+    const state=await page.evaluate(()=>window.getSeedSoundtrackState());
+    expect(state.trackId).toBe(track.id);
+    expect(state.trackLabel).toBe(track.label);
+    expect(state.source).toContain(track.file);
+    expect(state.loop).toBe(true);
+    expect(state.paused).toBe(false);
+    expect(state.readyState).toBeGreaterThanOrEqual(2);
+    expect(state.currentTime).toBeGreaterThan(0);
+    expect(state.errorCode).toBeNull();
+    expect(state.multiplier).toBe(track.multiplier);
+  }
   expect(errors).toEqual([]);
 });
