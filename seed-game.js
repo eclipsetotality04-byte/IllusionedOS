@@ -1700,6 +1700,7 @@
       const clue=document.createElement("small");clue.textContent=file.clue;button.append(name,clue);grid.appendChild(button);
     });
     const inputPanel=byId("seedFileCustomInputPanel");if(inputPanel)inputPanel.hidden=true;
+    overlay?.classList.remove("seed-file-input-open");
     selectedFileInputAccepted=true;
   }
 
@@ -1715,6 +1716,8 @@
     if(accepted.includes(normalizeGoofyFileInput(input.value))){
       selectedFileInputAccepted=true;
       status.textContent=file.inputMessage||"INPUT ACCEPTED // FILE UNLOCKED.";
+      input.blur();
+      overlay.classList.remove("seed-file-input-open");
       window.IllusionedSFX?.play("ting");
     }else{
       selectedFileInputAccepted=false;
@@ -1732,13 +1735,20 @@
     if(inputPanel){
       const requiresInput=goofySeedMode&&Boolean(file?.customInput);
       inputPanel.hidden=!requiresInput;
+      overlay.classList.toggle("seed-file-input-open",requiresInput);
       if(requiresInput){
         selectedFileInputAccepted=false;
+        const input=byId("seedFileCustomInput");
         byId("seedFileCustomInputLabel").textContent=file.name;
         byId("seedFileCustomInputHint").textContent=file.inputHint||file.clue;
-        byId("seedFileCustomInput").value="";
+        input.value="";
         byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // SOLVE BEFORE FILING.";
-        byId("seedFileCustomInput").focus({preventScroll:true});
+        input.focus();
+        window.setTimeout(()=>{
+          if(input.isConnected&&!inputPanel.hidden){
+            input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"});
+          }
+        },180);
       }
     }
     window.IllusionedSFX?.playUi("filePick");
@@ -1789,7 +1799,7 @@
     window.IllusionedSFX?.play("fileSuccess");
     sortedFiles.add(file.id);
     const button=byId("seedFile-"+file.id);button.classList.add("is-sorted");button.setAttribute("aria-pressed","false");button.disabled=true;
-    byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";selectedFile=null;selectedFileInputAccepted=true;byId("seedFileCustomInputPanel").hidden=true;
+    byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";selectedFile=null;selectedFileInputAccepted=true;byId("seedFileCustomInputPanel").hidden=true;overlay.classList.remove("seed-file-input-open");
     if(sortedFiles.size===files.length)startFinalSync();
     else{overlay.querySelectorAll("[data-seed-file]").forEach(item=>item.setAttribute("aria-pressed","false"));queueSeedPanelMove();}
   }
