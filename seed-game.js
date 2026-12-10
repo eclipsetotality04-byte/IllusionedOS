@@ -25,7 +25,9 @@
     "./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01",
     "./assets/seed-goofy/levy-rosman.webp?v=20261210-goofy-seed-01",
     "./assets/seed-goofy/forsaken-meme.webp?v=20261210-goofy-seed-01",
-    "./assets/seed-goofy/sols-rng-meme.webp?v=20261210-goofy-seed-01"
+    "./assets/seed-goofy/sols-rng-meme.webp?v=20261210-goofy-seed-01",
+    "./assets/seed-goofy/broccoli-stream.webp?v=20261210-goofy-seed-02",
+    "./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02"
   ];
   let goofyResidualTaps=0,goofyTraceSuccessTimer=null,goofyFrequencyInterruptTimer=null;
   let selectedFileInputAccepted=true,goofyRecallImageMap={};
@@ -87,13 +89,15 @@
       {id:"goofy-forsaken",name:"ROBLOX_FORSAKEN_SESSION.log",hints:["ONE SERVER. MANY QUESTIONABLE DECISIONS.","THE LOBBY IS STILL LOADING"],customInput:"FORSAKEN",accepts:["ROBLOX FORSAKEN","ROBLOX"],inputHint:"Name the Roblox game referenced by this record.",inputMessage:"FORSAKEN // SERVER RECORD RESTORED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
       {id:"goofy-survivor",name:"LAST_SURVIVOR_CLIP.mp4",hints:["THE LAST PLAYER LEFT THE LOBBY","SOMEONE SAID THIS WAS A FREE WIN"],customInput:"LAST SURVIVOR",accepts:["LASTSURVIVOR","SURVIVOR"],inputHint:"What role is still standing?",inputMessage:"LAST SURVIVOR // CLIP FILED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
       {id:"goofy-sols-rng",name:"SOLS_RNG_AURA_CACHE.dat",hints:["THE AURA IS 0.000000 SOMETHING PROBABLY","ROLL AGAIN. THE CACHE INSISTS."],customInput:"AURA",accepts:["SOLS RNG","SOL'S RNG","RNG"],inputHint:"What are you rolling to obtain?",inputMessage:"AURA // LUCK HAS BEEN REPORTED TO THE SERVER.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
-      {id:"goofy-radiant",name:"RADIANT_DROP_LEDGER.rec",hints:["THE ROLL WAS DEFINITELY WORTH IT","A RARE COLORFUL THING WAS SEEN"],customInput:"RADIANT",accepts:["RADIANT AURA","RADIANTDROP"],inputHint:"Enter the rare aura name hinted in this file.",inputMessage:"RADIANT // RNG APPROVED THE DROP.",image:"./assets/seed-goofy/sols-rng-meme.webp"}
+      {id:"goofy-radiant",name:"RADIANT_DROP_LEDGER.rec",hints:["THE ROLL WAS DEFINITELY WORTH IT","A RARE COLORFUL THING WAS SEEN"],customInput:"RADIANT",accepts:["RADIANT AURA","RADIANTDROP"],inputHint:"Enter the rare aura name hinted in this file.",inputMessage:"RADIANT // RNG APPROVED THE DROP.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
+      {id:"goofy-broccoli",name:"BROCCOLI_STREAM_CLIP.mp4",hints:["THE STREAMER HAS PRESENTED THE GREEN SIDE QUEST","THE PLATE CONTAINS A VERY UNEXPECTED PATCH NOTE"],customInput:"BROCCOLI",accepts:["BROCCOLI PLATE","GREEN"],inputHint:"What vegetable is on the plate? Type its name.",inputMessage:"BROCCOLI // CHAT HAS VERIFIED THE CRUNCH.",image:"./assets/seed-goofy/broccoli-stream.webp"}
     ],
     quarantine:[
       {id:"goofy-echante",name:"ECHANTE_VOICE_NOTE.wav",hints:["A GREETING FROM A VERY CONFIDENT FILE","THE PRONUNCIATION HAS BEEN QUARANTINED"],customInput:"ECHANTE",accepts:["ECHANTE."],inputHint:"Repeat the ambient word exactly, without the punctuation.",inputMessage:"ECHANTE // BONJOUR, LITTLE FILE.",image:"./assets/seed-goofy/levy-rosman.webp"},
       {id:"goofy-robered",name:"GET_ROBERED.tmp",hints:["THE EXPERIMENT HAS GONE OFF SCRIPT","A SCIENTIFICLY QUESTIONABLE SURPRISE"],customInput:"GET ROBERED",accepts:["GETROBERED","HAA GET ROBERED"],inputHint:"Complete the phrase: hhaa get ______.",inputMessage:"GET ROBERED // YOU HAVE BEEN SCIENCE'D.",image:"./assets/seed-goofy/mark-rober.webp"},
       {id:"goofy-beans",name:"BEANS_IN_A_TRENCHCOAT.bin",hints:["THREE BEANS CLAIM TO BE ONE PROCESS","THE SYSTEM REQUESTS A SNACK"],customInput:"BEANS",accepts:["BEAN"],inputHint:"What is the kernel's favorite snack?",inputMessage:"BEANS // THE COUNCIL IS PLEASED.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
-      {id:"goofy-honk",name:"HONK_PROTOCOL.txt",hints:["THE ONLY KNOWN UNIVERSAL LANGUAGE","A GOOSE HAS ADMIN PRIVILEGES"],customInput:"HONK",accepts:["HONK!","GOOSE"],inputHint:"Type the sound made by the system goose.",inputMessage:"HONK // PROTOCOL ACCEPTED.",image:"./assets/seed-goofy/forsaken-meme.webp"}
+      {id:"goofy-honk",name:"HONK_PROTOCOL.txt",hints:["THE ONLY KNOWN UNIVERSAL LANGUAGE","A GOOSE HAS ADMIN PRIVILEGES"],customInput:"HONK",accepts:["HONK!","GOOSE"],inputHint:"Type the sound made by the system goose.",inputMessage:"HONK // PROTOCOL ACCEPTED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
+      {id:"goofy-suit-face",name:"SUIT_FACE_MEME.jpg",hints:["A FORMAL MEMO WITH AN UNFORMAL EXPRESSION","THE PORTRAIT DOES NOT MATCH ITS FILE SIGNATURE"],customInput:"SUIT FACE",accepts:["SUIT","FORMAL FACE","PRESIDENTIAL MEME"],inputHint:"Describe the portrait in two words: suit + what?",inputMessage:"SUIT FACE // THE QUARANTINE CLERK HAS QUESTIONS.",image:"./assets/seed-goofy/suit-face-meme.webp"}
     ]
   };
   const FOLDER_CLUES = {
@@ -122,7 +126,11 @@
     "echante.",
     "MARK!!!!!!!!",
     "yo i didnt kwot hsi even existed",
-    "hhaa get robered."
+    "hhaa get robered.",
+    "THE BROCCOLI HAS ENTERED THE STREAM.",
+    "THE SUIT HAS ENTERED THE CHAT.",
+    "i wasnt ready for this patch note.",
+    "two pixels and a dream."
   ];
   const GOOFY_CORRUPTION_WORDS=["BEANS.","BONK.","HONK.","WOBBLE.","GOOFY.","POTATO."];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
@@ -764,6 +772,12 @@
               <p class="seed-kicker">LAYER 2 // ARCHIVE RECONSTRUCTION</p>
               <h3 id="seedFileSortTitle" class="seed-heading">SORT THE FILES</h3>
               <p class="seed-copy">Select one file, then place it in the folder that matches its origin. All five records must be filed correctly.</p>
+              <ol id="seedGoofySortSteps" class="seed-goofy-sort-steps" hidden>
+                <li><strong>SELECT A FILE.</strong> Choose one meme card from the file grid.</li>
+                <li><strong>ANSWER ITS PROMPT.</strong> Type the requested answer and press <em>VERIFY INPUT</em>. A green confirmation means the file is unlocked.</li>
+                <li><strong>CHOOSE ITS FOLDER.</strong> Use the folder guide below. Only file it after the answer is accepted.</li>
+                <li><strong>REPEAT.</strong> Sort every card. A wrong folder choice triggers the archive failure.</li>
+              </ol>
               <div id="seedFileGrid" class="seed-file-grid"></div>
               <div id="seedFileCustomInputPanel" class="seed-file-custom-input" hidden>
                 <label for="seedFileCustomInput">CUSTOM MEME INPUT // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
@@ -775,9 +789,9 @@
                 <p id="seedFileCustomInputStatus" role="status" aria-live="polite">INPUT // WAITING FOR FILE SELECTION.</p>
               </div>
               <div class="seed-folder-grid">
-                <button class="seed-folder" data-seed-folder="system" type="button"><strong>SYSTEM</strong><small>CORE / VERIFIED</small></button>
-                <button class="seed-folder" data-seed-folder="archive" type="button"><strong>ARCHIVE</strong><small>RETAINED RECORDS</small></button>
-                <button class="seed-folder" data-seed-folder="quarantine" type="button"><strong>QUARANTINE</strong><small>DAMAGED / UNKNOWN</small></button>
+                <button class="seed-folder" data-seed-folder="system" type="button"><strong>SYSTEM</strong><small id="seedFolderSystemDescription">CORE / VERIFIED</small></button>
+                <button class="seed-folder" data-seed-folder="archive" type="button"><strong>ARCHIVE</strong><small id="seedFolderArchiveDescription">RETAINED RECORDS</small></button>
+                <button class="seed-folder" data-seed-folder="quarantine" type="button"><strong>QUARANTINE</strong><small id="seedFolderQuarantineDescription">DAMAGED / UNKNOWN</small></button>
               </div>
               <p id="seedFileStatus" role="status">FILE SORT // AWAITING SELECTION.</p>
               <div class="seed-actions seed-him-actions">
@@ -875,7 +889,7 @@
       files:{
         kicker:"ARCHIVE OF VERY IMPORTANT GOOFS",
         title:"SORT THE LITTLE GUYS",
-        copy:"Every file has wandered away and probably needs a tiny hat. Put each one in its correct folder.",
+        copy:"Select a meme file, solve its custom prompt, press VERIFY INPUT, then choose the matching folder. Wrong folders are an instant BONK.",
         label:"GOOFY MODE // LAYER 2 // BEAN SORTING"
       },
       final:{
@@ -1641,7 +1655,18 @@
     byId("seedStageCopy").textContent=files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
     byId("seedFileStatus").textContent="ARCHIVE // "+files.length+" UNFILED RECORDS.";
     const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
-    if(fileInstruction)fileInstruction.textContent=goofySeedMode?"Every meme file has a custom input. Select a file, solve its little prompt, then put it in the correct folder. All "+files.length+" records must be filed correctly.":"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
+    if(fileInstruction)fileInstruction.textContent=goofySeedMode
+      ?"GOOFY SORT // "+files.length+" FILES. Select a card, answer its custom prompt, press VERIFY INPUT, then choose one folder. A wrong folder fails the archive."
+      :"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
+    const goofySteps=byId("seedGoofySortSteps");if(goofySteps)goofySteps.hidden=!goofySeedMode;
+    const folderDescriptions={
+      system:goofySeedMode?"CREATORS / CHESS / LAB NOTES":"CORE / VERIFIED",
+      archive:goofySeedMode?"GAME CLIPS / RNG / SAVED RECORDS":"RETAINED RECORDS",
+      quarantine:goofySeedMode?"ODD / CURSED / UNKNOWN FILES":"DAMAGED / UNKNOWN"
+    };
+    byId("seedFolderSystemDescription").textContent=folderDescriptions.system;
+    byId("seedFolderArchiveDescription").textContent=folderDescriptions.archive;
+    byId("seedFolderQuarantineDescription").textContent=folderDescriptions.quarantine;
     syncHimSkipControls();
     resetSeedPanelPosition();startSeedSortPanelDrift();
     logAdmin("SEED.EXE // "+channels.length+" PRIMARY FREQUENCIES STABILIZED // "+files.length+" ARCHIVE RECORDS ENABLED");
@@ -1698,6 +1723,7 @@
         byId("seedFileCustomInputHint").textContent=file.inputHint||file.clue;
         byId("seedFileCustomInput").value="";
         byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // SOLVE BEFORE FILING.";
+        byId("seedFileCustomInput").focus({preventScroll:true});
       }
     }
     window.IllusionedSFX?.playUi("filePick");
