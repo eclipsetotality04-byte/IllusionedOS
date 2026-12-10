@@ -203,6 +203,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "secret secret seed4.mp3")), "secret SEED 4 soundtrack must be present");
+  assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
   assert.match(seedGame, /AMBIENT_MESSAGE_HOLD_MIN_MS=1900/, "typed messages should not linger too long");
@@ -274,6 +275,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
 
   assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceGlitch"/, "NO to YES transition must play its dedicated glitch sound");
   assert.match(html, /IllusionedSFX\?\.play\("puppetChoiceResolve"/, "YES reveal must play its resolving cue");
+  assert.match(html, /function showPuppetMazeFailureImage[\s\S]*?Math\.random\(\)>=0\.5/, "maze failures have an even chance to show the uploaded corrupted image");
+  assert.match(html, /is-corrupting[\s\S]*?puppetNoGlitch/, "the uploaded maze image reuses the NO-choice corruption glitch");
+  assert.match(html, /is-resolving[\s\S]*?puppetYesBlueGlitch/, "the uploaded image resolves into the smiley with the YES glitch");
   assert.match(retroSfx, /case "puppetChoiceGlitch"/, "choice corruption sound must be registered");
   assert.match(retroSfx, /case "puppetChoiceResolve"/, "choice resolution sound must be registered");
   assert.match(html, /id="loopedTerminalActionBar"/, "command terminal must have a dedicated override action strip");
@@ -1206,8 +1210,11 @@ test("maze failure shows one shuffled message and offers retry or full restart",
     "they never said to take a walk."
   ].sort());
   await page.evaluate(() => {
+    const originalRandom=Math.random;
+    Math.random=()=>0.99;
     startPuppetMazeMinigame();
     triggerPuppetMazeFailure();
+    Math.random=originalRandom;
   });
   await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
   await expect(page.locator("#mazeFailureImage")).toBeVisible();
@@ -2351,5 +2358,32 @@ test("SEED soundtrack selection loops and secret SEED 4 doubles every session wo
   expect(state.fileCount).toBe(10);
   expect(state.finalTargetCount).toBe(10);
   expect(state.recallRoundCount).toBe(10);
+  expect(errors).toEqual([]);
+});
+
+
+test("maze crash has a 50 percent corrupted-image transition into the smiley", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+  await page.evaluate(() => {
+    const originalRandom=Math.random;
+    Math.random=()=>0.1;
+    startPuppetMazeMinigame();
+    triggerPuppetMazeFailure();
+    Math.random=originalRandom;
+  });
+  const image=page.locator("#mazeFailureImage");
+  await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute("src",/maze-crash-signal\.webp/);
+  await expect(image).toHaveClass(/is-corrupting/);
+  const suppliedImage=await image.evaluate(async element=>{
+    await element.decode();
+    return {width:element.naturalWidth,height:element.naturalHeight};
+  });
+  expect(suppliedImage).toEqual({width:794,height:792});
+  await expect(image).toHaveAttribute("src",/smiley_fail\.webp/,{timeout:3000});
+  await expect(image).toHaveClass(/is-resolving/);
+  await expect(image).not.toHaveClass(/is-resolving/,{timeout:2000});
   expect(errors).toEqual([]);
 });

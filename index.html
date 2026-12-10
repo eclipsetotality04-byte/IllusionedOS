@@ -2195,6 +2195,14 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   animation:mazeFailureFlash .11s steps(2,end) 6;
 }
 .crash-fail-image[hidden]{display:none!important}
+.crash-fail-image.is-corrupting{
+  aspect-ratio:794 / 792;
+  animation:puppetNoGlitch .76s steps(2,end) both;
+}
+.crash-fail-image.is-resolving{
+  aspect-ratio:512 / 507;
+  animation:puppetYesBlueGlitch .56s steps(2,end) both;
+}
 #crashScreen.maze-failure{
   z-index:2147483647;flex-direction:column;gap:clamp(10px,2vh,20px);
   overflow-x:hidden;overflow-y:auto;padding:clamp(18px,4vh,38px);
@@ -5777,6 +5785,7 @@ function launchRunMode() {
   document.title = "THERE IS NO ESCAPE — illusionedOS";
 }
 function simulateWebsiteCrash() {
+  resetPuppetMazeFailureImage();
   window.IllusionedSFX?.play("glitchCrash");
   document.body.classList.remove("maze-failure-corrupted");
   $("runScreen").classList.remove("active");
@@ -8820,6 +8829,43 @@ function nextPuppetMazeFailureMessage(){
  }
  return puppetMazeFailureMessageBag.pop();
 }
+let puppetMazeImageGlitchTimer=null,puppetMazeImageResolveTimer=null;
+function resetPuppetMazeFailureImage(){
+ if(puppetMazeImageGlitchTimer!==null)window.clearTimeout(puppetMazeImageGlitchTimer);
+ if(puppetMazeImageResolveTimer!==null)window.clearTimeout(puppetMazeImageResolveTimer);
+ puppetMazeImageGlitchTimer=puppetMazeImageResolveTimer=null;
+ const image=$("mazeFailureImage");
+ if(!image)return;
+ image.classList.remove("is-corrupting","is-resolving");
+ image.setAttribute("src","./smiley_fail.webp");
+ image.setAttribute("alt","Blue smiley failure symbol");
+}
+function showPuppetMazeFailureImage(){
+ const image=$("mazeFailureImage");
+ if(!image)return;
+ resetPuppetMazeFailureImage();
+ image.hidden=false;
+ const isSeedProcessFailure=window.seedSortFailurePending===true||window.seedIllusionFailurePending===true;
+ if(isSeedProcessFailure||Math.random()>=0.5)return;
+ image.setAttribute("src","./maze-crash-signal.webp?v=20261210-maze-crash-signal-01");
+ image.setAttribute("alt","Corrupted blue face signal");
+ image.classList.add("is-corrupting");
+ window.IllusionedSFX?.play("puppetChoiceGlitch",{intensity:1.08});
+ puppetMazeImageGlitchTimer=window.setTimeout(()=>{
+  puppetMazeImageGlitchTimer=null;
+  if(!image.isConnected||!$("crashScreen").classList.contains("maze-failure"))return;
+  image.setAttribute("src","./smiley_fail.webp");
+  image.setAttribute("alt","Blue smiley failure symbol");
+  image.classList.remove("is-corrupting");
+  void image.offsetWidth;
+  image.classList.add("is-resolving");
+  window.IllusionedSFX?.play("puppetChoiceResolve",{intensity:1.05});
+  puppetMazeImageResolveTimer=window.setTimeout(()=>{
+   puppetMazeImageResolveTimer=null;
+   image.classList.remove("is-resolving");
+  },560);
+ },760);
+}
 function triggerPuppetMazeFailure(){
  if($("crashScreen").classList.contains("active"))return;
  sessionEnded=true;sessionTimerPaused=false;sessionTimerStartedAt=null;
@@ -8835,12 +8881,14 @@ function triggerPuppetMazeFailure(){
  $("crashScreen").classList.add("maze-failure","active");
  $("crashScreen").setAttribute("aria-hidden","false");
  document.body.classList.remove("maze-failure-corrupted");
+ showPuppetMazeFailureImage();
  document.title="SIGNAL FAILURE — illusionedOS";
 }
 function retryPuppetMazeAfterFailure(){
  if(!$("crashScreen").classList.contains("maze-failure"))return;
  const isSeedProcessFailure=window.seedSortFailurePending===true||window.seedIllusionFailurePending===true;
  window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;
+ resetPuppetMazeFailureImage();
  const resumeThemeAfterRetry=puppetMazeResumeGodrace;
  $("crashScreen").classList.remove("maze-failure","active");
  $("crashScreen").setAttribute("aria-hidden","true");
