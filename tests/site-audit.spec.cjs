@@ -177,7 +177,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /function startRecallDisruption\(\)/, "final color recall starts its own disruption effects");
   assert.match(seedGame, /function disruptRecallPanel\(\)/, "the final recall panel periodically moves and glitches");
   assert.match(seedGame, /function scheduleRecallColorSwap\(\)/, "final recall colors are periodically remapped");
-  assert.match(seedGame, /const expected=mappedRecallColor\(recallSequence\[recallInput\.length\]\)/, "recall answers use the currently displayed color mapping");
+  assert.match(seedGame, /handleRecallColor\(recallButton\.dataset\.recallLogical\|\|recallButton\.dataset\.recallColor\)/, "recall clicks resolve through the stable logical button identity");
+  assert.match(seedGame, /const expected=recallSequence\[recallInput\.length\]/, "recall answers compare against the immutable round sequence");
+  assert.match(seedGame, /function handleRecallColor\(color\)[\s\S]*?if\(color!==expected\)[\s\S]*?playRecallSequence,850/, "an incorrect input replays the same sequence rather than generating a new one");
   assert.match(seedGame, /let recallRoundColorMap=\{\.\.\.recallColorMap\},recallPendingColorSwap=null/, "each recall round keeps a stable color mapping");
   assert.match(seedGame, /if\(recallPendingColorSwap\)\{[\s\S]*?recallRoundColorMap=\{\.\.\.recallColorMap\}/, "color swaps apply between rounds instead of changing answers mid-sequence");
   assert.match(seedGame, /function awardSeedTraceTimeBonus\(\)[\s\S]*?Math\.random\(\)>=\.5[\s\S]*?startedAt\+=1000/, "residual icon clicks have a 50 percent chance to add one second");
