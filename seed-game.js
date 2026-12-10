@@ -164,7 +164,7 @@
     }else if(kind==="sort"){
       record="ARCHIVE SORT";
       title="BYPASS ARCHIVE SORTING?";
-      copy="HIM ADMIN OVERRIDE // All five randomized records will be bypassed. No file destination will be checked, and final synchronization will begin.";
+      copy="HIM ADMIN OVERRIDE // All "+files.length+" randomized records will be bypassed. No file destination will be checked, and final synchronization will begin.";
     }else if(kind==="recall"){
       record="RECALL CHECK "+String(currentRecallStage+1).padStart(2,"0");
       title="SKIP THIS MEMORY CHECK?";
@@ -619,7 +619,7 @@
 
   function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
   function shiftActiveFrequency(){window.IllusionedSFX?.play("interference");let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),readout=panel?.querySelector(".seed-readout"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range)return false;const direction=Math.random()<.5?-1:1,distance=currentStage==="final"?9+Math.floor(Math.random()*7):6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));if(readout)readout.textContent=range.value+" HZ";if(status)status.textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave(panel);wave?.classList.add("is-interference");window.setTimeout(()=>panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference"),900);return true;}
-  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
+  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600*seedChallengeMultiplier:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
   function restoreNormalAfterData(){dataEstablished=true;clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;byId("seedLayerDescription").textContent="DATA ESTABLISHED // FINAL SYNCHRONIZATION STILL REQUIRED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // DATA ESTABLISHED";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD REMAINS ACTIVE UNTIL PROCESS COMPLETION");}
   
 
@@ -1260,7 +1260,7 @@
       byId("seedStageKicker").textContent="FREQUENCIES 01–"+String(channels.length).padStart(2,"0")+" // ACCEPTED";
       byId("seedStageTitle").textContent="SIGNALS HELD";
       byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
-      byId("seedLayerDescription").textContent="ALL FIVE FREQUENCIES HELD.";syncHimSkipControls();
+      byId("seedLayerDescription").textContent="ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
     }else beginFileSort();
   }
   function beginSeedIllusionChallenge(){
@@ -1429,9 +1429,11 @@
     byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
     byId("seedStageCopy").textContent=files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
     byId("seedFileStatus").textContent="ARCHIVE // "+files.length+" UNFILED RECORDS.";
+    const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
+    if(fileInstruction)fileInstruction.textContent="Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
     syncHimSkipControls();
     resetSeedPanelPosition();startSeedSortPanelDrift();
-    logAdmin("SEED.EXE // FIVE PRIMARY FREQUENCIES STABILIZED // ARCHIVE SORT ENABLED");
+    logAdmin("SEED.EXE // "+channels.length+" PRIMARY FREQUENCIES STABILIZED // "+files.length+" ARCHIVE RECORDS ENABLED");
   }
 
   function renderFiles(){
@@ -1584,7 +1586,7 @@
     updateLayer(elapsedMs);
     updateSeedBackgroundSpread(elapsedMs);
     if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
-    if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
+    if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500*seedChallengeMultiplier:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
     if(elapsedMs>=GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000)failGame();
   }
 
