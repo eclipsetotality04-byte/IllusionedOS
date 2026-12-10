@@ -947,7 +947,7 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 
 .seed-file-card{display:grid;grid-template-rows:1fr auto;gap:5px;min-width:0}
 .seed-file-card .seed-file{width:100%;height:100%}
-.seed-file-quick{width:100%;min-height:34px;padding:7px 8px;border:1px solid #7777ff;background:#17174b;color:#fff;font:700 9px/1.35 inherit;letter-spacing:.035em;text-align:center;cursor:pointer;touch-action:manipulation}
+.seed-file-quick{width:100%;min-height:34px;padding:7px 8px;border:1px solid #7777ff;background:#17174b;color:#fff;font-family:inherit;font-size:9px;font-weight:700;line-height:1.35;letter-spacing:.035em;text-align:center;cursor:pointer;touch-action:manipulation}
 .seed-file-quick:hover,.seed-file-quick:focus-visible{outline:2px solid #fff;outline-offset:2px;background:#292979}
 #seedProgramOverlay.seed-goofy-mode .seed-file-quick{animation:seedGoofyControlBounce 2.6s ease-in-out infinite,seedGoofyBorderColor 4.2s linear infinite}
 #seedProgramOverlay.seed-goofy-mode .seed-file-card:nth-child(3n+2) .seed-file-quick{animation-delay:-.8s,-1.6s}
