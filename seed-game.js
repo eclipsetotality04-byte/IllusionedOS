@@ -27,12 +27,13 @@
   ]);
   const PIXELATION_RHYTHM_KEY_MAP=Object.freeze({
     ArrowLeft:"left",ArrowDown:"down",ArrowUp:"up",ArrowRight:"right",
-    a:"left",s:"down",";":"up","'":"right",w:"up",d:"right"
+    a:"left",s:"down",";":"up","'":"right"
   });
   const PIXELATION_RHYTHM_CODE_MAP=Object.freeze({KeyA:"left",KeyS:"down",Semicolon:"up",Quote:"right"});
   const PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195;
   const PIXELATION_RHYTHM_BEAT_MS=60000/PIXELATION_RHYTHM_BPM;
-  const PIXELATION_RHYTHM_ONSET_GAP_MS=145,PIXELATION_RHYTHM_TRAVEL_MS=1450,PIXELATION_RHYTHM_HIT_WINDOW_MS=110;
+  const PIXELATION_RHYTHM_TRAVEL_MS=1450,PIXELATION_RHYTHM_HIT_WINDOW_MS=110;
+  const PIXELATION_RHYTHM_CHART=Object.freeze("L D U R D L R U U D L R D U L R L D U R U L D R R U L D U R D L R U L U D R L D R U L R D U R L D U".split(" ").map(code=>({L:"left",D:"down",U:"up",R:"right"})[code]));
   const PIXELATION_REFERENCE_IMAGES=Object.freeze([
     "./assets/seed-pixelation/pixelation-boot.jpg?v=20261211-reference-01",
     "./assets/seed-pixelation/pixelation-cyberspace-cards.jpg?v=20261211-reference-01",
@@ -167,7 +168,7 @@
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null,pixelationSceneCanvasContext=null;
   let pixelationBeatBaseline=.035,pixelationPreviousBass=0,pixelationBassEnergy=0,pixelationBeatLastAt=0,pixelationBeatCount=0,pixelationBeatFlashTimer=null,pixelationBeatFlashActive=false;
-  let pixelationRhythmLastOnsetAt=0,pixelationRhythmOnsetCount=0,pixelationRhythmFallbackBeatIndex=-1;
+  let pixelationRhythmOnsetCount=0,pixelationRhythmChartIndex=0,pixelationRhythmStartedAt=0,pixelationRhythmOnlyRun=false;
   let pixelationRhythmScore=0,pixelationRhythmCombo=0,pixelationRhythmBestCombo=0;
   const pixelationRhythmHeldDirections=new Set(),pixelationRhythmActiveHolds=new Map();
   const PIXELATION_BEAT_MIN_GAP_MS=360,PIXELATION_BEAT_FLASH_MS=112;
@@ -1020,6 +1021,7 @@
   function applyPixelationPresentation(){
     if(!pixelationMode||!overlay)return;
     const stageCopy={
+      illusions:{kicker:"PIXELATION // RESIDUAL TRACE",title:"FOLLOW THE FOUR-LANE SIGNAL",copy:"A, S, semicolon and apostrophe. Notes begin at 00:03 and follow the CENSORED!! audio clock.",label:"PIXELATION // RHYTHM RECOVERY"},
       channels:{kicker:"PIXELATION // CYBERSPACE // SIGNAL ALIGNMENT",title:"ALIGN THE PIXEL SIGNAL",copy:"Match the reference frequency while the source-video frames move through the sequence.",label:"PIXELATION // LAYER 1 // CYBERSPACE"},
       files:{kicker:"PIXELATION // REFERENCE ARCHIVE",title:"RESTORE THE PIXEL FRAMES",copy:"Identify each source-video frame from its image and clue, verify its answer, then file it into the matching visual category.",label:"PIXELATION // LAYER 2 // REFERENCE RECOVERY"},
       final:{kicker:"PIXELATION // FINAL SYNCHRONIZATION",title:"STABILIZE THE PIXEL SIGNAL",copy:"The final reference sequence is desynchronized. Re-align the core before the session ends.",label:"PIXELATION // FINAL LAYER // CORE SYNC"},
@@ -1125,12 +1127,6 @@
     const onset=bass>threshold&&attack>attackThreshold;
     if(onset){
       const songTime=Number(audio.currentTime)||0;
-      if(pixelationMode&&seedIllusionActive&&currentStage==="illusions"&&
-         songTime>=PIXELATION_RHYTHM_AUDIO_START_SECONDS&&
-         now-pixelationRhythmLastOnsetAt>=PIXELATION_RHYTHM_ONSET_GAP_MS){
-        pixelationRhythmLastOnsetAt=now;pixelationRhythmOnsetCount++;
-        spawnPixelationRhythmNote(now,pixelationRhythmOnsetCount);
-      }
       const reduced=pixelationReducedFlash||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
       if(!reduced&&now-pixelationBeatLastAt>=PIXELATION_BEAT_MIN_GAP_MS){
         pixelationBeatLastAt=now;pixelationBeatCount++;
@@ -1461,7 +1457,7 @@
     selectedFile=null;selectedFileInputAccepted=true;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;pixelationRhythmLastDirection=null;stopPixelationRhythm();pixelationRecallImageMap={};
     pixelationBeatBaseline=.035;pixelationPreviousBass=0;pixelationBassEnergy=0;pixelationBeatLastAt=0;pixelationBeatCount=0;clearPixelationBeatFlash();
-    pixelationRhythmLastOnsetAt=0;pixelationRhythmOnsetCount=0;pixelationRhythmFallbackBeatIndex=-1;
+    pixelationRhythmOnsetCount=0;pixelationRhythmChartIndex=0;pixelationRhythmStartedAt=0;pixelationRhythmOnlyRun=false;
     pixelationRhythmScore=0;pixelationRhythmCombo=0;pixelationRhythmBestCombo=0;
     pixelationRhythmHeldDirections.clear();pixelationRhythmActiveHolds.clear();
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
@@ -1469,16 +1465,25 @@
 
   function beginGame(){
     window.IllusionedSFX?.play("boot");
-    if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("SEED.EXE // FREQUENCY RECOVERY");
+    if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("SEED.EXE // "+(forcePixelationMode?"PIXELATION RHYTHM":"FREQUENCY RECOVERY"));
     byId("seedPreflight").hidden=true;byId("seedGame").hidden=false;byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
     stopSeedIllusionChallenge();stopSeedSortPanelDrift();
     byId("seedProgramWindow").hidden=false;byId("seedIllusionChallenge").hidden=true;
-    byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
+    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
     document.body.classList.add("seed-performance-mode");
     selectSeedSoundtrack();
     syncPixelationFlashMode();
-    createSessionData();
-    renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
+    if(pixelationMode){
+      channels=[];finalTargets=[];files=[];sortedFiles=new Set();
+      byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
+      byId("seedHud").hidden=true;byId("seedStageKicker").hidden=true;
+      byId("seedStageTitle").hidden=true;byId("seedStageCopy").hidden=true;
+    }else{
+      byId("seedHud").hidden=false;byId("seedStageKicker").hidden=false;
+      byId("seedStageTitle").hidden=false;byId("seedStageCopy").hidden=false;
+      createSessionData();renderFiles();renderActiveFrequency();updateLayer(0);
+    }
+    syncHimSkipControls();
     applyPixelationPresentation();
     const seedSoundtrackUrl=new URL(selectedSeedSoundtrack.src,document.baseURI).href;
     if(!audio){audio=new Audio();audio.preload="auto";audio.loop=true;audio.volume=.62;}
@@ -1495,8 +1500,14 @@
     });
     startedAt=performance.now();elapsedMs=0;nextInterferenceAt=INTERFERENCE_INTERVAL_MS;
     window.IllusionedSFX?.resetCountdown("seed-game-clock");
-    stopTicker();startSeedSortPanelDrift();ticker=window.setInterval(tick,500);startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
-    logAdmin("SEED.EXE // EXECUTION AUTHORIZED // FREQUENCY MATCHING STARTED // "+selectedSeedSoundtrack.label);
+    stopTicker();ticker=window.setInterval(tick,500);
+    if(pixelationMode){
+      stopSeedBackgroundSpread();stopSeedPngCorruption();stopAmbientMessages();
+      beginPixelationRhythmOnlyRun();
+    }else{
+      startSeedSortPanelDrift();startSeedBackgroundSpread();startSeedPngCorruption();startAmbientMessages();tick();
+    }
+    logAdmin("SEED.EXE // EXECUTION AUTHORIZED // "+(pixelationMode?"PIXELATION RHYTHM ONLY":"FREQUENCY MATCHING STARTED")+" // "+selectedSeedSoundtrack.label);
   }
 
   function renderActiveFrequency(){
@@ -1868,6 +1879,45 @@
       byId("seedLayerDescription").textContent=pixelationMode?"CYBERSPACE // PLAYER 2 ONLINE // 777 HP.":"ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
     }else beginFileSort();
   }
+  function beginPixelationRhythmOnlyRun(){
+    const game=byId("seedGame"),challenge=byId("seedIllusionChallenge"),stage=byId("seedPixelationStage");
+    if(!game||!challenge||!stage)throw new Error("PIXELATION RHYTHM // REQUIRED UI NOT FOUND");
+    pixelationRhythmOnlyRun=true;currentStage="illusions";
+    seedIllusionActive=true;seedIllusionSpawned=0;seedIllusionCaptured=0;
+    seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
+    if(stage.parentElement!==game)game.insertBefore(stage,game.firstChild);
+    stage.classList.remove("is-floating");stage.hidden=false;
+    if(challenge.parentElement!==game)game.appendChild(challenge);
+    challenge.classList.add("seed-pixelation-rhythm-only");challenge.hidden=false;
+    overlay.setAttribute("aria-labelledby","seedIllusionHeading");
+    byId("seedProgramWindow").hidden=false;
+    byId("seedHud").hidden=true;byId("seedStageKicker").hidden=true;
+    byId("seedStageTitle").hidden=true;byId("seedStageCopy").hidden=true;
+    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
+    byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
+    const field=byId("seedIllusionIconField");if(field){field.hidden=true;field.replaceChildren();}
+    const panel=byId("seedPixelationRhythmPanel");if(panel)panel.hidden=false;
+    byId("seedIllusionHeading").textContent="RESIDUAL TRACE // FOLLOW THE RHYTHM.";
+    challenge.querySelector(".seed-illusion-copy").textContent="FOUR LANES // A, S, ; AND ' // MATCH EACH NOTE TO ITS LANE WHEN IT REACHES THE LINE. THE TRACK INTRO PLAYS FIRST; NOTES BEGIN AT 00:03.";
+    const readouts=challenge.querySelectorAll(".seed-illusion-readouts > span");
+    if(readouts[1])readouts[1].firstChild.textContent="TIME LEFT ";
+    if(readouts[2])readouts[2].hidden=true;
+    byId("seedPixelationRhythmCount").textContent="00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
+    byId("seedIllusionProgress").textContent="RHYTHM HITS: 00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
+    byId("seedIllusionCountdown").textContent="15:00";
+    byId("seedPixelationRhythmStatus").textContent="TRACK INTRO // FIRST NOTE AT 00:03.";
+    byId("seedPixelationRhythmInstructions").textContent="FOLLOW THE FOUR LANES // A = LEFT, S = DOWN, ; = UP, ' = RIGHT. NOTES ARRIVE IN SYNC WITH CENSORED!! FROM 00:03.";
+    byId("seedLayerDescription").textContent="PIXELATION // RHYTHM ONLY // 50 NOTES // 15:00.";
+    pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;
+    pixelationRhythmChartIndex=0;pixelationRhythmOnsetCount=0;
+    pixelationRhythmScore=0;pixelationRhythmCombo=0;pixelationRhythmBestCombo=0;
+    pixelationRhythmLastDirection=null;pixelationRhythmHeldDirections.clear();pixelationRhythmActiveHolds.clear();
+    updatePixelationRhythmProgress();syncHimSkipControls();applyPixelationPresentation();
+    startPixelationRhythm();
+    updateSeedIllusionChallenge(performance.now());
+    logAdmin("PIXELATION SEED.EXE // RHYTHM-ONLY SESSION // FOUR LANES // 50 NOTES // START 00:03");
+  }
+
   function beginSeedIllusionChallenge(){
     if(finished||!overlay)return;
     stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearInterference();currentStage="illusions";
@@ -2002,92 +2052,81 @@
     window.IllusionedSFX?.play("seedTraceCapture",{intensity:.76});
     if(pixelationResidualHits>=PIXELATION_RESIDUAL_NOTES_REQUIRED)completePixelationRhythm();
   }
-  function spawnPixelationRhythmNote(now=performance.now(),onsetIndex=pixelationRhythmOnsetCount){
+  function getPixelationRhythmSongTime(){
+    return Math.max(0,Number(audio?.currentTime)||0);
+  }
+  function spawnPixelationRhythmNote(now,chartIndex,hitSongTime){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||pixelationResidualHits>=PIXELATION_RESIDUAL_NOTES_REQUIRED)return null;
-    const board=byId("seedPixelationRhythmBoard");if(!board)return null;
-    let direction=PIXELATION_RHYTHM_DIRECTIONS[Math.floor(Math.random()*PIXELATION_RHYTHM_DIRECTIONS.length)].id;
-    if(direction===pixelationRhythmLastDirection){
-      const previous=PIXELATION_RHYTHM_DIRECTIONS.findIndex(item=>item.id===direction);
-      direction=PIXELATION_RHYTHM_DIRECTIONS[(previous+1+Math.floor(Math.random()*3))%PIXELATION_RHYTHM_DIRECTIONS.length].id;
-    }
-    pixelationRhythmLastDirection=direction;
+    const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===PIXELATION_RHYTHM_CHART[chartIndex]);
+    const direction=descriptor?.id,board=byId("seedPixelationRhythmBoard");
+    if(!direction||!board)return null;
     const lane=board.querySelector('[data-rhythm-lane="'+direction+'"]');if(!lane)return null;
-    const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
-    const travelMs=reducedMotion?1900:PIXELATION_RHYTHM_TRAVEL_MS;
-    const holdMs=onsetIndex>0&&onsetIndex%8===5?Math.round(PIXELATION_RHYTHM_BEAT_MS*2):0;
+    const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
+    const spawnSongTime=hitSongTime-travelSeconds;
+    const spawnAt=now-Math.max(0,(songTime-spawnSongTime)*1000);
+    const hitAt=now+Math.max(0,(hitSongTime-songTime)*1000);
     const id=++pixelationRhythmNoteId,note=document.createElement("span");
-    note.className="seed-rhythm-note"+(holdMs?" is-hold":"");note.textContent="";
-    note.dataset.direction=direction;note.dataset.noteType=holdMs?"hold":"tap";
+    note.className="seed-rhythm-note";note.textContent=descriptor.symbol;
+    note.dataset.direction=direction;note.dataset.noteType="tap";
     note.setAttribute("aria-hidden","true");lane.appendChild(note);
-    const targetTop=Math.max(32,(board.clientHeight||420)-48);
-    if(holdMs)note.style.setProperty("--seed-rhythm-tail",Math.max(46,holdMs/travelMs*targetTop).toFixed(0)+"px");
-    const state={id,direction,element:note,spawnAt:now,hitAt:now+travelMs,travelMs,holdMs,holdEndAt:0};
-    note.dataset.noteId=String(id);note.dataset.hitAt=String(state.hitAt);pixelationRhythmNotes.set(id,state);
+    const state={id,direction,element:note,chartIndex,spawnSongTime,hitSongTime,spawnAt,hitAt,travelMs:PIXELATION_RHYTHM_TRAVEL_MS,holdMs:0,holdEndAt:0};
+    note.dataset.noteId=String(id);note.dataset.chartIndex=String(chartIndex);
+    note.dataset.hitAt=String(hitAt);note.dataset.hitSongTime=String(hitSongTime);
+    pixelationRhythmNotes.set(id,state);pixelationRhythmLastDirection=direction;
     return state;
   }
-  function schedulePixelationRhythmFallback(now){
-    if(pixelationAudioAnalyser||!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions")return;
-    const songTime=Number(audio.currentTime)||0;
-    if(songTime<PIXELATION_RHYTHM_AUDIO_START_SECONDS)return;
-    const beatSeconds=PIXELATION_RHYTHM_BEAT_MS/1000;
-    const currentBeat=Math.floor((songTime-PIXELATION_RHYTHM_AUDIO_START_SECONDS)/beatSeconds);
-    if(currentBeat<=pixelationRhythmFallbackBeatIndex)return;
-    const beatTime=PIXELATION_RHYTHM_AUDIO_START_SECONDS+currentBeat*beatSeconds;
-    const spawnTime=now-Math.max(0,songTime-beatTime)*1000;
-    pixelationRhythmFallbackBeatIndex=currentBeat;pixelationRhythmOnsetCount++;
-    pixelationRhythmLastOnsetAt=now;spawnPixelationRhythmNote(spawnTime,pixelationRhythmOnsetCount);
+  function schedulePixelationRhythmChart(now){
+    if(!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions")return;
+    const songTime=getPixelationRhythmSongTime(),beatSeconds=PIXELATION_RHYTHM_BEAT_MS/1000,travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
+    while(pixelationRhythmChartIndex<PIXELATION_RHYTHM_CHART.length){
+      const chartIndex=pixelationRhythmChartIndex;
+      const hitSongTime=PIXELATION_RHYTHM_AUDIO_START_SECONDS+chartIndex*beatSeconds;
+      if(songTime<hitSongTime-travelSeconds)break;
+      spawnPixelationRhythmNote(now,chartIndex,hitSongTime);
+      pixelationRhythmChartIndex++;pixelationRhythmOnsetCount++;
+    }
   }
   function updatePixelationRhythmNotes(){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"){pixelationRhythmFrame=null;return;}
     const now=performance.now(),board=byId("seedPixelationRhythmBoard");
     if(!board){pixelationRhythmFrame=null;return;}
     if(pixelationAudioAnalyser)detectPixelationBeat(now);
-    else schedulePixelationRhythmFallback(now);
+    schedulePixelationRhythmChart(now);
     updatePixelationRhythmHud();
-    const targetTop=Math.max(32,(board.clientHeight||420)-48);
+    const songTime=getPixelationRhythmSongTime(),targetTop=Math.max(32,(board.clientHeight||420)-48);
     pixelationRhythmNotes.forEach(note=>{
-      if(note.holdEndAt){
-        note.element.style.setProperty("--seed-rhythm-y",targetTop.toFixed(2)+"px");
-        if(now>=note.holdEndAt){
-          if(pixelationRhythmHeldDirections.has(note.direction))registerPixelationRhythmHit(note);
-          else registerPixelationRhythmMiss(note,"HOLD RELEASED // KEEP THE KEY DOWN TO THE END.");
-        }
-        return;
-      }
-      const progress=Math.max(0,(now-note.spawnAt)/note.travelMs),top=-34+progress*(targetTop+34);
+      const progress=Math.max(0,Math.min(1,(songTime-note.spawnSongTime)/(note.travelMs/1000)));
+      const top=-34+progress*(targetTop+34);
       note.element.style.setProperty("--seed-rhythm-y",top.toFixed(2)+"px");
-      if(now>note.hitAt+PIXELATION_RHYTHM_HIT_WINDOW_MS)registerPixelationRhythmMiss(note);
+      note.hitAt=now+(note.hitSongTime-songTime)*1000;
+      note.element.dataset.hitAt=String(note.hitAt);
+      if(songTime>note.hitSongTime+PIXELATION_RHYTHM_HIT_WINDOW_MS/1000)registerPixelationRhythmMiss(note);
     });
     pixelationRhythmFrame=window.requestAnimationFrame(updatePixelationRhythmNotes);
   }
   function completePixelationRhythm(){
     if(pixelationResidualHits<PIXELATION_RESIDUAL_NOTES_REQUIRED||pixelationTraceSuccessTimer!==null)return;
-    stopPixelationRhythm();
-    byId("seedIllusionHeading").textContent="50 / 50 // RESIDUAL TRACE RESTORED.";
-    byId("seedPixelationRhythmStatus").textContent="SEQUENCE COMPLETE // SOURCE FRAMES RESTORED.";
-    byId("seedPixelationRhythmInstructions").textContent="ALL 50 RHYTHM NOTES MATCHED. ARCHIVE RECOVERY UNLOCKED.";
-    byId("seedLayerDescription").textContent="RESIDUAL RHYTHM COMPLETE // UNLOCKING REFERENCE ARCHIVE.";
+    stopPixelationRhythm();seedIllusionActive=false;stopTicker();
+    byId("seedIllusionHeading").textContent="50 / 50 // RHYTHM COMPLETE.";
+    byId("seedPixelationRhythmStatus").textContent="ALL NOTES MATCHED // SIGNAL RESTORED.";
+    byId("seedPixelationRhythmInstructions").textContent="50 / 50 NOTES // COMPLETE. THE PIXELATION RHYTHM SESSION HAS ENDED.";
+    byId("seedIllusionProgress").textContent="RHYTHM COMPLETE // 50 / 50";
     window.IllusionedSFX?.play("recallComplete");
-    logAdmin("PIXELATION SEED.EXE // RESIDUAL RHYTHM ACCEPTED // 50/50 HITS");
-    pixelationTraceSuccessTimer=window.setTimeout(()=>{
-      pixelationTraceSuccessTimer=null;
-      if(finished||currentStage!=="illusions")return;
-      stopSeedIllusionChallenge();byId("seedProgramWindow").hidden=false;
-      beginFileSort();applyPixelationPresentation();
-    },650);
+    logAdmin("PIXELATION SEED.EXE // RHYTHM-ONLY SESSION COMPLETE // 50/50 HITS");
   }
   function handlePixelationRhythmInput(direction,isDown=true){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||finished||pixelationTraceSuccessTimer!==null)return false;
     if(!PIXELATION_RHYTHM_DIRECTIONS.some(item=>item.id===direction))return false;
     if(!isDown)return handlePixelationRhythmRelease(direction);
     if(pixelationRhythmHeldDirections.has(direction))return false;
-    pixelationRhythmHeldDirections.add(direction);awardSeedTraceTimeBonus();
-    const now=performance.now(),candidates=Array.from(pixelationRhythmNotes.values());
-    const matching=candidates.filter(note=>!note.holdEndAt&&note.direction===direction&&Math.abs(note.hitAt-now)<=PIXELATION_RHYTHM_HIT_WINDOW_MS)
-      .sort((a,b)=>Math.abs(a.hitAt-now)-Math.abs(b.hitAt-now))[0];
+    pixelationRhythmHeldDirections.add(direction);
+    const songTime=getPixelationRhythmSongTime(),candidates=Array.from(pixelationRhythmNotes.values());
+    const distance=note=>Math.abs(note.hitSongTime-songTime)*1000;
+    const matching=candidates.filter(note=>note.direction===direction&&distance(note)<=PIXELATION_RHYTHM_HIT_WINDOW_MS)
+      .sort((a,b)=>distance(a)-distance(b))[0];
     if(!matching){
-      const inWindow=candidates.filter(note=>!note.holdEndAt&&Math.abs(note.hitAt-now)<=PIXELATION_RHYTHM_HIT_WINDOW_MS)
-        .sort((a,b)=>Math.abs(a.hitAt-now)-Math.abs(b.hitAt-now))[0];
+      const inWindow=candidates.filter(note=>distance(note)<=PIXELATION_RHYTHM_HIT_WINDOW_MS)
+        .sort((a,b)=>distance(a)-distance(b))[0];
       if(inWindow)registerPixelationRhythmMiss(inWindow,"WRONG KEY // "+PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===inWindow.direction).label+" REQUIRED.");
       else{
         const next=candidates.filter(note=>note.direction===direction).sort((a,b)=>a.hitAt-b.hitAt)[0];
@@ -2129,16 +2168,14 @@
   }
   function startPixelationRhythm(){
     stopPixelationRhythm();pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmLastDirection=null;
-    pixelationRhythmLastOnsetAt=0;pixelationRhythmOnsetCount=0;pixelationRhythmFallbackBeatIndex=-1;
+    pixelationRhythmChartIndex=0;pixelationRhythmOnsetCount=0;pixelationRhythmStartedAt=performance.now();
     pixelationRhythmScore=0;pixelationRhythmCombo=0;pixelationRhythmBestCombo=0;
     updatePixelationRhythmProgress();
-    const songTime=Number(audio?.currentTime)||0,beatSeconds=PIXELATION_RHYTHM_BEAT_MS/1000;
-    pixelationRhythmFallbackBeatIndex=songTime>=PIXELATION_RHYTHM_AUDIO_START_SECONDS
-      ?Math.floor((songTime-PIXELATION_RHYTHM_AUDIO_START_SECONDS)/beatSeconds):-1;
+    const songTime=getPixelationRhythmSongTime();
     const status=byId("seedPixelationRhythmStatus");
     if(status)status.textContent=songTime<PIXELATION_RHYTHM_AUDIO_START_SECONDS
-      ?"INTRO // WAITING FOR 00:03 // 195 BPM."
-      :"SYNC LOCKED // 195 BPM // A S ; '";
+      ?"INTRO // FIRST NOTES AT 00:03 // 195 BPM."
+      :"SYNC LOCKED // AUDIO CLOCK // A S ; apostrophe";
     pixelationRhythmFrame=window.requestAnimationFrame(updatePixelationRhythmNotes);
   }
   function updateSeedIllusionChallenge(now){
@@ -2229,12 +2266,30 @@
     const field=byId("seedIllusionIconField");if(field){field.replaceChildren();field.hidden=false;}
     stopPixelationRhythm();
     const pixelationPanel=byId("seedPixelationRhythmPanel");if(pixelationPanel)pixelationPanel.hidden=true;
-    const challenge=byId("seedIllusionChallenge");if(challenge)challenge.hidden=true;
+    const challenge=byId("seedIllusionChallenge");
+    if(challenge){
+      challenge.hidden=true;challenge.classList.remove("seed-pixelation-rhythm-only");
+      if(pixelationRhythmOnlyRun&&overlay&&challenge.parentElement!==overlay)overlay.appendChild(challenge);
+    }
+    if(pixelationRhythmOnlyRun){
+      byId("seedHud").hidden=false;byId("seedStageKicker").hidden=false;
+      byId("seedStageTitle").hidden=false;byId("seedStageCopy").hidden=false;
+      pixelationRhythmOnlyRun=false;
+    }
     seedIllusionDeadlineAt=0;window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     if(overlay)overlay.setAttribute("aria-labelledby","seedProgramTitle");
   }
   function failSeedIllusionChallenge(){
     if(!seedIllusionActive||finished)return;
+    if(pixelationRhythmOnlyRun){
+      seedIllusionActive=false;stopPixelationRhythm();stopTicker();
+      byId("seedIllusionHeading").textContent="TIME LIMIT // SESSION ENDED.";
+      byId("seedPixelationRhythmStatus").textContent="15:00 LIMIT REACHED // RHYTHM SESSION EXPIRED.";
+      byId("seedPixelationRhythmInstructions").textContent="THE TIME LIMIT HAS EXPIRED. THE RHYTHM GAME HAS STOPPED.";
+      if(audio)audio.pause();
+      logAdmin("PIXELATION SEED.EXE // RHYTHM-ONLY SESSION TIMED OUT");
+      return;
+    }
     stopPixelationPresentation();
     
     stopSeedIllusionChallenge();finished=true;stopSeedPngCorruption();stopAmbientMessages();
@@ -2570,10 +2625,10 @@
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
     applyPixelationPresentation();
-    updateSeedBackgroundSpread(elapsedMs);
+    if(!pixelationRhythmOnlyRun)updateSeedBackgroundSpread(elapsedMs);
     if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
-    if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500*seedChallengeMultiplier:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
-    if(elapsedMs>=GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000)failGame();
+    if(!pixelationRhythmOnlyRun&&elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500*seedChallengeMultiplier:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
+    if(!pixelationRhythmOnlyRun&&elapsedMs>=GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000)failGame();
   }
 
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
@@ -3012,7 +3067,10 @@
     pixelationResidualNotesRequired:PIXELATION_RESIDUAL_NOTES_REQUIRED,
     pixelationRhythmMisses,
     pixelationRhythmActive:currentStage==="illusions"&&pixelationRhythmFrame!==null,
-    pixelationRhythmPendingNotes:Array.from(pixelationRhythmNotes.values()).map(note=>({id:note.id,direction:note.direction,hitAt:note.hitAt,holdMs:note.holdMs||0})),
+    pixelationRhythmPendingNotes:Array.from(pixelationRhythmNotes.values()).map(note=>({id:note.id,direction:note.direction,chartIndex:note.chartIndex,hitAt:note.hitAt,hitSongTime:note.hitSongTime,holdMs:note.holdMs||0})),
+    pixelationRhythmOnly:pixelationRhythmOnlyRun,
+    pixelationRhythmChartIndex,
+    pixelationRhythmChartLength:PIXELATION_RHYTHM_CHART.length,
     pixelationRhythmDirections:PIXELATION_RHYTHM_DIRECTIONS.map(note=>note.id),
     pixelationRhythmOnsetCount,
     pixelationRhythmScore,
