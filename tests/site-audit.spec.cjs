@@ -209,8 +209,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
-  assert.ok(fs.existsSync(path.join(ROOT, "secret secret seed4.mp3")), "secret SEED 4 soundtrack must be present");
-  assert.match(seedGame, /secret%20secret%20seed4\.mp3/, "CENSORED must use the bundled soundtrack rather than a third-party URL");
+  assert.ok(fs.existsSync(path.join(ROOT, "mark-rober-theme.mp3")), "Pixelation Mark Rober soundtrack must be present");
+  assert.match(seedGame, /mark-rober-theme\.mp3/, "Pixelation must use the bundled Mark Rober soundtrack");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
@@ -220,8 +220,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-04"></script>'), "Pixelation JavaScript must use its current cache version");
-  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-06">'), "Pixelation stylesheet must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-05"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-07">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -246,8 +246,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /byId\("seedProgramWindow"\)\.hidden=false;\n    byId\("seedIllusionChallenge"\)\.hidden=true;\n    byId\("seedPreflight"\)\.hidden=false;/, "SEED retry must restore the parent program window before showing pre-flight");
   assert.match(html, /seedIllusionFailurePending/, "the maze retry route recognizes icon-hunt failures");
   assert.match(seedGame, /const BASE_LAYER_TWO_AT_MS = 90000/, "normal SEED Layer 2 begins at 1:30");
-  assert.match(seedGame, /LAYER_TWO_AT_MS=goofySeedMode\?450000:BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "Goofy CENSORED uses its 7:30 hand-off while other tracks use the doubled base timing");
-  assert.match(seedGame, /wordRate=goofySeedMode\?\(layer===1\?3400:1850\):\(layer===1\?2600:1050\)/, "normal SEED keeps its original corruption cadence while Goofy mode uses the lighter cadence");
+  assert.match(seedGame, /LAYER_TWO_AT_MS=pixelationMode\?450000:BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "Pixelation uses its 7:30 hand-off while standard SEED keeps its own timing");
+  assert.match(seedGame, /wordRate=pixelationMode\?\(layer===1\?3400:1850\):\(layer===1\?2600:1050\)/, "Pixelation uses its slower ambient cadence without changing standard SEED");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
   assert.match(seedGame, /INTERFERENCE_INTERVAL_MS = 20000/, "SEED progress interference must recur every 20 seconds");
@@ -2624,18 +2624,4 @@ test("Pixelation error panel and Mark Rober 5 percent soundtrack selection are p
   expect(code).toContain('label:"MARK ROBER"');
   expect(code).toContain("PIXELATION // CYBERSPACE");
   expect(code).not.toContain("CENSORED");
-});
-
-test("Pixelation error panel is included in Goofy SEED and the secret theme remains a 5 percent roll", async ({ page }) => {
-  const response=await page.request.get(new URL("assets/seed-goofy/pixelation-error-panel.webp",SITE_URL).href);
-  expect(response.ok()).toBe(true);
-  expect(response.headers()["content-type"]||"").toContain("image/webp");
-  const bytes=await response.body();
-  expect(bytes.length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-04",SITE_URL).href);
-  expect(source.ok()).toBe(true);
-  const code=await source.text();
-  expect(code).toContain('if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK');
-  expect(code).toContain('label:"CENSORED!!"');
-  expect(code).toContain("CYBERSPACE // PIXELATION");
 });
