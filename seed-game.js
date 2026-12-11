@@ -2024,7 +2024,8 @@
   }
   function spawnPixelationRhythmNote(now,chartIndex,hitSongTime){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||pixelationResidualHits>=PIXELATION_RESIDUAL_NOTES_REQUIRED)return null;
-    const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===PIXELATION_RHYTHM_CHART[chartIndex]);
+    const chartDirection=PIXELATION_RHYTHM_CHART[chartIndex%PIXELATION_RHYTHM_CHART.length];
+    const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===chartDirection);
     const direction=descriptor?.id,board=byId("seedPixelationRhythmBoard");
     if(!direction||!board)return null;
     const lane=board.querySelector('[data-rhythm-lane="'+direction+'"]');if(!lane)return null;
@@ -2045,7 +2046,7 @@
   function schedulePixelationRhythmChart(now){
     if(!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions")return;
     const songTime=getPixelationRhythmSongTime(),beatSeconds=PIXELATION_RHYTHM_BEAT_MS/1000,travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
-    while(pixelationRhythmChartIndex<PIXELATION_RHYTHM_CHART.length){
+    while(pixelationRhythmChartIndex<PIXELATION_RESIDUAL_NOTES_REQUIRED+pixelationRhythmMisses){
       const chartIndex=pixelationRhythmChartIndex;
       const hitSongTime=PIXELATION_RHYTHM_AUDIO_START_SECONDS+travelSeconds+chartIndex*beatSeconds;
       if(songTime<hitSongTime-travelSeconds)break;
@@ -2087,7 +2088,7 @@
     if(!isDown)return handlePixelationRhythmRelease(direction);
     if(pixelationRhythmHeldDirections.has(direction))return false;
     pixelationRhythmHeldDirections.add(direction);
-    const songTime=getPixelationRhythmSongTime(),candidates=Array.from(pixelationRhythmNotes.values());
+    const now=performance.now(),songTime=getPixelationRhythmSongTime(),candidates=Array.from(pixelationRhythmNotes.values());
     const distance=note=>Math.abs(note.hitSongTime-songTime)*1000;
     const matching=candidates.filter(note=>note.direction===direction&&distance(note)<=PIXELATION_RHYTHM_HIT_WINDOW_MS)
       .sort((a,b)=>distance(a)-distance(b))[0];
@@ -2590,7 +2591,7 @@
     byId("seedGameClock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
     window.IllusionedSFX?.tickCountdown("seed-game-clock",remaining,{intensity:0.62});
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
-    updateLayer(elapsedMs);
+    if(!pixelationRhythmOnlyRun)updateLayer(elapsedMs);
     applyPixelationPresentation();
     if(!pixelationRhythmOnlyRun)updateSeedBackgroundSpread(elapsedMs);
     if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
