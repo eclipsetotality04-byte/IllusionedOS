@@ -176,12 +176,13 @@
   const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
   let overlay=null,audio=null,goofyFailureAudio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null;
-  let pixelationPhraseTimer=null,pixelationPhraseIndex=0;
+  let pixelationPhraseTimer=null,pixelationPhraseIndex=0,pixelationVisualizerLastFrame=0;
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
   let seedTracePendingBonusSeconds=0,seedTraceAppliedBonusSeconds=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
+  let goofyFolderHintTimer=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
   const seedWindowMotionStates=new Map();
@@ -192,6 +193,7 @@
   let backgroundSpreadWordTimer=null,backgroundSpreadPixelTimer=null,backgroundSpreadCipherTimer=null,backgroundSpreadNoteTimer=null,backgroundSpreadOriginalStyles=null;
   let pendingHimSkip=null,himSkipReturnFocus=null,himSkippedStages=[];
   const byId=id=>overlay?overlay.querySelector("#"+id):null;
+  function setTextIfChanged(node,value){if(node&&node.textContent!==value)node.textContent=value;}
   function hasHimAccess(){return typeof himAdminEntry!=="undefined"&&himAdminEntry===true;}
 
   function setSeedChallengeMultiplier(multiplier){
@@ -400,7 +402,8 @@
     panelMoveIndex++;
     panel.dataset.seedTeleportCount=String(state.teleportCount);
     panel.dataset.seedScreenPosition="TELEPORT-"+panelMoveIndex;
-    panel.classList.remove("seed-panel-teleporting");void panel.offsetWidth;panel.classList.add("seed-panel-teleporting");
+    panel.classList.remove("seed-panel-teleporting");
+    window.requestAnimationFrame(()=>{if(panel.isConnected)panel.classList.add("seed-panel-teleporting");});
     if(state.teleportFlashTimer!==null)window.clearTimeout(state.teleportFlashTimer);
     state.teleportFlashTimer=window.setTimeout(()=>{panel.classList.remove("seed-panel-teleporting");state.teleportFlashTimer=null;},360);
     window.IllusionedSFX?.play("glitchTick",{intensity:mobile?.34:.52});
@@ -463,7 +466,7 @@
       frame:null,original,relativeSecondary,mobile,width,height,x:x0,y:y0,teleportCount:0,teleportFlashTimer:null,
       vx:(Math.random()<.5?-1:1)*(relativeSecondary?8+Math.random()*9:mobile?14+Math.random()*15:34+Math.random()*30),
       vy:(Math.random()<.5?-1:1)*(relativeSecondary?6+Math.random()*7:mobile?10+Math.random()*14:24+Math.random()*26),
-      scale:1,scaleFrom:1,scaleTo:1,scaleStartedAt:0,scaleDuration:900,nextScaleAt:0,lastFrame:null
+      scale:1,scaleFrom:1,scaleTo:1,scaleStartedAt:0,scaleDuration:900,nextScaleAt:0,lastFrame:null,lastPaintAt:0,positionDiagnosticAt:0
     };
     seedWindowMotionStates.set(panel,state);
     panel.style.setProperty("--seed-float-x",relativeSecondary?"0px":x0+"px");
@@ -475,8 +478,11 @@
       if(!panel.isConnected||panel.hidden||overlay.hidden||!seedWindowMotionStates.has(panel)){
         stopSeedPanelMotion(panel);return;
       }
+      if(state.lastPaintAt&&now-state.lastPaintAt<1000/30){
+        state.frame=window.requestAnimationFrame(animate);return;
+      }
       const dt=state.lastFrame===null?0:Math.min(.05,Math.max(0,(now-state.lastFrame)/1000));
-      state.lastFrame=now;
+      state.lastFrame=now;state.lastPaintAt=now;
       const viewW=Math.max(1,overlay.clientWidth||window.innerWidth),viewH=Math.max(1,overlay.clientHeight||window.innerHeight);
       const maxScale=Math.max(.68,Math.min(mobile?1.075:1.16,(viewW-margin*2)/state.width,(viewH-margin*2)/state.height));
       const minScale=Math.min(maxScale,Math.max(.72,maxScale*(mobile?.89:.82)));
@@ -512,7 +518,10 @@
         panel.style.setProperty("--seed-float-y",(state.y-state.height*(1-state.scale)/2)+"px");
       }
       panel.style.setProperty("--seed-float-scale",state.scale.toFixed(3));
-      panel.dataset.seedScreenPosition="FLOAT-"+Math.round(state.x)+"-"+Math.round(state.y)+"-"+Math.round(state.scale*100);
+      if(now-state.positionDiagnosticAt>=300){
+        panel.dataset.seedScreenPosition="FLOAT-"+Math.round(state.x)+"-"+Math.round(state.y)+"-"+Math.round(state.scale*100);
+        state.positionDiagnosticAt=now;
+      }
       state.frame=window.requestAnimationFrame(animate);
     };
     state.frame=window.requestAnimationFrame(animate);
@@ -969,23 +978,18 @@
     };
     const copy=stageCopy[currentStage]||stageCopy.channels;
     const titlebar=byId("seedProgramTitle");
-    if(titlebar)titlebar.textContent="▣ PIXELATION ▣ // CENSORED!!";
-    const kicker=byId("seedStageKicker");
-    const title=byId("seedStageTitle");
-    const description=byId("seedStageCopy");
-    const label=byId("seedLayerLabel");
-    if(kicker)kicker.textContent=copy.kicker;
-    if(title)title.textContent=copy.title;
-    if(description)description.textContent=copy.copy;
-    if(label)label.textContent=copy.label;
-    const layerDescription=byId("seedLayerDescription");
-    if(layerDescription)layerDescription.textContent="CYBERSPACE // E.G.O. CORE ACTIVE // PLAYER 1 + PLAYER 2 ONLINE";
+    setTextIfChanged(titlebar,"▣ PIXELATION ▣ // CENSORED!!");
+    setTextIfChanged(byId("seedStageKicker"),copy.kicker);
+    setTextIfChanged(byId("seedStageTitle"),copy.title);
+    setTextIfChanged(byId("seedStageCopy"),copy.copy);
+    setTextIfChanged(byId("seedLayerLabel"),copy.label);
+    setTextIfChanged(byId("seedLayerDescription"),"CYBERSPACE // E.G.O. CORE ACTIVE // PLAYER 1 + PLAYER 2 ONLINE");
   }
 
 
   function stopPixelationPresentation(){
     if(pixelationVisualizerFrame!==null)window.cancelAnimationFrame(pixelationVisualizerFrame);
-    pixelationVisualizerFrame=null;
+    pixelationVisualizerFrame=null;pixelationVisualizerLastFrame=0;
     if(pixelationPhraseTimer!==null)window.clearInterval(pixelationPhraseTimer);
     pixelationPhraseTimer=null;
     const stage=byId("seedPixelationStage");if(stage)stage.hidden=true;
@@ -998,8 +1002,13 @@
   }
   function drawPixelationVisualizer(){
     const canvas=byId("seedPixelationVisualizer");
-    if(!goofySeedMode||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
-    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    if(!goofySeedMode||document.hidden||overlay?.hidden||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
+    const now=performance.now();
+    if(pixelationVisualizerLastFrame&&now-pixelationVisualizerLastFrame<1000/30){
+      pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);return;
+    }
+    pixelationVisualizerLastFrame=now;
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
     const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     const ctx=pixelationVisualizerCanvasContext||(pixelationVisualizerCanvasContext=canvas.getContext("2d"));
@@ -1010,7 +1019,7 @@
     const slowWave=.5+.5*Math.sin(songTime*1.7);
     const energy=Math.max(.12,Math.min(1,.18+beat*.68+slowWave*.14));
     overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));
-    const bars=48,gap=Math.max(2,Math.round(3*dpr)),barWidth=Math.max(1,(width-gap*(bars-1))/bars);
+    const bars=32,gap=Math.max(2,Math.round(3*dpr)),barWidth=Math.max(1,(width-gap*(bars-1))/bars);
     for(let i=0;i<bars;i++){
       const phase=songTime*(1.5+(i%7)*.16)+i*.57;
       const wave=.08+.46*Math.abs(Math.sin(phase))+.28*Math.abs(Math.sin(phase*.51+i*.21))+beat*(.18+.22*Math.abs(Math.sin(i*.3)));
@@ -1798,6 +1807,8 @@
   }
 
   function renderFiles(){
+    if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);goofyFolderHintTimer=null;
+    overlay?.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
     const grid=byId("seedFileGrid");grid.replaceChildren();
     files.forEach(file=>{
       const button=document.createElement("button");button.type="button";button.className="seed-file";
@@ -1837,6 +1848,8 @@
   }
   function selectFile(id){
     if(finished||currentStage!=="files"||sortedFiles.has(id))return;
+    if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);goofyFolderHintTimer=null;
+    overlay.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
     selectedFile=id;selectedFileInputAccepted=!goofySeedMode;
     overlay.querySelectorAll("[data-seed-file]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.seedFile===id?"true":"false"));
     const file=files.find(item=>item.id===id);
@@ -1905,7 +1918,23 @@
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";window.IllusionedSFX?.play("enk");return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
     if(goofySeedMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";window.IllusionedSFX?.play("enk");return;}
-    if(file.destination!==folder){window.IllusionedSFX?.play("fileReject");failSortingGame();return;}
+    if(file.destination!==folder){
+      window.IllusionedSFX?.play("fileReject");
+      if(goofySeedMode){
+        const correctFolder=overlay.querySelector('[data-seed-folder="'+file.destination+'"]');
+        overlay.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
+        correctFolder?.classList.add("is-hint-target");
+        byId("seedFileStatus").textContent="NOT QUITE // "+file.name+" BELONGS IN "+file.destination.toUpperCase()+". TRY AGAIN.";
+        if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);
+        goofyFolderHintTimer=window.setTimeout(()=>{
+          correctFolder?.classList.remove("is-hint-target");goofyFolderHintTimer=null;
+        },2400);
+        return;
+      }
+      failSortingGame();return;
+    }
+    if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);goofyFolderHintTimer=null;
+    overlay.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
     window.IllusionedSFX?.play("fileSuccess");
     sortedFiles.add(file.id);
     const button=byId("seedFile-"+file.id);button.classList.add("is-sorted");button.setAttribute("aria-pressed","false");button.disabled=true;
@@ -1945,7 +1974,8 @@
 
   function startEffects(layer){
     stopEffects();
-    const wordRate=layer===1?2600:1050,pixelRate=layer===1?1800:1450;
+    const wordRate=goofySeedMode?(layer===1?3400:1850):(layer===1?2600:1050);
+    const pixelRate=goofySeedMode?(layer===1?2800:2200):(layer===1?1800:1450);
     spawnCorruptionWord(layer);spawnCorruptionPixels(layer);
     wordTimer=window.setInterval(()=>spawnCorruptionWord(layer),wordRate);
     pixelTimer=window.setInterval(()=>spawnCorruptionPixels(layer),pixelRate);
@@ -1968,15 +1998,16 @@
     word.style.top=(12+Math.random()*72).toFixed(1)+"%";
     word.style.setProperty("--seed-word-life",(layer===1?4200:2600)+Math.floor(Math.random()*900)+"ms");
     host.appendChild(word);
-    const cap=layer===1?3:5;
-    while(host.querySelectorAll(".seed-corruption-word").length>cap)host.querySelector(".seed-corruption-word")?.remove();
+    const cap=goofySeedMode?(layer===1?3:4):(layer===1?3:5);
+    const existingWords=host.querySelectorAll(".seed-corruption-word");
+    if(existingWords.length>=cap)existingWords[0]?.remove();
     word.addEventListener("animationend",()=>word.remove(),{once:true});
   }
 
   function spawnCorruptionPixels(layer){
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedCorruptionLayer");if(!host)return;
-    const count=layer===1?2:4;
+    const count=goofySeedMode?(layer===1?1:2):(layer===1?2:4);
     for(let i=0;i<count;i++){
       const pixel=document.createElement("i");pixel.className="seed-corruption-pixel";
       pixel.style.left=(Math.random()*96).toFixed(1)+"%";pixel.style.top=(Math.random()*96).toFixed(1)+"%";
@@ -1985,8 +2016,9 @@
       pixel.style.setProperty("--seed-pixel-life",(layer===1?850:950)+"ms");
       host.appendChild(pixel);pixel.addEventListener("animationend",()=>pixel.remove(),{once:true});
     }
-    const cap=layer===1?8:16;
-    while(host.querySelectorAll(".seed-corruption-pixel").length>cap)host.querySelector(".seed-corruption-pixel")?.remove();
+    const cap=goofySeedMode?(layer===1?5:9):(layer===1?8:16);
+    const existingPixels=host.querySelectorAll(".seed-corruption-pixel");
+    while(existingPixels.length>cap)existingPixels[0]?.remove();
   }
 
   function tick(){
