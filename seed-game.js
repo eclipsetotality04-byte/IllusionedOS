@@ -2047,7 +2047,7 @@
     const songTime=getPixelationRhythmSongTime(),beatSeconds=PIXELATION_RHYTHM_BEAT_MS/1000,travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
     while(pixelationRhythmChartIndex<PIXELATION_RHYTHM_CHART.length){
       const chartIndex=pixelationRhythmChartIndex;
-      const hitSongTime=PIXELATION_RHYTHM_AUDIO_START_SECONDS+chartIndex*beatSeconds;
+      const hitSongTime=PIXELATION_RHYTHM_AUDIO_START_SECONDS+travelSeconds+chartIndex*beatSeconds;
       if(songTime<hitSongTime-travelSeconds)break;
       spawnPixelationRhythmNote(now,chartIndex,hitSongTime);
       pixelationRhythmChartIndex++;pixelationRhythmOnsetCount++;
