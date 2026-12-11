@@ -9884,51 +9884,10 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
       :"COMMANDS // HELP, CLEAR, START MAZE, RETRY MAZE, "+replayHelp+", "+timeskipHelp+(himAdminEntry?", HIM TIMESKIP":"")+"."; 
     output.appendChild(result);
   }
-  else if(compactCommand==="himtimeskip"){
-    if(!himAdminEntry){
-      window.IllusionedSFX?.play("terminalReject");
-      result.textContent="ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
-      output.appendChild(result);
-    }else if(meetingDatePuzzleUnlocked){
-      result.textContent="HIM ADMIN OVERRIDE // PUZZLE 03 IS ALREADY UNLOCKED.";
-      output.appendChild(result);
-      $("puppetTerminalOverlay").hidden=true;
-      $("puppetTerminalOverlay").setAttribute("aria-hidden","true");
-      $("puppetMazeRestore").hidden=true;
-      openSecureBoardWindow();
-      $("secureBoardAnswer3").focus();
-    }else{
-      result.textContent="HIM ADMIN OVERRIDE // TIMESKIP DATE FIELD OPEN.";
-      output.appendChild(result);
-      openTimeskipDatePrompt(output,{himAdminOverride:true});
-      input.value="";
-      output.scrollTop=output.scrollHeight;
-      return;
-    }
-  }
-  else if(compactCommand==="timeskip"){
-    if(meetingDatePuzzleUnlocked){
-      result.textContent="TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 IS ALREADY UNLOCKED.";
-      output.appendChild(result);
-      $("puppetTerminalOverlay").hidden=true;
-      $("puppetTerminalOverlay").setAttribute("aria-hidden","true");
-      $("puppetMazeRestore").hidden=true;
-      shutdownTestKeyPanel("puzzle-three-started");
-      openSecureBoardWindow();
-      $("secureBoardAnswer3").focus();
-    }else if(!testKeyAnswersMatch()){
-      window.IllusionedSFX?.play("terminalReject");
-      result.textContent="TIMESKIP LOCKED // ACCESS DENIED."
-      output.appendChild(result);
-    }else{
-      window.IllusionedSFX?.play("terminalAccept");
-      result.textContent="TIMESKIP READY // DATE FIELD OPEN."
-      output.appendChild(result);
-      openTimeskipDatePrompt(output);
-      input.value="";
-      output.scrollTop=output.scrollHeight;
-      return;
-    }
+  else if(compactCommand==="himtimeskip"||compactCommand==="timeskip"){
+    window.IllusionedSFX?.play("terminalReject");
+    result.textContent="TIMESKIP AVAILABLE ONLY IN DESKTOP 2 // USE THE COMMAND TERMINAL.";
+    output.appendChild(result);
   }
   else if(normalized==="replay maze"||normalized==="play maze again"){
     if(!puppetMazeReplayUnlocked){
@@ -9960,7 +9919,7 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
 });
 $("puppetTerminalHelpButton").addEventListener("click",()=>{
   const output=$("puppetTerminalOutput"),help=document.createElement("div");
-  help.textContent="COMMANDS // HELP, CLEAR, START MAZE, RETRY MAZE, REPLAY MAZE, "+getTimeskipHelpLabel()+(himAdminEntry?", HIM TIMESKIP":"")+".";
+  help.textContent="COMMANDS // HELP, CLEAR, START MAZE, RETRY MAZE, REPLAY MAZE.";
   output.appendChild(help);output.scrollTop=output.scrollHeight;
 });
 
@@ -10154,7 +10113,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP, CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", HIM TIMESKIP, SEED.EXE (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
@@ -10186,22 +10145,46 @@ loopedTerminalForm.addEventListener("submit", async event => {
   else if (isTimeSkipCommand(command)) {
     if (!$("loopedDesktop").classList.contains("active") || loopedSessionStartedAt === null) {
       response.textContent = "TIMESKIP DENIED // DESKTOP 2 ACCESS REQUIRED";
-    } else if (spreadCorruptionStarted || spreadCorruptionFinished || spreadWarningShown) {
-      response.textContent = "TIMESKIP DENIED // SPREAD.EXE HAS ALREADY TAKEN CONTROL";
-    } else if ($("spreadClockChoicePrompt")) {
-      response.textContent = "TIMESKIP DENIED // THE 03:13 SYSTEM EVENT IS ALREADY AWAITING RESPONSE";
+    } else if (meetingDatePuzzleUnlocked) {
+      response.textContent = "TIMESKIP ACCEPTED // PUZZLE 03 IS ALREADY UNLOCKED.";
+      output.appendChild(response);
+      openSecureBoardWindow();
+      const puzzleThreeInput=$("secureBoardAnswer3");
+      if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
+      input.value="";
+      return;
+    } else if (!testKeyAnswersMatch()) {
+      window.IllusionedSFX?.play("terminalReject");
+      response.textContent = "TIMESKIP LOCKED // COMPLETE BOTH TEST-KEY CHECKS FIRST.";
     } else {
-      const targetTime = getNextSpreadClockTime();
-      if (!targetTime) {
-        response.textContent = "TIMESKIP FAILED // NO AVAILABLE 03:13 EVENT SLOT";
-      } else {
-        illusionClockOffsetMs = targetTime.getTime() - Date.now();
-        updateTaskbarClock();
-        updateLoopedClock();
-        const period = targetTime.getHours() === 3 ? "AM" : "PM";
-        response.textContent = "TIMESKIP ACCEPTED // LOCAL CLOCK ADVANCED TO 03:13 " + period + ". SPREAD.EXE REQUEST PENDING.";
-        recordLoopedLog("TIMESKIP COMMAND // CLOCK ADVANCED TO 03:13 " + period, "SYSTEM");
-      }
+      window.IllusionedSFX?.play("terminalAccept");
+      response.textContent = "TIMESKIP READY // MEETING DATE REQUIRED.";
+      output.appendChild(response);
+      openTimeskipDatePrompt(output);
+      input.value="";
+      output.scrollTop=output.scrollHeight;
+      return;
+    }
+  }
+  else if (normalized.replace(/[\\s_-]+/g,"")==="himtimeskip") {
+    if (!himAdminEntry) {
+      window.IllusionedSFX?.play("terminalReject");
+      response.textContent = "ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
+    } else if (meetingDatePuzzleUnlocked) {
+      response.textContent = "HIM ADMIN OVERRIDE // PUZZLE 03 IS ALREADY UNLOCKED.";
+      output.appendChild(response);
+      openSecureBoardWindow();
+      const puzzleThreeInput=$("secureBoardAnswer3");
+      if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
+      input.value="";
+      return;
+    } else {
+      response.textContent = "HIM ADMIN OVERRIDE // MEETING DATE SYNCHRONIZATION.";
+      output.appendChild(response);
+      openTimeskipDatePrompt(output,{himAdminOverride:true});
+      input.value="";
+      output.scrollTop=output.scrollHeight;
+      return;
     }
   }
   else if (normalized === "clockdrift") {
@@ -11500,6 +11483,6 @@ preloadAllAudioAssets();
 </script>
 <script src="./seed-game.js?v=20261211-desktop-audio-handoff-01"></script>
 <script src="./stage3.js?v=20261211-residual-archive-04"></script>
-<script src="./desktop2-recovery.js?v=20261211-clock-note-01"></script>
+<script src="./desktop2-recovery.js?v=20261211-timeskip-location-01"></script>
 </body>
 </html>
