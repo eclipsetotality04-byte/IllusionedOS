@@ -9753,9 +9753,12 @@ function openTimeskipDatePrompt(output){
    status.classList.remove("success");
    return;
   }
-  timeskipPuzzleThreeTimerWasPaused=sessionTimerPaused;
+  timeskipPuzzleThreeTimerWasPaused=sessionTimerPaused||sessionTimerStartedAt===null||clockDriftEnabled;
   timeskipPuzzleThreeActive=true;
   pauseSessionTimer();
+  // HIM can enter Desktop 2 without starting the primary five-minute timer.
+  // Preserve an explicit paused state for Puzzle 03 in that route as well.
+  if(sessionTimerStartedAt===null)sessionTimerPaused=true;
   meetingDatePuzzleUnlocked=true;
   window.IllusionedSFX?.play("ting");
   yearSelect.disabled=true;
