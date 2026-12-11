@@ -473,6 +473,7 @@ test("test skip controls are hidden and cannot be activated without HIM", async 
   const initial=await page.evaluate(()=>({
     buttons:Array.from(document.querySelectorAll(".test-skip-button")).map(button=>button.hidden),
     memorySkipHidden:document.querySelector("#loopedMemoryAdminSkip").hidden,
+    testKeyAdminHidden:document.querySelector("#testKeyHimOverride").hidden,
     him:himAdminEntry
   }));
   expect(initial.him).toBe(false);
@@ -483,13 +484,17 @@ test("test skip controls are hidden and cannot be activated without HIM", async 
       const button=document.getElementById(id);
       button.hidden=false;button.disabled=false;button.click();
     });
+    const testKeyOverride=document.getElementById("testKeyHimOverride");
+    testKeyOverride.hidden=false;testKeyOverride.disabled=false;testKeyOverride.click();
     return {
       him:himAdminEntry,
       nodeAccepted:nodeCredentialsAccepted,
       messageAccepted:messageRetrievalAccepted,
       puzzlesSolved:securePuzzleSolved,
       buttonsHidden:Array.from(document.querySelectorAll(".test-skip-button")).every(button=>button.hidden&&button.disabled),
-      memoryHidden:document.querySelector("#loopedMemoryAdminSkip").hidden
+      memoryHidden:document.querySelector("#loopedMemoryAdminSkip").hidden,
+      testKeyAdminHidden:testKeyOverride.hidden,
+      testKeyAdminAccepted:himTestKeyOverrideAccepted
     };
   });
   expect(state.him).toBe(false);
@@ -498,6 +503,8 @@ test("test skip controls are hidden and cannot be activated without HIM", async 
   expect(Object.values(state.puzzlesSolved).every(value=>!value)).toBe(true);
   expect(state.buttonsHidden).toBe(true);
   expect(state.memoryHidden).toBe(true);
+  expect(state.testKeyAdminHidden).toBe(true);
+  expect(state.testKeyAdminAccepted).toBe(false);
 });
 
 test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
@@ -2848,7 +2855,19 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
   await page.locator("#stage3Close").click();
 
   await enterHim(page);
-  await page.evaluate(() => returnToPrimaryDesktop());
+  expect(await page.locator("#testKeyHimOverride").evaluate(button=>button.hidden)).toBe(false);
+  await page.evaluate(() => {
+    openTestKeyPanel();
+    document.querySelector("#testKeyWindow").classList.remove("is-minimized");
+  });
+  await expect(page.locator("#testKeyHimOverride")).toBeVisible();
+  await page.locator("#testKeyHimOverride").click();
+  const testKeyAdminState=await page.evaluate(()=>({accepted:testKeyAnswersMatch(),state:testKeyProceedState}));
+  expect(testKeyAdminState).toEqual({accepted:true,state:"accepted"});
+  await page.evaluate(() => {
+    shutdownTestKeyPanel("closed");
+    returnToPrimaryDesktop();
+  });
   await page.locator("#stage3Launcher").click();
   await expect(page.locator("#stage3HimComplete")).toBeVisible();
   await page.locator("#stage3HimComplete").click();

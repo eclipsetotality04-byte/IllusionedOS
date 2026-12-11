@@ -4855,6 +4855,7 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
             <input id="puppetPathYesAnswer2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ENTER KEY #2">
           </div>
           <div id="puppetPathAnswerStatus" role="status" aria-live="polite" hidden></div>
+          <button id="testKeyHimOverride" class="looped-him-override-button" type="button" hidden>HIM ADMIN OVERRIDE // ACCEPT BOTH TEST-KEY CHECKS</button>
         </section>
     </div>
   </section>
@@ -4980,6 +4981,12 @@ function syncHimOnlyTestOptions(){
     memorySkip.hidden=!allowed;
     memorySkip.disabled=!allowed;
     memorySkip.setAttribute("aria-hidden",String(!allowed));
+  }
+  const testKeySkip=$("testKeyHimOverride");
+  if(testKeySkip){
+    testKeySkip.hidden=!allowed;
+    testKeySkip.disabled=!allowed;
+    testKeySkip.setAttribute("aria-hidden",String(!allowed));
   }
   window.dispatchEvent(new Event("illusioned:him-access-change"));
   return allowed;
@@ -9399,6 +9406,7 @@ $("puppetChoiceMaximize").addEventListener("click",()=>{
 let testKeyProceedDeadline = 0;
 let testKeyProceedInterval = null;
 let testKeyProceedState = "idle";
+let himTestKeyOverrideAccepted = false;
 
 function getTestKeyResultsAnnouncement(now = new Date()) {
   return "TEST RESULTS WILL BE PUSHED OUT IN " + formatMeetingNoteDate(now).toUpperCase();
@@ -9486,6 +9494,7 @@ function resetTestKeyProceedFlow(){
 }
 
 function testKeyAnswersMatch(){
+  if(himAdminEntry===true&&himTestKeyOverrideAccepted)return true;
   const keyOneInput=$("puppetPathYesAnswer1");
   const keyTwoInput=$("puppetPathYesAnswer2");
   const normalize=value=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -9497,6 +9506,34 @@ function testKeyAnswersMatch(){
   const mazeAnswer=normalize(puppetMazeHexAnswerValue);
   return Boolean(issuedKeyOne&&keyOne&&keyOne===issuedKeyOne&&keyTwo&&mazeAnswer&&keyTwo===mazeAnswer);
 }
+
+function acceptTestKeysWithHimOverride(){
+  if(!himAdminEntry){syncHimOnlyTestOptions();return;}
+  himTestKeyOverrideAccepted=true;
+  if(testKeyProceedInterval!==null){
+    window.clearInterval(testKeyProceedInterval);
+    testKeyProceedInterval=null;
+  }
+  testKeyProceedDeadline=0;
+  testKeyProceedState="accepted";
+  window.IllusionedSFX?.resetCountdown("test-key-proceed");
+  const controls=$("testKeyProceedControls"),badge=$("testKeyCountdownBadge"),button=$("testKeyProceedButton"),status=$("puppetPathAnswerStatus"),panel=$("testKeyWindow");
+  controls.hidden=false;
+  badge.hidden=false;
+  badge.textContent="ACCEPTED";
+  badge.setAttribute("aria-label","TEST-KEY CHECKS ACCEPTED BY HIM ADMIN");
+  button.hidden=false;
+  button.disabled=true;
+  button.textContent="PROCEEDED";
+  panel.classList.add("has-proceed-ready","is-minimized");
+  panel.classList.remove("is-maximized");
+  status.hidden=false;
+  status.textContent="HIM ADMIN OVERRIDE ACCEPTED // BOTH TEST-KEY CHECKS BYPASSED.";
+  status.style.color="#fff";
+  window.IllusionedSFX?.play("keyAccept");
+  if(typeof recordLoopedLog==="function")recordLoopedLog("HIM ADMIN OVERRIDE // BOTH TEST-KEY CHECKS BYPASSED","ADMIN");
+}
+$("testKeyHimOverride").addEventListener("click",acceptTestKeysWithHimOverride);
 
 function updateTestKeyProceedCountdown(){
   if(testKeyProceedState!=="window"||!testKeyProceedDeadline)return;
