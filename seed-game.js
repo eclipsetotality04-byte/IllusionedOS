@@ -98,22 +98,22 @@
   };
   const PIXELATION_FILE_POOLS = {
     system:[
-      {id:"pixelation-boot",name:"PIXELATION_BOOT_SEQUENCE.frm",hints:["THE FIRST BLUE FRAME IDENTIFIES THE SIGNAL","THE OPENING CARD NAMES THE VISUAL PROGRAM"],customInput:"PIXELATION",accepts:["PIXELATION BOOT","BOOT"],inputHint:"Enter the name displayed by the opening frame.",inputMessage:"PIXELATION // BOOT REFERENCE ACCEPTED.",image:PIXELATION_REFERENCE_IMAGES[0]},
-      {id:"pixelation-ego-copy",name:"EGO_COPY_INSTRUCTION.txt",hints:["THE CYBERSPACE CARD ASKS FOR AN ORIGINAL COPY","THE PROMPT SAYS TO STORE THE USER'S EGO"],customInput:"EGO",accepts:["USER EGO","COPY THE USERS EGO"],inputHint:"What is being copied in the cyberspace instruction?",inputMessage:"E.G.O. // REFERENCE TEXT VERIFIED.",image:PIXELATION_REFERENCE_IMAGES[1]},
-      {id:"pixelation-core-value",name:"CORE_VALUE_1073741824.dat",hints:["THE LARGE READOUT SHOWS A TEN-DIGIT VALUE","THE CORE VALUE IS REPEATED IN THE NUMBER PANEL"],customInput:"1073741824",accepts:["1,073,741,824"],inputHint:"Type the number shown in the large core readout, without commas.",inputMessage:"1,073,741,824 // CORE VALUE VERIFIED.",image:PIXELATION_REFERENCE_IMAGES[1]},
-      {id:"pixelation-cyberspace",name:"CYBERSPACE_PROMPT_CARDS.img",hints:["TWO BLUE-OUTLINED PROMPTS APPEAR ON THE PURPLE FIELD","THE CARD INVITES A PLEASANT EXPERIENCE IN CYBERSPACE"],customInput:"CYBERSPACE",accepts:["CYBER SPACE"],inputHint:"Which environment is named in the blue prompt card?",inputMessage:"CYBERSPACE // PROMPT CARD INDEXED.",image:PIXELATION_REFERENCE_IMAGES[1]}
+      {id:"pixelation-boot",name:"PIXELATION_BOOT_SEQUENCE.frm",hints:["THE FIRST BLUE FRAME IDENTIFIES THE SIGNAL","THE OPENING CARD NAMES THE VISUAL PROGRAM"],customInputFingerprint:"71348f76d72abddcd9978ac892a86b96",acceptFingerprints:["c3a9b1813e11d814a3f9588b7eaa0129","e2219da72ac42555b8579307eb1dd0d8"],inputHint:"Enter the name displayed by the opening frame.",inputMessage:"PIXELATION // BOOT REFERENCE ACCEPTED.",image:PIXELATION_REFERENCE_IMAGES[0]},
+      {id:"pixelation-ego-copy",name:"EGO_COPY_INSTRUCTION.txt",hints:["THE CYBERSPACE CARD ASKS FOR AN ORIGINAL COPY","THE PROMPT SAYS TO STORE THE USER'S EGO"],customInputFingerprint:"d94dfa198e5456beb22348b5fbc67a87",acceptFingerprints:["527ba8963ceab73fa52d9b7d95c365ba","6db8da9351bfd96a23491a6daa8e40ec"],inputHint:"What is being copied in the cyberspace instruction?",inputMessage:"E.G.O. // REFERENCE TEXT VERIFIED.",image:PIXELATION_REFERENCE_IMAGES[1]},
+      {id:"pixelation-core-value",name:"CORE_VALUE_1073741824.dat",hints:["THE LARGE READOUT SHOWS A TEN-DIGIT VALUE","THE CORE VALUE IS REPEATED IN THE NUMBER PANEL"],customInputFingerprint:"282153425c6f35f26114cc43ad5e9402",acceptFingerprints:["282153425c6f35f26114cc43ad5e9402"],inputHint:"Type the number shown in the large core readout, without commas.",inputMessage:"1,073,741,824 // CORE VALUE VERIFIED.",image:PIXELATION_REFERENCE_IMAGES[1]},
+      {id:"pixelation-cyberspace",name:"CYBERSPACE_PROMPT_CARDS.img",hints:["TWO BLUE-OUTLINED PROMPTS APPEAR ON THE PURPLE FIELD","THE CARD INVITES A PLEASANT EXPERIENCE IN CYBERSPACE"],customInputFingerprint:"7f9e99416daf28ec92a843f8eeb58cb4",acceptFingerprints:["f7666b30fe0869207d8722b209e5ae69"],inputHint:"Which environment is named in the blue prompt card?",inputMessage:"CYBERSPACE // PROMPT CARD INDEXED.",image:PIXELATION_REFERENCE_IMAGES[1]}
     ],
     archive:[
-      {id:"pixelation-wireframe",name:"WHITE_WIREFRAME_SEQUENCE.frm",hints:["A WHITE GEOMETRIC OBJECT FLOATS OVER RADIATING LINES","THE FRAME USES A WIREFRAME FORM"],customInput:"WIREFRAME",accepts:["WIRE FRAME","GEOMETRY"],inputHint:"Name the visual structure used in the black-and-purple sequence.",inputMessage:"WIREFRAME // GEOMETRY REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[2]},
-      {id:"pixelation-spectrum",name:"MAGENTA_HUD_SPECTRUM.wav",hints:["THE MAGENTA HUD CONTAINS A FREQUENCY STRIP","A ROW OF BARS MOVES LIKE AN EQUALIZER"],customInput:"EQUALIZER",accepts:["SPECTRUM","AUDIO SPECTRUM"],inputHint:"What kind of moving bar display appears in the magenta HUD?",inputMessage:"EQUALIZER // AUDIO VISUAL REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[3]},
-      {id:"pixelation-player-two",name:"PLAYER_TWO_SIGNAL.log",hints:["GREEN TERMINAL TEXT IDENTIFIES A SECOND PLAYER","THE WORDS PLAYER 2 APPEAR IN THE GREEN SECTION"],customInput:"PLAYER 2",accepts:["PLAYER TWO","P2"],inputHint:"Which player label appears in the green terminal frames?",inputMessage:"PLAYER 2 // LABEL RECOGNIZED.",image:PIXELATION_REFERENCE_IMAGES[1]},
-      {id:"pixelation-hex-hud",name:"MULTI_PANEL_HUD.frm",hints:["THE SCREEN SPLITS INTO MAGENTA AND GREEN PANELS","HEXAGONAL FRAMES SURROUND THE VISUAL DATA"],customInput:"HEXAGON",accepts:["HEX"],inputHint:"Name the six-sided frame shape used in the HUD.",inputMessage:"HEXAGON // HUD REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[3]}
+      {id:"pixelation-wireframe",name:"WHITE_WIREFRAME_SEQUENCE.frm",hints:["A WHITE GEOMETRIC OBJECT FLOATS OVER RADIATING LINES","THE FRAME USES A WIREFRAME FORM"],customInputFingerprint:"8896def2a390cb65d938105a39bdf571",acceptFingerprints:["f1c1ed2ab67f8ab5a1b285e3d5cba229","31f57d43f1b35c1199a813648ed76274"],inputHint:"Name the visual structure used in the black-and-purple sequence.",inputMessage:"WIREFRAME // GEOMETRY REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[2]},
+      {id:"pixelation-spectrum",name:"MAGENTA_HUD_SPECTRUM.wav",hints:["THE MAGENTA HUD CONTAINS A FREQUENCY STRIP","A ROW OF BARS MOVES LIKE AN EQUALIZER"],customInputFingerprint:"d7f915049f0ecd0f58a42e51a30c5535",acceptFingerprints:["004a0cc136ab75cacfacc11fa2e935a7","48b9c23f3771b60449f966e0712ea6ce"],inputHint:"What kind of moving bar display appears in the magenta HUD?",inputMessage:"EQUALIZER // AUDIO VISUAL REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[3]},
+      {id:"pixelation-player-two",name:"PLAYER_TWO_SIGNAL.log",hints:["GREEN TERMINAL TEXT IDENTIFIES A SECOND PLAYER","THE WORDS PLAYER 2 APPEAR IN THE GREEN SECTION"],customInputFingerprint:"c2493fc89040fdd676c5d4474d7745d9",acceptFingerprints:["6a91108a2310341adc3923bf44daf418","09429607b5d2bae706e3ed070580f5e7"],inputHint:"Which player label appears in the green terminal frames?",inputMessage:"PLAYER 2 // LABEL RECOGNIZED.",image:PIXELATION_REFERENCE_IMAGES[1]},
+      {id:"pixelation-hex-hud",name:"MULTI_PANEL_HUD.frm",hints:["THE SCREEN SPLITS INTO MAGENTA AND GREEN PANELS","HEXAGONAL FRAMES SURROUND THE VISUAL DATA"],customInputFingerprint:"8ba596f81659e69bf42ffe4ad0efe194",acceptFingerprints:["49c06419cdf9896ab01cd550c6e74d6b"],inputHint:"Name the six-sided frame shape used in the HUD.",inputMessage:"HEXAGON // HUD REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[3]}
     ],
     quarantine:[
-      {id:"pixelation-rgb-fragment",name:"RGB_SIGNAL_FRAGMENT.bin",hints:["THE LETTERING BREAKS INTO OFFSET COLOR CHANNELS","THE FRAME HAS RED GREEN AND BLUE MISALIGNMENT"],customInput:"RGB",accepts:["RED GREEN BLUE","COLOR CHANNELS"],inputHint:"Enter the initials for red, green, and blue.",inputMessage:"RGB // FRAGMENT REFERENCE RECOGNIZED.",image:PIXELATION_REFERENCE_IMAGES[3]},
-      {id:"pixelation-green-code",name:"GREEN_TERMINAL_STREAM.dat",hints:["GREEN CODE SCROLLS ACROSS THE SCREEN","THE TERMINAL FRAME USES GREEN MONOSPACED TEXT"],customInput:"GREEN",accepts:["GREEN CODE","TERMINAL"],inputHint:"What color dominates the scrolling terminal frame?",inputMessage:"GREEN // TERMINAL REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[0]},
-      {id:"pixelation-blueprint",name:"BLUE_GEOMETRY_OUTRO.frm",hints:["THE CLOSING FRAMES RETURN TO BLUE GEOMETRY","A BLUE WIREFRAME STRUCTURE FILLS THE OUTRO"],customInput:"BLUEPRINT",accepts:["BLUE PRINT","BLUE WIREFRAME"],inputHint:"What name fits the blue geometric ending sequence?",inputMessage:"BLUEPRINT // OUTRO REFERENCE FILED.",image:PIXELATION_REFERENCE_IMAGES[2]},
-      {id:"pixelation-orb",name:"BLACK_FIELD_SIGNAL_ORB.tmp",hints:["A SMALL BRIGHT ORB APPEARS ON A BLACK FIELD","THE SIGNAL COLLAPSES TO A SINGLE GLOWING POINT"],customInput:"ORB",accepts:["SPHERE","GLOWING ORB"],inputHint:"What simple shape remains in the minimal black-frame sequence?",inputMessage:"ORB // FINAL SIGNAL FRAGMENT IDENTIFIED.",image:PIXELATION_REFERENCE_IMAGES[4]}
+      {id:"pixelation-rgb-fragment",name:"RGB_SIGNAL_FRAGMENT.bin",hints:["THE LETTERING BREAKS INTO OFFSET COLOR CHANNELS","THE FRAME HAS RED GREEN AND BLUE MISALIGNMENT"],customInputFingerprint:"a0660419ff0f4c9cd9b1fb4f62a52c81",acceptFingerprints:["74ea4973ad4bbc4521be7a479e3c730b","c39dde8b69a5cc70b6995dab6d8f8a9a"],inputHint:"Enter the initials for red, green, and blue.",inputMessage:"RGB // FRAGMENT REFERENCE RECOGNIZED.",image:PIXELATION_REFERENCE_IMAGES[3]},
+      {id:"pixelation-green-code",name:"GREEN_TERMINAL_STREAM.dat",hints:["GREEN CODE SCROLLS ACROSS THE SCREEN","THE TERMINAL FRAME USES GREEN MONOSPACED TEXT"],customInputFingerprint:"ba0f168471813c1c5dfea6fb6e79d222",acceptFingerprints:["acda915c9ed72881662a22af7354d683","52d044711934a8518635eddf6c6aa27e"],inputHint:"What color dominates the scrolling terminal frame?",inputMessage:"GREEN // TERMINAL REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[0]},
+      {id:"pixelation-blueprint",name:"BLUE_GEOMETRY_OUTRO.frm",hints:["THE CLOSING FRAMES RETURN TO BLUE GEOMETRY","A BLUE WIREFRAME STRUCTURE FILLS THE OUTRO"],customInputFingerprint:"cc4455bcbdc465c00fc397f0cd91adda",acceptFingerprints:["6c4191c5d1eb320e8e3d95163c2c1854","9f7fbdcccd64708b3aa839c8773aac17"],inputHint:"What name fits the blue geometric ending sequence?",inputMessage:"BLUEPRINT // OUTRO REFERENCE FILED.",image:PIXELATION_REFERENCE_IMAGES[2]},
+      {id:"pixelation-orb",name:"BLACK_FIELD_SIGNAL_ORB.tmp",hints:["A SMALL BRIGHT ORB APPEARS ON A BLACK FIELD","THE SIGNAL COLLAPSES TO A SINGLE GLOWING POINT"],customInputFingerprint:"2f97cf19bf1c1552ed26b8d33a364aed",acceptFingerprints:["9d531a8a9fa1c4f814e1c6b417d5a112","1f06198714bd92b1581202c0220ee9da"],inputHint:"What simple shape remains in the minimal black-frame sequence?",inputMessage:"ORB // FINAL SIGNAL FRAGMENT IDENTIFIED.",image:PIXELATION_REFERENCE_IMAGES[4]}
     ]
   };
   const FOLDER_CLUES = {
@@ -2607,9 +2607,12 @@
     if(!pixelationMode||finished||currentStage!=="files"||!selectedFile)return;
     const file=files.find(item=>item.id===selectedFile),input=byId("seedFileCustomInput");
     const status=byId("seedFileCustomInputStatus");
-    if(!file||!file.customInput||!input||!status)return;
-    const accepted=[file.customInput,...(file.accepts||[])].map(normalizePixelationFileInput);
-    if(accepted.includes(normalizePixelationFileInput(input.value))){
+    if(!file||!file.customInputFingerprint||!input||!status)return;
+    const accepted=[file.customInputFingerprint,...(file.acceptFingerprints||[])].filter(Boolean);
+    const candidate=typeof window.fingerprintPuzzleValue==="function"
+      ? window.fingerprintPuzzleValue(normalizePixelationFileInput(input.value))
+      : "";
+    if(accepted.includes(candidate)){
       selectedFileInputAccepted=true;
       status.textContent=file.inputMessage||"INPUT ACCEPTED // FILE UNLOCKED.";
       setTextIfChanged(byId("seedFileInspectorState"),"ANSWER VERIFIED // READY TO FILE");
@@ -2634,7 +2637,7 @@
       byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
       setTextIfChanged(byId("seedFileDetailName"),file.name);
       setTextIfChanged(byId("seedFileDetailClue"),file.clue||file.hints?.[0]||"SOURCE RECORD // NO CLUE STORED.");
-      setTextIfChanged(byId("seedFileInspectorState"),pixelationMode&&file.customInput?"REFERENCE ANSWER REQUIRED":"READY TO FILE");
+      setTextIfChanged(byId("seedFileInspectorState"),pixelationMode&&file.customInputFingerprint?"REFERENCE ANSWER REQUIRED":"READY TO FILE");
       const preview=byId("seedFileDetailPreview");preview?.replaceChildren();
       if(preview){
         if(pixelationMode&&file.image){
@@ -2645,7 +2648,7 @@
     updateSeedSortProgress();
     const inputPanel=byId("seedFileCustomInputPanel");
     if(inputPanel){
-      const requiresInput=pixelationMode&&Boolean(file?.customInput);
+      const requiresInput=pixelationMode&&Boolean(file?.customInputFingerprint);
       inputPanel.hidden=!requiresInput;
       overlay.classList.toggle("seed-file-input-open",requiresInput);
       if(requiresInput){
@@ -2707,7 +2710,7 @@
   function placeSelectedFile(folder){
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";window.IllusionedSFX?.play("enk");return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
-    if(pixelationMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";setTextIfChanged(byId("seedFileInspectorState"),"VERIFY ANSWER BEFORE FILING");window.IllusionedSFX?.play("enk");return;}
+    if(pixelationMode&&file.customInputFingerprint&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";setTextIfChanged(byId("seedFileInspectorState"),"VERIFY ANSWER BEFORE FILING");window.IllusionedSFX?.play("enk");return;}
     if(file.destination!==folder){
       window.IllusionedSFX?.play("fileReject");
       if(pixelationMode){
@@ -3313,7 +3316,7 @@
     pixelationRhythmBpm:pixelationRhythmMapBpm,
     pixelationRhythmAudioStartSeconds:PIXELATION_RHYTHM_AUDIO_START_SECONDS,
     pixelationRhythmKeys:{a:"left",s:"down",";":"up","'":"right"},
-    pixelationFileInputRequired:Boolean(pixelationMode&&files.some(file=>file.customInput)),
+    pixelationFileInputRequired:Boolean(pixelationMode&&files.some(file=>file.customInputFingerprint)),
     layerTwoAtMs:LAYER_TWO_AT_MS,
     currentStage,
     currentChannelIndex,
