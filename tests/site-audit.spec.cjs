@@ -2561,8 +2561,12 @@ test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens pause
     puzzleActive:timeskipPuzzleThreeActive,
     sessionPaused:sessionTimerPaused,
     terminationTimerCleared:terminationTimer===null,
+    testKeyCountdownStopped:testKeyProceedInterval===null,
+    testKeyState:testKeyProceedState,
     remaining:sessionTimeRemaining
   }));
+  expect(pausedState.testKeyCountdownStopped).toBe(true);
+  expect(pausedState.testKeyState).toBe("puzzle-three-started");
   expect(pausedState.puzzleActive).toBe(true);
   expect(pausedState.sessionPaused).toBe(true);
   expect(pausedState.terminationTimerCleared).toBe(true);
