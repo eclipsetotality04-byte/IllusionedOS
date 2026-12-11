@@ -2160,6 +2160,7 @@
     const lane=board.querySelector('[data-rhythm-lane="'+direction+'"]');if(!lane)return null;
     const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
     const spawnSongTime=Math.max(PIXELATION_RHYTHM_AUDIO_START_SECONDS,hitSongTime-travelSeconds);
+    const travelDurationSeconds=Math.max(.08,hitSongTime-spawnSongTime);
     const spawnAt=now-Math.max(0,(songTime-spawnSongTime)*1000);
     const hitAt=now+Math.max(0,(hitSongTime-songTime)*1000);
     const holdMs=Math.max(0,Number(noteData.holdMs)||0);
@@ -2173,7 +2174,7 @@
       note.style.setProperty("--seed-rhythm-tail",tail.toFixed(0)+"px");
     }
     const state={id,direction,element:note,chartIndex,spawnSongTime,hitSongTime,spawnAt,hitAt,
-      travelMs:PIXELATION_RHYTHM_TRAVEL_MS,holdMs,holdEndSongTime:hitSongTime+holdMs/1000,holdEndAt:0};
+      travelMs:PIXELATION_RHYTHM_TRAVEL_MS,travelDurationSeconds,holdMs,holdEndSongTime:hitSongTime+holdMs/1000,holdEndAt:0};
     note.dataset.noteId=String(id);note.dataset.chartIndex=String(chartIndex);
     note.dataset.hitAt=String(hitAt);note.dataset.hitSongTime=String(hitSongTime);
     note.dataset.endSongTime=String(state.holdEndSongTime);
@@ -2215,7 +2216,7 @@
     updatePixelationRhythmHud();
     const songTime=getPixelationRhythmSongTime(),targetTop=Math.max(32,(board.clientHeight||420)-48);
     pixelationRhythmNotes.forEach(note=>{
-      const progress=Math.max(0,Math.min(1,(songTime-note.spawnSongTime)/(note.travelMs/1000)));
+      const progress=Math.max(0,Math.min(1,(songTime-note.spawnSongTime)/(note.travelDurationSeconds||note.travelMs/1000)));
       const top=-34+progress*(targetTop+34);
       note.element.style.setProperty("--seed-rhythm-y",top.toFixed(2)+"px");
       note.hitAt=now+(note.hitSongTime-songTime)*1000;
@@ -3198,13 +3199,21 @@
     pixelationRhythmPendingNotes:Array.from(pixelationRhythmNotes.values()).map(note=>({id:note.id,direction:note.direction,chartIndex:note.chartIndex,hitAt:note.hitAt,hitSongTime:note.hitSongTime,holdMs:note.holdMs||0})),
     pixelationRhythmOnly:pixelationRhythmOnlyRun,
     pixelationRhythmChartIndex,
-    pixelationRhythmChartLength:PIXELATION_RHYTHM_CHART.length,
+    pixelationRhythmChartLoaded:Boolean(pixelationRhythmChartNotes.length),
+    pixelationRhythmChartLoadError,
+    pixelationRhythmChartDifficulty,
+    pixelationRhythmChartLength:pixelationRhythmChartNotes.length,
+    pixelationRhythmChartKeyCount:pixelationRhythmChartKeyCount,
+    pixelationRhythmChartFirstNote:pixelationRhythmChartNotes[0]||null,
+    pixelationRhythmChartPreview:pixelationRhythmChartNotes.slice(0,16),
+    pixelationRhythmChartLastTimeMs:pixelationRhythmChartNotes.at(-1)?.timeMs||0,
+    pixelationRhythmHoldNoteCount:pixelationRhythmChartNotes.filter(note=>note.holdMs>0).length,
     pixelationRhythmDirections:PIXELATION_RHYTHM_DIRECTIONS.map(note=>note.id),
     pixelationRhythmOnsetCount,
     pixelationRhythmScore,
     pixelationRhythmCombo,
     pixelationRhythmBestCombo,
-    pixelationRhythmBpm:PIXELATION_RHYTHM_BPM,
+    pixelationRhythmBpm:pixelationRhythmMapBpm,
     pixelationRhythmAudioStartSeconds:PIXELATION_RHYTHM_AUDIO_START_SECONDS,
     pixelationRhythmKeys:{a:"left",s:"down",";":"up","'":"right"},
     pixelationFileInputRequired:Boolean(pixelationMode&&files.some(file=>file.customInput)),
