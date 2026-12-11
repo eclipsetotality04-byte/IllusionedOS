@@ -916,6 +916,13 @@
     installStyles();
     installMarkup();
     state.pageLoads += 1;
+    if (state.resyncAccepted) {
+      // A refreshed site issues a new report token and requires a fresh read-back.
+      state.reportToken = createReportToken();
+      state.reportOpened = false;
+      state.reportVerified = false;
+      delete myDocumentFiles.stage3Manifest;
+    }
     saveState();
     installStage3Documents();
     installTaskbarIntegration();
