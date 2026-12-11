@@ -2378,7 +2378,8 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
     delete window.__seedRandomBeforeSoundtrack;
   });
   await expect(page.locator("#seedGame")).toBeVisible();
-  await expect(page.locator("#seedIllusionCountdown")).toHaveText("15:00");
+  await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmChartLoaded===true,null,{timeout:20000});
+  await expect(page.locator("#seedIllusionCountdown")).toBeHidden();
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("pixelation-censored");
   expect(state.trackLabel).toBe("CENSORED!!");
@@ -2390,7 +2391,10 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
   expect(state.layerTwoAtMs).toBe(450000);
   expect(state.pixelationRhythmOnly).toBe(true);
   expect(state.currentStage).toBe("illusions");
-  expect(state.pixelationRhythmChartLength).toBe(50);
+  expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
+  expect(state.pixelationRhythmChartLoaded).toBe(true);
+  expect(state.pixelationRhythmChartKeyCount).toBe(4);
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("EXHAUST");
   expect(state.channelCount).toBe(0);
   expect(state.fileCount).toBe(0);
   expect(state.finalTargetCount).toBe(0);
@@ -2532,7 +2536,10 @@ test("HIM-only pixelation.exe command forces the CENSORED!! soundtrack and Pixel
   expect(state.pixelationResidualHits).toBe(0);
   expect(state.pixelationFileInputRequired).toBe(false);
   expect(state.pixelationRhythmOnly).toBe(true);
-  expect(state.pixelationRhythmChartLength).toBe(50);
+  expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
+  expect(state.pixelationRhythmChartLoaded).toBe(true);
+  expect(state.pixelationRhythmChartKeyCount).toBe(4);
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("EXHAUST");
   expect(state.fileCount).toBe(0);
   expect(state.channelCount).toBe(0);
   await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-pixelation-mode/);
@@ -2580,11 +2587,16 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
     "PIXELATION_CENSORED_SOUNDTRACK",
     "PIXELATION_RESIDUAL_NOTES_REQUIRED=50",
     "PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195",
-    "PIXELATION_RHYTHM_CHART=Object.freeze",
+    "PIXELATION_OSU_ARCHIVE_URL",
+    "PIXELATION_OSU_PREFERRED_DIFFICULTY=\"EXHAUST!!\"",
+    "function inflatePixelationZipMember(",
+    "function readPixelationZipDirectory(",
+    "function parsePixelationOsuBeatmap(",
+    "async function loadPixelationOsuChart(",
     "function beginPixelationRhythmOnlyRun(",
     "function getPixelationRhythmSongTime(",
     "function schedulePixelationRhythmChart(",
-    "pixelationRhythmChartIndex<PIXELATION_RESIDUAL_NOTES_REQUIRED+pixelationRhythmMisses",
+    "pixelationRhythmChartNotes[chartIndex]",
     "pixelationRhythmOnlyRun=true",
     "PIXELATION_RHYTHM_TRAVEL_MS=1450",
     "function handlePixelationRhythmKeyup(",
@@ -2678,7 +2690,7 @@ test("Carl and Puppet document shows the renamed filename in My Documents and No
 });
 
 
-test("Pixelation Residual Trace is rhythm-only and chart-synced from 00:03 using A, S, ; and apostrophe", async ({ page }) => {
+test("Pixelation plays the uploaded EXHAUST!! Osu!Mania chart from 00:03 with A, S, ; and apostrophe", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(()=>{
@@ -2688,27 +2700,12 @@ test("Pixelation Residual Trace is rhythm-only and chart-synced from 00:03 using
       get(){return window.__rhythmAudioTime;},
       set(value){window.__rhythmAudioTime=Number(value)||0;}
     });
-    const analyser={
-      fftSize:1024,smoothingTimeConstant:.58,
-      get frequencyBinCount(){return this.fftSize/2;},
-      connect(){return this;},
-      getByteFrequencyData(buffer){
-        buffer.fill(0);
-        for(let i=1;i<10&&i<buffer.length;i++)buffer[i]=window.__rhythmAudioLevel;
-      }
-    };
-    const node={connect(){return this;}};
-    class FakeRhythmAudioContext{
-      constructor(){this.state="running";this.destination={};}
-      createAnalyser(){return analyser;}
-      createMediaElementSource(){return node;}
-      resume(){this.state="running";return Promise.resolve();}
-    }
-    Object.defineProperty(window,"AudioContext",{configurable:true,value:FakeRhythmAudioContext});
-    Object.defineProperty(window,"webkitAudioContext",{configurable:true,value:FakeRhythmAudioContext});
   });
   await page.evaluate(()=>{if(!window.startSeedProgram("him",{pixelation:true}))throw new Error("Pixelation preflight failed");});
   await expect(page.locator("#seedPreflight")).toBeVisible();
+  await expect(page.locator("#seedPreflightProceed")).toBeDisabled();
+  await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmChartLoaded===true,null,{timeout:20000});
+  await expect(page.locator("#seedPreflightProceed")).toBeEnabled();
   await page.locator("#seedPreflightProceed").click();
   await expect(page.locator("#seedGame")).toBeVisible();
   await expect(page.locator("#seedProgramWindow")).toBeVisible();
@@ -2716,48 +2713,43 @@ test("Pixelation Residual Trace is rhythm-only and chart-synced from 00:03 using
   await expect(page.locator("#seedPixelationRhythmPanel")).toBeVisible();
   await expect(page.locator("#seedPixelationRhythmBoard .seed-rhythm-lane")).toHaveCount(4);
   await expect(page.locator("#seedPixelationRhythmControls [data-rhythm-input]")).toHaveCount(4);
-  await expect(page.locator("#seedPixelationRhythmCount")).toHaveText("00 / 50");
+  await expect(page.locator("#seedIllusionCountdown")).toBeHidden();
   await expect(page.locator("#seedFrequencyPanel")).toBeHidden();
   await expect(page.locator("#seedFileSort")).toBeHidden();
   await expect(page.locator("#seedRecallError")).toBeHidden();
   await expect(page.locator("#seedHud")).toBeHidden();
   await expect(page.locator("#seedPixelationStage")).toBeVisible();
-  const launchState=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(launchState.pixelationRhythmOnly).toBe(true);
-  expect(launchState.currentStage).toBe("illusions");
-  expect(launchState.pixelationRhythmActive).toBe(true);
-  expect(launchState.pixelationRhythmPendingNotes).toHaveLength(0);
-  expect(launchState.pixelationRhythmBpm).toBe(195);
-  expect(launchState.pixelationRhythmAudioStartSeconds).toBe(3);
-
-  await page.evaluate(()=>{window.__rhythmAudioTime=2.95;});
-  await page.waitForTimeout(100);
-  expect((await page.evaluate(()=>window.getSeedSoundtrackState())).pixelationRhythmPendingNotes).toHaveLength(0);
-  await page.evaluate(()=>{window.__rhythmAudioTime=3.05;});
-  const noteHandle=await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.find(note=>note.chartIndex===0)||false,null,{timeout:3000});
-  const firstNote=await noteHandle.jsonValue();
-  expect(firstNote.direction).toBe("left");
-  expect(firstNote.hitSongTime).toBe(3+1450/1000);
-
-  const firstHit=3+1450/1000,beat=60000/195000;
-  const inputs=[
-    {time:firstHit,key:"a",chartIndex:0},
-    {time:firstHit+beat,key:"s",chartIndex:1},
-    {time:firstHit+2*beat,key:";",chartIndex:2},
-    {time:firstHit+3*beat,key:"'",chartIndex:3}
-  ];
-  for(let index=0;index<inputs.length;index++){
-    const input=inputs[index];
-    await page.evaluate(({time})=>{window.__rhythmAudioTime=time;},input);
-    await page.waitForFunction(chartIndex=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.some(note=>note.chartIndex===chartIndex)||window.getSeedSoundtrackState?.().pixelationResidualHits>chartIndex,input.chartIndex,{timeout:3000});
-    await page.keyboard.press(input.key);
-    await expect(page.locator("#seedPixelationRhythmCount")).toHaveText(String(index+1).padStart(2,"0")+" / 50");
-  }
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.pixelationResidualHits).toBe(4);
-  expect(state.pixelationRhythmActive).toBe(true);
   expect(state.pixelationRhythmOnly).toBe(true);
+  expect(state.currentStage).toBe("illusions");
+  expect(state.pixelationRhythmActive).toBe(true);
+  expect(state.pixelationRhythmChartLoaded).toBe(true);
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("EXHAUST");
+  expect(state.pixelationRhythmChartKeyCount).toBe(4);
+  expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
+  expect(state.pixelationRhythmChartFirstNote.timeMs).toBeGreaterThanOrEqual(3000);
+  expect(state.pixelationRhythmChartLastTimeMs).toBeGreaterThan(state.pixelationRhythmChartFirstNote.timeMs);
+  expect(state.pixelationRhythmBpm).toBeGreaterThan(0);
   expect(state.pixelationRhythmKeys).toEqual({a:"left",s:"down",";":"up","'":"right"});
+  expect(state.pixelationRhythmPendingNotes).toHaveLength(0);
+
+  const first=state.pixelationRhythmChartFirstNote;
+  const spawnTime=Math.max(3,first.timeMs/1000-1.45);
+  await page.evaluate(time=>{window.__rhythmAudioTime=time;},spawnTime+.01);
+  await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.some(note=>note.chartIndex===0),null,{timeout:3000});
+  const pending=await page.evaluate(()=>window.getSeedSoundtrackState().pixelationRhythmPendingNotes.find(note=>note.chartIndex===0));
+  expect(pending.direction).toBe(first.direction);
+  await page.evaluate(time=>{window.__rhythmAudioTime=time;},first.timeMs/1000);
+  const keys={left:"a",down:"s",up:";",right:"'"};
+  await page.keyboard.down(keys[first.direction]);
+  if(first.holdMs>0){
+    await page.evaluate(time=>{window.__rhythmAudioTime=time;},first.endMs/1000);
+    await page.keyboard.up(keys[first.direction]);
+  }else{
+    await page.keyboard.up(keys[first.direction]);
+  }
+  await expect(page.locator("#seedPixelationRhythmCount")).toHaveText("1 / "+state.pixelationRhythmChartLength);
+
   await page.setViewportSize({width:390,height:844});
   const controls=page.locator("#seedPixelationRhythmControls");
   await expect(controls).toBeVisible();
