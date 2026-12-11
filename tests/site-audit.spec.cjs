@@ -2923,6 +2923,7 @@ test("HIM TIMESKIP opens Puzzle 03 without Test-Key inputs and keeps the session
   await page.locator("#puppetTerminalInput").fill("TIMESKIP");
   await page.locator("#puppetTerminalInput").press("Enter");
   await expect(page.locator("#puppetTerminalOutput")).toContainText("PUZZLE 03 IS ALREADY UNLOCKED");
-  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
+  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(1);
+  await expect(page.locator("#timeskipDatePrompt")).toBeHidden();
   expect(errors).toEqual([]);
 });
