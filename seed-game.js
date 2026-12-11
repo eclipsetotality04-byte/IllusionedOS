@@ -34,7 +34,7 @@
   const PIXELATION_RHYTHM_BEAT_MS=60000/PIXELATION_RHYTHM_BPM;
   const PIXELATION_RHYTHM_TRAVEL_MS=2200,PIXELATION_RHYTHM_HIT_WINDOW_MS=160;
   const PIXELATION_OSU_ARCHIVE_URL="./476221%20t%2Bpazolite%20-%20CENSORED%21%21.osz?v=20261211-osu-chart-01";
-  const PIXELATION_OSU_PREFERRED_DIFFICULTY="NOVICE";
+  const PIXELATION_OSU_PREFERRED_DIFFICULTY="CS' NOVICE!!";
   const PIXELATION_REFERENCE_IMAGES=Object.freeze([
     "./assets/seed-pixelation/pixelation-boot.jpg?v=20261211-reference-01",
     "./assets/seed-pixelation/pixelation-cyberspace-cards.jpg?v=20261211-reference-01",
