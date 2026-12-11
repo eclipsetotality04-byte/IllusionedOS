@@ -247,7 +247,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /seedIllusionFailurePending/, "the maze retry route recognizes icon-hunt failures");
   assert.match(seedGame, /const BASE_LAYER_TWO_AT_MS = 90000/, "normal SEED Layer 2 begins at 1:30");
   assert.match(seedGame, /LAYER_TWO_AT_MS=pixelationMode\?450000:BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "Pixelation uses its 7:30 hand-off while standard SEED keeps its own timing");
-  assert.match(seedGame, /wordRate=pixelationMode\?\(layer===1\?3400:1850\):\(layer===1\?2600:1050\)/, "Pixelation uses its slower ambient cadence without changing standard SEED");
+  assert.match(seedGame, /if\(pixelationMode\)\{\s*spawnCorruptionPixels\(layer\);\s*pixelTimer=window\.setInterval/, "Pixelation background uses sparse square fragments");
+  assert.match(seedGame, /const wordRate=layer===1\?2600:1050,pixelRate=layer===1\?1800:1450/, "standard SEED keeps its original ambient cadence");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
   assert.match(seedGame, /INTERFERENCE_INTERVAL_MS = 20000/, "SEED progress interference must recur every 20 seconds");
@@ -2260,7 +2261,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-06/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-13/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-11/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-04/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
@@ -2578,7 +2580,7 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
     "function spawnPixelationRhythmNote(",
     "function updatePixelationRhythmNotes(",
     "function completePixelationRhythm(",
-    'ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"',
+    'ArrowLeft:"left",ArrowDown:"down",ArrowUp:"up",ArrowRight:"right"',
     "PIXELATION_RHYTHM_HIT_WINDOW_MS=110",
     "function showPixelationFrequencyInterrupt",
     "function verifySeedFileCustomInput",

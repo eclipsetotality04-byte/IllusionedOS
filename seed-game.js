@@ -2263,7 +2263,7 @@
     const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
     if(fileInstruction)fileInstruction.textContent=pixelationMode
       ?"SELECT A RECORD, INSPECT ITS FRAME AND CLUE, VERIFY THE REFERENCE ANSWER, THEN FILE IT IN ONE OF THREE DESTINATIONS. WRONG DESTINATIONS ARE REJECTED; CORRECT RECORDS ARE SAVED."
-      :"SELECT A RECORD, READ ITS CLUE, THEN FILE IT IN THE CATEGORY THAT MATCHES ITS ORIGIN. ALL "+files.length+" RECORDS MUST BE FILED CORRECTLY.";
+      :"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
     const pixelationSteps=byId("seedPixelationSortSteps");if(pixelationSteps)pixelationSteps.hidden=!pixelationMode;
     const folderDescriptions={
       system:pixelationMode?"E.G.O. / SYSTEM DATA":"CORE / VERIFIED",
