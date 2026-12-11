@@ -2629,7 +2629,7 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'goofyFolderHintTimer',
     'const wordRate=goofySeedMode?',
     'const pixelRate=goofySeedMode?',
-    'const bars=32',
+    'const bars=window.innerWidth<=620?24:42',
     'lastPaintAt',
     'positionDiagnosticAt',
     'const excessPixels=Math.max(0,existingPixels.length-cap)',
