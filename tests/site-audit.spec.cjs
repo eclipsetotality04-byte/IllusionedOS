@@ -2378,7 +2378,7 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
     delete window.__seedRandomBeforeSoundtrack;
   });
   await expect(page.locator("#seedGame")).toBeVisible();
-  await expect(page.locator("#seedGameClock")).toHaveText("15:00");
+  await expect(page.locator("#seedIllusionCountdown")).toHaveText("15:00");
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("pixelation-censored");
   expect(state.trackLabel).toBe("CENSORED!!");
