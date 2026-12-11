@@ -615,6 +615,7 @@
     }
     state.firstReadAt = state.firstReadAt || Date.now();
     state.residualReads = Math.max(2, state.residualReads);
+    stopRevisionClock();
     state.revisionReleased = true;
     saveState();
     recordEvent("HIM ADMIN OVERRIDE // RESIDUAL READ-BACK CHECKS BYPASSED", "ADMIN");
@@ -863,6 +864,7 @@
     $("stage3ResetPrototype")?.addEventListener("click", () => {
       const accepted = window.confirm("RESET ONLY THE STAGE 03 LOCAL PROTOTYPE DATA?");
       if (!accepted) return;
+      stopRevisionClock();
       Object.assign(state, { pageLoads: 1, launchCount: 0, residualReads: 0, firstReadAt: 0, revisionReleased: false, resyncAccepted: false, rebootCount: 0, ambientCount: 0, reportToken: "", reportOpened: false, reportVerified: false, history: [] });
       if (typeof myDocumentFiles !== "undefined") {
         delete myDocumentFiles.stage3Report;
