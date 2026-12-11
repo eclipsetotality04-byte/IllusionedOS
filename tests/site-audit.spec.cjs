@@ -2263,7 +2263,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-13/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-11/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-04/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-11/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2754,31 +2754,42 @@ test("CENSORED!! bass onsets trigger brief Pixelation flashes and REDUCE FLASHES
     Object.defineProperty(window,"AudioContext",{configurable:true,value:FakeBeatAudioContext});
     Object.defineProperty(window,"webkitAudioContext",{configurable:true,value:FakeBeatAudioContext});
   });
-  await page.evaluate(()=>{if(!window.startSeedProgram("him",{pixelation:true}))throw new Error("Pixelation preflight failed");});
-  await expect(page.locator("#seedPreflight")).toBeVisible();
-  await page.locator("#seedPreflightProceed").click();
-  await expect(page.locator("#seedGame")).toBeVisible();
-  await expect.poll(()=>page.evaluate(()=>window.getSeedSoundtrackState().pixelationAudioAnalyserActive)).toBe(true);
+  const launch=async(reduced=false)=>{
+    await page.evaluate(()=>{if(!window.startSeedProgram("him",{pixelation:true}))throw new Error("Pixelation preflight failed");});
+    await expect(page.locator("#seedPreflight")).toBeVisible();
+    if(reduced){
+      await page.locator("#seedFlashModeToggle").click();
+      await expect(page.locator("#seedFlashModeToggle")).toHaveAttribute("aria-pressed","true");
+    }
+    await page.locator("#seedPreflightProceed").click();
+    await expect(page.locator("#seedGame")).toBeVisible();
+    await expect.poll(()=>page.evaluate(()=>window.getSeedSoundtrackState().pixelationAudioAnalyserActive)).toBe(true);
+  };
+  // Normal mode: a bass onset is detected and increments the flash counter.
+  await launch(false);
   await page.waitForTimeout(450);
   const before=await page.evaluate(()=>window.getSeedSoundtrackState().pixelationBeatCount);
   await page.evaluate(()=>{window.__pixelBeatLevel=255;});
   await expect.poll(()=>page.evaluate(()=>window.getSeedSoundtrackState().pixelationBeatCount),{timeout:2500}).toBeGreaterThan(before);
   const after=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(after.pixelationBeatDetectorActive).toBe(true);
-  await page.locator("#seedFlashModeToggle").click();
+  await page.locator("#seedGameExit").click({force:true});
+  await expect(page.locator("#seedProgramOverlay")).toBeHidden();
+  // Reduced-flash mode is selected in the preflight, before execution.
+  await page.evaluate(()=>{window.__pixelBeatLevel=22;});
+  await launch(true);
   const reduced=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(reduced.pixelationReducedFlash).toBe(true);
-  const reducedBeatCount=reduced.pixelationBeatCount;
-  await page.evaluate(()=>{window.__pixelBeatLevel=24;});
   await page.waitForTimeout(450);
+  const reducedBeatCount=(await page.evaluate(()=>window.getSeedSoundtrackState())).pixelationBeatCount;
   await page.evaluate(()=>{window.__pixelBeatLevel=255;});
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(450);
   const finalState=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(finalState.pixelationBeatCount).toBe(reducedBeatCount);
   expect(finalState.pixelationBeatFlashActive).toBe(false);
+  expect(finalState.pixelationBeatDetectorActive).toBe(true);
   expect(errors).toEqual([]);
 });
-
 test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are present", async ({ page }) => {
   const response=await page.request.get(new URL("assets/seed-pixelation/pixelation-error-panel.webp",SITE_URL).href);
   expect(response.ok()).toBe(true);
