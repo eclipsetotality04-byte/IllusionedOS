@@ -11,6 +11,33 @@ const poems=[
 {title:"REVISION",plain:"I WAS FREE IN THE SIGHTS OF MISCONCEPTION, AND I AM FREE FROM MY OWN DECEPTION. THE WIND WHISPERS INTO MY EAR AND SPEAKS: YOU CAN BE DESTINED FOR TRUTH WITHIN.",method:"HEXADECIMAL ASCII // MEMORY DUMP"}
 ];
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function acceptsIdea(index,value){
+ const n=norm(value),has=(...terms)=>terms.some(term=>n.includes(norm(term)));
+ if(index===0)return [
+  has("not a mistake","no mistake","not mistaken"),
+  has("not a failure","nor a failure","no failure"),
+  has("not perfect","imperfect"),
+  has("not accepted","not always accepted","unaccepted"),
+  has("human","person"),
+  has("allowed to heal","deserve to heal","can heal","able to heal"),
+  has("identity is not based on their labels","identity is not based on labels","labels do not define my identity","labels don't define my identity","not defined by labels","not defined by their labels"),
+  has("myself","my own self","my true self")
+ ].every(Boolean);
+ if(index===1){
+  const pieces=["queen","bishop","horse","knight","rook"].filter(word=>n.includes(word)).length;
+  return has("pawn")&&pieces>=2&&has("rather than","instead of","rather than being","choose")&&has("influence","power","control")&&has("prawn")&&has("small","little","tiny");
+ }
+ return [
+  has("free","freedom"),
+  has("misconception","misunderstanding","false belief","misbelief"),
+  has("deception","deceiving myself","self deception","self-deception"),
+  has("wind","breeze"),
+  has("whispers","whispered","speaks","says","tells me"),
+  has("destined","meant","made"),
+  has("truth","what is true"),
+  has("within","inside me","inside")
+ ].every(Boolean);
+}
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(90-(c.charCodeAt(0)-65)));
 function vig(s,key){let i=0;return s.replace(/[A-Z]/g,c=>String.fromCharCode(65+((c.charCodeAt(0)-65+key.charCodeAt(i++%key.length)-65)%26)));}
 const hex=s=>Array.from(s).map(c=>c.charCodeAt(0).toString(16).padStart(2,"0").toUpperCase()).join(" ");
@@ -54,10 +81,10 @@ const text=document.createElement("pre");text.className="d2-cipher-text";text.te
 card.append(heading,text);
 if(!progress.solved[i]){
 const form=document.createElement("form");form.className="d2-cipher-form";
-const input=document.createElement("input");input.type="text";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;input.placeholder="";input.setAttribute("aria-label","Decoded text for fragment "+(i+1));
+const input=document.createElement("input");input.type="text";input.autocomplete="off";input.spellcheck=false;input.maxLength=500;input.placeholder="";input.setAttribute("aria-label","Decoded text for fragment "+(i+1));
 const submit=document.createElement("button");submit.type="submit";submit.textContent="RESTORE";
 const message=document.createElement("div");message.className="d2-cipher-status";
-form.addEventListener("submit",event=>{event.preventDefault();if(norm(input.value)===norm(poem.plain)){progress.solved[i]=true;save();window.IllusionedSFX?.play("terminalAccept");render();}else{message.textContent="NO MATCH.";window.IllusionedSFX?.play("terminalReject");}});
+form.addEventListener("submit",event=>{event.preventDefault();if(acceptsIdea(i,input.value)){progress.solved[i]=true;save();window.IllusionedSFX?.play("terminalAccept");render();}else{message.textContent="NO MATCH.";window.IllusionedSFX?.play("terminalReject");}});
 form.append(input,submit);card.append(form,message);
 }host.appendChild(card);
 });
