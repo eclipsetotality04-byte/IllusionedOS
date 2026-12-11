@@ -53,6 +53,7 @@
   let activePane = "archive";
   let stage3Focused = false;
   let ambientTimer = null;
+  let revisionClockInterval = null;
   let bootTimer = null;
   let toastTimer = null;
   let terminalLines = [];
@@ -542,6 +543,7 @@
 
   function releaseRevision(manual) {
     if (state.revisionReleased) return;
+    stopRevisionClock();
     state.revisionReleased = true;
     saveState();
     recordEvent(manual ? "FILE REVISION FORCED // TEST CONTROL" : "FILE REVISION 02 RELEASED // TIMER", "WARNING");
@@ -559,8 +561,19 @@
     }
   }
 
+  function stopRevisionClock() {
+    if (revisionClockInterval !== null) window.clearInterval(revisionClockInterval);
+    revisionClockInterval = null;
+  }
+
+  function ensureRevisionClock() {
+    if (revisionClockInterval !== null || state.revisionReleased || !state.firstReadAt) return;
+    revisionClockInterval = window.setInterval(checkRevisionClock, 1000);
+  }
+
   function checkRevisionClock() {
     if (!state.revisionReleased && state.firstReadAt && Date.now() - state.firstReadAt >= 30000) {
+      stopRevisionClock();
       releaseRevision(false);
     }
   }
@@ -568,6 +581,7 @@
   function onResidualDocumentOpened() {
     state.residualReads += 1;
     if (!state.firstReadAt) state.firstReadAt = Date.now();
+    ensureRevisionClock();
     recordEvent("MY DOCUMENTS // residual_trace.txt OPENED // READ " + state.residualReads, "APP");
     if (state.revisionReleased && state.residualReads >= 2 && !state.resyncAccepted) {
       recordEvent("READ-BACK AVAILABLE // TERMINAL VERIFICATION PENDING", "SUCCESS");
@@ -934,13 +948,9 @@
     if (!state.history.length) recordEvent("STAGE 03 PROTOTYPE INITIALIZED // LOCAL STATE READY", "BOOT");
     else recordEvent("STAGE 03 SESSION RESTORED // " + state.history.length + " PRIOR EVENTS RETAINED", "BOOT");
     if (state.resyncAccepted) ensureReportToken();
-    if (state.firstReadAt) {
-      window.setInterval(checkRevisionClock, 1000);
+    if (state.firstReadAt && !state.revisionReleased) {
+      ensureRevisionClock();
       checkRevisionClock();
-    } else {
-      window.setInterval(() => {
-        if (state.firstReadAt) checkRevisionClock();
-      }, 1000);
     }
   }
 
