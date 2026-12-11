@@ -5375,9 +5375,20 @@ function prepareLoopedThemeAudio() {
   return loopedThemeAudioContext;
 }
 
+function hasForegroundDesktopAudio(){
+  return ["puppetMazeAudio","spectrogramAudio"].some(id=>{
+    const audio=$(id);
+    return Boolean(audio&&!audio.paused&&!audio.ended);
+  });
+}
+
 function startLoopedTheme(preservePosition=false) {
   if (spreadAudioLockActive || isSeedBalanceAudioActive()) {
     stopLoopedTheme();
+    return null;
+  }
+  if(hasForegroundDesktopAudio()){
+    pauseDesktopThemeForInterruption();
     return null;
   }
   const audio = $("loopedThemeAudio");
@@ -5744,7 +5755,7 @@ function revealDesktop() {
 
   // The image stays closed until the visitor presses its desktop icon.
   const background = $("backgroundAudio");
-  if (!isSeedBalanceAudioActive()) activateDesktopAudio(background,0.48,"Background music",$("loopedThemeAudio"));
+  if (!isSeedBalanceAudioActive() && !hasForegroundDesktopAudio()) activateDesktopAudio(background,0.48,"Background music",$("loopedThemeAudio"));
   else stopAudio(background);
 
   startCodeStream();
@@ -8111,7 +8122,7 @@ function returnToPrimaryDesktop() {
 
   if ($("payloadScreen").style.display === "block" && !sessionEnded) {
     const background = $("backgroundAudio");
-    if (!isSeedBalanceAudioActive()) activateDesktopAudio(background,0.48,"Background music",$("loopedThemeAudio"));
+    if (!isSeedBalanceAudioActive() && !hasForegroundDesktopAudio()) activateDesktopAudio(background,0.48,"Background music",$("loopedThemeAudio"));
     else stopAudio(background);
     resumePrimaryCodeStreams();
   }
