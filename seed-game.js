@@ -213,11 +213,10 @@
   function selectSeedSoundtrack(){
     if(forcePixelationMode){
       selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK;
+    }else if(Math.random()<0.65){
+      selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
     }else{
-      const secretRoll=Math.random();
-      if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK;
-      else if(Math.random()<0.65)selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
-      else selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
+      selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
     }
     pixelationMode=Boolean(selectedSeedSoundtrack.pixelation);
     overlay?.classList.toggle("seed-pixelation-mode",pixelationMode);
@@ -1055,7 +1054,7 @@
       waiting:{kicker:"PIXELATION // FRAME BUFFER",title:"REFERENCE FRAMES BUFFERING",copy:"The next source-video frame is loading. Keep the signal synchronized.",label:"PIXELATION // BUFFERING"}
     };
     const copy=stageCopy[currentStage]||stageCopy.channels;
-    setTextIfChanged(byId("seedProgramTitle"),"▣ PIXELATION ▣ // CENSORED!! AUDIO");
+    setTextIfChanged(byId("seedProgramTitle"),"SEED.EXE CORRUPTION");
     setTextIfChanged(byId("seedStageKicker"),copy.kicker);
     setTextIfChanged(byId("seedStageTitle"),copy.title);
     setTextIfChanged(byId("seedStageCopy"),copy.copy);
@@ -1459,9 +1458,12 @@
     preflight.querySelector(".seed-copy").textContent=forcePixelationMode?
       "THE PIXELATION SOURCE FRAMES AND CENSORED!! AUDIO WILL LOAD AFTER YOU PROCEED.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
+    byId("seedPhotosensitivityTitle").textContent=forcePixelationMode?"PHOTOSENSITIVITY WARNING // PIXELATION":"VISUAL EFFECTS NOTICE";
     byId("seedPhotosensitivityCopy").textContent=forcePixelationMode?
       "PIXELATION NOTICE: brief RGB flashes are triggered by detected bass/beat peaks in CENSORED!! audio. They stay inside the Pixelation display and are rate-limited. REDUCE FLASHES disables them.":
-      "VISUAL NOTICE: the standard SEED selection can roll into the Pixelation soundtrack. Its short beat-synchronized flashes stay inside the Pixelation display. REDUCE FLASHES disables them.";
+      "SEED.EXE includes intermittent screen distortion and moving corruption effects.";
+    const visualNotice=preflight.querySelector(".seed-photosensitivity-warning");
+    if(visualNotice)visualNotice.hidden=!forcePixelationMode;
     syncPixelationFlashMode();
     byId("seedPixelationDifficultyCard").hidden=!forcePixelationMode;
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
@@ -2108,6 +2110,7 @@
     byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
     const pixelationPanel=byId("seedPixelationRhythmPanel");
     if(pixelationPanel)pixelationPanel.hidden=true;
+    const field=byId("seedIllusionIconField");
     if(field){field.replaceChildren();field.hidden=false;}
     spawnNextSeedIllusionIcon();
     seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
