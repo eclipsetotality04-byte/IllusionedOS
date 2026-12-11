@@ -9516,7 +9516,7 @@ function updateTestKeyProceedCountdown(){
 }
 
 function updateTestKeyCompletion(){
-  if(testKeyProceedState==="accepted"||testKeyProceedState==="session-terminated"||testKeyProceedState==="spread-finished")return;
+  if(testKeyProceedState==="accepted"||testKeyProceedState==="session-terminated"||testKeyProceedState==="spread-finished"||testKeyProceedState==="puzzle-three-started")return;
   if(!testKeyAnswersMatch()){
     resetTestKeyProceedFlow();
     return;
