@@ -2498,3 +2498,207 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   border:1px solid rgba(104,220,255,.42);margin:0 0 7px;
   box-shadow:0 0 9px rgba(37,126,255,.12);
 }
+
+
+/* PIXELATION SPECTRUM REMASTER // vivid moving rainbow instead of fixed cyan/lime text */
+#seedProgramOverlay.seed-pixelation-mode{
+  --seed-rainbow-red:#ff244d;
+  --seed-rainbow-yellow:#ffe52e;
+  --seed-rainbow-green:#24ff75;
+  --seed-rainbow-cyan:#20eaff;
+  --seed-rainbow-blue:#347dff;
+  --seed-rainbow-violet:#bb46ff;
+  --seed-rainbow-flow:linear-gradient(90deg,#ff244d 0%,#ff8a24 12%,#ffe52e 24%,#24ff75 38%,#20eaff 52%,#347dff 67%,#bb46ff 82%,#ff3b9a 92%,#ff244d 100%);
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgramWindow{
+  border:2px solid transparent!important;
+  border-image:linear-gradient(90deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff,#ff244d) 1!important;
+  box-shadow:-3px 0 0 rgba(255,36,77,.7),3px 0 0 rgba(52,125,255,.7),0 0 26px rgba(32,234,255,.2)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedHud,
+#seedProgramOverlay.seed-pixelation-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-pixelation-mode #seedFileSort,
+#seedProgramOverlay.seed-pixelation-mode #seedRecallError:not(.is-disrupted),
+#seedProgramOverlay.seed-pixelation-mode #seedResult,
+#seedProgramOverlay.seed-pixelation-mode .seed-illusion-status,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmPanel,
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-pixelation-mode .seed-echo-program-window,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage{
+  background-color:#030817!important;
+  background-image:none!important;
+  border:1px solid transparent!important;
+  border-image:linear-gradient(115deg,#ff244d 0%,#ffe52e 22%,#24ff75 43%,#20eaff 61%,#347dff 79%,#bb46ff 100%) 1!important;
+  box-shadow:-2px 0 0 rgba(255,36,77,.22),2px 0 0 rgba(52,125,255,.25),0 0 17px rgba(32,234,255,.09),inset 0 0 0 1px rgba(255,255,255,.025)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar{
+  background:#050b1a!important;
+  border-bottom:1px solid transparent!important;
+  border-image:linear-gradient(90deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff) 1!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file,
+#seedProgramOverlay.seed-pixelation-mode .seed-folder,
+#seedProgramOverlay.seed-pixelation-mode .seed-button:not(:disabled),
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control,
+#seedProgramOverlay.seed-pixelation-mode #seedGameExit,
+#seedProgramOverlay.seed-pixelation-mode #seedFileCustomInputSubmit{
+  border:1px solid transparent!important;
+  border-image:linear-gradient(135deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff) 1!important;
+  background-color:#071329!important;
+  box-shadow:-1px 0 0 rgba(255,36,77,.32),1px 0 0 rgba(52,125,255,.34),inset 0 0 0 1px rgba(255,255,255,.035)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file[aria-pressed="true"],
+#seedProgramOverlay.seed-pixelation-mode .seed-folder.is-hint-target{
+  border-image:linear-gradient(90deg,#ffe52e,#24ff75,#20eaff,#347dff) 1!important;
+  box-shadow:0 0 14px rgba(36,255,117,.18)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-core,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-readout,
+#seedProgramOverlay.seed-pixelation-mode .seed-echo-independent-panel{
+  border-color:rgba(75,166,255,.8)!important;
+  box-shadow:-2px 0 rgba(255,36,77,.36),2px 0 rgba(52,125,255,.38),0 0 12px rgba(36,255,117,.08)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationVisualizer{
+  border:2px solid transparent!important;
+  border-image:linear-gradient(90deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff,#ff244d) 1!important;
+  box-shadow:0 0 14px rgba(32,234,255,.22),inset 0 0 10px rgba(0,0,0,.5)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i{
+  overflow:hidden!important;background:#020611!important;
+  border:1px solid rgba(215,235,255,.75)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i b{
+  background:linear-gradient(90deg,#ff244d 0 33.333%,#24ff75 33.333% 66.666%,#347dff 66.666% 100%)!important;
+  background-size:220% 100%!important;
+  animation:seedPixelationRainbowFlow 5.8s linear infinite!important;
+  box-shadow:0 0 8px rgba(32,234,255,.28)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-hit-line{
+  height:3px!important;
+  background:linear-gradient(90deg,#ff244d,#ff8a24,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff,#ff3b9a,#ff244d)!important;
+  background-size:250% 100%!important;
+  animation:seedPixelationRainbowFlow 6.2s linear infinite!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control{
+  text-shadow:-2px 0 rgba(255,36,77,.9),2px 0 rgba(52,125,255,.9),0 0 8px rgba(36,255,117,.35)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-note,
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-lane-target{
+  text-shadow:-2px 0 #ff244d,2px 0 #347dff,0 0 10px rgba(36,255,117,.6)!important;
+  box-shadow:-2px 0 rgba(255,36,77,.82),2px 0 rgba(52,125,255,.82),0 0 15px rgba(36,255,117,.28)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-wave-path,
+#seedProgramOverlay.seed-pixelation-mode .seed-wave-secondary{
+  stroke:#24ff75!important;
+  filter:drop-shadow(-2px 0 #ff244d) drop-shadow(2px 0 #347dff)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgressFill,
+#seedProgramOverlay.seed-pixelation-mode #seedMatchProgress{
+  background:linear-gradient(90deg,#ff244d 0%,#ff8a24 12%,#ffe52e 24%,#24ff75 38%,#20eaff 52%,#347dff 67%,#bb46ff 82%,#ff3b9a 92%,#ff244d 100%)!important;
+  background-size:240% 100%!important;
+  animation:seedPixelationRainbowFlow 6.8s linear infinite!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-heading,
+#seedProgramOverlay.seed-pixelation-mode .seed-kicker,
+#seedProgramOverlay.seed-pixelation-mode .seed-copy,
+#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar strong,
+#seedProgramOverlay.seed-pixelation-mode #seedGameExit,
+#seedProgramOverlay.seed-pixelation-mode #seedLayerLabel,
+#seedProgramOverlay.seed-pixelation-mode #seedLayerDescription,
+#seedProgramOverlay.seed-pixelation-mode #seedGameClock,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-name,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-count,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-help,
+#seedProgramOverlay.seed-pixelation-mode .seed-readout,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-status,
+#seedProgramOverlay.seed-pixelation-mode .seed-file strong,
+#seedProgramOverlay.seed-pixelation-mode .seed-file small,
+#seedProgramOverlay.seed-pixelation-mode .seed-folder strong,
+#seedProgramOverlay.seed-pixelation-mode .seed-folder small,
+#seedProgramOverlay.seed-pixelation-mode #seedFileStatus,
+#seedProgramOverlay.seed-pixelation-mode #seedRecallTitle,
+#seedProgramOverlay.seed-pixelation-mode #seedRecallCopy,
+#seedProgramOverlay.seed-pixelation-mode #seedRecallProgress,
+#seedProgramOverlay.seed-pixelation-mode #seedRecallStatus,
+#seedProgramOverlay.seed-pixelation-mode .seed-recall-meta,
+#seedProgramOverlay.seed-pixelation-mode .seed-recall-progress,
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input label,
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input small,
+#seedProgramOverlay.seed-pixelation-mode #seedFileCustomInputStatus,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmPanel p,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmCount,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading strong,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationPhrase,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-readout,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationSceneName,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationAudioState,
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-heading,
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-status,
+#seedProgramOverlay.seed-pixelation-mode .seed-illusion-kicker,
+#seedProgramOverlay.seed-pixelation-mode .seed-illusion-status h2,
+#seedProgramOverlay.seed-pixelation-mode .seed-illusion-copy,
+#seedProgramOverlay.seed-pixelation-mode .seed-illusion-readouts{
+  color:#f4f8ff!important;
+  background-image:var(--seed-rainbow-flow)!important;
+  background-size:260% 100%!important;
+  background-position:0 50%!important;
+  background-clip:text!important;
+  -webkit-background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:-1.5px 0 rgba(255,36,77,.72),1.5px 0 rgba(52,125,255,.72),0 0 9px rgba(36,255,117,.2)!important;
+  animation:seedPixelationRainbowFlow 7.2s linear infinite!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-illusion-readouts strong{
+  color:#f4f8ff!important;
+  background-image:var(--seed-rainbow-flow)!important;
+  background-size:260% 100%!important;
+  background-clip:text!important;-webkit-background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  animation:seedPixelationRainbowFlow 5.4s linear infinite!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-ambient-message,
+#seedProgramOverlay.seed-pixelation-mode .seed-corruption-word{
+  color:#f4f8ff!important;
+  background-image:var(--seed-rainbow-flow)!important;
+  background-size:260% 100%!important;
+  background-clip:text!important;-webkit-background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:-1px 0 rgba(255,36,77,.72),1px 0 rgba(52,125,255,.72),0 0 10px rgba(36,255,117,.28)!important;
+  animation:seedPixelationRainbowFlow 6.4s linear infinite!important;
+}
+@keyframes seedPixelationRainbowFlow{
+  0%{background-position:0% 50%}
+  100%{background-position:260% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-pixelation-mode .seed-heading,
+  #seedProgramOverlay.seed-pixelation-mode .seed-kicker,
+  #seedProgramOverlay.seed-pixelation-mode .seed-copy,
+  #seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar strong,
+  #seedProgramOverlay.seed-pixelation-mode #seedLayerLabel,
+  #seedProgramOverlay.seed-pixelation-mode #seedLayerDescription,
+  #seedProgramOverlay.seed-pixelation-mode #seedGameClock,
+  #seedProgramOverlay.seed-pixelation-mode .seed-channel-name,
+  #seedProgramOverlay.seed-pixelation-mode .seed-channel-count,
+  #seedProgramOverlay.seed-pixelation-mode .seed-channel-help,
+  #seedProgramOverlay.seed-pixelation-mode .seed-channel-status,
+  #seedProgramOverlay.seed-pixelation-mode .seed-file strong,
+  #seedProgramOverlay.seed-pixelation-mode .seed-file small,
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder strong,
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder small,
+  #seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading,
+  #seedProgramOverlay.seed-pixelation-mode #seedPixelationPhrase,
+  #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-heading,
+  #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-status{
+    animation:none!important;background-position:50% 50%!important;
+  }
+  #seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i b,
+  #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-hit-line,
+  #seedProgramOverlay.seed-pixelation-mode #seedProgressFill,
+  #seedProgramOverlay.seed-pixelation-mode #seedMatchProgress{
+    animation:none!important;background-position:50% 50%!important;
+  }
+}
