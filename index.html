@@ -2430,26 +2430,7 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-desktop-icon{display:flex;min-height:108px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;border:1px solid transparent;background:rgba(0,0,0,.13);color:#ddd;font:9px var(--mono);text-align:center;cursor:pointer}
 .looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.2)}
 .looped-desktop-icon img{width:60px;height:60px;object-fit:contain}
-#loopedLemniscateLauncher[hidden],#loopedPixelationLauncher[hidden]{display:none!important}
-.looped-pixelation-glyph{
-  position:relative;overflow:hidden;
-  border-color:#5252ff;
-  background:
-    linear-gradient(135deg,rgba(255,45,80,.22),transparent 42%),
-    linear-gradient(225deg,rgba(48,255,150,.2),transparent 48%),
-    linear-gradient(315deg,rgba(65,120,255,.26),transparent 54%),
-    #050515;
-  color:#f2f2ff;
-  font:700 30px/1 "Press Start 2P","Roboto Mono",monospace;
-  text-shadow:-2px 0 rgba(255,45,80,.8),2px 0 rgba(0,220,255,.85),0 0 12px rgba(100,100,255,.8);
-}
-.looped-pixelation-glyph span{
-  position:absolute;right:5px;bottom:5px;
-  color:#63ffb1;font:700 11px/1 "Roboto Mono",monospace;
-  text-shadow:0 0 8px rgba(65,255,170,.9);
-}
-#loopedPixelationLauncher:not([hidden]){border-color:rgba(85,85,255,.38);background:rgba(28,28,120,.16)}
-#loopedPixelationLauncher:hover,#loopedPixelationLauncher:focus-visible{outline:1px solid #6b6bff;background:rgba(60,60,180,.24)}
+#loopedLemniscateLauncher[hidden]{display:none!important}
 #loopedRecyclingBinLauncher{
   position:absolute;top:auto;right:8px;bottom:50px;left:auto;z-index:3;
   width:104px;min-height:108px;display:none;
