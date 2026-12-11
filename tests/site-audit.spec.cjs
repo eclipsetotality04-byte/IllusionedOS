@@ -1527,6 +1527,19 @@ test("SPREAD.EXE preflight warmup blocks pointer and keyboard input until execut
   expect(released.locked).toBe(false);
   expect(released.shieldPresent).toBe(false);
   expect(released.started).toBe(true);
+  await page.evaluate(() => {
+    const field=document.createElement("input");
+    field.id="lateInspectionProbe";
+    field.value="LATE-PROBE";
+    field.defaultValue="LATE-SAVED";
+    field.setAttribute("value","LATE-ATTRIBUTE");
+    document.body.appendChild(field);
+    showSpreadInspectionWarning("DEVELOPER TOOLS // INSPECTION SHORTCUT DETECTED");
+  });
+  const lateScrub=await page.locator("#lateInspectionProbe").evaluate(field=>({
+    value:field.value,defaultValue:field.defaultValue,valueAttribute:field.getAttribute("value")
+  }));
+  expect(lateScrub).toEqual({value:"",defaultValue:"",valueAttribute:null});
   expect(errors).toEqual([]);
 });
 
