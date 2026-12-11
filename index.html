@@ -10166,7 +10166,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       return;
     }
   }
-  else if (normalized.replace(/[\\s_-]+/g,"")==="himtimeskip") {
+  else if (normalized.replace(/[\s_-]+/g,"")==="himtimeskip") {
     if (!himAdminEntry) {
       window.IllusionedSFX?.play("terminalReject");
       response.textContent = "ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
