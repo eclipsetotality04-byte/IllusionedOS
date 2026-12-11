@@ -855,6 +855,7 @@ test("Puppet Maze failure and completion restore the active desktop soundtrack",
     return !secondary.paused&&primary.paused;
   },null,{timeout:10000});
 
+  await page.locator("#puppetTerminalMinimize").click();
   await page.locator("#loopedReturn").click();
   await page.waitForFunction(()=>{
     const primary=document.querySelector("#backgroundAudio");
@@ -1943,7 +1944,7 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
   await page.locator("#loopedLemniscateInput").fill("not-the-override");
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("CREDENTIAL REJECTED");
-  await page.locator("#loopedLemniscateInput").fill(testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]));
+  await page.locator("#loopedLemniscateInput").fill(await page.evaluate(() => getLemniscatePayload()));
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
@@ -2058,7 +2059,7 @@ test("you_were_here.png opens the repository image and its ? hotspot reveals the
   await expect(output).toContainText("Wh4t 65-6c-73-65 do you w1nt to r3pl1c4t3?");
   await terminalInput.fill("continue");
   await terminalInput.press("Enter");
-  const credential = testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]);
+  const credential = await page.evaluate(() => getLemniscatePayload());
   await expect(output).toContainText(credential);
   await terminalInput.fill("continue");
   await terminalInput.press("Enter");
@@ -2241,30 +2242,18 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   expect(errors).toEqual([]);
 });
 
-test("TIMESKIP command aliases advance the in-world clock to the next 03:13 event", async ({ page }) => {
+test("TIMESKIP aliases are recognized but remain locked until Test-Key confirmation", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
   await expect(page.locator("#loopedTerminalWindow")).toHaveClass(/active/);
-
   const aliases = await page.evaluate(() => ["timeskip","time skip","time_skip","time-skip","TIMESKIP"].map(isTimeSkipCommand));
   expect(aliases).toEqual([true,true,true,true,true]);
-
   await page.locator("#loopedTerminalInput").fill("TIMESKIP");
   await page.locator("#loopedTerminalInput").press("Enter");
-  await expect(page.locator("#loopedTerminalOutput")).toContainText("TIMESKIP ACCEPTED // LOCAL CLOCK ADVANCED TO 03:13");
-  await expect(page.locator("#loopedClock")).toHaveText(/^3:13 (AM|PM)$/);
-  await expect(page.locator("#taskbarClock")).toHaveText(/^3:13 (AM|PM)$/);
-  await expect(page.locator("#spreadClockChoicePrompt")).toBeVisible();
-  await expect(page.locator("#spreadClockChoiceTitle")).toContainText("03:13");
-  const state = await page.evaluate(() => ({
-    spreadStarted: spreadCorruptionStarted,
-    promptOpen: Boolean(document.querySelector("#spreadClockChoicePrompt")),
-    virtualTime: formatLocalClockTime()
-  }));
-  expect(state.spreadStarted).toBe(false);
-  expect(state.promptOpen).toBe(true);
-  expect(state.virtualTime).toMatch(/^3:13 (AM|PM)$/);
+  await expect(page.locator("#loopedTerminalOutput")).toContainText("TIMESKIP LOCKED // COMPLETE AND CONFIRM BOTH TEST-KEY CHECKS FIRST.");
+  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
+  await expect(page.locator("#spreadClockChoicePrompt")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -2622,7 +2611,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-novice-02/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-desktop-audio-handoff-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-toggle-sfx-fix-01/);
+  await expect(page.locator('script[src*="stage3.js"]')).toHaveAttribute("src", /20261211-clock-cleanup-02/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2891,6 +2881,7 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
   const reportState = await page.evaluate(() => window.IllusionedStage3.getState());
   expect(reportState.reportOpened).toBe(true);
   expect(reportState.reportVerified).toBe(true);
+  await page.locator('[data-stage3-tab="archive"]').click();
   await page.locator("#stage3OpenDocuments").click();
   await expect(page.locator('#documentsWindow [data-document="stage3Manifest"]')).toBeVisible();
   await page.locator('#documentsWindow [data-document="stage3Manifest"]').click();
