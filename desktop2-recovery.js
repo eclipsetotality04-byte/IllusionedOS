@@ -13,6 +13,8 @@ const poems=[
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function acceptsIdea(index,value){
  const n=norm(value),has=(...terms)=>terms.some(term=>n.includes(norm(term)));
+ // Always accept the full authored answer, ignoring case, spaces, and punctuation.
+ if(poems[index]&&n===norm(poems[index].plain))return true;
  if(index===0)return [
   has("not a mistake","no mistake","not mistaken"),
   has("not a failure","nor a failure","no failure"),
