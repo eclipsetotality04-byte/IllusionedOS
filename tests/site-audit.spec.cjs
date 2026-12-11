@@ -2314,12 +2314,22 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
     puppetMazeHexAnswerValue = "the lemniscate once burdened itself by being necessary";
     const keyOne = document.querySelector("#puppetPathYesAnswer1");
     const keyTwo = document.querySelector("#puppetPathYesAnswer2");
+    // A random non-empty first key is not proof of Puzzle 01 completion.
     keyOne.value = "FIRST KEY VALUE";
+    keyOne.defaultValue = "736565642e6578652d3035";
+    keyOne.setAttribute("value", keyOne.defaultValue);
     keyOne.dispatchEvent(new Event("input", { bubbles: true }));
     keyTwo.value = "the lemniscate once burdened itself by being necessary";
     keyTwo.dispatchEvent(new Event("input", { bubbles: true }));
     updateTestKeyCompletion();
   });
+  await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
+  await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
+  await page.locator("#puppetTerminalInput").press("Enter");
+  await expect(page.locator("#puppetTerminalOutput")).toContainText("TIMESKIP LOCKED");
+  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
+
+  await page.locator("#puppetPathYesAnswer1").fill("736565642e6578652d3035");
   await expect(page.locator("#puppetPathAnswerStatus")).toContainText("TEST RESULTS WILL BE PUSHED OUT IN");
 
   await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
@@ -2354,6 +2364,7 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
     openSecureBoardWindow();
   });
   await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
+  await expect(page.locator("#secureBoardBody")).not.toContainText("57414B45205550204D454D4F5259");
   await page.locator("#secureBoardAnswer3").fill("57414B45205550204D454D4F5259");
   await page.locator("#secureBoardConfirm").click();
   await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
