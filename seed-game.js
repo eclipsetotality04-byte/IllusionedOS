@@ -2019,7 +2019,7 @@
     note.className="seed-rhythm-note"+(holdMs?" is-hold":"");note.textContent="";
     note.dataset.direction=direction;note.dataset.noteType=holdMs?"hold":"tap";
     note.setAttribute("aria-hidden","true");lane.appendChild(note);
-    const targetTop=Math.max(32,(board.clientHeight||420)-58);
+    const targetTop=Math.max(32,(board.clientHeight||420)-48);
     if(holdMs)note.style.setProperty("--seed-rhythm-tail",Math.max(46,holdMs/travelMs*targetTop).toFixed(0)+"px");
     const state={id,direction,element:note,spawnAt:now,hitAt:now+travelMs,travelMs,holdMs,holdEndAt:0};
     note.dataset.noteId=String(id);note.dataset.hitAt=String(state.hitAt);pixelationRhythmNotes.set(id,state);
@@ -2044,7 +2044,7 @@
     if(pixelationAudioAnalyser)detectPixelationBeat(now);
     else schedulePixelationRhythmFallback(now);
     updatePixelationRhythmHud();
-    const targetTop=Math.max(32,(board.clientHeight||420)-58);
+    const targetTop=Math.max(32,(board.clientHeight||420)-48);
     pixelationRhythmNotes.forEach(note=>{
       if(note.holdEndAt){
         note.element.style.setProperty("--seed-rhythm-y",targetTop.toFixed(2)+"px");
