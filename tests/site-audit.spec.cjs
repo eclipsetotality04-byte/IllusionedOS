@@ -2958,6 +2958,7 @@ test("HIM TIMESKIP works only in Desktop 2 Command Terminal and keeps the sessio
     testKeyCountdownStopped: true
   });
 
+  await page.evaluate(() => closeSecureBoardWindow());
   await page.locator("#loopedTerminalLauncher").click();
   await page.locator("#loopedTerminalInput").fill("TIMESKIP");
   await page.locator("#loopedTerminalInput").press("Enter");
