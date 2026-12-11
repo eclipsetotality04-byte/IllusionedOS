@@ -1468,3 +1468,59 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   #seedProgramOverlay.seed-goofy-mode .seed-ambient-message,
   #seedProgramOverlay.seed-goofy-mode .seed-corruption-word{animation:none!important}
 }
+
+
+/* Pixel HUD remains visible while Residual Trace temporarily hides the main window. */
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{
+  position:fixed;
+  top:max(8px,env(safe-area-inset-top));
+  left:50%;
+  z-index:12;
+  width:min(820px,calc(100vw - 20px));
+  max-width:calc(100vw - 20px);
+  max-height:178px;
+  margin:0;
+  padding:6px 8px;
+  gap:4px;
+  transform:translateX(-50%);
+  box-shadow:-4px 0 0 rgba(255,38,110,.8),4px 0 0 rgba(0,205,255,.8),0 8px 22px rgba(0,0,0,.3);
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-core{
+  height:48px;
+  min-height:48px;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-outer{width:34px;height:34px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-middle{width:25px;height:25px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-inner{width:15px;height:15px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating #seedPixelationVisualizer{
+  height:22px;min-height:22px;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-players{
+  gap:5px;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-player{
+  padding:3px 5px;
+  font-size:6px;
+}
+@media(max-width:620px){
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{
+    top:max(5px,env(safe-area-inset-top));
+    width:calc(100vw - 10px);
+    max-width:calc(100vw - 10px);
+    max-height:150px;
+    padding:5px 6px;
+    gap:3px;
+  }
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-core{
+    height:37px;min-height:37px;
+  }
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-outer{width:30px;height:30px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-middle{width:22px;height:22px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-inner{width:13px;height:13px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-ship,
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-arrow{font-size:13px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating #seedPixelationVisualizer{height:18px;min-height:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{transform:translateX(-50%)}
+}
