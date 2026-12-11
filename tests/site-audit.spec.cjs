@@ -118,6 +118,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const counts = new Map();
   for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
   assert.deepEqual([...counts].filter(([, count]) => count > 1), [], "duplicate HTML IDs");
+  assert.doesNotMatch(html, /id="accessCountdown"[^>]*>26d 00h 00m 00s/, "countdown markup must not ship a stale 26-day display");
   const smileyWebp = fs.readFileSync(path.join(ROOT, "smiley_fail.webp"));
   assert.equal(smileyWebp.toString("ascii",0,4),"RIFF","failure smiley must have a WebP RIFF header");
   assert.equal(smileyWebp.toString("ascii",8,12),"WEBP","failure smiley must have a WebP signature");
