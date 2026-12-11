@@ -4395,7 +4395,7 @@ The silence between them is not empty.</div>
         <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: CODE NOT CONFIGURED</div>
         <div id="loopedCodeReveal" aria-live="polite">
           ALL THREE SECURE BOARD PUZZLES VERIFIED // NEXT DESKTOP CODE // LOOPED ILLUSION
-          <strong>TG9vcGVkX0lsbHVzaW9u</strong>
+          <strong id="loopedCodeRevealValue"></strong>
         </div>
       </div>
     </section>
@@ -4958,11 +4958,34 @@ AWAITING INPUT...</div>
 </section>
 <script src="./retro-sfx.js?v=20261210-modern-ui-sfx-01"></script>
 <script>
-/* EDIT THIS VALUE to set the entry code. This is a puzzle gate, not secure authentication. */
-const ACCESS_CODE = "0x49";
-const LOOPED_ILLUSION_CODE = "TG9vcGVkX0lsbHVzaW9u";
-const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
-const HIM_ADMIN_PASSCODE = "HIM";
+function fingerprintPuzzleValue(value) {
+  const input = String(value ?? "");
+  let first = 14695981039346656037n;
+  let second = 7809847782465536322n;
+  for (let index = 0; index < input.length; index += 1) {
+    const code = BigInt(input.charCodeAt(index));
+    first = BigInt.asUintN(64, (first ^ code) * 1099511628211n);
+    second = BigInt.asUintN(64, (second ^ (code + BigInt(index + 1))) * 14029467366897019727n);
+  }
+  return first.toString(16).padStart(16, "0") + second.toString(16).padStart(16, "0");
+}
+window.fingerprintPuzzleValue = fingerprintPuzzleValue;
+const ARG_CHECKS = Object.freeze({
+  entry: Object.freeze({ primary: "bc746cfb9b1b80fe01014500a2479791", looped: "d3a78880f92e6bedfbaa6cad2b32f684", personal: "717c566ae6aa72b4a0c6b5ed0b91c0fa", admin: "49e93119ce1c37d5ba85393ad572d73e" }),
+  board: Object.freeze({ first: "558a6aa25ba985a3b7ecdddaa15c3a43", second: "fd9075f75d9681d27a19e8a004c08bb0", third: "be669cd8fa287294c629b8c725b37da1" }),
+  node: "8e6af9b95aa7170f1aeb3a49eb083a74",
+  document: "66880b3beb6e69f1367ad6c9c3d47680",
+  hex: "6dd99b63cb873bbfa86218472e0090d2",
+  message: "148659486f200eebfd4be0abb1b1ffda",
+  messageAliases: Object.freeze(["872a7ce9665b71269c2add44f84fd676","d44046be0a17f6fcbf2594b0515ba740","c61c5841b58f833f3754d786ec5bea3a"])
+});
+const NODE_CREDENTIAL_LENGTH = 72;
+const VIGENERE_MESSAGE_POINTS = [116,104,101,114,101,32,105,115,32,110,111,32,104,101,108,112,46];
+function getVigenereMessage() { return String.fromCharCode(...VIGENERE_MESSAGE_POINTS); }
+const LEMNISCATE_PAYLOAD_POINTS = [55,57,54,102,55,53,50,48,55,53,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101];
+function getLemniscatePayload() { return String.fromCharCode(...LEMNISCATE_PAYLOAD_POINTS); }
+const LOOPED_DESKTOP_CODE_POINTS = [84,71,57,118,99,71,86,107,88,48,108,115,98,72,86,122,97,87,57,117];
+function getLoopedDesktopCode() { return String.fromCharCode(...LOOPED_DESKTOP_CODE_POINTS); }
 let loopedAdminEntry = false;
 let himAdminEntry = false;
 function syncHimOnlyTestOptions(){
@@ -4981,7 +5004,7 @@ function syncHimOnlyTestOptions(){
   return allowed;
 }
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
-const VIGENERE_MESSAGE = "there is no help.";
+
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
 const VIGENERE_INTERVAL_MS = 5 * 60 * 60 * 1000;
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000;
@@ -5810,7 +5833,7 @@ function updateVigenereKey() {
   const note = $("stickyNoteKey");
   const cipher = $("helpCipherText");
   if (note) note.textContent = activeKey;
-  if (cipher) cipher.textContent = encryptVigenere(VIGENERE_MESSAGE, activeKey);
+  if (cipher) cipher.textContent = encryptVigenere(getVigenereMessage(), activeKey);
 
   if (vigenereRotationTimeout !== null) window.clearTimeout(vigenereRotationTimeout);
   const elapsedInSlot = (Date.now() + MANILA_OFFSET_MS) % VIGENERE_INTERVAL_MS;
@@ -6025,7 +6048,7 @@ let secureBoardGlitchInterval = null;
 let activeSecurePuzzle = null;
 const securePuzzleSolved = { 1: false, 2: false, 3: false };
 let meetingDatePuzzleUnlocked = false;
-const SECURE_PUZZLE_03_ANSWER = "57414B45205550204D454D4F5259";
+
 
 function scrambleSecureBoardLabels() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
@@ -6116,7 +6139,7 @@ let recycleBinSortDirection = "desc";
 let lemniscatePanelInstalled = false;
 let lemniscateDocumentsUnlocked = false;
 let sysMemDumpSequenceStage = 0;
-const LEMNISCATE_OVERRIDE_CREDENTIAL = "796f752077657265206a757374206c696b6520227468656d222077686f20616c7761797320636f706965642e";
+
 
 function formatRecycleBinDate(value) {
   if (!value) return "UNKNOWN";
@@ -6708,7 +6731,11 @@ function drawAudioSpectrogram(audioBuffer) {
   $("spectrogramStatus").textContent="ANALYSIS COMPLETE // "+audioBuffer.duration.toFixed(2)+" SEC // "+audioBuffer.sampleRate+" HZ";
   $("spectrogramCanvasWrap").scrollLeft=0;
 }
-const SPECTROGRAM_HEX_FRAGMENTS=["57414B45","205550","204D45","4D4F52","59"];
+const SPECTROGRAM_FRAGMENT_POINTS=[[53,55,52,49,52,66,52,53],[50,48,53,53,53,48],[50,48,52,68,52,53],[52,68,52,70,53,50],[53,57]];
+function getSpectrogramFragment(index) {
+  const points = SPECTROGRAM_FRAGMENT_POINTS[index];
+  return Array.isArray(points) ? String.fromCharCode(...points) : "";
+}
 let spectrogramInspected=-1;
 function resetSpectrogramPuzzle(){
   spectrogramInspected=-1;
@@ -6730,7 +6757,7 @@ function inspectSpectrogramFragment(index){
   window.IllusionedSFX?.playUi("filePick");
   const row=document.querySelector('.spectrogram-puzzle-row[data-row="'+index+'"]');
   const fragment=row.querySelector(".spectrogram-fragment"),answer=row.querySelector(".spectrogram-answer");
-  fragment.value=SPECTROGRAM_HEX_FRAGMENTS[index];
+  fragment.value=getSpectrogramFragment(index);
   fragment.select();
   answer.disabled=false;answer.focus();
   spectrogramInspected=index;
@@ -6740,7 +6767,7 @@ function verifySpectrogramFragment(index){
   if(index!==spectrogramInspected)return;
   const row=document.querySelector('.spectrogram-puzzle-row[data-row="'+index+'"]');
   const answer=row.querySelector(".spectrogram-answer");
-  if(answer.value.trim().toUpperCase()!==SPECTROGRAM_HEX_FRAGMENTS[index]){
+  if(answer.value.trim().toUpperCase()!==getSpectrogramFragment(index)){
     window.IllusionedSFX?.play("enk");
     $("spectrogramPuzzleStatus").textContent="FRAGMENT MISMATCH // CHECK THE COPIED CHARACTERS.";
     return;
@@ -6748,7 +6775,7 @@ function verifySpectrogramFragment(index){
   answer.disabled=true;row.querySelector(".spectrogram-check").disabled=true;
   if(index===4){
     window.IllusionedSFX?.play("successFanfare");
-    const recovered=SPECTROGRAM_HEX_FRAGMENTS.join("");
+    const recovered=SPECTROGRAM_FRAGMENT_POINTS.map((_,index)=>getSpectrogramFragment(index)).join("");
     $("spectrogramRecovered").querySelector("span").textContent=recovered;
     $("spectrogramRecovered").hidden=false;
     $("spectrogramPuzzleStatus").textContent="ALL FIVE FRAGMENTS VERIFIED // RECOVERY COMPLETE.";
@@ -7225,7 +7252,7 @@ $("recoveredImage").addEventListener("error", () => {
   $("imageError").style.display = "flex";
 });
 
-const NODE_CREDENTIAL = "eW91IGhhdmUgcmVhY2hlZCB0aGUgZW5kLiB0aGVyZSBpcyBubyBlc2NhcGUgeW91IGZvb2wu";
+
 
 function openNodeCredentialWindow() {
   if (nodeCredentialsAccepted) { openPuppetProtocolWindow(); return; }
@@ -7271,6 +7298,7 @@ function updateSecurePuzzleBoardStatus() {
   const sequenceComplete = nodeCredentialsAccepted && messageRetrievalAccepted && allPuzzlesSolved;
   $("secureBoardRestart").hidden = !allPuzzlesSolved;
   $("loopedCodeReveal").classList.toggle("visible", sequenceComplete);
+  $("loopedCodeRevealValue").textContent = sequenceComplete ? getLoopedDesktopCode() : "";
   $("payloadScreen").classList.toggle("looped-access-released", sequenceComplete);
   const puzzleThreeAnswer = $("secureBoardAnswer3");
   if (puzzleThreeAnswer) {
@@ -7284,14 +7312,14 @@ function updateSecurePuzzleBoardStatus() {
     lock.classList.toggle("is-solved", !!securePuzzleSolved[number]);
     status.textContent = securePuzzleSolved[number] ? "CODE ACCEPTED" :
       (number === 3 && !meetingDatePuzzleUnlocked ? "TIMESKIP REQUIRED" :
-        (number === 3 && !SECURE_PUZZLE_03_ANSWER ? "CODE NOT CONFIGURED" : "LOCKED"));
+        (number === 3 && !ARG_CHECKS.board.third ? "CODE NOT CONFIGURED" : "LOCKED"));
   }
   $("secureBoardStatus").textContent =
     "PUZZLE 01: " + (securePuzzleSolved[1] ? "CLEARED" : "PENDING") +
     " // PUZZLE 02: " + (securePuzzleSolved[2] ? "CLEARED" : "PENDING") +
     " // PUZZLE 03: " + (securePuzzleSolved[3] ? "CLEARED" :
       (!meetingDatePuzzleUnlocked ? "TIMESKIP REQUIRED" :
-        (SECURE_PUZZLE_03_ANSWER ? "PENDING" : "CODE NOT CONFIGURED")));
+        (ARG_CHECKS.board.third ? "PENDING" : "CODE NOT CONFIGURED")));
 }
 function openSecurePuzzleDocument(number) {
   if (![1, 2].includes(number)) return;
@@ -7390,7 +7418,7 @@ $("nodeCredentialInput").addEventListener("input", event => {
   const raw = previousValue
     .replace(/-/g, "")
     .replace(/[^A-Za-z0-9+/=]/g, "")
-    .slice(0, NODE_CREDENTIAL.length);
+    .slice(0, NODE_CREDENTIAL_LENGTH);
 
   // Insert a hyphen after each complete group of four characters.
   const formatted = (raw.match(/.{1,4}/g) || []).join("-");
@@ -7414,7 +7442,7 @@ $("nodeCredentialForm").addEventListener("submit", event => {
   event.preventDefault();
   const entered = $("nodeCredentialInput").value.replace(/[^A-Za-z0-9+/=]/g, "");
   const status = $("nodeCredentialStatus");
-  if (entered === NODE_CREDENTIAL) {
+  if (fingerprintPuzzleValue(entered) === ARG_CHECKS.node) {
     nodeCredentialsAccepted = true;
     status.textContent = "NODE CREDENTIAL ACCEPTED // LINK ESTABLISHED";
     status.className = "success";
@@ -8181,7 +8209,7 @@ $("loopedIllusionLauncher").addEventListener("click", openLoopedAccessGate);
 $("loopedPersonalShortcutButton").addEventListener("click", () => {
   const input = $("loopedPersonalPasscode");
   const status = $("loopedAccessStatus");
-  if (input.value.trim().toUpperCase() === PERSONAL_TERMINAL_PASSCODE.toUpperCase()) {
+  if (fingerprintPuzzleValue(input.value.trim().toUpperCase()) === ARG_CHECKS.entry.personal) {
     input.value = "";
     loopedAdminEntry = true;
     enterLoopedIllusion("ADMIN PASSCODE ACCEPTED // ELEVATED ACCESS", "terminal");
@@ -8200,9 +8228,9 @@ $("loopedAccessPanel").addEventListener("submit", event => {
   const status = $("loopedAccessStatus");
   if (!loopedReverificationPassed) {
     const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const valid1 = normalize($("loopedAnswer1").value) === "PAWNG5";
-    const valid2 = normalize($("loopedAnswer2").value) === "LEMNISCATE";
-    const valid3 = normalize($("loopedAnswer3").value) === "57414B45205550204D454D4F5259";
+    const valid1 = fingerprintPuzzleValue(normalize($("loopedAnswer1").value)) === ARG_CHECKS.board.first;
+    const valid2 = fingerprintPuzzleValue(normalize($("loopedAnswer2").value)) === ARG_CHECKS.board.second;
+    const valid3 = fingerprintPuzzleValue(normalize($("loopedAnswer3").value)) === ARG_CHECKS.board.third;
     if (valid1 && valid2 && valid3) {
       loopedReverificationPassed = true;
       $("loopedRecheckStage").hidden = true;
@@ -8215,7 +8243,7 @@ $("loopedAccessPanel").addEventListener("submit", event => {
     }
     return;
   }
-  if ($("loopedBase64Input").value.trim() === LOOPED_ILLUSION_CODE) {
+  if (fingerprintPuzzleValue($("loopedBase64Input").value.trim().toUpperCase()) === ARG_CHECKS.entry.looped) {
     status.textContent = "CREDENTIAL ACCEPTED // INITIALIZING ISOLATED DESKTOP";
     loopedAdminEntry = false;
     enterLoopedIllusion();
@@ -8377,7 +8405,7 @@ $("loopedLemniscateForm").addEventListener("submit", event => {
   const input = $("loopedLemniscateInput");
   const status = $("loopedLemniscateStatus");
   const supplied = input.value.replace(/\s+/g, "").toLowerCase();
-  if (supplied === LEMNISCATE_OVERRIDE_CREDENTIAL) {
+  if (fingerprintPuzzleValue(supplied) === ARG_CHECKS.document) {
     lemniscateDocumentsUnlocked = true;
     status.textContent = "OVERRIDE ACCEPTED // UNTITLED_DOCUMENT.txt AND meeting_0318.old RELEASED.";
     status.className = "success";
@@ -9264,10 +9292,10 @@ $("puppetMazeCopyHex").addEventListener("click",async()=>{
 });
 $("puppetHexAnswerConfirm").addEventListener("click",()=>{
  const normalize=value=>value.toLowerCase().replace(/[^a-z]/g,"");
- const expected="the lemniscate once burdened itself by being necessary";
+ 
  const input=$("puppetHexAnswerInput");
  const status=$("puppetHexAnswerStatus");
- if(normalize(input.value)===normalize(expected)){
+ if(fingerprintPuzzleValue(normalize(input.value))===ARG_CHECKS.hex){
   window.IllusionedSFX?.play("ting");
   status.textContent="ANSWER KEY 02 VERIFIED // HEX MESSAGE ACCEPTED.";;
   status.style.color="#fff";
@@ -9814,7 +9842,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       sysMemDumpSequenceStage = 2;
       recordLoopedLog("SYS_MEM_DUMP // SECOND MESSAGE REPLICATED", "EVENT");
     } else {
-      response.textContent = LEMNISCATE_OVERRIDE_CREDENTIAL + "\n\nTYPE CONTINUE TO REPLICATE MESSAGE.";
+      response.textContent = getLemniscatePayload() + "\n\nTYPE CONTINUE TO REPLICATE MESSAGE.";
       sysMemDumpSequenceStage = 3;
       recordLoopedLog("SYS_MEM_DUMP // NODE OVERRIDE STRING REPLICATED", "EVENT");
     }
@@ -9997,10 +10025,10 @@ $("secureBoardRestart").addEventListener("click", () => {
 });
 $("secureBoardConfirm").addEventListener("click", () => {
   const normalize = value => value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const valid1 = normalize($("secureBoardAnswer1").value) === "PAWNG5";
-  const valid2 = normalize($("secureBoardAnswer2").value) === "LEMNISCATE";
-  const valid3 = meetingDatePuzzleUnlocked && SECURE_PUZZLE_03_ANSWER.length > 0 &&
-    normalize($("secureBoardAnswer3").value) === normalize(SECURE_PUZZLE_03_ANSWER);
+  const valid1 = fingerprintPuzzleValue(normalize($("secureBoardAnswer1").value)) === ARG_CHECKS.board.first;
+  const valid2 = fingerprintPuzzleValue(normalize($("secureBoardAnswer2").value)) === ARG_CHECKS.board.second;
+  const valid3 = meetingDatePuzzleUnlocked &&
+    fingerprintPuzzleValue(normalize($("secureBoardAnswer3").value)) === ARG_CHECKS.board.third;
   window.IllusionedSFX?.play(valid1&&valid2&&valid3?"successFanfare":(valid1||valid2||valid3?"puzzlePartial":"enk"));
   securePuzzleSolved[1] = valid1;
   securePuzzleSolved[2] = valid2;
@@ -10011,14 +10039,14 @@ $("secureBoardConfirm").addEventListener("click", () => {
     " // " + (valid2 ? "PUZZLE 02 VERIFIED" : "PUZZLE 02: INCORRECT") +
     " // " + (valid3 ? "PUZZLE 03 VERIFIED" :
       (!meetingDatePuzzleUnlocked ? "PUZZLE 03: TIMESKIP REQUIRED" :
-        (SECURE_PUZZLE_03_ANSWER ? "PUZZLE 03: INCORRECT" : "PUZZLE 03: CODE NOT CONFIGURED")));
+        (ARG_CHECKS.board.third ? "PUZZLE 03: INCORRECT" : "PUZZLE 03: CODE NOT CONFIGURED")));
 });
 $("puppetMessageSubmit").addEventListener("click", () => {
-  const expected = "BAWAT PIYESA AY MAY SARILING GALAW, NGUNIT HINDI LAHAT AY NAKARARATING SA DESTINASYONG HINAHANAP. ANG KABAYO AY TUMATALON SA MGA HANGGANAN NG PISARA, NGUNIT ANG PAGLUKSO AY HINDI PATUNAY NA MAY NARATING NA. MAY MGA TAONG PINIPILING HUMARAP SA ANINO NG ISANG SAGOT SA HALIP NA HARAPIN ANG TAONG NASA KANILA. ANG ISANG ANYO AY MAAARING GUMAYA NG TINIG, NGUNIT HINDI NITO KAYANG IBALIK ANG ORAS, UNAWAIN ANG BIGAT, O MAGBIGAY NG TUNAY NA WAKAS. BAWAT PIYESA AY MAY GALAW; HINDI LAHAT AY MAY DAHILAN UPANG MANATILI SA PAREHONG LARO.";
   const normalize = value => value.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "");
   const status = $("puppetMessageStatus");
   const submitted = normalize($("puppetMessageInput").value);
-  const accepted = submitted === normalize(expected) || submitted === "HORSE" || submitted === "KNIGHT" || submitted === "HORSEKNIGHT";
+  const submittedFingerprint=fingerprintPuzzleValue(submitted);
+  const accepted=submittedFingerprint===ARG_CHECKS.message||ARG_CHECKS.messageAliases.includes(submittedFingerprint);
   if (accepted) {
     window.IllusionedSFX?.play("keyAccept");
     messageRetrievalAccepted = true;
@@ -10181,10 +10209,10 @@ $("accessForm").addEventListener("submit", event => {
   event.preventDefault();
   if (sessionEnded || bootStarted) return;
   const suppliedCode = $("accessInput").value.trim().toUpperCase();
-  const isPrimaryEntry = suppliedCode === ACCESS_CODE.toUpperCase();
-  const isLoopedEntry = suppliedCode === LOOPED_ILLUSION_CODE.toUpperCase();
-  const isPersonalTerminalEntry = suppliedCode === PERSONAL_TERMINAL_PASSCODE.toUpperCase();
-  const isHimAdminEntry = suppliedCode === HIM_ADMIN_PASSCODE;
+  const isPrimaryEntry = fingerprintPuzzleValue(suppliedCode) === ARG_CHECKS.entry.primary;
+  const isLoopedEntry = fingerprintPuzzleValue(suppliedCode) === ARG_CHECKS.entry.looped;
+  const isPersonalTerminalEntry = fingerprintPuzzleValue(suppliedCode) === ARG_CHECKS.entry.personal;
+  const isHimAdminEntry = fingerprintPuzzleValue(suppliedCode) === ARG_CHECKS.entry.admin;
   const isSecondaryDesktopEntry = isLoopedEntry || isPersonalTerminalEntry || isHimAdminEntry;
   loopedAdminEntry = isPersonalTerminalEntry || isHimAdminEntry;
   himAdminEntry = isHimAdminEntry;
@@ -10344,8 +10372,25 @@ function warmSpreadExecutionAssets() {
   Promise.allSettled([...imageTasks, fontTask]);
 }
 
+function clearSpreadInspectionInputs() {
+  const selector = [
+    'input:not([type="file"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="hidden"]):not([readonly])',
+    "textarea"
+  ].join(",");
+  document.querySelectorAll(selector).forEach(field => {
+    field.value = "";
+    if ("defaultValue" in field) field.defaultValue = "";
+    field.removeAttribute("value");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
 function showSpreadInspectionWarning(reason) {
   if (spreadWarningShown || spreadCorruptionStarted || spreadCorruptionFinished) return;
+  if (/inspect|source|developer tools|devtools/i.test(String(reason || ""))) {
+    clearSpreadInspectionInputs();
+  }
   spreadWarningShown = true;
   spreadPendingReason = reason || "INSPECTION EVENT";
 
