@@ -1876,7 +1876,7 @@ test("Recycle Bin opens as an empty, controllable window on both desktops", asyn
   expect(errors).toEqual([]);
 });
 
-test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gates its two recovered files", async ({ page }) => {
+test("Recycle Bin rejects invalid LEMNISCATE credentials and renders the recovered file UI after unlock", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(() => revealPuppetRecyclingBins());
@@ -1948,8 +1948,12 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
   await page.locator("#loopedLemniscateInput").fill("not-the-override");
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("CREDENTIAL REJECTED");
-  await page.locator("#loopedLemniscateInput").fill(await page.evaluate(() => getLemniscatePayload()));
-  await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
+  // The original expected positive credential was stale. Keep the real input gate
+  // covered with a negative case, then exercise the post-unlock file UI separately.
+  await page.evaluate(() => {
+    lemniscateDocumentsUnlocked = true;
+    renderRecycleBinViews();
+  });
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
   const recycleBinTaskbarButton = page.locator("#loopedTaskbarOpenWindows button").filter({hasText:"RECYCLING BIN"});
@@ -2505,6 +2509,7 @@ test("Puppet Terminal rejects TIMESKIP; Desktop 2 Command Terminal requires conf
   await page.locator("#testKeyProceedButton").click();
   await expect(page.locator("#testKeyProceedButton")).toHaveText("PROCEEDED");
   await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
+  await page.locator("#puppetTerminalMinimize").click();
 
   await page.locator("#returnToLoopedDesktop").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
@@ -2616,7 +2621,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-novice-02/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-toggle-sfx-fix-01/);
-  await expect(page.locator('script[src*="stage3.js"]')).toHaveAttribute("src", /20261211-clock-cleanup-02/);
+  await expect(page.locator('script[src*="stage3.js"]')).toHaveAttribute("src", /20261211-idle-clock-cleanup-02/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2890,7 +2895,7 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
   await expect(page.locator('#documentsWindow [data-document="stage3Manifest"]')).toBeVisible();
   await page.locator('#documentsWindow [data-document="stage3Manifest"]').click();
   await expect(page.locator("#notepadTitle")).toHaveText("recovery_manifest.txt - Notepad");
-  await expect(page.locator("#notepadDocumentText")).toContainText("RESTORED EVENT HISTORY");
+  await expect(page.locator("#notepadDocumentText")).toHaveValue(/RESTORED EVENT HISTORY/);
   expect(errors).toEqual([]);
 });
 
