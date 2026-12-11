@@ -4081,7 +4081,7 @@ The silence between them is not empty.</div>
         <div id="spectrogramControls"><label id="spectrogramUploadLabel" for="spectrogramFileInput">OPEN AUDIO FILE</label><input id="spectrogramFileInput" type="file" accept="audio/*"><button id="spectrogramLoadPuzzle" type="button" hidden>LOAD PUZZLE 03 AUDIO</button><button id="spectrogramReset" type="button">CLEAR</button><span id="spectrogramFileName">NO FILE LOADED</span></div>
         <div id="spectrogramStatus" aria-live="polite">WAITING FOR AUDIO INPUT...</div>
         <div id="spectrogramCanvasWrap"><div id="spectrogramStage"><canvas id="spectrogramCanvas" width="900" height="420" aria-label="Audio spectrogram"></canvas><div id="spectrogramInspectMarkers" data-loaded="false" aria-label="Five spectrogram inspection points"><button type="button" data-inspect="0"><span class="spectrogram-marker-number">01</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="1" disabled><span class="spectrogram-marker-number">02</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="2" disabled><span class="spectrogram-marker-number">03</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="3" disabled><span class="spectrogram-marker-number">04</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button><button type="button" data-inspect="4" disabled><span class="spectrogram-marker-number">05</span><img class="spectrogram-marker-lock" src="./Locked.png" alt="Locked"></button></div></div></div><div id="spectrogramPuzzle" data-loaded="false" aria-label="Recover the five hex fragments"><div id="spectrogramPuzzleStatus">INSPECT REGION 01 TO BEGIN RECOVERY.</div><div id="spectrogramPuzzleRows"><div class="spectrogram-puzzle-row" data-row="0"><span>01</span><input class="spectrogram-fragment" aria-label="Fragment 1" readonly placeholder="INSPECT TO REVEAL"><input class="spectrogram-answer" aria-label="Enter fragment 1" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="1" hidden><span>02</span><input class="spectrogram-fragment" aria-label="Fragment 2" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 2" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="2" hidden><span>03</span><input class="spectrogram-fragment" aria-label="Fragment 3" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 3" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="3" hidden><span>04</span><input class="spectrogram-fragment" aria-label="Fragment 4" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 4" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div><div class="spectrogram-puzzle-row" data-row="4" hidden><span>05</span><input class="spectrogram-fragment" aria-label="Fragment 5" readonly placeholder="LOCKED"><input class="spectrogram-answer" aria-label="Enter fragment 5" autocomplete="off" disabled placeholder="PASTE FRAGMENT"><button type="button" class="spectrogram-check" disabled>VERIFY</button></div></div><div id="spectrogramRecovered" hidden>RECOVERED STRING: <span></span></div></div>
-        <audio id="spectrogramAudio" controls preload="auto"></audio>
+        <audio id="spectrogramAudio" controls preload="none"></audio>
         <div id="spectrogramHint">LOAD AN AUDIO FILE TO INSPECT ITS FREQUENCY CONTENT. BRIGHTER PIXELS INDICATE STRONGER FREQUENCY ENERGY.</div>
       </div>
     </section>
@@ -4830,13 +4830,13 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
 </section>
 
 <!-- Audio assets committed beside index.html in the repository root. -->
-<audio id="heartbeatAudio" src="./Heart%20Beat%20%5BSOUND%20EFFECT%5D.mp3" preload="auto" loop></audio>
+<audio id="heartbeatAudio" src="./Heart%20Beat%20%5BSOUND%20EFFECT%5D.mp3" preload="metadata" loop></audio>
 <audio id="bootAudio" src="Boot.mp3" preload="auto"></audio>
 <audio id="backgroundAudio" src="The Weirdos.mp3" preload="auto" loop></audio>
-<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="auto" loop></audio>
-<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="auto"></audio>
-<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="auto"></audio>
-<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="auto" loop></audio>
+<audio id="loopedThemeAudio" src="./METAROOM%20-%20GOD%20RACE%20(Temptation%20Stairway%20OST).mp3" preload="metadata" loop></audio>
+<audio id="loopedMemorySuccessAudio" src="./correct.mp3" preload="none"></audio>
+<audio id="loopedMemoryFailureAudio" src="./incorrect.mp3" preload="none"></audio>
+<audio id="terminationAudio" src="OminousMusicByKvbii.mp3" preload="none" loop></audio>
 
 
 
@@ -4938,7 +4938,7 @@ SECONDARY ENVIRONMENT // ISOLATED</div>
           </section>
         </div>
         <button id="puppetMazeRestart" type="button" hidden>PLAY AGAIN</button>
-        <audio id="puppetMazeAudio" src="./fatality.mp3" preload="auto" loop></audio>
+        <audio id="puppetMazeAudio" src="./fatality.mp3" preload="none" loop></audio>
       </section>
       <div id="puppetTerminalOutput" role="log" aria-live="polite">CONNECTION ESTABLISHED.
 PUPPET SESSION INITIALIZED.
