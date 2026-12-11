@@ -1400,26 +1400,30 @@ function getSeedRecoveryCode() {
 
   function logAdmin(message){try{if(typeof recordLoopedLog==="function")recordLoopedLog(message,"ADMIN");}catch(error){}}
   function pauseSeedBackgroundAudio(){
+    seedResumePrimaryBackgroundAudio=false;
+    seedResumeLoopedAudioContext=false;
+    if(typeof window.pauseDesktopThemeForInterruption==="function"){
+      window.pauseDesktopThemeForInterruption();
+      return;
+    }
     const background=document.getElementById("backgroundAudio");
-    seedResumePrimaryBackgroundAudio=!!background&&!background.paused;
     if(background)background.pause();
-    if(typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext){
-      seedResumeLoopedAudioContext=loopedThemeAudioContext.state==="running";
-      if(seedResumeLoopedAudioContext)loopedThemeAudioContext.suspend().catch(()=>{});
+    if(typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext&&loopedThemeAudioContext.state==="running"){
+      loopedThemeAudioContext.suspend().catch(()=>{});
     }
   }
 
   function resumeSeedBackgroundAudio(){
-    if(balanceAudioTakeoverActive||spreadAudioLockActive)return;
+    if(balanceAudioTakeoverActive||spreadAudioLockActive)return false;
+    if(typeof window.resumeDesktopThemeAfterInterruption==="function"){
+      return window.resumeDesktopThemeAfterInterruption();
+    }
     const secondaryDesktop=!!document.getElementById("loopedDesktop")?.classList.contains("active");
     if(seedResumePrimaryBackgroundAudio){
       seedResumePrimaryBackgroundAudio=false;
       const background=document.getElementById("backgroundAudio");
       const payload=document.getElementById("payloadScreen");
-      const canResume=!secondaryDesktop&&!spreadAudioLockActive&&
-        !(typeof sessionEnded!=="undefined"&&sessionEnded)&&
-        payload&&payload.style.display==="block";
-      if(background&&canResume&&background.paused){
+      if(background&&!secondaryDesktop&&payload&&payload.style.display==="block"&&background.paused){
         const playback=background.play();
         if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
       }
@@ -1429,9 +1433,10 @@ function getSeedRecoveryCode() {
       if(secondaryDesktop&&typeof loopedThemeAudioContext!=="undefined"&&loopedThemeAudioContext){
         if(loopedThemeAudioContext.state==="suspended")loopedThemeAudioContext.resume().catch(()=>{});
         const theme=document.getElementById("loopedThemeAudio");
-        if(theme&&theme.paused&&typeof startLoopedTheme==="function")startLoopedTheme();
+        if(theme&&theme.paused&&typeof startLoopedTheme==="function")startLoopedTheme(true);
       }
     }
+    return true;
   }
 
   function startSeedProgram(source="him",options={}){
@@ -2860,6 +2865,18 @@ function getSeedRecoveryCode() {
     if(seedAudioFadeTimer!==null)window.clearInterval(seedAudioFadeTimer);
     seedAudioFadeTimer=null;
   }
+  function finishBalanceRestoredMusic(){
+    if(balanceMusicFadeTimer!==null)window.clearInterval(balanceMusicFadeTimer);
+    balanceMusicFadeTimer=null;
+    balanceAudioTakeoverActive=false;
+    if(balanceRestoredAudio){
+      balanceRestoredAudio.pause();
+      balanceRestoredAudio.volume=0;
+    }
+    if(typeof window.resumeDesktopThemeAfterInterruption==="function"){
+      window.resumeDesktopThemeAfterInterruption();
+    }
+  }
   function stopBalanceRestoredMusic(){
     balanceAudioTakeoverActive=false;
     if(balanceMusicFadeTimer!==null)window.clearInterval(balanceMusicFadeTimer);
@@ -2875,20 +2892,31 @@ function getSeedRecoveryCode() {
       const source=new URL("./OminousMusicByKvbii.mp3?v=20261208-balance-panel-01",document.baseURI).href;
       balanceRestoredAudio=new Audio(source);
       balanceRestoredAudio.preload="auto";
-      balanceRestoredAudio.loop=true;
+      balanceRestoredAudio.loop=false;
+      balanceRestoredAudio.addEventListener("ended",finishBalanceRestoredMusic);
+      balanceRestoredAudio.addEventListener("error",()=>{
+        logAdmin("BALANCE RESTORED // AUDIO UNAVAILABLE // RETURNING TO DESKTOP THEME");
+        finishBalanceRestoredMusic();
+      });
     }
-    balanceRestoredAudio.loop=true;
+    balanceRestoredAudio.loop=false;
     balanceRestoredAudio.volume=0;
     if(balanceRestoredAudio.paused){
+      balanceRestoredAudio.currentTime=0;
       const playback=balanceRestoredAudio.play();
       if(playback&&typeof playback.catch==="function")playback.catch(()=>{
         logAdmin("BALANCE RESTORED // OMINOUS MUSIC PLAYBACK BLOCKED BY BROWSER POLICY");
+        finishBalanceRestoredMusic();
       });
     }
+    return balanceRestoredAudio;
   }
   function playBalanceRestoredMusic(){
+    if(!balanceAudioTakeoverActive)return;
     prepareBalanceRestoredMusic();
+    if(!balanceAudioTakeoverActive)return;
     const started=performance.now(),duration=1600;
+    if(balanceMusicFadeTimer!==null)window.clearInterval(balanceMusicFadeTimer);
     balanceMusicFadeTimer=window.setInterval(()=>{
       const progress=Math.min(1,(performance.now()-started)/duration);
       if(balanceRestoredAudio)balanceRestoredAudio.volume=BALANCE_MUSIC_VOLUME*progress;
