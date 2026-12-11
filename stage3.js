@@ -198,7 +198,7 @@
     button.dataset.document = key;
 
     const image = document.createElement("img");
-    image.src = "./notepad.png";
+    image.src = key === "stage3Residual" ? "./Reg-Folder.png" : "./notepad.png";
     image.alt = "";
     image.width = 48;
     image.height = 48;

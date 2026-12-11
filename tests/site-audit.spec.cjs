@@ -2881,3 +2881,42 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
   await expect(page.locator('#documentsWindow [data-document="stage3Report"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+
+test("HIM TIMESKIP opens Puzzle 03 without Test-Key inputs and keeps the session timer paused", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(() => {
+    returnToPrimaryDesktop();
+    openPuppetTerminal();
+  });
+
+  expect(await page.evaluate(() => testKeyAnswersMatch())).toBe(false);
+  await page.locator("#puppetTerminalInput").fill("HIM TIMESKIP");
+  await page.locator("#puppetTerminalInput").press("Enter");
+  await expect(page.locator("#timeskipDatePrompt")).toBeVisible();
+  await expect(page.locator("#timeskipHimAutoSync")).toBeVisible();
+  await expect(page.locator("#timeskipDatePrompt")).toContainText("HIM ADMIN OVERRIDE");
+
+  await page.locator("#timeskipHimAutoSync").click();
+  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
+  await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
+  await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
+  const state = await page.evaluate(() => ({
+    him: himAdminEntry,
+    testKeysMatch: testKeyAnswersMatch(),
+    puzzleThreeActive: timeskipPuzzleThreeActive,
+    sessionPaused: sessionTimerPaused,
+    terminationTimerCleared: terminationTimer === null,
+    testKeyCountdownStopped: testKeyProceedInterval === null
+  }));
+  expect(state).toEqual({
+    him: true,
+    testKeysMatch: true,
+    puzzleThreeActive: true,
+    sessionPaused: true,
+    terminationTimerCleared: true,
+    testKeyCountdownStopped: true
+  });
+  expect(errors).toEqual([]);
+});
