@@ -2544,10 +2544,10 @@ test("Goofy SEED artwork assets are served in their native image formats", async
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-01",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-02",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-01",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-02",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2585,6 +2585,8 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'const PIXELATION_SUBTEXTS=',
     'function startPixelationPresentation()',
     'function drawPixelationVisualizer()',
+    'stage.classList.add("is-floating")',
+    'game.insertBefore(stage,game.firstChild)',
     'seedPixelationVisualizer',
     'function playGoofyFailureSound',
     'goofy%20failure.mp3',
@@ -2603,6 +2605,8 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     "seedPixelationPanelWobble",
     "seedPixelationControlBounce",
     "seedPixelationHue",
+    "seedPixelationStage.is-floating",
+    "seedPixelationPanelWobble",
     "Press+Start+2P",
     "pixelation-error-panel.webp",
     ".seed-ambient-message",
@@ -2637,7 +2641,7 @@ test("Pixelation error panel is included in Goofy SEED and the secret theme rema
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   const bytes=await response.body();
   expect(bytes.length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-01",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-02",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain('if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK');
