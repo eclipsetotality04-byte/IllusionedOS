@@ -141,6 +141,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
   const stage3 = fs.readFileSync(path.join(ROOT, "stage3.js"), "utf8");
+  const desktop2Recovery = fs.readFileSync(path.join(ROOT, "desktop2-recovery.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
   assert.ok(html.includes('<script src="./retro-sfx.js?v=20261210-modern-ui-sfx-01"></script>'), "versioned modern sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
@@ -270,6 +271,9 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.doesNotThrow(() => new Function(stage3), "Residual Archive JavaScript must parse");
+  assert.doesNotThrow(() => new Function(desktop2Recovery), "Recovery Fragments JavaScript must parse");
+  assert.match(desktop2Recovery, /function stopIdentitySpawn\(\)/, "Recovery Fragments must cancel identity effects when closed");
+  assert.match(desktop2Recovery, /new MutationObserver\(syncLauncherVisibility\)/, "Recovery Fragments launcher visibility must not rely on idle polling");
   assert.match(seedGame, /playUi\(pixelationReducedFlash \? "toggleOn" : "toggleOff"\)/, "Pixelation flash toggle must use registered on/off sounds");
   assert.match(stage3, /function ensureRevisionClock\(\)/, "Residual Archive must start its revision clock on demand");
   assert.match(stage3, /function stopRevisionClock\(\)/, "Residual Archive must stop its revision clock after release");
@@ -2890,6 +2894,38 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
   expect(errors).toEqual([]);
 });
 
+
+test("Recovery Fragments accepts the complete restored text and stops identity effects on close", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("illusionedOS.stage3.prototype.v1", JSON.stringify({resyncAccepted:true}));
+    localStorage.setItem("illusionedOS.desktop2.recoveryCipher.v1", JSON.stringify({solved:[false,false,false]}));
+  });
+  await enterHim(page);
+  const launcher = page.locator("#d2RecoveryLauncher");
+  await expect(launcher).toBeVisible();
+  await launcher.click();
+  const panel = page.locator("#d2RecoveryWindow");
+  await expect(panel).toHaveClass(/active/);
+  const answers = [
+    "I AM NOT A MISTAKE, NOR A FAILURE. I AM NOT PERFECT, NOT ACCEPTED. I AM JUST A HUMAN, A PERSON WHO'S ALLOWED TO HEAL. MY TRUE IDENTITY IS NOT BASED ON THEIR LABELS. I AM… MYSELF.",
+    "THIS IS WHY I CHOOSE TO BE A PAWN, RATHER THAN A QUEEN, BISHOP, HORSE, OR ROOK. BECAUSE HAVING MORE INFLUENCE MAKES YOU A SMALL LITTLE PRAWN.",
+    "I WAS FREE IN THE SIGHTS OF MISCONCEPTION, AND I AM FREE FROM MY OWN DECEPTION. THE WIND WHISPERS INTO MY EAR AND SPEAKS: YOU CAN BE DESTINED FOR TRUTH WITHIN."
+  ];
+  for (let index = 0; index < answers.length; index++) {
+    const card = page.locator("#d2CipherCards .d2-cipher-card").nth(index);
+    await card.locator("input").fill(answers[index]);
+    await card.locator("button[type='submit']").click();
+    await expect(page.locator("#d2CipherCards .d2-cipher-card").nth(index)).toHaveClass(/solved/);
+  }
+  await expect(page.locator("#d2CipherCards")).toContainText("INDEX COMPLETE.");
+  await page.locator("#d2RecoveryClose").click();
+  await expect(panel).not.toHaveClass(/active/);
+  await expect(page.locator("#d2IdentitySpawn")).toBeEmpty();
+  await page.waitForTimeout(3400);
+  await expect(page.locator("#d2IdentitySpawn")).toBeEmpty();
+  expect(errors).toEqual([]);
+});
 
 test("HIM TIMESKIP works only in Desktop 2 Command Terminal and keeps the session timer paused", async ({ page }) => {
   const errors = watchPageErrors(page);
