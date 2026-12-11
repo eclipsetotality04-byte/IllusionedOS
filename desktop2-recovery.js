@@ -6,9 +6,9 @@ const STAGE3_KEY="illusionedOS.stage3.prototype.v1",PROGRESS_KEY="illusionedOS.d
 const $=id=>document.getElementById(id),desktop=$("loopedDesktop");
 if(!desktop)return;
 const poems=[
-{title:"I AM..?",plain:"I AM NOT A MISTAKE, NOR A FAILURE. I AM NOT PERFECT, NOT ACCEPTED. I AM JUST A HUMAN, A PERSON WHO'S ALLOWED TO HEAL. MY TRUE IDENTITY IS NOT BASED ON THEIR LABELS. I AM… MYSELF.",method:"VIGENÈRE // KEYWORD: IDENTITY",hint:"THE KEY IS HIDDEN IN THE POEM'S CENTRAL QUESTION.",key:"IDENTITY"},
-{title:"SOCIETY",plain:"THIS IS WHY I CHOOSE TO BE A PAWN, RATHER THAN A QUEEN, BISHOP, HORSE, OR ROOK. BECAUSE HAVING MORE INFLUENCE MAKES YOU A SMALL LITTLE PRAWN.",method:"ATBASH // REVERSE-ALPHABET MIRROR",hint:"A IS Z. B IS Y. READ THE ALPHABET BACKWARDS."},
-{title:"REVISION",plain:"I WAS FREE IN THE SIGHTS OF MISCONCEPTION, AND I AM FREE FROM MY OWN DECEPTION. THE WIND WHISPERS INTO MY EAR AND SPEAKS: YOU CAN BE DESTINED FOR TRUTH WITHIN.",method:"HEXADECIMAL ASCII // MEMORY DUMP",hint:"READ EACH PAIR OF HEX DIGITS AS ONE CHARACTER."}
+{title:"I AM..?",plain:"I AM NOT A MISTAKE, NOR A FAILURE. I AM NOT PERFECT, NOT ACCEPTED. I AM JUST A HUMAN, A PERSON WHO'S ALLOWED TO HEAL. MY TRUE IDENTITY IS NOT BASED ON THEIR LABELS. I AM… MYSELF.",method:"VIGENÈRE // KEYWORD: IDENTITY",key:"IDENTITY"},
+{title:"SOCIETY",plain:"THIS IS WHY I CHOOSE TO BE A PAWN, RATHER THAN A QUEEN, BISHOP, HORSE, OR ROOK. BECAUSE HAVING MORE INFLUENCE MAKES YOU A SMALL LITTLE PRAWN.",method:"ATBASH // REVERSE-ALPHABET MIRROR"},
+{title:"REVISION",plain:"I WAS FREE IN THE SIGHTS OF MISCONCEPTION, AND I AM FREE FROM MY OWN DECEPTION. THE WIND WHISPERS INTO MY EAR AND SPEAKS: YOU CAN BE DESTINED FOR TRUTH WITHIN.",method:"HEXADECIMAL ASCII // MEMORY DUMP"}
 ];
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(90-(c.charCodeAt(0)-65)));
@@ -28,14 +28,16 @@ style.textContent=[
 "#d2RecoveryMeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 11px;border-bottom:1px solid #25255f;color:#7777bb;font-size:8px}#d2RecoveryBody{min-height:0;overflow:auto;padding:14px;background:radial-gradient(ellipse at 50% 0%,rgba(0,0,90,.2),transparent 65%),#03030b}#d2RecoveryBody h2{margin:0 0 5px;color:#fff;font-size:12px;letter-spacing:.08em}#d2RecoveryIntro{margin:0 0 13px;color:#9999c4;font-size:9px}",
 ".d2-cipher-card{margin:9px 0;padding:11px;border:1px solid #29296f;background:#060616}.d2-cipher-card.solved{border-color:#0000FF;background:#08082a}.d2-cipher-heading{display:flex;justify-content:space-between;gap:8px;color:#fff;font-size:9px}.d2-cipher-method{margin:4px 0;color:#7777b4;font-size:8px}.d2-cipher-text{margin:8px 0;padding:10px;border:1px solid #20205b;background:#010106;color:#0000FF;font:10px/1.7 'Roboto Mono',monospace;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}.d2-cipher-hint{margin:5px 0;color:#a0a0c7;font-size:8px}",
 ".d2-cipher-form{display:flex;gap:7px;margin-top:8px}.d2-cipher-form input{flex:1;min-width:0;padding:8px;border:1px solid #45458e;border-radius:0;background:#000;color:#fff;font:10px 'Roboto Mono',monospace}.d2-cipher-form button{padding:7px 11px;border:1px solid #0000FF;background:#10103a;color:#fff;font:9px 'Roboto Mono',monospace;cursor:pointer}.d2-cipher-status{min-height:14px;margin-top:5px;color:#8585bd;font-size:8px}#d2RecoveryFooter{padding:7px 11px;border-top:1px solid #29296f;background:#070716;color:#7777b4;font-size:8px}",
-"@media(max-width:600px){#d2RecoveryLauncher{width:88px;min-height:100px}#d2RecoveryLauncher img{width:50px;height:50px}#d2RecoveryWindow{width:calc(100% - 12px);height:calc(100% - 82px)}#d2RecoveryBody{padding:9px}.d2-cipher-form{flex-direction:column}.d2-cipher-form button{min-height:34px}}"
+"#d2IdentitySpawn{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden}.d2-identity-word{position:absolute;display:block;width:0;overflow:hidden;white-space:nowrap;color:#0000FF;text-shadow:0 0 9px rgba(0,0,255,.8);font:700 20px/1.2 'Roboto Mono',monospace;letter-spacing:.16em;animation:d2IdentityType 1.15s steps(8,end) forwards,d2IdentityFade 1s ease 2.2s forwards}@keyframes d2IdentityType{to{width:8.5ch}}@keyframes d2IdentityFade{to{opacity:0;transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){.d2-identity-word{animation:none;width:8.5ch;opacity:0}}",
+"@media(max-width:600px){#d2RecoveryLauncher{width:88px;min-height:100px}#d2RecoveryLauncher img{width:50px;height:50px}#d2RecoveryWindow{width:calc(100% - 12px);height:calc(100% - 82px)}#d2RecoveryBody{padding:9px}.d2-cipher-form{flex-direction:column}.d2-cipher-form button{min-height:34px}.d2-identity-word{font-size:16px}}"
 ].join("\n");document.head.appendChild(style);
+const identityLayer=document.createElement("div");identityLayer.id="d2IdentitySpawn";identityLayer.setAttribute("aria-hidden","true");document.body.appendChild(identityLayer);let identityTimers=[];function spawnIdentity(){identityTimers.forEach(id=>window.clearTimeout(id));identityTimers=[];identityLayer.replaceChildren();if(typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<5;i++){const timer=window.setTimeout(()=>{if(!desktop.classList.contains("active"))return;const word=document.createElement("span");word.className="d2-identity-word";word.textContent="IDENTITY";word.style.left=(5+Math.random()*78)+"vw";word.style.top=(10+Math.random()*76)+"vh";identityLayer.appendChild(word);window.setTimeout(()=>word.remove(),3400);},i*520);identityTimers.push(timer);}}
 const launcher=document.createElement("button");launcher.id="d2RecoveryLauncher";launcher.type="button";launcher.setAttribute("aria-label","Open recovered poem cipher archive");launcher.innerHTML='<img src="./Reg-Folder.png" alt=""><span>RECOVERY<br>FRAGMENTS</span>';const iconGrid=$("loopedDesktopIcons");if(!iconGrid)throw new Error("Desktop 2 icon grid not found");iconGrid.appendChild(launcher);
 const panel=document.createElement("section");panel.id="d2RecoveryWindow";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","false");panel.setAttribute("aria-label","Desktop 2 Recovery Fragments");
 panel.innerHTML=[
 '<header id="d2RecoveryBar"><strong>ILLUSIONEDOS // RECOVERY FRAGMENTS</strong><button id="d2RecoveryClose" type="button" aria-label="Close">×</button></header>',
 '<div id="d2RecoveryMeta"><span>PROCESS : RECOVERY.SYS</span><span id="d2RecoveryState">STATE : SEALED</span><span>DESKTOP 2 // INDEX 04</span></div>',
-'<main id="d2RecoveryBody"><h2>RECOVERED TEXT // CIPHER REGISTER</h2><p id="d2RecoveryIntro">A report crossed the boundary between sessions. Three fragments remain encrypted. Restore the original wording to establish their source.</p><div id="d2CipherCards"></div></main>',
+'<main id="d2RecoveryBody"><h2>RECOVERED TEXT</h2><p id="d2RecoveryIntro">A report crossed the boundary between sessions. Three fragments remain encrypted. Restore the original wording to establish their source.</p><div id="d2CipherCards"></div></main>',
 '<footer id="d2RecoveryFooter">LOCAL ARCHIVE // PROGRESS SAVED IN THIS BROWSER</footer>'
 ].join("");desktop.appendChild(panel);
 function render(){
@@ -49,8 +51,7 @@ const title=document.createElement("strong");title.textContent="FRAGMENT 0"+(i+1
 const state=document.createElement("span");state.textContent=progress.solved[i]?"RESTORED":"LOCKED";heading.append(title,state);
 const method=document.createElement("div");method.className="d2-cipher-method";method.textContent=poem.method;
 const text=document.createElement("pre");text.className="d2-cipher-text";text.textContent=progress.solved[i]?poem.plain:cipher[i];
-const hint=document.createElement("p");hint.className="d2-cipher-hint";hint.textContent=progress.solved[i]?"SOURCE : "+poem.title:poem.hint;
-card.append(heading,method,text,hint);
+card.append(heading,method,text);
 if(!progress.solved[i]){
 const form=document.createElement("form");form.className="d2-cipher-form";
 const input=document.createElement("input");input.type="text";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;input.placeholder="DECODE THE ORIGINAL LINE...";input.setAttribute("aria-label","Decoded text for fragment "+(i+1));
@@ -62,7 +63,7 @@ form.append(input,submit);card.append(form,message);
 });
 if(progress.solved.every(Boolean)){const final=document.createElement("pre");final.className="d2-cipher-text";final.textContent="THREE SOURCES RESTORED. THE WORDING WAS NEVER LOST; ONLY ITS FORM WAS CHANGED.";host.appendChild(final);}
 }
-function open(){panel.classList.add("active");panel.style.zIndex="214";launcher.setAttribute("aria-expanded","true");render();window.setIllusionedProcessTitle?.("RECOVERY FRAGMENTS","DESKTOP 2");}
+function open(){panel.classList.add("active");panel.style.zIndex="214";launcher.setAttribute("aria-expanded","true");render();spawnIdentity();window.setIllusionedProcessTitle?.("RECOVERY FRAGMENTS","DESKTOP 2");}
 function close(){const wasOpen=panel.classList.contains("active");panel.classList.remove("active");launcher.setAttribute("aria-expanded","false");if(wasOpen&&desktop.classList.contains("active"))window.setIllusionedProcessTitle?.("SECONDARY SESSION","DESKTOP 2");}
 launcher.addEventListener("click",open);$("d2RecoveryClose").addEventListener("click",close);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("active"))close();});
