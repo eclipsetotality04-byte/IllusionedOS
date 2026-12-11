@@ -5940,6 +5940,7 @@ function launchRunMode() {
   stopAudio($("backgroundAudio"));
   stopAudio($("terminationAudio"));
   stopAudio($("openingAudio"));
+  stopAudio($("loopedThemeAudio"));
   stopAudio($("spectrogramAudio"));
   stopAudio($("puppetMazeAudio"));
   $("gateScreen").style.display = "none";
@@ -5951,6 +5952,11 @@ function launchRunMode() {
 }
 function simulateWebsiteCrash() {
   resetPuppetMazeFailureImage();
+  sessionEnded=true;
+  stopAudio($("backgroundAudio"));
+  stopAudio($("loopedThemeAudio"));
+  stopAudio($("puppetMazeAudio"));
+  stopAudio($("spectrogramAudio"));
   window.IllusionedSFX?.play("glitchCrash");
   document.body.classList.remove("maze-failure-corrupted");
   $("runScreen").classList.remove("active");
@@ -5985,6 +5991,7 @@ function terminateSession() {
   stopAudio($("bootAudio"));
   stopAudio($("openingAudio"));
   stopAudio($("backgroundAudio"));
+  stopAudio($("spectrogramAudio"));
   // End active and deferred Puppet Maze tasks with the session itself.
   stopPuppetMazeTimers();
   puppetMazeState = null;
@@ -6750,6 +6757,8 @@ function openSpectrogramInspector() {
 function closeSpectrogramInspector() {
   $("spectrogramOverlay").classList.remove("active"); $("spectrogramOverlay").setAttribute("aria-hidden","true");
   $("spectrogramLauncher").setAttribute("aria-expanded","false");
+  const player=$("spectrogramAudio");
+  if(player&&!player.paused)player.pause();
   activeTaskbarWindow = null; renderTaskbarWindowButtons();
 }
 function drawAudioSpectrogram(audioBuffer) {
