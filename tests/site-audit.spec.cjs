@@ -262,6 +262,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   for (const audioFile of requiredAudioAssets) {
     assert.ok(fs.existsSync(path.join(ROOT, audioFile)), "required soundtrack/audio asset must be present: " + audioFile);
   }
+  assert.match(html, /function pauseDesktopThemeForInterruption\(/, "desktop music must be paused through the shared interruption controller");
+  assert.match(html, /function resumeDesktopThemeAfterInterruption\(/, "desktop music must be restored through the shared interruption controller");
+  assert.match(seedGame, /balanceRestoredAudio\.loop=false/, "the post-SEED balance track must yield back to the desktop theme");
+  assert.match(seedGame, /addEventListener\("ended",finishBalanceRestoredMusic\)/, "the desktop theme must resume when balance music ends");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
@@ -803,6 +807,88 @@ test("SPREAD final screen closes Test-Key and clears its pending countdown", asy
     state:"spread-finished",
     finalScreenPresent:true
   });
+});
+
+test("Puppet Maze failure and completion restore the active desktop soundtrack", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+
+  const runMazeInterruption=async()=>{
+    await page.evaluate(()=>startPuppetMazeMinigame());
+    await page.waitForFunction(()=>{
+      const primary=document.querySelector("#backgroundAudio");
+      const secondary=document.querySelector("#loopedThemeAudio");
+      return primary.paused&&secondary.paused;
+    });
+    await page.evaluate(()=>triggerPuppetMazeFailure());
+    await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
+    await page.locator("#mazeFailureRetry").click();
+    await page.waitForFunction(()=>puppetMazeRunActive&&!sessionEnded);
+    await page.evaluate(()=>{
+      puppetMazeStageIndex=4;
+      puppetMazeCompleteStage();
+    });
+  };
+
+  await runMazeInterruption();
+  await page.waitForFunction(()=>{
+    const primary=document.querySelector("#backgroundAudio");
+    const secondary=document.querySelector("#loopedThemeAudio");
+    return !secondary.paused&&primary.paused;
+  },null,{timeout:10000});
+
+  await page.locator("#loopedReturn").click();
+  await page.waitForFunction(()=>{
+    const primary=document.querySelector("#backgroundAudio");
+    const secondary=document.querySelector("#loopedThemeAudio");
+    return !primary.paused&&secondary.paused;
+  },null,{timeout:10000});
+
+  await runMazeInterruption();
+  await page.waitForFunction(()=>{
+    const primary=document.querySelector("#backgroundAudio");
+    const secondary=document.querySelector("#loopedThemeAudio");
+    return !primary.paused&&secondary.paused;
+  },null,{timeout:10000});
+  expect(errors).toEqual([]);
+});
+
+test("Spectrogram playback pauses and restores the currently active desktop theme", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+  await page.evaluate(()=>{
+    const player=document.querySelector("#spectrogramAudio");
+    player.dispatchEvent(new Event("play"));
+  });
+  await expect.poll(()=>page.locator("#loopedThemeAudio").evaluate(audio=>audio.paused)).toBe(true);
+  await page.evaluate(()=>{
+    document.querySelector("#spectrogramAudio").dispatchEvent(new Event("pause"));
+  });
+  await page.waitForFunction(()=>!document.querySelector("#loopedThemeAudio").paused,{timeout:10000});
+
+  await page.locator("#loopedReturn").click();
+  await page.waitForFunction(()=>!document.querySelector("#backgroundAudio").paused,{timeout:10000});
+  await page.evaluate(()=>{
+    const player=document.querySelector("#spectrogramAudio");
+    player.dispatchEvent(new Event("play"));
+    player.dispatchEvent(new Event("pause"));
+  });
+  await page.waitForFunction(()=>!document.querySelector("#backgroundAudio").paused,{timeout:10000});
+  expect(errors).toEqual([]);
+});
+
+test("cancelling SEED pre-flight resumes the Desktop 2 theme", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("seed.exe");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await expect.poll(()=>page.locator("#loopedThemeAudio").evaluate(audio=>audio.paused)).toBe(true);
+  await page.locator("#seedPreflightCancel").click();
+  await page.waitForFunction(()=>!document.querySelector("#loopedThemeAudio").paused,{timeout:10000});
+  expect(await page.locator("#backgroundAudio").evaluate(audio=>audio.paused)).toBe(true);
+  expect(errors).toEqual([]);
 });
 
 test("HIM enters Desktop 2 directly and desktop soundtracks switch cleanly on return", async ({ page }) => {
