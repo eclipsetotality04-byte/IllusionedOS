@@ -206,6 +206,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "secret secret seed4.mp3")), "secret SEED 4 soundtrack must be present");
+  assert.match(seedGame, /secret%20secret%20seed4\.mp3/, "CENSORED must use the bundled soundtrack rather than a third-party URL");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
@@ -215,8 +216,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261210-goofy-seed-command-01"></script>'), "goofy SEED command update must use a fresh cache version");
-  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261210-goofy-seed-mode-01">'), "goofy SEED stylesheet must use a fresh cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-04"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-05">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -1869,7 +1870,9 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   await page.locator("#loopedTerminalInput").fill("seed.exe");
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
+  await page.evaluate(()=>{window.__seedAuditRandom=Math.random;Math.random=()=>0.5;});
   await page.locator("#seedPreflightProceed").click();
+  await page.evaluate(()=>{Math.random=window.__seedAuditRandom;delete window.__seedAuditRandom;});
 
   const submitFrequencyPanel = async (rangeSelector, scanSelector, value) => {
     await page.locator(rangeSelector).evaluate((input, nextValue) => {
@@ -2241,8 +2244,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261210-goofy-seed-mode-01/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261210-goofy-seed-command-01/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-05/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-04/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2420,7 +2423,7 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1},
     {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1},
     {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1},
-    {id:"secret-seed-4",label:"CENSORED!!",file:"Censored.mp3",rolls:[0.01],multiplier:2}
+    {id:"secret-seed-4",label:"CENSORED!!",file:"secret%20secret%20seed4.mp3",rolls:[0.01],multiplier:2}
   ];
 
   for(const track of tracks){
@@ -2433,6 +2436,8 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
 
     await page.evaluate(rolls=>{
       window.__seedRandomBeforeSoundtrack=Math.random;
+      window.__seedSfxBeforeSoundtrack=window.IllusionedSFX;
+      window.IllusionedSFX={play(){},playUi(){},tickCountdown(){},resetCountdown(){}};
       let index=0;
       Math.random=()=>rolls[index++]??0.5;
     },track.rolls);
@@ -2440,6 +2445,8 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     await page.evaluate(()=>{
       Math.random=window.__seedRandomBeforeSoundtrack;
       delete window.__seedRandomBeforeSoundtrack;
+      window.IllusionedSFX=window.__seedSfxBeforeSoundtrack;
+      delete window.__seedSfxBeforeSoundtrack;
     });
     await expect(page.locator("#seedGame")).toBeVisible();
 
@@ -2482,6 +2489,9 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await expect(page.locator("#seedWarningHeading")).toHaveText("GOOFY SEED.EXE IS READY");
   await expect(page.locator("#seedPreflight")).toContainText("PIXELATION NOTICE");
+  await expect(page.locator(".seed-photosensitivity-warning")).toContainText("PHOTOSENSITIVITY WARNING");
+  await page.locator("#seedFlashModeToggle").click();
+  await expect(page.locator("#seedFlashModeToggle")).toHaveAttribute("aria-pressed","true");
   await page.locator("#seedPreflightProceed").click();
   await expect(page.locator("#seedGame")).toBeVisible();
   await page.waitForFunction(()=>{
@@ -2506,10 +2516,13 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
   await expect(page.locator("#seedStageTitle")).toHaveText("ALIGN THE CYBERSPACE SIGNAL");
   await expect(page.locator("#seedPixelationStage")).toBeVisible();
   await expect(page.locator("#seedPixelationVisualizer")).toBeVisible();
+  await expect(page.locator("#seedPixelationScene")).toBeVisible();
   await expect(page.locator("#seedPixelationStage")).toContainText("PLAYER 1");
   await expect(page.locator("#seedPixelationStage")).toContainText("PLAYER 2");
   expect(state.pixelationVisualizerVisible).toBe(true);
   expect(state.pixelationVisualizerActive).toBe(true);
+  expect(state.pixelationSceneVisible).toBe(true);
+  expect(state.pixelationReducedFlash).toBe(true);
   expect(state.pixelationPhrase).not.toBe("");
   expect(errors).toEqual([]);
 });
@@ -2544,10 +2557,10 @@ test("Goofy SEED artwork assets are served in their native image formats", async
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-03",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-04",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-04",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-05",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2585,6 +2598,11 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'const PIXELATION_SUBTEXTS=',
     'function startPixelationPresentation()',
     'function drawPixelationVisualizer()',
+    'function drawPixelationScene',
+    'function preparePixelationAudioAnalyser',
+    'CENSORED AUDIO // LIVE FFT',
+    'seedPixelationScene',
+    'seedPixelationAudioAnalyserActive',
     'pixelationStage.classList.add("is-floating")',
     'game.insertBefore(pixelationStage,game.firstChild)',
     'seedPixelationVisualizer',
@@ -2651,6 +2669,8 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
 
 test("Carl and Puppet document shows the renamed filename in My Documents and Notepad", async ({ page }) => {
   await enterHim(page);
+  await page.locator("#loopedReturn").click();
+  await expect(page.locator("#loopedDesktop")).not.toHaveClass(/active/);
   await page.locator("#documentsLauncher").click();
   const file=page.locator('[data-document="carlNote"]');
   await expect(file).toContainText("carl_and_puppet_were_here.txt");
@@ -2667,7 +2687,7 @@ test("Pixelation error panel is included in Goofy SEED and the secret theme rema
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   const bytes=await response.body();
   expect(bytes.length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-03",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-04",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain('if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK');
