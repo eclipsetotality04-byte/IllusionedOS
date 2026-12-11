@@ -33,7 +33,8 @@
   const PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195;
   const PIXELATION_RHYTHM_BEAT_MS=60000/PIXELATION_RHYTHM_BPM;
   const PIXELATION_RHYTHM_TRAVEL_MS=1450,PIXELATION_RHYTHM_HIT_WINDOW_MS=110;
-  const PIXELATION_RHYTHM_CHART=Object.freeze("L D U R D L R U U D L R D U L R L D U R U L D R R U L D U R D L R U L U D R L D R U L R D U R L D U".split(" ").map(code=>({L:"left",D:"down",U:"up",R:"right"})[code]));
+  const PIXELATION_OSU_ARCHIVE_URL="./476221%20t%2Bpazolite%20-%20CENSORED%21%21.osz?v=20261211-osu-chart-01";
+  const PIXELATION_OSU_PREFERRED_DIFFICULTY="EXHAUST!!";
   const PIXELATION_REFERENCE_IMAGES=Object.freeze([
     "./assets/seed-pixelation/pixelation-boot.jpg?v=20261211-reference-01",
     "./assets/seed-pixelation/pixelation-cyberspace-cards.jpg?v=20261211-reference-01",
@@ -169,6 +170,8 @@
   let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null,pixelationSceneCanvasContext=null;
   let pixelationBeatBaseline=.035,pixelationPreviousBass=0,pixelationBassEnergy=0,pixelationBeatLastAt=0,pixelationBeatCount=0,pixelationBeatFlashTimer=null,pixelationBeatFlashActive=false;
   let pixelationRhythmOnsetCount=0,pixelationRhythmChartIndex=0,pixelationRhythmStartedAt=0,pixelationRhythmOnlyRun=false;
+  let pixelationRhythmChartNotes=[],pixelationRhythmChartDifficulty="",pixelationRhythmChartKeyCount=0,pixelationRhythmMapBpm=PIXELATION_RHYTHM_BPM;
+  let pixelationRhythmChartLoadPromise=null,pixelationRhythmChartLoadError="",pixelationRhythmRetryQueue=[],pixelationRhythmRetryCursor=0,pixelationRhythmRetryLastHitTime=0;
   let pixelationRhythmScore=0,pixelationRhythmCombo=0,pixelationRhythmBestCombo=0;
   const pixelationRhythmHeldDirections=new Set(),pixelationRhythmActiveHolds=new Map();
   const PIXELATION_BEAT_MIN_GAP_MS=360,PIXELATION_BEAT_FLASH_MS=112;
@@ -1880,6 +1883,106 @@
       byId("seedLayerDescription").textContent=pixelationMode?"CYBERSPACE // PLAYER 2 ONLINE // 777 HP.":"ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
     }else beginFileSort();
   }
+  async function inflatePixelationZipMember(zipBytes,entry){
+    const view=new DataView(zipBytes.buffer,zipBytes.byteOffset,zipBytes.byteLength);
+    const localOffset=entry.localOffset;
+    if(view.getUint32(localOffset,true)!==0x04034b50)throw new Error("Invalid ZIP member header: "+entry.name);
+    const fileNameLength=view.getUint16(localOffset+26,true),extraLength=view.getUint16(localOffset+28,true);
+    const dataStart=localOffset+30+fileNameLength+extraLength;
+    const compressed=zipBytes.slice(dataStart,dataStart+entry.compressedSize);
+    if(entry.compression===0)return compressed;
+    if(entry.compression!==8)throw new Error("Unsupported ZIP compression method "+entry.compression+" in "+entry.name);
+    if(typeof DecompressionStream!=="function")throw new Error("This browser does not support the beatmap decompressor.");
+    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  function readPixelationZipDirectory(zipBytes){
+    const view=new DataView(zipBytes.buffer,zipBytes.byteOffset,zipBytes.byteLength);
+    const min=Math.max(0,zipBytes.length-65557);let eocd=-1;
+    for(let offset=zipBytes.length-22;offset>=min;offset--){
+      if(view.getUint32(offset,true)===0x06054b50){eocd=offset;break;}
+    }
+    if(eocd<0)throw new Error("The uploaded OSZ archive is incomplete.");
+    const count=view.getUint16(eocd+10,true),directoryOffset=view.getUint32(eocd+16,true);
+    const decoder=new TextDecoder("utf-8"),entries=[];let offset=directoryOffset;
+    for(let index=0;index<count;index++){
+      if(view.getUint32(offset,true)!==0x02014b50)throw new Error("The OSZ file directory is damaged.");
+      const compression=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true);
+      const uncompressedSize=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true);
+      const extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true);
+      const localOffset=view.getUint32(offset+42,true);
+      const name=decoder.decode(zipBytes.subarray(offset+46,offset+46+nameLength));
+      entries.push({name,compression,compressedSize,uncompressedSize,localOffset});
+      offset+=46+nameLength+extraLength+commentLength;
+    }
+    return entries;
+  }
+  function parsePixelationOsuBeatmap(text,name){
+    const sections={};let section="";
+    for(const rawLine of text.replace(/^\uFEFF/,"").split(/\r?\n/)){
+      const line=rawLine.trim();if(!line||line.startsWith("//"))continue;
+      const match=line.match(/^\[([^\]]+)\]$/);
+      if(match){section=match[1];sections[section]??=[];continue;}
+      if(section)sections[section].push(line);
+    }
+    const getValue=(group,key,fallback="")=>{
+      const prefix=key+":";
+      const line=(sections[group]||[]).find(item=>item.startsWith(prefix));
+      return line?line.slice(prefix.length).trim():fallback;
+    };
+    const mode=Number(getValue("General","Mode","0"));
+    const keyCount=Math.round(Number(getValue("Difficulty","CircleSize","0")));
+    if(mode!==3||keyCount!==4)return null;
+    const timing=(sections.TimingPoints||[]).map(line=>{
+      const parts=line.split(",");return {time:Number(parts[0]),beatLength:Number(parts[1]),uninherited:parts[6]==="1"};
+    }).filter(point=>Number.isFinite(point.time)&&Number.isFinite(point.beatLength)&&point.beatLength>0&&point.uninherited);
+    const firstTiming=timing.find(point=>point.time<=4000)||timing[0];
+    const bpm=firstTiming?60000/firstTiming.beatLength:PIXELATION_RHYTHM_BPM;
+    const lanes=["left","down","up","right"],notes=[];
+    for(const line of sections.HitObjects||[]){
+      const parts=line.split(",");
+      if(parts.length<5)continue;
+      const x=Number(parts[0]),timeMs=Number(parts[2]),type=Number(parts[3]);
+      if(!Number.isFinite(x)||!Number.isFinite(timeMs)||!Number.isFinite(type)||timeMs<PIXELATION_RHYTHM_AUDIO_START_SECONDS*1000)continue;
+      const laneIndex=Math.max(0,Math.min(3,Math.floor(x/512*4)));
+      const isHold=(type&128)!==0,holdParts=isHold?(parts[5]||"").split(":"):[];
+      const parsedEnd=isHold?Number(holdParts[0]):timeMs,endMs=Number.isFinite(parsedEnd)?Math.max(timeMs,parsedEnd):timeMs;
+      notes.push({direction:lanes[laneIndex],laneIndex,timeMs,endMs,holdMs:Math.max(0,endMs-timeMs),kind:isHold?"hold":"tap"});
+    }
+    notes.sort((a,b)=>a.timeMs-b.timeMs||a.laneIndex-b.laneIndex);
+    if(!notes.length)return null;
+    return {name,difficulty:name.match(/\[([^\]]+)\]/)?.[1]||name,keyCount,bpm,notes};
+  }
+  async function loadPixelationOsuChart(){
+    if(pixelationRhythmChartLoadPromise)return pixelationRhythmChartLoadPromise;
+    pixelationRhythmChartLoadPromise=(async()=>{
+      const response=await fetch(new URL(PIXELATION_OSU_ARCHIVE_URL,document.baseURI),{cache:"force-cache"});
+      if(!response.ok)throw new Error("Unable to load the uploaded OSZ chart (HTTP "+response.status+").");
+      const zipBytes=new Uint8Array(await response.arrayBuffer());
+      const entries=readPixelationZipDirectory(zipBytes).filter(entry=>/\.osu$/i.test(entry.name));
+      const candidates=[];
+      for(const entry of entries){
+        const bytes=await inflatePixelationZipMember(zipBytes,entry);
+        const map=parsePixelationOsuBeatmap(new TextDecoder("utf-8").decode(bytes),entry.name);
+        if(map)candidates.push(map);
+      }
+      if(!candidates.length)throw new Error("The uploaded archive contains no four-key Osu!Mania charts.");
+      const selected=candidates.find(map=>map.difficulty.toUpperCase()===PIXELATION_OSU_PREFERRED_DIFFICULTY)||
+        candidates.sort((a,b)=>b.notes.length-a.notes.length)[0];
+      pixelationRhythmChartNotes=selected.notes;
+      pixelationRhythmChartDifficulty=selected.difficulty;
+      pixelationRhythmChartKeyCount=selected.keyCount;
+      pixelationRhythmMapBpm=selected.bpm;
+      pixelationRhythmChartLoadError="";
+      return selected;
+    })().catch(error=>{
+      pixelationRhythmChartLoadError=String(error?.message||error);
+      pixelationRhythmChartLoadPromise=null;
+      throw error;
+    });
+    return pixelationRhythmChartLoadPromise;
+  }
+
   function beginPixelationRhythmOnlyRun(){
     const game=byId("seedGame"),challenge=byId("seedIllusionChallenge"),stage=byId("seedPixelationStage");
     if(!game||!challenge||!stage)throw new Error("PIXELATION RHYTHM // REQUIRED UI NOT FOUND");
