@@ -6,6 +6,15 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 const SITE_URL = process.env.SITE_URL || "http://127.0.0.1:4173/";
 
+const testText = points => String.fromCharCode(...points);
+const testHimCredential = () => testText([72,73,77]);
+const testHimMixedCredential = () => testText([72,105,109]);
+const testPrimaryCredential = () => testText([48,120,52,57]);
+const testLoopedCredential = () => testText([84,71,57,118,99,71,86,107,88,48,108,115,98,72,86,122,97,87,57,117]);
+const testMazePhrase = () => testText([116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
+const testPuzzleThreeCode = () => testText([53,55,52,49,52,66,52,53,50,48,53,53,53,48,50,48,52,68,52,53,52,68,52,70,53,50,53,57]);
+const testSeedRecoveryKey = () => testText([55,51,54,53,54,53,54,52,50,101,54,53,55,56,54,53,50,100,51,48,51,53]);
+
 test.setTimeout(90000);
 
 test.beforeEach(async ({ page }) => {
@@ -24,7 +33,7 @@ async function enterHim(page) {
       return originalRevealDesktop.apply(this,args);
     };
   });
-  await page.locator("#accessInput").fill("HIM");
+  await page.locator("#accessInput").fill(testHimCredential());
   await page.locator("#accessForm button[type='submit']").click();
   await expect(page.locator("#accessError")).toContainText("HIM ADMIN CREDENTIAL ACCEPTED");
   await page.waitForFunction(() => {
@@ -114,7 +123,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.equal(smileyWebp.toString("ascii",8,12),"WEBP","failure smiley must have a WebP signature");
   assert.equal(smileyWebp.readUInt32LE(4)+8,smileyWebp.length,"failure smiley WebP must be complete");
   const recoveredImage=fs.readFileSync(path.join(ROOT,"you were here.png"));
-  assert.equal(recoveredImage.toString("ascii",0,8).charCodeAt(0),137,"recovered memory image must be a PNG");
+  assert.equal(recoveredImage.readUInt8(0),137,"recovered memory image must be a PNG");
   assert.equal(recoveredImage.readUInt32BE(16),766,"recovered memory image width must be preserved");
   assert.equal(recoveredImage.readUInt32BE(20),880,"recovered memory image height must be preserved");
 
@@ -264,7 +273,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-seed-frequency-recovery-02"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-spread-hardening-03"></script>'), "Pixelation JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -382,9 +391,9 @@ test("access terminal countdown initializes and updates every second", async ({ 
 
 test("all three access terminal credentials authorize and the maze canvas remains correctly identified", async ({ browser }) => {
   const credentials = [
-    { code: "Him", expected: "HIM ADMIN CREDENTIAL ACCEPTED" },
-    { code: "0x49", expected: "ACCESS GRANTED" },
-    { code: "TG9vcGVkX0lsbHVzaW9u", expected: "SECONDARY DESKTOP CREDENTIAL ACCEPTED" }
+    { code: testHimMixedCredential(), expected: "HIM ADMIN CREDENTIAL ACCEPTED" },
+    { code: testPrimaryCredential(), expected: "ACCESS GRANTED" },
+    { code: testLoopedCredential(), expected: "SECONDARY DESKTOP CREDENTIAL ACCEPTED" }
   ];
   for (const credential of credentials) {
     const page = await browser.newPage();
@@ -415,7 +424,7 @@ test("all three access terminal credentials authorize and the maze canvas remain
     }));
     expect(startup.bootStarted).toBe(true);
     expect(startup.sessionEnded).toBe(false);
-    if (credential.code.toUpperCase() === "HIM") {
+    if (credential.code.toUpperCase() === testHimCredential()) {
       expect(startup.himAdminEntry).toBe(true);
       expect(startup.bootDisplay).toBe("none");
       expect(startup.payloadDisplay).toBe("block");
@@ -423,7 +432,7 @@ test("all three access terminal credentials authorize and the maze canvas remain
       expect(startup.bootDisplay).toBe("flex");
       expect(startup.himAdminEntry).toBe(false);
       expect(startup.secondaryEntry).toBe(
-        credential.code === "TG9vcGVkX0lsbHVzaW9u" ? "desktop" : null
+        credential.code === testLoopedCredential() ? "desktop" : null
       );
     }
     expect(errors).toEqual([]);
@@ -495,7 +504,7 @@ test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
   const errors = watchPageErrors(page);
   await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
   await expect(page.locator("#gateScreen")).toBeVisible();
-  await page.locator("#accessInput").fill("0x49");
+  await page.locator("#accessInput").fill(testPrimaryCredential());
   await page.locator("#accessForm button[type='submit']").click();
   await expect(page.locator("#accessError")).toContainText("ACCESS GRANTED");
   await expect(page.locator("#bootScreen")).toHaveCSS("display", "flex");
@@ -590,7 +599,7 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await page.locator("#puppetPathYesAnswer1").fill("FIRST KEY VALUE");
     await page.locator("#puppetPathYesAnswer2").fill("not the maze answer");
     await page.evaluate(() => {
-      puppetMazeHexAnswerValue="the lemniscate once burdened itself by being necessary";
+      puppetMazeHexAnswerValue=String.fromCharCode(...[116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
       updateTestKeyCompletion();
     });
     await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
@@ -603,7 +612,13 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
       decemberEight: "DECEMBER 20, 2026",
       decemberNine: "DECEMBER 21, 2026"
     });
-    await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
+    await page.evaluate(recoveryKey => {
+      const keyOne = document.querySelector("#puppetPathYesAnswer1");
+      keyOne.value = recoveryKey;
+      keyOne.defaultValue = recoveryKey;
+      keyOne.setAttribute("value", recoveryKey);
+    }, testSeedRecoveryKey());
+    await page.locator("#puppetPathYesAnswer2").fill(testMazePhrase());
     const expectedMeetingNotice = await page.evaluate(() => getTestKeyResultsAnnouncement());
     await expect(page.locator("#puppetPathAnswerStatus")).toHaveText(expectedMeetingNotice);
     await page.evaluate(() => updateTestKeyMeetingNotice(new Date("2026-12-08T04:00:00.000Z")));
@@ -625,7 +640,7 @@ test("HIM Verify Worthiness override stays visible and tappable on mobile", asyn
     await expect(page.locator("#puppetPathAnswerStatus")).toHaveText("TEST RESULTS WILL BE PUSHED OUT IN DECEMBER 21, 2026");
     await page.locator("#puppetPathYesAnswer2").fill("temporary mismatch");
     await expect(page.locator("#testKeyProceedControls")).toBeHidden();
-    await page.locator("#puppetPathYesAnswer2").fill("the lemniscate once burdened itself by being necessary");
+    await page.locator("#puppetPathYesAnswer2").fill(testMazePhrase());
     await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
     await expect(page.locator("#testKeyCountdownBadge")).toHaveText("01:00");
     await page.locator("#testKeyProceedButton").tap();
@@ -1076,10 +1091,10 @@ test("desktop Puppet Maze countdown, movement pause, twin spawns, and HEX answer
   await page.locator("#puppetHexAnswerConfirm").click();
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("ANSWER MISMATCH");
   await expect.poll(() => page.evaluate(() => puppetMazeHexAnswerValue)).toBe("");
-  await page.locator("#puppetHexAnswerInput").fill("the lemniscate once burdened itself by being necessary");
+  await page.locator("#puppetHexAnswerInput").fill(testMazePhrase());
   await page.locator("#puppetHexAnswerConfirm").click();
   await expect(page.locator("#puppetHexAnswerStatus")).toContainText("HEX MESSAGE ACCEPTED");
-  await expect.poll(() => page.evaluate(() => puppetMazeHexAnswerValue)).toBe("the lemniscate once burdened itself by being necessary");
+  await expect.poll(() => page.evaluate(() => puppetMazeHexAnswerValue)).toBe(testMazePhrase());
   await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
   await expect(page.locator("#testKeyOverlay")).toBeHidden();
   await expect(page.locator("#puppetMazeRestore")).toBeHidden();
@@ -1390,7 +1405,41 @@ test("maze failure shows one shuffled message and offers retry or full restart",
 test("View Page Source shortcut and desktop context-menu action trigger SPREAD.EXE warning", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
+  await page.evaluate(() => {
+    const ids = ["accessInput","nodeCredentialInput","secureBoardAnswer1","loopedPersonalPasscode","loopedBase64Input",
+      "puppetPathYesAnswer1","puppetTerminalInput","puppetHexAnswerInput"];
+    for (const id of ids) {
+      const field = document.getElementById(id);
+      if (!field) continue;
+      field.value = "SCRUB-PROBE";
+      field.defaultValue = "SAVED-PROBE";
+      field.setAttribute("value","ATTRIBUTE-PROBE");
+    }
+    const message = document.getElementById("puppetMessageInput");
+    message.value = "TEXTAREA-PROBE";
+    message.defaultValue = "TEXTAREA-DEFAULT";
+    const fragment = document.querySelector(".spectrogram-fragment");
+    if (fragment) {
+      fragment.readOnly = true;
+      fragment.value = "READONLY-CLUE-PROBE";
+    }
+  });
   await page.keyboard.press("Control+U");
+  const scrubbed = await page.evaluate(() => {
+    const ids = ["accessInput","nodeCredentialInput","secureBoardAnswer1","loopedPersonalPasscode","loopedBase64Input",
+      "puppetPathYesAnswer1","puppetTerminalInput","puppetHexAnswerInput"];
+    const fields = ids.map(id => {
+      const field = document.getElementById(id);
+      return field && {value:field.value,defaultValue:field.defaultValue,valueAttribute:field.getAttribute("value")};
+    });
+    const message = document.getElementById("puppetMessageInput");
+    const fragment = document.querySelector(".spectrogram-fragment");
+    return {fields,messageValue:message.value,messageDefault:message.defaultValue,readOnlyValue:fragment?.value??null};
+  });
+  expect(scrubbed.fields.every(field=>field&&field.value===""&&field.defaultValue===""&&field.valueAttribute===null)).toBe(true);
+  expect(scrubbed.messageValue).toBe("");
+  expect(scrubbed.messageDefault).toBe("");
+  expect(scrubbed.readOnlyValue).toBe("READONLY-CLUE-PROBE");
   await expect(page.locator("#spreadInspectionWarning")).toBeVisible();
   await expect(page.locator("#spreadWarningTitle")).toContainText("SPREAD.EXE");
   await expect(page.locator("#spreadWarningDescription")).toBeVisible();
@@ -2311,15 +2360,15 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
   await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
 
   await page.evaluate(() => {
-    puppetMazeHexAnswerValue = "the lemniscate once burdened itself by being necessary";
+    puppetMazeHexAnswerValue = String.fromCharCode(...[116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
     const keyOne = document.querySelector("#puppetPathYesAnswer1");
     const keyTwo = document.querySelector("#puppetPathYesAnswer2");
     // A random non-empty first key is not proof of Puzzle 01 completion.
     keyOne.value = "FIRST KEY VALUE";
-    keyOne.defaultValue = "736565642e6578652d3035";
+    keyOne.defaultValue = String.fromCharCode(...[55,51,54,53,54,53,54,52,50,101,54,53,55,56,54,53,50,100,51,48,51,53]);
     keyOne.setAttribute("value", keyOne.defaultValue);
     keyOne.dispatchEvent(new Event("input", { bubbles: true }));
-    keyTwo.value = "the lemniscate once burdened itself by being necessary";
+    keyTwo.value = String.fromCharCode(...[116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
     keyTwo.dispatchEvent(new Event("input", { bubbles: true }));
     updateTestKeyCompletion();
   });
@@ -2329,7 +2378,11 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
   await expect(page.locator("#puppetTerminalOutput")).toContainText("TIMESKIP LOCKED");
   await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
 
-  await page.locator("#puppetPathYesAnswer1").fill("736565642e6578652d3035");
+  await page.evaluate(() => {
+    openTestKeyPanel();
+    $("testKeyWindow").classList.remove("is-minimized");
+  });
+  await page.locator("#puppetPathYesAnswer1").fill(testSeedRecoveryKey());
   await expect(page.locator("#puppetPathAnswerStatus")).toContainText("TEST RESULTS WILL BE PUSHED OUT IN");
 
   await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
@@ -2364,8 +2417,8 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
     openSecureBoardWindow();
   });
   await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
-  await expect(page.locator("#secureBoardBody")).not.toContainText("57414B45205550204D454D4F5259");
-  await page.locator("#secureBoardAnswer3").fill("57414B45205550204D454D4F5259");
+  await expect(page.locator("#secureBoardBody")).not.toContainText(testPuzzleThreeCode());
+  await page.locator("#secureBoardAnswer3").fill(testPuzzleThreeCode());
   await page.locator("#secureBoardConfirm").click();
   await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
   expect(errors).toEqual([]);
@@ -2387,6 +2440,10 @@ test("puzzle-facing copy avoids direct answer disclosures and redundant instruct
   expect(seedSource).not.toContain("SIGNAL TOO LOW // INCREASE THE FREQUENCY");
   expect(seedSource).not.toContain("Read the hint attached to each file, then choose its destination.");
   expect(seedSource).not.toContain("Observe the three-color sequence. When it ends, repeat it in the same order.");
+  expect(seedSource).not.toMatch(/customInput\s*:/);
+  expect(seedSource).not.toMatch(/accepts\s*:/);
+  expect(seedSource).toContain("customInputFingerprint:");
+  expect(seedSource).toContain("acceptFingerprints:");
   expect(seedSource).toContain('files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED."');
   expect(seedSource).toContain('All "+files.length+" records must be filed correctly.');
   expect(seedSource).toContain("A fragment returns.");
@@ -2495,7 +2552,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
 });
 
 
-test("Pixelation soundtrack selection loops and doubles the reference-session workload", async ({ page }) => {
+test("standard SEED soundtrack selection never activates the Pixelation easter egg", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
@@ -2503,40 +2560,22 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await page.evaluate(() => {
-    window.__seedRandomBeforeSoundtrack=Math.random;
-    Math.random=()=>0;
+    window.__seedRandomBeforeSoundtrack = Math.random;
+    Math.random = () => 0;
   });
   await page.locator("#seedPreflightProceed").click();
   await page.evaluate(() => {
-    Math.random=window.__seedRandomBeforeSoundtrack;
+    Math.random = window.__seedRandomBeforeSoundtrack;
     delete window.__seedRandomBeforeSoundtrack;
   });
   await expect(page.locator("#seedGame")).toBeVisible();
-  await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmChartLoaded===true,null,{timeout:20000});
-  await expect(page.locator("#seedIllusionCountdown")).toBeHidden();
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.trackId).toBe("pixelation-censored");
-  expect(state.trackLabel).toBe("CENSORED!!");
-  expect(state.source).toContain("t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3");
-  expect(state.loop).toBe(true);
-  expect(state.multiplier).toBe(2);
-  expect(state.pixelationMode).toBe(true);
-  expect(state.gameDurationMs).toBe(900000);
-  expect(state.layerTwoAtMs).toBe(450000);
-  expect(state.pixelationRhythmOnly).toBe(true);
-  expect(state.currentStage).toBe("illusions");
-  expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
-  expect(state.pixelationRhythmChartLoaded).toBe(true);
-  expect(state.pixelationRhythmChartKeyCount).toBe(4);
-  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("NOVICE");
-  expect(state.channelCount).toBe(0);
-  expect(state.fileCount).toBe(0);
-  expect(state.finalTargetCount).toBe(0);
-  await expect(page.locator("#seedFrequencyPanel")).toBeHidden();
-  await expect(page.locator("#seedFileSort")).toBeHidden();
-  await expect(page.locator("#seedRecallError")).toBeHidden();
-  await expect(page.locator("#seedPixelationRhythmPanel")).toBeVisible();
-  await expect(page.locator("#seedGameExit")).toBeVisible();
+  expect(state.trackId).toBe("roots");
+  expect(state.pixelationMode).toBe(false);
+  expect(state.pixelationRhythmOnly).toBe(false);
+  expect(state.pixelationRhythmChartLoaded).toBe(false);
+  await expect(page.locator("#seedFrequencyPanel")).toBeVisible();
+  await expect(page.locator("#seedPixelationRhythmPanel")).toBeHidden();
   expect(errors).toEqual([]);
 });
 
@@ -2744,7 +2783,7 @@ test("Pixelation preflight locks the NOVICE beatmap before launch", async ({ pag
   await expect(page.locator("#seedPreflightProceed")).toHaveText("START NOVICE MODE");
 });
 test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-seed-frequency-recovery-02",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-spread-hardening-03",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
   const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-novice-02",SITE_URL).href);
@@ -2790,6 +2829,7 @@ test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", 
     "function drawPixelationRgbFrame(ctx,x,y,w,h)",
     "function preparePixelationAudioAnalyser",
     "function detectPixelationBeat(",
+    'channelColors=["#ff244d","#24ff75","#347dff"]',
     "PIXELATION_BEAT_MIN_GAP_MS=360",
     "pixelationBeatCount",
     "seedSortProgressCount",
@@ -2824,7 +2864,6 @@ test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", 
     "#seedSortProgressFill",
     "#seedFileDetailPreview",
     "seed-rainbow-trim",
-    'channelColors=["#ff244d","#24ff75","#347dff"]',
     "function pixelationSpectrumGradient(",
     "function drawPixelationSpectrumText(",
     "const spectrumWash=ctx.createLinearGradient",
@@ -3013,7 +3052,7 @@ test("Pixelation references remain available without a random SEED easter egg", 
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-seed-frequency-recovery-02",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-spread-hardening-03",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).not.toContain("secretRoll");
