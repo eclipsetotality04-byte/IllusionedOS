@@ -9876,6 +9876,14 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
       window.IllusionedSFX?.play("terminalReject");
       result.textContent="ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
       output.appendChild(result);
+    }else if(meetingDatePuzzleUnlocked){
+      result.textContent="HIM ADMIN OVERRIDE // PUZZLE 03 IS ALREADY UNLOCKED.";
+      output.appendChild(result);
+      $("puppetTerminalOverlay").hidden=true;
+      $("puppetTerminalOverlay").setAttribute("aria-hidden","true");
+      $("puppetMazeRestore").hidden=true;
+      openSecureBoardWindow();
+      $("secureBoardAnswer3").focus();
     }else{
       result.textContent="HIM ADMIN OVERRIDE // TIMESKIP DATE FIELD OPEN.";
       output.appendChild(result);
@@ -9886,11 +9894,7 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
     }
   }
   else if(compactCommand==="timeskip"){
-    if(!testKeyAnswersMatch()){
-      window.IllusionedSFX?.play("terminalReject");
-      result.textContent="TIMESKIP LOCKED // ACCESS DENIED."
-      output.appendChild(result);
-    }else if(meetingDatePuzzleUnlocked){
+    if(meetingDatePuzzleUnlocked){
       result.textContent="TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 IS ALREADY UNLOCKED.";
       output.appendChild(result);
       $("puppetTerminalOverlay").hidden=true;
@@ -9899,6 +9903,10 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
       shutdownTestKeyPanel("puzzle-three-started");
       openSecureBoardWindow();
       $("secureBoardAnswer3").focus();
+    }else if(!testKeyAnswersMatch()){
+      window.IllusionedSFX?.play("terminalReject");
+      result.textContent="TIMESKIP LOCKED // ACCESS DENIED."
+      output.appendChild(result);
     }else{
       window.IllusionedSFX?.play("terminalAccept");
       result.textContent="TIMESKIP READY // DATE FIELD OPEN."
