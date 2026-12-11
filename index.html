@@ -5534,13 +5534,19 @@ async function runBootSequence() {
   stopAuthorizationHeartbeat();
   $("gateScreen").style.display = "none";
   if (himAdminEntry) {
-    // HIM bypasses the primary firmware POST and uses the standard desktop
-    // handoff so the desktop clock, streams, and return link still initialize.
+    // HIM is a direct Desktop 2 authorization. Initialize the return-to-primary
+    // services without ever revealing Desktop 1 or starting its soundtrack.
     stopAudio($("bootAudio"));
     $("bootScreen").style.display = "none";
     $("bootText").style.display = "none";
     $("payloadScreen").style.display = "block";
-    revealDesktop();
+    startTaskbarClock();
+    updateVigenereKey();
+    startCodeStream();
+    startSessionTimer();
+    loopedReturnShortcutAvailable = true;
+    startupSecondaryEntry = null;
+    enterLoopedIllusion("HIM ADMIN // DIRECT DESKTOP 2 ENTRY", null, true);
     return;
   }
   $("bootScreen").style.display = "flex";
