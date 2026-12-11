@@ -483,6 +483,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   cursor: pointer;
 }
 #nodeCredentialSubmit:active { border-style: inset; }
+.test-skip-button[hidden]{display:none!important}
 .test-skip-button{display:block;width:100%;min-height:36px;margin-top:10px;padding:7px 12px;border:1px dashed #7777ff;border-radius:0;background:rgba(0,0,80,.16);color:#bdbdff;font:11px "Roboto Mono",monospace;letter-spacing:.05em;cursor:pointer}
 .test-skip-button:hover,.test-skip-button:focus-visible{outline:1px solid #aaaaff;background:rgba(0,0,255,.18);color:#fff}
 #nodeCredentialStatus {
@@ -4328,7 +4329,7 @@ The silence between them is not empty.</div>
             <label id="nodeCredentialLabel" for="nodeCredentialInput">Enter node credentials:</label>
             <input id="nodeCredentialInput" type="password" name="nodeCredential" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" maxlength="89" placeholder="####-####-####-####-####-####-####-####-####-####-####-####-####-####-####-####-####-####" required>
             <button id="nodeCredentialSubmit" type="submit">SUBMIT</button>
-            <button id="skipNodeCredentials" class="test-skip-button" type="button">TEST OPTION // SKIP NODE CREDENTIALS</button>
+            <button id="skipNodeCredentials" class="test-skip-button" type="button" hidden>TEST OPTION // SKIP NODE CREDENTIALS</button>
             <div id="nodeCredentialStatus" aria-live="polite"></div>
           </div>
         </form>
@@ -4347,7 +4348,7 @@ The silence between them is not empty.</div>
           <label for="puppetMessageInput">PASTE MESSAGE DATA HERE...</label>
           <textarea id="puppetMessageInput" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Paste or type message data here..."></textarea>
           <button id="puppetMessageSubmit" type="button">RETRIEVE MESSAGE</button>
-          <button id="skipMessageRetrieval" class="test-skip-button" type="button">TEST OPTION // SKIP MESSAGE RETRIEVAL</button>
+          <button id="skipMessageRetrieval" class="test-skip-button" type="button" hidden>TEST OPTION // SKIP MESSAGE RETRIEVAL</button>
           <div id="puppetMessageStatus" aria-live="polite"></div>
         </div>
       </section>
@@ -4389,7 +4390,7 @@ The silence between them is not empty.</div>
         </div>
 
         <button id="secureBoardConfirm" type="button">CONFIRM</button>
-        <button id="skipSecurePuzzles" class="test-skip-button" type="button">TEST OPTION // SKIP ALL 3 PUZZLES</button>
+        <button id="skipSecurePuzzles" class="test-skip-button" type="button" hidden>TEST OPTION // SKIP ALL 3 PUZZLES</button>
         <button id="secureBoardRestart" type="button" hidden>RESTART PROGRAM</button>
         <div id="secureBoardStatus" aria-live="polite">PUZZLE 01: PENDING // PUZZLE 02: PENDING // PUZZLE 03: CODE NOT CONFIGURED</div>
         <div id="loopedCodeReveal" aria-live="polite">
@@ -4964,6 +4965,15 @@ const PERSONAL_TERMINAL_PASSCODE = "Illusory75";
 const HIM_ADMIN_PASSCODE = "HIM";
 let loopedAdminEntry = false;
 let himAdminEntry = false;
+function syncHimOnlyTestOptions(){
+  const allowed=himAdminEntry===true;
+  document.querySelectorAll(".test-skip-button").forEach(button=>{
+    button.hidden=!allowed;
+    button.disabled=!allowed;
+    button.setAttribute("aria-hidden",String(!allowed));
+  });
+  return allowed;
+}
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 const VIGENERE_MESSAGE = "there is no help.";
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
@@ -5246,6 +5256,35 @@ function stopAudio(audioElement) {
   audioElement.currentTime = 0;
 }
 
+function primeDesktopAudioElementFromGesture(audioElement){
+  if(!audioElement)return;
+  audioElement.loop=true;
+  audioElement.muted=true;
+  if(!audioElement.paused)return;
+  try{
+    const attempt=audioElement.play();
+    if(attempt&&typeof attempt.catch==="function"){
+      attempt.catch(error=>{
+        audioElement.dataset.gesturePrimeFailed="true";
+        console.warn("Desktop soundtrack gesture priming was blocked.",error);
+      });
+    }
+  }catch(error){
+    audioElement.dataset.gesturePrimeFailed="true";
+    console.warn("Desktop soundtrack gesture priming could not start.",error);
+  }
+}
+function activateDesktopAudio(audioElement,volume,label,otherTrack){
+  if(!audioElement)return null;
+  if(otherTrack&&otherTrack!==audioElement)stopAudio(otherTrack);
+  audioElement.loop=true;
+  audioElement.volume=volume;
+  audioElement.muted=false;
+  try{audioElement.currentTime=0;}catch(error){}
+  if(!audioElement.paused)return Promise.resolve();
+  return safePlay(audioElement,label);
+}
+
 let loopedThemeAudioContext = null;
 let loopedThemeAudioSource = null;
 let loopedThemeAudioGraphReady = false;
@@ -5330,16 +5369,14 @@ function startLoopedTheme() {
   }
   const audio = $("loopedThemeAudio");
   if (!audio) return;
-  stopAudio($("backgroundAudio"));
   recordLoopedLog("AUDIO OUTPUT // GOD RACE THEME STARTED", "AUDIO");
-  prepareLoopedThemeAudio();
-  audio.loop = true;
-  audio.currentTime = 0;
-  if (loopedThemeAudioGraphReady) audio.volume = 1;
-  const attempt = audio.play();
-  if (attempt && typeof attempt.catch === "function") {
-    attempt.catch(error => {
-      console.warn("Desktop 2 soundtrack playback was blocked by browser policy.", error);
+  const context=prepareLoopedThemeAudio();
+  if(context&&context.state==="suspended")context.resume().catch(()=>{});
+  const volume=loopedThemeAudioGraphReady?1:0.38;
+  const attempt=activateDesktopAudio(audio,volume,"Desktop 2 soundtrack",$("backgroundAudio"));
+  if(attempt&&typeof attempt.catch==="function"){
+    attempt.catch(error=>{
+      console.warn("Desktop 2 soundtrack playback was blocked by browser policy.",error);
     });
   }
 }
@@ -5615,6 +5652,7 @@ function resumeSessionTimer() {
 }
 
 function revealDesktop() {
+  syncHimOnlyTestOptions();
   setIllusionedProcessTitle("PRIMARY ENVIRONMENT", "DESKTOP 1");
   stopAudio($("bootAudio"));
   stopLoopedTheme();
@@ -5625,8 +5663,8 @@ function revealDesktop() {
 
   // The image stays closed until the visitor presses its desktop icon.
   const background = $("backgroundAudio");
-  background.volume = 0.48;
-  if (!isSeedBalanceAudioActive()) safePlay(background, "Background music");
+  if (!isSeedBalanceAudioActive()) activateDesktopAudio(background,0.48,"Background music",$("loopedThemeAudio"));
+  else stopAudio(background);
 
   startCodeStream();
   startSessionTimer();
@@ -7378,6 +7416,7 @@ $("nodeCredentialForm").addEventListener("submit", event => {
 });
 
 $("skipNodeCredentials").addEventListener("click", () => {
+  if(!himAdminEntry){syncHimOnlyTestOptions();return;}
   nodeCredentialsAccepted = true;
   $("nodeCredentialStatus").textContent = "TEST OVERRIDE // NODE CREDENTIAL CHECK SKIPPED";
   $("nodeCredentialStatus").className = "success";
@@ -7385,6 +7424,7 @@ $("skipNodeCredentials").addEventListener("click", () => {
   openPuppetProtocolWindow();
 });
 $("skipMessageRetrieval").addEventListener("click", () => {
+  if(!himAdminEntry){syncHimOnlyTestOptions();return;}
   if (!nodeCredentialsAccepted) return;
   messageRetrievalAccepted = true;
   $("puppetMessageStatus").textContent = "TEST OVERRIDE // MESSAGE RETRIEVAL SKIPPED";
@@ -7393,6 +7433,7 @@ $("skipMessageRetrieval").addEventListener("click", () => {
   openSecureBoardWindow();
 });
 $("skipSecurePuzzles").addEventListener("click", () => {
+  if(!himAdminEntry){syncHimOnlyTestOptions();return;}
   if (!nodeCredentialsAccepted || !messageRetrievalAccepted) return;
   [1, 2, 3].forEach(number => { securePuzzleSolved[number] = true; });
   updateSecurePuzzleBoardStatus();
@@ -7845,6 +7886,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("loopedBootText").textContent = "";
   $("loopedCrashText").textContent = "PRIMARY ENVIRONMENT LOST\nRECOVERING SECONDARY SESSION...";
   const skipHimBoot = himAdminEntry;
+  syncHimOnlyTestOptions();
   $("loopedPrimaryBootStage").classList.toggle("active", !skipHimBoot && !primaryBootAlreadyShown);
   $("loopedSecondaryBootStage").classList.remove("active");
   $("loopedCrashStage").classList.remove("active");
@@ -7928,6 +7970,7 @@ function renderLoopedTaskbarWindows() {
   });
 }
 function returnToPrimaryDesktop() {
+  syncHimOnlyTestOptions();
   setIllusionedProcessTitle(
     isSeedBalanceAudioActive() ? "BALANCE RESTORED" : "PRIMARY ENVIRONMENT",
     "DESKTOP 1"
@@ -7966,8 +8009,8 @@ function returnToPrimaryDesktop() {
 
   if ($("payloadScreen").style.display === "block" && !sessionEnded) {
     const background = $("backgroundAudio");
-    background.volume = 0.48;
-    if (!isSeedBalanceAudioActive()) safePlay(background, "Background music");
+    if (!isSeedBalanceAudioActive()) activateDesktopAudio(background,0.48,"Background music",$("loopedThemeAudio"));
+    else stopAudio(background);
     resumePrimaryCodeStreams();
   }
 }
@@ -10083,11 +10126,16 @@ $("payloadScreen").addEventListener("click", event => {
 });
 
 function primeAudioPlaybackFromGesture() {
-  if (audioPlaybackPrimed) return;
-  audioPlaybackPrimed = true;
-  const context = prepareLoopedThemeAudio();
-  if (context && context.state === "suspended") context.resume().catch(() => {});
-  if (!bootStarted) startAuthorizationHeartbeat();
+  if (!audioPlaybackPrimed) {
+    audioPlaybackPrimed = true;
+    const context = prepareLoopedThemeAudio();
+    if (context && context.state === "suspended") context.resume().catch(() => {});
+    if (!bootStarted) startAuthorizationHeartbeat();
+  }
+  // Prime both desktop music elements during a real gesture, silently. The
+  // active desktop unmutes its own soundtrack after its asynchronous boot.
+  primeDesktopAudioElementFromGesture($("backgroundAudio"));
+  primeDesktopAudioElementFromGesture($("loopedThemeAudio"));
 }
 
 // Audio is attempted automatically; the first ordinary interaction resumes the
@@ -10106,6 +10154,7 @@ $("accessForm").addEventListener("submit", event => {
   const isSecondaryDesktopEntry = isLoopedEntry || isPersonalTerminalEntry || isHimAdminEntry;
   loopedAdminEntry = isPersonalTerminalEntry || isHimAdminEntry;
   himAdminEntry = isHimAdminEntry;
+  syncHimOnlyTestOptions();
   if (isPrimaryEntry || isSecondaryDesktopEntry) {
     // The Base64 code and the backup passcode share the exact same Desktop 2 boot path.
     startupSecondaryEntry = isSecondaryDesktopEntry ? "desktop" : null;
