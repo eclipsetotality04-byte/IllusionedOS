@@ -223,7 +223,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-12"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-13"></script>'), "Pixelation JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-14">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -2570,14 +2570,18 @@ test("Pixelation reference artwork and CENSORED!! soundtrack are served in their
     expect(response.headers()["content-type"]||"").toContain(mime);
     expect((await response.body()).length).toBeGreaterThan(500);
   }
+  const osz=await page.request.get(new URL("476221%20t%2Bpazolite%20-%20CENSORED%21%21.osz",SITE_URL).href);
+  expect(osz.ok()).toBe(true);
+  expect((osz.headers()["content-type"]||"")).toMatch(/zip|octet-stream/);
+  expect((await osz.body()).length).toBeGreaterThan(1000000);
   const audio=await page.request.get(new URL("t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3",SITE_URL).href);
   expect(audio.ok()).toBe(true);
   expect(audio.headers()["content-type"]||"").toContain("audio");
   expect((await audio.body()).length).toBeGreaterThan(10000);
 });
 
-test("Pixelation mode uses source references, a 50-note rhythm gate, and frame interruptions", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-12",SITE_URL).href);
+test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", async ({ page }) => {
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-13",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
   const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-14",SITE_URL).href);
@@ -2824,7 +2828,7 @@ test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are p
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-12",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-13",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK");
