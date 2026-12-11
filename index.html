@@ -5259,13 +5259,20 @@ function preloadAllAudioAssets() {
     mediaAssets.push(spreadCorruptionAudio);
   }
   mediaAssets.forEach(audio => {
-    audio.preload = "auto";
+    // Keep the boot cue and primary Desktop 1 theme ready. Other tracks are
+    // fetched by the browser only when their feature is opened or played.
+    const preloadMode = audio.id === "bootAudio" || audio.id === "backgroundAudio"
+      ? "auto"
+      : audio.id === "heartbeatAudio" || audio.id === "loopedThemeAudio"
+        ? "metadata"
+        : "none";
+    audio.preload = preloadMode;
+    if (preloadMode === "none") return;
     try { audio.load(); } catch (error) {
       console.warn("Audio preload could not start for " + (audio.currentSrc || audio.src), error);
     }
   });
-  // This clip is decoded by Spectrogram Inspector rather than played directly.
-  warmPuzzle3AudioAsset();
+  // Spectrogram audio is fetched on demand when the player requests the archive.
 }
 
 function preloadAudioAssetsForBoot() {
