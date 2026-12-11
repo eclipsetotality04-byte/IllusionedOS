@@ -44,6 +44,7 @@ body.spread-phase-four #seedProgramOverlay.seed-spread-background-active{animati
 .seed-button.secondary{border-color:#666;background:#111;color:#ddd}
 .seed-button:disabled{opacity:.45;cursor:not-allowed}
 #seedHud{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;margin-bottom:14px;padding:10px;border:1px solid #25256e;background:#050516}
+#seedHud[hidden]{display:none!important}
 #seedLayerLabel{color:#8888ff;font-weight:700;letter-spacing:.1em}
 #seedGameClock{color:#fff;font-size:clamp(20px,4vw,27px);font-weight:700;font-variant-numeric:tabular-nums}
 #seedProgressTrack{grid-column:1/-1;height:6px;overflow:hidden;background:#17172b}
@@ -2695,6 +2696,7 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 #seedProgramOverlay.seed-pixelation-mode .seed-file-state{grid-column:1/-1;justify-self:end;color:#6786ac;font:700 6px/1 "Roboto Mono",monospace}
 #seedProgramOverlay.seed-pixelation-mode .seed-file.is-sorted .seed-file-state{color:#8ceba7}
 #seedProgramOverlay.seed-pixelation-mode .seed-file-inspector{display:grid;gap:7px;position:sticky;top:8px}
+#seedProgramOverlay.seed-pixelation-mode #seedFileDetailPreview,
 #seedProgramOverlay.seed-pixelation-mode .seed-file-detail-preview{
   display:grid;place-items:center;min-height:125px;max-height:175px;overflow:hidden;background:#020712;border:1px solid #294a81;color:#7095cf;font:24px/1 "Roboto Mono",monospace;
 }

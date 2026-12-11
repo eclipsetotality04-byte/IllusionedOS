@@ -113,6 +113,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.equal(smileyWebp.toString("ascii",0,4),"RIFF","failure smiley must have a WebP RIFF header");
   assert.equal(smileyWebp.toString("ascii",8,12),"WEBP","failure smiley must have a WebP signature");
   assert.equal(smileyWebp.readUInt32LE(4)+8,smileyWebp.length,"failure smiley WebP must be complete");
+  const recoveredImage=fs.readFileSync(path.join(ROOT,"you were here.png"));
+  assert.equal(recoveredImage.toString("ascii",0,8).charCodeAt(0),137,"recovered memory image must be a PNG");
+  assert.equal(recoveredImage.readUInt32BE(16),766,"recovered memory image width must be preserved");
+  assert.equal(recoveredImage.readUInt32BE(20),880,"recovered memory image height must be preserved");
 
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, "expected one inline application script");
@@ -818,7 +822,7 @@ test("HIM enters Desktop 2 directly and desktop soundtracks switch cleanly on re
   expect(secondary.secondarySrc).toContain("METAROOM");
   expect(secondary.secondaryTime).toBeGreaterThan(0);
   expect(secondary.secondaryError).toBeNull();
-  await page.evaluate(()=>document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true})));
+  await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true})));
   expect(await page.locator("#loopedThemeAudio").evaluate(audio=>audio.muted)).toBe(false);
 
   await page.locator("#loopedReturn").click();
@@ -828,7 +832,7 @@ test("HIM enters Desktop 2 directly and desktop soundtracks switch cleanly on re
     const secondary=document.querySelector("#loopedThemeAudio");
     return !primary.paused&&!primary.muted&&primary.loop&&secondary.paused;
   },null,{timeout:10000});
-  await page.evaluate(()=>document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true})));
+  await page.evaluate(()=>document.body.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true})));
   expect(await page.locator("#backgroundAudio").evaluate(audio=>audio.muted)).toBe(false);
   await page.locator("#returnToLoopedDesktop").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
@@ -2730,7 +2734,7 @@ test("Pixelation preflight locks the NOVICE beatmap before launch", async ({ pag
   await expect(page.locator("#seedPreflightProceed")).toHaveText("START NOVICE MODE");
 });
 test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-novice-02",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-seed-audio-recovery-01",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
   const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-novice-02",SITE_URL).href);
@@ -2999,7 +3003,7 @@ test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are p
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-novice-02",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-seed-audio-recovery-01",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK");

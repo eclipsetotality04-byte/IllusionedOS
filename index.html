@@ -7778,7 +7778,11 @@ function runLoopedMemoryCubeChallenge() {
     };
 
     const skipChallenge = () => {
-      if (!himAdminEntry || finished) return;
+      if (!himAdminEntry) {
+        syncHimOnlyTestOptions();
+        return;
+      }
+      if (finished) return;
       finished = true;
       awaitingAnswer = false;
       if (revealTimer !== null) window.clearTimeout(revealTimer);

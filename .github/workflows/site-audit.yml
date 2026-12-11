@@ -10,15 +10,20 @@ permissions:
 
 jobs:
   browser-audit:
+    name: browser-audit (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 24]
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
       - name: Set up Node
         uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: ${{ matrix.node-version }}
       - name: Install Playwright
         run: npm install --no-save @playwright/test
       - name: Install Chromium

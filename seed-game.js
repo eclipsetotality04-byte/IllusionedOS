@@ -2091,13 +2091,29 @@
 
   function beginSeedIllusionChallenge(){
     if(finished||!overlay)return;
-    const pixelationPanel=byId("seedPixelationRhythmPanel");if(pixelationPanel)pixelationPanel.hidden=true;
-    if(field)field.hidden=false;
+    stopSeedIllusionChallenge();
+    currentStage="illusions";
+    seedIllusionActive=true;
+    seedIllusionSpawned=0;
+    seedIllusionCaptured=0;
+    const now=performance.now();
+    seedIllusionDeadlineAt=now+SEED_ILLUSION_NO_INPUT_MS*seedChallengeMultiplier;
+    const challenge=byId("seedIllusionChallenge");
+    if(challenge){
+      challenge.hidden=false;
+      challenge.classList.remove("seed-pixelation-rhythm-only");
+    }
+    if(overlay)overlay.setAttribute("aria-labelledby","seedIllusionHeading");
+    byId("seedIllusionHeading").textContent="IT CONTINUES TO SPREAD.";
+    byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
+    const pixelationPanel=byId("seedPixelationRhythmPanel");
+    if(pixelationPanel)pixelationPanel.hidden=true;
+    if(field){field.replaceChildren();field.hidden=false;}
     spawnNextSeedIllusionIcon();
     seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
     const reducedMotion=typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!reducedMotion)seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
-    updateSeedIllusionChallenge(performance.now());
+    updateSeedIllusionChallenge(now);
     logAdmin("SEED.EXE // EARLY FREQUENCY CLEAR // ILLUSIONARY TRACE RECOVERY REQUIRED");
   }
   function spawnNextSeedIllusionIcon(){
