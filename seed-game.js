@@ -999,7 +999,7 @@ function getSeedRecoveryCode() {
       const systemReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
       pixelationReducedFlash=systemReduced?true:!pixelationReducedFlash;
       syncPixelationFlashMode();
-      window.IllusionedSFX?.playUi("toggle");
+      window.IllusionedSFX?.playUi(pixelationReducedFlash ? "toggleOn" : "toggleOff");
     });
     byId("seedRecallReplay").addEventListener("click",playRecallSequence);
     const rhythmControls=byId("seedPixelationRhythmControls");
