@@ -5005,6 +5005,8 @@ function isSeedBalanceAudioActive() {
 let accessCountdownInterval = null;
 let spreadAudioLockActive = false;
 let spreadOriginalMediaPlay = null;
+let desktopThemeResumePending = false;
+let desktopThemeResumeDesktop = null;
 // Declare cross-feature SPREAD state before any desktop clock or input callbacks can run.
 let spreadCorruptionStarted = false;
 let spreadCorruptionFinished = false;
@@ -5285,13 +5287,13 @@ function primeDesktopAudioElementFromGesture(audioElement){
     console.warn("Desktop soundtrack gesture priming could not start.",error);
   }
 }
-function activateDesktopAudio(audioElement,volume,label,otherTrack){
+function activateDesktopAudio(audioElement,volume,label,otherTrack,preservePosition=false){
   if(!audioElement)return null;
   if(otherTrack&&otherTrack!==audioElement)stopAudio(otherTrack);
   audioElement.loop=true;
   audioElement.volume=volume;
   audioElement.muted=false;
-  try{audioElement.currentTime=0;}catch(error){}
+  if(!preservePosition){try{audioElement.currentTime=0;}catch(error){}}
   if(!audioElement.paused)return Promise.resolve();
   return safePlay(audioElement,label);
 }
@@ -5373,31 +5375,90 @@ function prepareLoopedThemeAudio() {
   return loopedThemeAudioContext;
 }
 
-function startLoopedTheme() {
+function startLoopedTheme(preservePosition=false) {
   if (spreadAudioLockActive || isSeedBalanceAudioActive()) {
     stopLoopedTheme();
-    return;
+    return null;
   }
   const audio = $("loopedThemeAudio");
-  if (!audio) return;
+  if (!audio) return null;
   recordLoopedLog("AUDIO OUTPUT // GOD RACE THEME STARTED", "AUDIO");
   const context=prepareLoopedThemeAudio();
   if(context&&context.state==="suspended")context.resume().catch(()=>{});
   const volume=loopedThemeAudioGraphReady?1:0.38;
-  const attempt=activateDesktopAudio(audio,volume,"Desktop 2 soundtrack",$("backgroundAudio"));
+  const attempt=activateDesktopAudio(audio,volume,"Desktop 2 soundtrack",$("backgroundAudio"),preservePosition);
   if(attempt&&typeof attempt.catch==="function"){
     attempt.catch(error=>{
       console.warn("Desktop 2 soundtrack playback was blocked by browser policy.",error);
     });
   }
+  return attempt;
 }
 
 function stopLoopedTheme() {
   const audio = $("loopedThemeAudio");
   if (!audio) return;
   stopAudio(audio);
-
 }
+
+function pauseDesktopThemeForInterruption(){
+  const payload=$("payloadScreen");
+  const desktopVisible=Boolean(payload&&payload.style.display==="block");
+  const isSecondary=Boolean($("loopedDesktop")?.classList.contains("active"));
+  if(desktopVisible&&!sessionEnded&&!spreadAudioLockActive&&!spreadCorruptionStarted&&!spreadCorruptionFinished){
+    if(!desktopThemeResumePending)desktopThemeResumeDesktop=isSecondary?"secondary":"primary";
+    // Keep this sticky across nested interruptions. A later pause must not
+    // overwrite the original desktop-theme ownership with an already-paused state.
+    desktopThemeResumePending=true;
+  }
+  const primary=$("backgroundAudio"),secondary=$("loopedThemeAudio");
+  if(primary)primary.pause();
+  if(secondary)secondary.pause();
+  if(loopedThemeAudioContext&&loopedThemeAudioContext.state==="running"){
+    loopedThemeAudioContext.suspend().catch(()=>{});
+  }
+  return desktopThemeResumePending;
+}
+
+function resumeDesktopThemeAfterInterruption(){
+  if(!desktopThemeResumePending)return false;
+  const payload=$("payloadScreen");
+  if(!payload||payload.style.display!=="block"||sessionEnded||
+     spreadAudioLockActive||spreadCorruptionStarted||spreadCorruptionFinished||
+     isSeedBalanceAudioActive())return false;
+
+  const mazeAudio=$("puppetMazeAudio");
+  const spectrogramAudio=$("spectrogramAudio");
+  if((mazeAudio&&!mazeAudio.paused&&!mazeAudio.ended)||
+     (spectrogramAudio&&!spectrogramAudio.paused&&!spectrogramAudio.ended))return false;
+
+  const seedOverlay=$("seedProgramOverlay");
+  const seedPreflight=$("seedPreflight");
+  const seedGame=$("seedGame");
+  if(seedOverlay&&!seedOverlay.hidden&&
+     ((seedPreflight&&!seedPreflight.hidden)||(seedGame&&!seedGame.hidden)))return false;
+
+  const isSecondary=Boolean($("loopedDesktop")?.classList.contains("active"));
+  let attempt=null;
+  if(isSecondary){
+    attempt=startLoopedTheme(true);
+  }else{
+    attempt=activateDesktopAudio($("backgroundAudio"),0.48,"Background music",$("loopedThemeAudio"),true);
+  }
+  if(!attempt)return false;
+  desktopThemeResumePending=false;
+  desktopThemeResumeDesktop=null;
+  if(typeof attempt.catch==="function"){
+    attempt.catch(error=>{
+      desktopThemeResumePending=true;
+      desktopThemeResumeDesktop=isSecondary?"secondary":"primary";
+      console.warn("Desktop soundtrack could not resume after an interruption.",error);
+    });
+  }
+  return true;
+}
+window.pauseDesktopThemeForInterruption=pauseDesktopThemeForInterruption;
+window.resumeDesktopThemeAfterInterruption=resumeDesktopThemeAfterInterruption;
 
 function wait(ms) {
   return new Promise(resolve => window.setTimeout(resolve, ms));
@@ -5876,6 +5937,8 @@ function launchRunMode() {
   stopAudio($("backgroundAudio"));
   stopAudio($("terminationAudio"));
   stopAudio($("openingAudio"));
+  stopAudio($("spectrogramAudio"));
+  stopAudio($("puppetMazeAudio"));
   $("gateScreen").style.display = "none";
   $("bootScreen").style.display = "none";
   $("payloadScreen").style.display = "none";
@@ -6772,21 +6835,13 @@ document.querySelectorAll(".spectrogram-puzzle-row").forEach(row=>row.querySelec
 document.querySelectorAll(".spectrogram-answer").forEach((input,index)=>input.addEventListener("keydown",event=>{if(event.key==="Enter")verifySpectrogramFragment(index);}));
 let spectrogramResumeBackgroundAfterPlayback = false;
 function pauseBackgroundForSpectrogram(){
-  const background=$("backgroundAudio");
-  if(!background||sessionEnded)return;
-  spectrogramResumeBackgroundAfterPlayback=!background.paused;
-  if(spectrogramResumeBackgroundAfterPlayback)background.pause();
+  if(sessionEnded)return;
+  spectrogramResumeBackgroundAfterPlayback=Boolean(window.pauseDesktopThemeForInterruption?.());
 }
 function resumeBackgroundAfterSpectrogram(){
-  if(spreadAudioLockActive){spectrogramResumeBackgroundAfterPlayback=false;return;}
   if(!spectrogramResumeBackgroundAfterPlayback)return;
   spectrogramResumeBackgroundAfterPlayback=false;
-  const background=$("backgroundAudio");
-  if(!background||sessionEnded)return;
-  const promise=background.play();
-  if(promise&&typeof promise.catch==="function"){
-    promise.catch(()=>console.warn("Background music could not resume automatically; browser interaction may be required."));
-  }
+  window.resumeDesktopThemeAfterInterruption?.();
 }
 $("spectrogramAudio").addEventListener("play",pauseBackgroundForSpectrogram);
 $("spectrogramAudio").addEventListener("pause",resumeBackgroundAfterSpectrogram);
@@ -8505,15 +8560,12 @@ let puppetMazeTransitionTimer=null,puppetMazeCatchTimer=null,puppetMazeCatchRese
 let puppetMazeRunActive=false,puppetMazeReplayUnlocked=false,puppetMazeStageIndex=0,puppetMazeChaserImage=null,puppetMazeTrapImage=null;
 let puppetMazeMinimized=false,puppetMazeMinimizedAt=0;
 let puppetTerminalMinimized=false,puppetTerminalWasSessionTimerPaused=false;
-let puppetMazeResumeGodrace=false;
 let puppetMazeWasPlayingWhenMinimized=false;
 function pausePuppetMazeBackgroundMusic(){
- const godrace=$("loopedThemeAudio");puppetMazeResumeGodrace=!!godrace&&!godrace.paused;if(godrace)godrace.pause();
+  window.pauseDesktopThemeForInterruption?.();
 }
 function resumePuppetMazeBackgroundMusic(){
- if(!puppetMazeResumeGodrace||spreadAudioLockActive)return;puppetMazeResumeGodrace=false;
- const godrace=$("loopedThemeAudio");if(!godrace)return;const context=loopedThemeAudioContext;
- if(context&&context.state==="suspended")context.resume().catch(()=>{});const attempt=godrace.play();if(attempt&&attempt.catch)attempt.catch(()=>{});
+  window.resumeDesktopThemeAfterInterruption?.();
 }
 function makePuppetMaze(cols,rows,seed){
  const grid=Array.from({length:rows},()=>Array(cols).fill("#"));let state=seed>>>0;
@@ -8999,6 +9051,7 @@ function showPuppetMazeFailureImage(){
 }
 function triggerPuppetMazeFailure(){
  if($("crashScreen").classList.contains("active"))return;
+ window.pauseDesktopThemeForInterruption?.();
  sessionEnded=true;sessionTimerPaused=false;sessionTimerStartedAt=null;
  puppetMazeRunActive=false;puppetMazeMinimized=false;puppetMazeMinimizedAt=0;puppetTerminalMinimized=false;puppetTerminalWasSessionTimerPaused=false;
  $("puppetMazeRestore").hidden=true;
@@ -9020,7 +9073,6 @@ function retryPuppetMazeAfterFailure(){
  const isSeedProcessFailure=window.seedSortFailurePending===true||window.seedIllusionFailurePending===true;
  window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;
  resetPuppetMazeFailureImage();
- const resumeThemeAfterRetry=puppetMazeResumeGodrace;
  $("crashScreen").classList.remove("maze-failure","active");
  $("crashScreen").setAttribute("aria-hidden","true");
  $("crashMorseMessage").hidden=false;
@@ -9036,7 +9088,6 @@ function retryPuppetMazeAfterFailure(){
   return;
  }
  startPuppetMazeMinigame();
- if(resumeThemeAfterRetry)puppetMazeResumeGodrace=true;
 }
 $("mazeFailureRetry").addEventListener("click",retryPuppetMazeAfterFailure);
 $("mazeFailureRestart").addEventListener("click",()=>window.location.reload());
