@@ -5435,8 +5435,11 @@ function resumeDesktopThemeAfterInterruption(){
   const seedOverlay=$("seedProgramOverlay");
   const seedPreflight=$("seedPreflight");
   const seedGame=$("seedGame");
-  if(seedOverlay&&!seedOverlay.hidden&&
-     ((seedPreflight&&!seedPreflight.hidden)||(seedGame&&!seedGame.hidden)))return false;
+  const seedResult=$("seedResult");
+  const seedProcessRunning=Boolean(seedOverlay&&!seedOverlay.hidden&&
+    ((seedPreflight&&!seedPreflight.hidden)||
+     (seedGame&&!seedGame.hidden&&(!seedResult||seedResult.hidden))));
+  if(seedProcessRunning)return false;
 
   const isSecondary=Boolean($("loopedDesktop")?.classList.contains("active"));
   let attempt=null;
