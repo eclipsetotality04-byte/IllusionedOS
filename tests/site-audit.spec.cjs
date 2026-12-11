@@ -2569,7 +2569,7 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
     "PIXELATION_RESIDUAL_NOTES_REQUIRED=50",
     "PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195",
     "Restart the selected short track for the rhythm round",
-    "Hold the key through long notes.",
+    "HOLD THE KEY THROUGH LONG NOTES.",
     "PIXELATION_RHYTHM_ONSET_GAP_MS=145",
     "function handlePixelationRhythmKeyup(",
     "function handlePixelationRhythmRelease(",
