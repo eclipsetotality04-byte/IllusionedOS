@@ -29,3 +29,16 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           npx playwright test tests/site-audit.spec.cjs --workers=1 --reporter=line
+
+  rhythm-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Install media analysis tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-numpy
+      - name: Inspect the supplied short soundtrack and layout reference
+        run: python3 tools/analyze-rhythm-reference.py
