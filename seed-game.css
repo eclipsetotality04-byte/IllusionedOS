@@ -2946,3 +2946,59 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-hud{grid-template-columns:repeat(3,minmax(0,1fr))}
   #seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmInstructions{font-size:7px}
 }
+
+
+/* PIXELATION RHYTHM-ONLY LAYOUT // retain the program frame and keep the rhythm board in-flow. */
+#seedProgramOverlay.seed-pixelation-mode #seedGame{
+  display:block;
+  min-height:0;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only{
+  position:relative;
+  inset:auto;
+  z-index:4;
+  display:block;
+  width:100%;
+  min-height:0;
+  max-width:none;
+  overflow:visible;
+  box-sizing:border-box;
+  padding:clamp(8px,1.6vw,16px) 0;
+  background:transparent;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only .seed-illusion-status{
+  width:100%;
+  max-width:none;
+  margin:0 auto 12px;
+  padding:10px 12px;
+  background:rgba(3,8,22,.96);
+  border-color:#31569f;
+  box-shadow:inset 0 0 0 1px rgba(65,165,255,.08),0 0 18px rgba(0,48,175,.14);
+  pointer-events:none;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only #seedPixelationRhythmPanel{
+  width:100%;
+  max-width:780px;
+  margin:0 auto;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only #seedIllusionIconField[hidden]{
+  display:none!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only .seed-illusion-readouts{
+  gap:8px 18px;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only #seedPixelationRhythmBoard{
+  width:min(100%,720px);
+  height:clamp(230px,42vh,390px);
+}
+@media(max-width:620px){
+  #seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only{
+    padding:7px 0;
+  }
+  #seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only #seedPixelationRhythmPanel{
+    padding:10px 8px;
+  }
+  #seedProgramOverlay.seed-pixelation-mode #seedIllusionChallenge.seed-pixelation-rhythm-only #seedPixelationRhythmBoard{
+    height:clamp(220px,39vh,330px);
+  }
+}
