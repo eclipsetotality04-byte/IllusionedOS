@@ -5264,9 +5264,11 @@ function stopAudio(audioElement) {
 
 function primeDesktopAudioElementFromGesture(audioElement){
   if(!audioElement)return;
+  // Never mute a soundtrack that is already playing on the active desktop.
+  // Only a paused/inactive desktop track needs silent gesture priming.
+  if(!audioElement.paused&&!audioElement.ended)return;
   audioElement.loop=true;
   audioElement.muted=true;
-  if(!audioElement.paused)return;
   try{
     const attempt=audioElement.play();
     if(attempt&&typeof attempt.catch==="function"){
