@@ -1896,7 +1896,9 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
     Object.defineProperty(performance,"now",{configurable:true,value:()=>current+91000});
   });
   await expect.poll(() => page.locator("#seedLayerLabel").textContent()).toContain("LAYER 2");
-  await setActiveFrequency(91);
+  const shiftedTarget=await page.evaluate(()=>window.getSeedSoundtrackState().activeFrequencyTarget);
+  expect(shiftedTarget,"the final primary target remains available after scheduled interference").not.toBeNull();
+  await setActiveFrequency(shiftedTarget);
   const handoff=await page.evaluate(()=>window.getSeedSoundtrackState());
   console.log("SEED ARCHIVE HANDOFF",JSON.stringify({
     currentStage:handoff.currentStage,
