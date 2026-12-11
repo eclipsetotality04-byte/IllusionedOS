@@ -5003,7 +5003,7 @@ function syncHimOnlyTestOptions(){
   }
   return allowed;
 }
-$("loopedMemoryAdminSkip")?.addEventListener("click", () => {
+document.getElementById("loopedMemoryAdminSkip")?.addEventListener("click", () => {
   if (!himAdminEntry) syncHimOnlyTestOptions();
 });
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
