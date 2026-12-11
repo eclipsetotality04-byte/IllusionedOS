@@ -16,6 +16,14 @@ test.beforeEach(async ({ page }) => {
 async function enterHim(page) {
   await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
   await expect(page.locator("#gateScreen")).toBeVisible();
+  await page.evaluate(() => {
+    window.__primaryDesktopRevealCount=0;
+    const originalRevealDesktop=window.revealDesktop;
+    window.revealDesktop=function(...args){
+      window.__primaryDesktopRevealCount++;
+      return originalRevealDesktop.apply(this,args);
+    };
+  });
   await page.locator("#accessInput").fill("HIM");
   await page.locator("#accessForm button[type='submit']").click();
   await expect(page.locator("#accessError")).toContainText("HIM ADMIN CREDENTIAL ACCEPTED");
@@ -30,11 +38,16 @@ async function enterHim(page) {
     desktopActive: document.querySelector("#loopedDesktop").classList.contains("active"),
     adminSkipHidden: document.querySelector("#loopedMemoryAdminSkip").hidden,
     memoryRequirement: document.querySelector("#loopedMemoryRequirement").textContent,
-    bootScreenActive: document.querySelector("#loopedBootScreen").classList.contains("active")
+    bootScreenActive: document.querySelector("#loopedBootScreen").classList.contains("active"),
+    primaryDesktopRevealCount: window.__primaryDesktopRevealCount,
+    primaryDesktopAudioPaused: document.querySelector("#backgroundAudio").paused
   }));
   console.log("HIM ENTRY STATE", JSON.stringify(adminState));
   if (adminState.adminSkipHidden) {
     throw new Error("HIM memory bypass was not exposed: " + JSON.stringify(adminState));
+  }
+  if (adminState.primaryDesktopRevealCount !== 0) {
+    throw new Error("HIM unexpectedly revealed Desktop 1 before Desktop 2: " + JSON.stringify(adminState));
   }
   await expect(page.locator("#loopedBootScreen")).toBeVisible();
   await expect(page.locator("#loopedMemoryGame")).toBeVisible();
@@ -719,6 +732,52 @@ test("SPREAD final screen closes Test-Key and clears its pending countdown", asy
     state:"spread-finished",
     finalScreenPresent:true
   });
+});
+
+test("HIM enters Desktop 2 directly and desktop soundtracks switch cleanly on return", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+  const secondary=await page.evaluate(()=>{
+    const primary=document.querySelector("#backgroundAudio");
+    const looped=document.querySelector("#loopedThemeAudio");
+    return {
+      desktop2Active:document.querySelector("#loopedDesktop").classList.contains("active"),
+      primaryRevealCount:window.__primaryDesktopRevealCount,
+      primaryPaused:primary.paused,
+      primaryMuted:primary.muted,
+      secondaryPaused:looped.paused,
+      secondaryMuted:looped.muted,
+      secondaryLoop:looped.loop,
+      secondarySrc:looped.currentSrc||looped.src,
+      secondaryTime:looped.currentTime,
+      secondaryError:looped.error?.code??null
+    };
+  });
+  expect(secondary.desktop2Active).toBe(true);
+  expect(secondary.primaryRevealCount).toBe(0);
+  expect(secondary.primaryPaused).toBe(true);
+  expect(secondary.secondaryPaused).toBe(false);
+  expect(secondary.secondaryMuted).toBe(false);
+  expect(secondary.secondaryLoop).toBe(true);
+  expect(secondary.secondarySrc).toContain("METAROOM");
+  expect(secondary.secondaryTime).toBeGreaterThan(0);
+  expect(secondary.secondaryError).toBeNull();
+
+  await page.locator("#loopedReturn").click();
+  await expect(page.locator("#loopedDesktop")).not.toHaveClass(/active/);
+  await page.waitForFunction(()=>{
+    const primary=document.querySelector("#backgroundAudio");
+    const secondary=document.querySelector("#loopedThemeAudio");
+    return !primary.paused&&!primary.muted&&primary.loop&&secondary.paused;
+  },null,{timeout:10000});
+  await page.locator("#returnToLoopedDesktop").click();
+  await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
+  await page.waitForFunction(()=>{
+    const primary=document.querySelector("#backgroundAudio");
+    const secondary=document.querySelector("#loopedThemeAudio");
+    return primary.paused&&!secondary.paused&&!secondary.muted&&secondary.loop;
+  },null,{timeout:10000});
+  expect(errors).toEqual([]);
 });
 
 test("HIM entry, Desktop 2 apps, focus, minimize, and return continuity", async ({ page }) => {
