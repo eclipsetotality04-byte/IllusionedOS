@@ -13,7 +13,7 @@
     Object.freeze({id:"seed-2",label:"SEED 2",src:"./seed2.mp3?v=20261210-seed-soundtracks-01"}),
     Object.freeze({id:"seed-3",label:"SEED 3",src:"./seed3.mp3?v=20261210-seed-soundtracks-01"})
   ]);
-  const PIXELATION_MARK_ROBER_SOUNDTRACK = Object.freeze({id:"pixelation-mark-rober",label:"MARK ROBER",src:"./mark-rober-theme.mp3?v=20261211-mark-rober-01",pixelation:true});
+  const PIXELATION_CENSORED_SOUNDTRACK = Object.freeze({id:"pixelation-censored",label:"CENSORED!!",src:"./censored%21%21.mp3?v=20261211-censored-01",pixelation:true});
   let selectedSeedSoundtrack = null;
   let seedChallengeMultiplier = 1;
   let pixelationMode = false;
@@ -186,10 +186,10 @@
 
   function selectSeedSoundtrack(){
     if(forcePixelationMode){
-      selectedSeedSoundtrack=PIXELATION_MARK_ROBER_SOUNDTRACK;
+      selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK;
     }else{
       const secretRoll=Math.random();
-      if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_MARK_ROBER_SOUNDTRACK;
+      if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK;
       else if(Math.random()<0.65)selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
       else selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
     }
@@ -774,7 +774,7 @@
               </div>
               <div class="seed-pixelation-readout">
                 <span id="seedPixelationSceneName">CYBERSPACE // BOOT SEQUENCE</span>
-                <span id="seedPixelationAudioState">MARK ROBER AUDIO // WAITING FOR SYNC</span>
+                <span id="seedPixelationAudioState">CENSORED!! AUDIO // WAITING FOR SYNC</span>
               </div>
               <div class="seed-pixelation-players">
                 <div class="seed-pixel-player" id="seedPixelPlayerOne"><strong>PLAYER 1</strong><span>777 HP</span><i><b></b></i></div>
@@ -949,12 +949,12 @@
       waiting:{kicker:"PIXELATION // FRAME BUFFER",title:"REFERENCE FRAMES BUFFERING",copy:"The next source-video frame is loading. Keep the signal synchronized.",label:"PIXELATION // BUFFERING"}
     };
     const copy=stageCopy[currentStage]||stageCopy.channels;
-    setTextIfChanged(byId("seedProgramTitle"),"▣ PIXELATION ▣ // MARK ROBER AUDIO");
+    setTextIfChanged(byId("seedProgramTitle"),"▣ PIXELATION ▣ // CENSORED!! AUDIO");
     setTextIfChanged(byId("seedStageKicker"),copy.kicker);
     setTextIfChanged(byId("seedStageTitle"),copy.title);
     setTextIfChanged(byId("seedStageCopy"),copy.copy);
     setTextIfChanged(byId("seedLayerLabel"),copy.label);
-    setTextIfChanged(byId("seedLayerDescription"),"PIXELATION // SOURCE-VIDEO REFERENCES ACTIVE // MARK ROBER AUDIO");
+    setTextIfChanged(byId("seedLayerDescription"),"PIXELATION // SOURCE-VIDEO REFERENCES ACTIVE // CENSORED!! AUDIO");
   }
 
 
@@ -1045,7 +1045,7 @@
       pixelationSceneIndex=segment;
       const names=["CYBERSPACE // BOOT SEQUENCE","E.G.O. // DATA COPY","CORE READOUT // 1,073,741,824","WIRE FRAME // SPATIAL SYNC","MAGENTA HUD // LIVE SPECTRUM","PIXEL DEBRIS // SIGNAL BREAK","BLUEPRINT // RESTORE"];
       setTextIfChanged(byId("seedPixelationSceneName"),names[segment]);
-      setTextIfChanged(byId("seedPixelationAudioState"),pixelationAudioAnalyser?"MARK ROBER AUDIO // LIVE FFT":"MARK ROBER AUDIO // CLOCK SYNC");
+      setTextIfChanged(byId("seedPixelationAudioState"),pixelationAudioAnalyser?"CENSORED!! AUDIO // LIVE FFT":"CENSORED!! AUDIO // CLOCK SYNC");
     }
     const palette=palettes[segment],background=ctx.createLinearGradient(0,0,w,h);
     background.addColorStop(0,palette[0]);background.addColorStop(.58,palette[1]);background.addColorStop(1,"#02030d");
@@ -1082,7 +1082,7 @@
     }else if(segment===2){
       ctx.save();ctx.translate(w*.5,h*.5);ctx.rotate(-.16);ctx.strokeStyle="#efff98";ctx.lineWidth=2;ctx.strokeRect(-w*.29,-h*.32,w*.58,h*.64);
       ctx.fillStyle="rgba(232,255,128,.10)";ctx.fillRect(-w*.29,-h*.32,w*.58,h*.64);ctx.fillStyle="#f3ffab";ctx.font="bold 22px 'Roboto Mono',monospace";ctx.textAlign="center";ctx.fillText("1,073,741,824",0,7);
-      ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("CORE VALUE // MARK ROBER",0,25);ctx.restore();drawPixelationWireCube(ctx,w*.78,h*.48,36,songTime*.55,"#ecffb0");
+      ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("CORE VALUE // CENSORED!!",0,25);ctx.restore();drawPixelationWireCube(ctx,w*.78,h*.48,36,songTime*.55,"#ecffb0");
     }else if(segment===3||segment===6){
       const c=segment===3?"#f4fbff":"#6aeaff";ctx.save();ctx.strokeStyle=c;ctx.lineWidth=1.5;for(let i=0;i<4;i++){const pad=i*13+4;ctx.strokeRect(pad,pad,w-pad*2,h-pad*2);}ctx.restore();
       drawPixelationWireCube(ctx,w*.5,h*.5,Math.min(w,h)*.43,songTime*.72,c);drawPixelationWireCube(ctx,w*.5,h*.5,Math.min(w,h)*.29,-songTime*.48,"#7b8cff");
@@ -1216,7 +1216,7 @@
     preflight.querySelector(".seed-kicker").textContent=forcePixelationMode?"HIM OVERRIDE // PIXELATION PRE-FLIGHT CHECK":"EXECUTION PERMISSION // PRE-FLIGHT CHECK";
     byId("seedWarningHeading").textContent=forcePixelationMode?"PIXELATION MODE IS READY":"SEED.EXE IS READY";
     preflight.querySelector(".seed-copy").textContent=forcePixelationMode?
-      "THE PIXELATION SOURCE FRAMES AND MARK ROBER AUDIO WILL LOAD AFTER YOU PROCEED.":
+      "THE PIXELATION SOURCE FRAMES AND CENSORED!! AUDIO WILL LOAD AFTER YOU PROCEED.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
     byId("seedPhotosensitivityCopy").textContent=forcePixelationMode?
       "PIXELATION NOTICE: The source video contains bright RGB transitions, animated wireframes, color shifts, and fast scene changes. Use REDUCE FLASHES to soften the strongest effects.":

@@ -125,8 +125,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /tickCountdown\("seed-game-clock"/, "SEED.EXE game clock must tick");
   assert.match(seedGame, /PIXELATION_ARCADE_MESSAGES/, "Pixelation must use its dedicated source-reference messages");
   assert.match(seedGame, /function applyPixelationPresentation\(/, "Pixelation must use its own source-video stage presentation");
-  assert.match(seedGame, /PIXELATION_MARK_ROBER_SOUNDTRACK/, "Pixelation must select the Mark Rober soundtrack");
-  assert.doesNotMatch(seedGame, /GOOFY|CENSORED/i, "Pixelation code must not retain Goofy or CENSORED labels");
+  assert.match(seedGame, /PIXELATION_CENSORED_SOUNDTRACK/, "Pixelation must select the CENSORED!! soundtrack");
+  assert.doesNotMatch(seedGame, /GOOFY/i, "Pixelation code must not retain Goofy branding");
   assert.doesNotMatch(seedStyles, /seed-goofy-mode|CENSORED/i, "Pixelation styles must not retain Goofy or CENSORED branding");
   assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
   assert.match(retroSfx, /case "minimize"/, "minimize must not reuse the close sound");
@@ -209,8 +209,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
-  assert.ok(fs.existsSync(path.join(ROOT, "mark-rober-theme.mp3")), "Pixelation Mark Rober soundtrack must be present");
-  assert.match(seedGame, /mark-rober-theme\.mp3/, "Pixelation must use the bundled Mark Rober soundtrack");
+  assert.ok(fs.existsSync(path.join(ROOT, "censored!!.mp3")), "Pixelation CENSORED!! soundtrack must be present");
+  assert.match(seedGame, /mark-rober-theme\.mp3/, "Pixelation must use the bundled CENSORED!! soundtrack");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
@@ -220,7 +220,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-05"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-06"></script>'), "Pixelation JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-07">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -2376,9 +2376,9 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
   await expect(page.locator("#seedGame")).toBeVisible();
   await expect(page.locator("#seedGameClock")).toHaveText("15:00");
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.trackId).toBe("pixelation-mark-rober");
-  expect(state.trackLabel).toBe("MARK ROBER");
-  expect(state.source).toContain("mark-rober-theme.mp3");
+  expect(state.trackId).toBe("pixelation-censored");
+  expect(state.trackLabel).toBe("CENSORED!!");
+  expect(state.source).toContain("censored%21%21.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.pixelationMode).toBe(true);
@@ -2439,7 +2439,7 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1,pixelation:false},
     {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1,pixelation:false},
     {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1,pixelation:false},
-    {id:"pixelation-mark-rober",label:"MARK ROBER",file:"mark-rober-theme.mp3",rolls:[0.01],multiplier:2,pixelation:true}
+    {id:"pixelation-censored",label:"CENSORED!!",file:"censored%21%21.mp3",rolls:[0.01],multiplier:2,pixelation:true}
   ];
   for(const track of tracks){
     await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
@@ -2483,7 +2483,7 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
   expect(errors).toEqual([]);
 });
 
-test("HIM-only pixelation.exe command forces the Mark Rober soundtrack and Pixelation presentation", async ({ page }) => {
+test("HIM-only pixelation.exe command forces the CENSORED!! soundtrack and Pixelation presentation", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
@@ -2498,7 +2498,7 @@ test("HIM-only pixelation.exe command forces the Mark Rober soundtrack and Pixel
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await expect(page.locator("#seedWarningHeading")).toHaveText("PIXELATION MODE IS READY");
   await expect(page.locator(".seed-photosensitivity-warning")).toContainText("PHOTOSENSITIVITY WARNING");
-  await expect(page.locator("#seedPreflight")).toContainText("MARK ROBER AUDIO");
+  await expect(page.locator("#seedPreflight")).toContainText("CENSORED!! AUDIO");
   await page.locator("#seedFlashModeToggle").click();
   await expect(page.locator("#seedFlashModeToggle")).toHaveAttribute("aria-pressed","true");
   await page.locator("#seedPreflightProceed").click();
@@ -2508,9 +2508,9 @@ test("HIM-only pixelation.exe command forces the Mark Rober soundtrack and Pixel
     return state&&state.readyState>=2&&!state.paused&&state.currentTime>0&&state.errorCode===null;
   },null,{timeout:15000});
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.trackId).toBe("pixelation-mark-rober");
-  expect(state.trackLabel).toBe("MARK ROBER");
-  expect(state.source).toContain("mark-rober-theme.mp3");
+  expect(state.trackId).toBe("pixelation-censored");
+  expect(state.trackLabel).toBe("CENSORED!!");
+  expect(state.source).toContain("censored%21%21.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.pixelationMode).toBe(true);
@@ -2522,7 +2522,7 @@ test("HIM-only pixelation.exe command forces the Mark Rober soundtrack and Pixel
   expect(state.fileCount).toBe(10);
   await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-pixelation-mode/);
   await expect(page.locator("#seedProgramOverlay")).not.toHaveClass(/seed-goofy-mode/);
-  await expect(page.locator("#seedProgramTitle")).toHaveText("▣ PIXELATION ▣ // MARK ROBER AUDIO");
+  await expect(page.locator("#seedProgramTitle")).toHaveText("▣ PIXELATION ▣ // CENSORED!! AUDIO");
   await expect(page.locator("#seedPixelationStage")).toBeVisible();
   await expect(page.locator("#seedPixelationVisualizer")).toBeVisible();
   await expect(page.locator("#seedPixelationScene")).toBeVisible();
@@ -2534,7 +2534,7 @@ test("HIM-only pixelation.exe command forces the Mark Rober soundtrack and Pixel
   expect(errors).toEqual([]);
 });
 
-test("Pixelation reference artwork and Mark Rober soundtrack are served in their native formats", async ({ page }) => {
+test("Pixelation reference artwork and CENSORED!! soundtrack are served in their native formats", async ({ page }) => {
   const paths=[
     ["assets/seed-pixelation/pixelation-boot.jpg","image/jpeg"],
     ["assets/seed-pixelation/pixelation-cyberspace-cards.jpg","image/jpeg"],
@@ -2548,21 +2548,21 @@ test("Pixelation reference artwork and Mark Rober soundtrack are served in their
     expect(response.headers()["content-type"]||"").toContain(mime);
     expect((await response.body()).length).toBeGreaterThan(500);
   }
-  const audio=await page.request.get(new URL("mark-rober-theme.mp3",SITE_URL).href);
+  const audio=await page.request.get(new URL("censored!!.mp3",SITE_URL).href);
   expect(audio.ok()).toBe(true);
   expect(audio.headers()["content-type"]||"").toContain("audio");
   expect((await audio.body()).length).toBeGreaterThan(10000);
 });
 
 test("Pixelation mode uses source references, a 50-tap residual gate, and frame interruptions", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-05",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-06",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
   const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-07",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
-    "PIXELATION_MARK_ROBER_SOUNDTRACK",
+    "PIXELATION_CENSORED_SOUNDTRACK",
     "PIXELATION_RESIDUAL_TAPS_REQUIRED=50",
     "function capturePixelationResidualTap",
     "function showPixelationFrequencyInterrupt",
@@ -2572,7 +2572,7 @@ test("Pixelation mode uses source references, a 50-tap residual gate, and frame 
     "function drawPixelationVisualizer",
     "function drawPixelationScene",
     "function preparePixelationAudioAnalyser",
-    "mark-rober-theme.mp3",
+    "censored%21%21.mp3",
     "PIXELATION // SIGNAL RECOVERED",
     "CYBERSPACE // ORIGINAL STATE",
     "WIREFRAME // SPATIAL SYNC",
@@ -2580,7 +2580,7 @@ test("Pixelation mode uses source references, a 50-tap residual gate, and frame 
     "RGB CHANNELS // OFFSET",
     "BLUEPRINT // RESTORE"
   ])expect(source).toContain(marker);
-  expect(source).not.toMatch(/GOOFY|CENSORED|Forsaken|Sol.?s RNG|robered/i);
+  expect(source).not.toMatch(/GOOFY|Forsaken|Sol.?s RNG|robered/i);
   for(const marker of [
     "seedPixelationPanelFlash",
     "seedPixelationAuraPulse",
@@ -2612,16 +2612,16 @@ test("Carl and Puppet document shows the renamed filename in My Documents and No
 });
 
 
-test("Pixelation error panel and Mark Rober 5 percent soundtrack selection are present", async ({ page }) => {
+test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are present", async ({ page }) => {
   const response=await page.request.get(new URL("assets/seed-pixelation/pixelation-error-panel.webp",SITE_URL).href);
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-05",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-06",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
-  expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_MARK_ROBER_SOUNDTRACK");
-  expect(code).toContain('label:"MARK ROBER"');
+  expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK");
+  expect(code).toContain('label:"CENSORED!!"');
   expect(code).toContain("PIXELATION // CYBERSPACE");
-  expect(code).not.toContain("CENSORED");
+  expect(code).toContain('label:"CENSORED!!"');
 });
