@@ -39,9 +39,9 @@ panel.innerHTML=[
 '<footer id="d2RecoveryFooter">LOCAL ARCHIVE // PROGRESS SAVED IN THIS BROWSER</footer>'
 ].join("");desktop.appendChild(panel);
 function render(){
-const unlocked=available();launcher.classList.toggle("visible",unlocked&&desktop.classList.contains("active"));
+const unlocked=available();launcher.classList.toggle("visible",desktop.classList.contains("active"));
 $("d2RecoveryState").textContent=progress.solved.every(Boolean)?"STATE : RECONSTRUCTED":"STATE : "+progress.solved.filter(Boolean).length+"/3 RESTORED";
-const host=$("d2CipherCards");if(!host)return;host.replaceChildren();
+const host=$("d2CipherCards");if(!host)return;host.replaceChildren();if(!unlocked){const notice=document.createElement("pre");notice.className="d2-cipher-text";notice.textContent="ACCESS SEALED // COMPLETE RESIDUAL ARCHIVE STAGE 03 FIRST.\n\nREAD residual_trace.txt TWICE, INCLUDING AFTER REVISION 02.\nTHEN ENTER: RESYNC BLUE-13\n\nOPEN recovery_report.txt, COPY ITS TOKEN, AND VERIFY IT IN THE ARCHIVE TERMINAL TO RESTORE THE MANIFEST.";host.appendChild(notice);return;}
 poems.forEach((poem,i)=>{
 const card=document.createElement("section");card.className="d2-cipher-card"+(progress.solved[i]?" solved":"");
 const heading=document.createElement("div");heading.className="d2-cipher-heading";
@@ -62,12 +62,12 @@ form.append(input,submit);card.append(form,message);
 });
 if(progress.solved.every(Boolean)){const final=document.createElement("pre");final.className="d2-cipher-text";final.textContent="THREE SOURCES RESTORED. THE WORDING WAS NEVER LOST; ONLY ITS FORM WAS CHANGED.";host.appendChild(final);}
 }
-function open(){if(!available())return;panel.classList.add("active");panel.style.zIndex="214";launcher.setAttribute("aria-expanded","true");render();window.setIllusionedProcessTitle?.("RECOVERY FRAGMENTS","DESKTOP 2");}
+function open(){panel.classList.add("active");panel.style.zIndex="214";launcher.setAttribute("aria-expanded","true");render();window.setIllusionedProcessTitle?.("RECOVERY FRAGMENTS","DESKTOP 2");}
 function close(){const wasOpen=panel.classList.contains("active");panel.classList.remove("active");launcher.setAttribute("aria-expanded","false");if(wasOpen&&desktop.classList.contains("active"))window.setIllusionedProcessTitle?.("SECONDARY SESSION","DESKTOP 2");}
 launcher.addEventListener("click",open);$("d2RecoveryClose").addEventListener("click",close);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("active"))close();});
 window.addEventListener("storage",event=>{if(event.key===STAGE3_KEY)render();});
-window.setInterval(()=>{const show=available()&&desktop.classList.contains("active");launcher.classList.toggle("visible",show);if(!show)close();},1000);
+window.setInterval(()=>{const show=desktop.classList.contains("active");launcher.classList.toggle("visible",show);if(!show)close();else if(panel.classList.contains("active"))render();},1000);
 render();
 window.IllusionedDesktop2Recovery={open,close,render,getProgress:()=>({solved:progress.solved.slice()})};
 })();
