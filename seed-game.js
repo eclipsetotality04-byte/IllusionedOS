@@ -1481,6 +1481,7 @@
     }else{
       byId("seedHud").hidden=false;byId("seedStageKicker").hidden=false;
       byId("seedStageTitle").hidden=false;byId("seedStageCopy").hidden=false;
+      byId("seedFrequencyPanel").hidden=false;
       createSessionData();renderFiles();renderActiveFrequency();updateLayer(0);
     }
     syncHimSkipControls();
