@@ -14,7 +14,7 @@ const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(90-(c.charCodeAt(0)-65)));
 function vig(s,key){let i=0;return s.replace(/[A-Z]/g,c=>String.fromCharCode(65+((c.charCodeAt(0)-65+key.charCodeAt(i++%key.length)-65)%26)));}
 const hex=s=>Array.from(s).map(c=>c.charCodeAt(0).toString(16).padStart(2,"0").toUpperCase()).join(" ");
-const cipher=[atbash(poems[0].plain),vig(poems[1].plain,poems[1].key),hex(poems[2].plain)];
+const cipher=[vig(poems[0].plain,poems[0].key),atbash(poems[1].plain),hex(poems[2].plain)];
 function available(){try{return JSON.parse(localStorage.getItem(STAGE3_KEY)||"null")?.resyncAccepted===true;}catch(_){return false;}}
 function load(){try{const p=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"null");return p&&Array.isArray(p.solved)?{solved:[0,1,2].map(i=>p.solved[i]===true)}:{solved:[false,false,false]};}catch(_){return{solved:[false,false,false]};}}
 let progress=load();
