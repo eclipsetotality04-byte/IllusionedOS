@@ -9765,6 +9765,10 @@ function openTimeskipDatePrompt(output){
   status.textContent="DATE ACCEPTED // PUZZLE 03 PANEL OPENED.";
   status.classList.add("success");
   updateSecurePuzzleBoardStatus();
+  const puppetTerminalOverlay=$("puppetTerminalOverlay");
+  puppetTerminalOverlay.hidden=true;
+  puppetTerminalOverlay.setAttribute("aria-hidden","true");
+  $("puppetMazeRestore").hidden=true;
   openSecureBoardWindow();
   const puzzleThreeInput=$("secureBoardAnswer3");
   if(puzzleThreeInput){
