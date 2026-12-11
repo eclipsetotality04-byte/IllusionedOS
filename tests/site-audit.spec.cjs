@@ -231,6 +231,25 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "t+pazolite - CENSORED!! (short ver.).mp3")), "Pixelation short-version CENSORED!! soundtrack must be present");
+  const requiredAudioAssets = [
+    "Heart Beat [SOUND EFFECT].mp3",
+    "Boot.mp3",
+    "The Weirdos.mp3",
+    "METAROOM - GOD RACE (Temptation Stairway OST).mp3",
+    "correct.mp3",
+    "incorrect.mp3",
+    "OminousMusicByKvbii.mp3",
+    "fatality.mp3",
+    "spread.mp3",
+    "roots(seed replacement).mp3",
+    "seed.mp3",
+    "seed2.mp3",
+    "seed3.mp3",
+    "t+pazolite - CENSORED!! (short ver.).mp3"
+  ];
+  for (const audioFile of requiredAudioAssets) {
+    assert.ok(fs.existsSync(path.join(ROOT, audioFile)), "required soundtrack/audio asset must be present: " + audioFile);
+  }
   assert.match(seedGame, /t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3/, "Pixelation must use the bundled CENSORED!! soundtrack");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
@@ -2364,8 +2383,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-13/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-11/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-novice-02/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-seed-audio-recovery-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
