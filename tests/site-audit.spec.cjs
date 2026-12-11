@@ -2464,7 +2464,14 @@ test("puzzle-facing copy avoids direct answer disclosures and redundant instruct
   await expect(page.locator("#loopedAnswer1").locator("xpath=preceding-sibling::small")).toHaveText("The move was recorded before the board went silent.");
   await expect(page.locator("#loopedAnswer2").locator("xpath=preceding-sibling::small")).toHaveText("Its name was recorded beside the mark.");
   await expect(page.locator("#loopedAnswer3").locator("xpath=preceding-sibling::small")).toHaveText("The sequence survives elsewhere in the session.");
+  const htmlSource = await page.evaluate(async () => await (await fetch("./")).text());
+  for (const answer of [testPrimaryCredential(), testLoopedCredential(), testMazePhrase(), testPuzzleThreeCode(), testSeedRecoveryKey()]) {
+    expect(htmlSource).not.toContain(answer);
+  }
   const seedSource = await page.evaluate(async () => await (await fetch("./seed-game.js")).text());
+  for (const answer of [testSeedRecoveryKey(), testPuzzleThreeCode(), testMazePhrase()]) {
+    expect(seedSource).not.toContain(answer);
+  }
   expect(seedSource).not.toContain("SIGNAL TOO LOW // INCREASE THE FREQUENCY");
   expect(seedSource).not.toContain("Read the hint attached to each file, then choose its destination.");
   expect(seedSource).not.toContain("Observe the three-color sequence. When it ends, repeat it in the same order.");
