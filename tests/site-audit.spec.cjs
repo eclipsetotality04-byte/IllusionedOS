@@ -1874,8 +1874,6 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await page.evaluate(()=>{window.__seedAuditRandom=Math.random;Math.random=()=>0.5;});
   await page.locator("#seedPreflightProceed").click();
-  await page.evaluate(()=>{Math.random=window.__seedAuditRandom;delete window.__seedAuditRandom;});
-
   const submitFrequencyPanel = async (rangeSelector, scanSelector, value) => {
     await page.locator(rangeSelector).evaluate((input, nextValue) => {
       input.value = String(nextValue);
@@ -1899,7 +1897,18 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   });
   await expect.poll(() => page.locator("#seedLayerLabel").textContent()).toContain("LAYER 2");
   await setActiveFrequency(91);
-  for(const value of [36,52,67,81,94]) await setActiveFrequency(value);
+  const handoff=await page.evaluate(()=>window.getSeedSoundtrackState());
+  console.log("SEED ARCHIVE HANDOFF",JSON.stringify({
+    currentStage:handoff.currentStage,
+    currentChannelIndex:handoff.currentChannelIndex,
+    currentMatchIndex:handoff.currentMatchIndex,
+    elapsedMs:handoff.elapsedMs,
+    layerTwoAtMs:handoff.layerTwoAtMs,
+    gameDurationMs:handoff.gameDurationMs,
+    goofyMode:handoff.goofyMode
+  }));
+  await page.evaluate(()=>{Math.random=window.__seedAuditRandom;delete window.__seedAuditRandom;});
+  expect(handoff.currentStage).toBe("files");
   await expect(page.locator("#seedFileSort")).toBeVisible();
 
   const firstFile = page.locator("#seedFileGrid .seed-file").first();
