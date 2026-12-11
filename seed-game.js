@@ -773,18 +773,18 @@
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
             <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
             <section id="seedPixelationModePicker" class="seed-mode-picker" hidden aria-label="Choose Pixelation game mode">
-              <strong class="seed-mode-picker-title">SELECT PIXELATION MODE</strong>
+              <strong class="seed-mode-picker-title">SELECT YOUR MODE // CHOOSE BEFORE STARTING</strong>
               <div class="seed-mode-options" role="radiogroup" aria-label="Pixelation modes">
-                <button id="seedPixelationFullChart" class="seed-mode-option is-selected" type="button" role="radio" aria-checked="true" data-pixelation-mode="full-chart">
+                <button id="seedPixelationFullChart" class="seed-mode-option is-selected" type="button" role="radio" aria-checked="true" aria-label="Full chart mode, play every note" data-pixelation-mode="full-chart">
                   <strong>FULL CHART</strong>
-                  <span>Play the entire uploaded EXHAUST!! beatmap.</span>
+                  <span>Play every note in the uploaded EXHAUST!! beatmap.</span>
                 </button>
-                <button id="seedPixelationPractice" class="seed-mode-option" type="button" role="radio" aria-checked="false" data-pixelation-mode="practice">
+                <button id="seedPixelationPractice" class="seed-mode-option" type="button" role="radio" aria-checked="false" aria-label="Practice mode, play the first 50 notes" data-pixelation-mode="practice">
                   <strong>PRACTICE // 50 NOTES</strong>
                   <span>Play the first 50 notes from the same beatmap.</span>
                 </button>
               </div>
-              <p id="seedPixelationModeDetails" class="seed-mode-details">FULL CHART MODE // PLAY THE ENTIRE UPLOADED EXHAUST!! MAP.</p>
+              <p id="seedPixelationModeDetails" class="seed-mode-details" aria-live="polite">FULL CHART SELECTED // ALL NOTES // COMPLETE THE ENTIRE EXHAUST!! BEATMAP.</p>
             </section>
             <section class="seed-photosensitivity-warning" role="note" aria-labelledby="seedPhotosensitivityTitle">
               <strong id="seedPhotosensitivityTitle">PHOTOSENSITIVITY WARNING // PIXELATION</strong>
@@ -1469,7 +1469,7 @@
     if(forcePixelationMode){
       loadPixelationOsuChart().then(chart=>{
         if(byId("seedPreflight").hidden)return;
-        byId("seedPreflightProceed").disabled=false;byId("seedPreflightProceed").textContent="PROCEED";
+        byId("seedPreflightProceed").disabled=false;byId("seedPreflightProceed").textContent=pixelationSelectedMode==="practice"?"START PRACTICE":"START FULL CHART";
         byId("seedPhotosensitivityCopy").textContent="PIXELATION NOTICE: brief RGB flashes are beat-triggered and remain inside the Pixelation display. REDUCE FLASHES disables them. BEATMAP READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES.";
         syncPixelationModePicker(chart);
       }).catch(error=>{
@@ -2035,9 +2035,11 @@
     if(details){
       const count=chart?.notes?.length||pixelationRhythmChartSourceNotes.length;
       details.textContent=pixelationSelectedMode==="practice"
-        ?"PRACTICE MODE // FIRST "+Math.min(50,count||50)+" NOTES OF THE UPLOADED "+PIXELATION_OSU_PREFERRED_DIFFICULTY+" MAP."
-        :"FULL CHART MODE // PLAY ALL "+(count?count+" ":"")+"NOTES FROM THE UPLOADED "+PIXELATION_OSU_PREFERRED_DIFFICULTY+" MAP.";
+        ?"PRACTICE SELECTED // FIRST "+Math.min(50,count||50)+" NOTES // LEARN THE LANES BEFORE THE FULL RUN."
+        :"FULL CHART SELECTED // ALL "+(count?count+" ":"")+"NOTES // COMPLETE THE ENTIRE EXHAUST!! BEATMAP.";
     }
+    const proceed=byId("seedPreflightProceed");
+    if(proceed&&!proceed.disabled)proceed.textContent=pixelationSelectedMode==="practice"?"START PRACTICE":"START FULL CHART";
   }
   function choosePixelationMode(mode){
     if(!forcePixelationMode||!["full-chart","practice"].includes(mode))return;
@@ -2284,7 +2286,15 @@
     if(pixelationAudioAnalyser)detectPixelationBeat(now);
     schedulePixelationRhythmChart(now);
     updatePixelationRhythmHud();
-    const songTime=getPixelationRhythmSongTime(),targetTop=Math.max(32,(board.clientHeight||420)-48);
+    const songTime=getPixelationRhythmSongTime();
+    const boardWidth=board.clientWidth||720,boardHeight=board.clientHeight||390;
+    const receptorSize=Math.max(48,Math.min(boardWidth/4,180,boardHeight*.64));
+    const noteSize=52;
+    const receptorCenter=boardHeight-12-receptorSize/2;
+    board.style.setProperty("--seed-rhythm-receptor-size",receptorSize.toFixed(1)+"px");
+    board.style.setProperty("--seed-rhythm-note-size",noteSize+"px");
+    board.style.setProperty("--seed-rhythm-receptor-center",receptorCenter.toFixed(1)+"px");
+    const targetTop=Math.max(0,receptorCenter-noteSize/2);
     pixelationRhythmNotes.forEach(note=>{
       const progress=Math.max(0,Math.min(1,(songTime-note.spawnSongTime)/(note.travelDurationSeconds||note.travelMs/1000)));
       const top=-34+progress*(targetTop+34);
