@@ -18,6 +18,9 @@
     resyncAccepted: false,
     rebootCount: 0,
     ambientCount: 0,
+    reportToken: "",
+    reportOpened: false,
+    reportVerified: false,
     history: []
   };
 
@@ -35,6 +38,9 @@
         resyncAccepted: parsed.resyncAccepted === true,
         rebootCount: Math.max(0, Number(parsed.rebootCount) || 0),
         ambientCount: Math.max(0, Number(parsed.ambientCount) || 0),
+        reportToken: typeof parsed.reportToken === "string" ? parsed.reportToken : "",
+        reportOpened: parsed.reportOpened === true,
+        reportVerified: parsed.reportVerified === true,
         history: Array.isArray(parsed.history) ? parsed.history.slice(-48) : []
       };
     } catch (error) {
@@ -114,6 +120,21 @@
     }, 2200);
   }
 
+  function createReportToken() {
+    const source = [state.firstReadAt, state.residualReads, state.pageLoads, state.launchCount, state.rebootCount].join("|");
+    let hash = 2166136261;
+    for (let i = 0; i < source.length; i += 1) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619) >>> 0;
+    return "RPT-" + hash.toString(16).toUpperCase().padStart(8, "0");
+  }
+
+  function ensureReportToken() {
+    if (!state.reportToken) {
+      state.reportToken = createReportToken();
+      saveState();
+    }
+    return state.reportToken;
+  }
+
   function memoContent() {
     const firstLine = "ILLUSIONEDOS // MY DOCUMENTS // RESIDUAL TRACE";
     if (!state.firstReadAt) {
@@ -142,11 +163,44 @@
       "",
       "READ-BACK : ACCEPTED",
       "INDEX REVISION : 03",
+      "REPORT STATUS : " + (state.reportVerified ? "VERIFIED" : "ISSUED / AWAITING VERIFICATION"),
       "",
-      "The archive retained its state across a subsystem reboot.",
+      "REPORT TOKEN : " + ensureReportToken(),
+      "",
+      "RECOVERY ACTION:",
+      "1. Read this report in My Documents.",
+      "2. Return to RESIDUAL ARCHIVE > TERMINAL.",
+      "3. Enter VERIFY REPORT followed by the token above.",
+      "4. The archive will restore recovery_manifest.txt.",
+      "",
+      "The manifest contains the event history retained by this archive.",
       "The primary desktop session was not restarted.",
       "",
       "END OF REPORT"
+    ].join("\n");
+  }
+
+  function manifestContent() {
+    const events = state.history.slice(-24).map(entry =>
+      (entry.time || "--:--:--") + " [" + (entry.level || "INFO") + "] " + (entry.message || "")
+    );
+    return [
+      "ILLUSIONEDOS // RECOVERY MANIFEST",
+      "",
+      "SOURCE : RESIDUAL ARCHIVE / STAGE 03",
+      "REPORT TOKEN : " + ensureReportToken(),
+      "REPORT VERIFICATION : ACCEPTED",
+      "INDEX REVISION : 03",
+      "RECOVERED EVENTS : " + events.length,
+      "",
+      "----- RESTORED EVENT HISTORY -----",
+      ...(events.length ? events : ["NO RETAINED EVENTS"]),
+      "----- END OF RECOVERED HISTORY -----",
+      "",
+      "MANIFEST PURPOSE : REVIEW THE ARCHIVE'S RECOVERED EVENT ORDER.",
+      "LOCAL RECORDS : THIS BROWSER ONLY",
+      "",
+      "END OF MANIFEST"
     ].join("\n");
   }
 
@@ -183,8 +237,15 @@
         content: reportContent
       };
     }
+    if (state.reportVerified) {
+      myDocumentFiles.stage3Manifest = {
+        title: "recovery_manifest.txt",
+        content: manifestContent
+      };
+    }
     addDocumentShortcut("stage3Residual", "residual_trace.txt");
     if (state.resyncAccepted) addDocumentShortcut("stage3Report", "recovery_report.txt");
+    if (state.reportVerified) addDocumentShortcut("stage3Manifest", "recovery_manifest.txt");
     updateDocumentCount();
   }
 
@@ -198,7 +259,7 @@
     button.dataset.document = key;
 
     const image = document.createElement("img");
-    image.src = key === "stage3Residual" ? "./Reg-Folder.png" : "./notepad.png";
+    image.src = "./notepad.png";
     image.alt = "";
     image.width = 48;
     image.height = 48;
@@ -211,7 +272,7 @@
 
   function updateDocumentCount() {
     const count = document.querySelector("#documentsWindow .documents-toolbar span:first-child");
-    if (count) count.textContent = state.resyncAccepted ? "8 OBJECTS" : "7 OBJECTS";
+    if (count) count.textContent = (7 + (state.resyncAccepted ? 1 : 0) + (state.reportVerified ? 1 : 0)) + " OBJECTS";
   }
 
   function installStyles() {
@@ -221,7 +282,7 @@
     style.textContent = [
       "#stage3Launcher{position:absolute;top:18px;left:138px;z-index:21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:104px;min-height:108px;padding:7px 5px;border:1px solid transparent;border-radius:2px;background:rgba(0,0,0,.18);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}",
       "#stage3Launcher:hover,#stage3Launcher:focus-visible,#stage3Launcher[aria-expanded='true']{outline:none;border-color:rgba(105,105,255,.75);background:rgba(0,0,100,.22);box-shadow:0 0 14px rgba(0,0,255,.16)}",
-      ".stage3-launcher-glyph{display:flex;align-items:center;justify-content:center;width:62px;height:58px;border:2px solid #5555ff;background:linear-gradient(145deg,#17175c,#030315 72%);color:#aaaaff;font:700 18px 'Roboto Mono',monospace;box-shadow:inset 0 0 0 4px rgba(0,0,255,.12),0 0 14px rgba(0,0,255,.18);image-rendering:pixelated}",
+      ".stage3-launcher-icon{display:block;width:64px;height:60px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(0,0,255,.55))}",
       ".stage3-launcher-label{max-width:100%;color:#fff;font:9px/1.35 'Roboto Mono',monospace;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,255,.75)}",
       "#stage3Overlay{position:fixed;inset:0 0 48px;z-index:198;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.22);pointer-events:none}",
       "#stage3Overlay.active{display:flex}",
@@ -260,9 +321,25 @@
       ".stage3-statusbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:6px 10px;border-top:1px solid #29296f;background:#070716;color:#7777b4;font-size:8px}",
       "#stage3Toast{position:absolute;right:12px;bottom:38px;z-index:4;max-width:min(360px,calc(100% - 24px));padding:9px 11px;border:1px solid #7777ff;background:#08082b;color:#fff;font-size:9px;opacity:0;transform:translateY(5px);pointer-events:none;transition:opacity .18s ease,transform .18s ease}#stage3Toast.visible{opacity:1;transform:translateY(0)}",
       ".stage3-boot-cover{position:absolute;inset:42px 0 0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:rgba(0,0,0,.96);color:#bdbdff;text-align:center;font-size:10px;letter-spacing:.08em}.stage3-boot-cover.active{display:flex}.stage3-boot-bar{width:min(280px,70%);height:8px;border:1px solid #5555ff;background:#02020a;overflow:hidden}.stage3-boot-bar span{display:block;width:0;height:100%;background:#5555ff;transition:width 1.25s ease}",
-      "@media(max-width:650px){#stage3Launcher{left:122px;top:18px;width:94px;min-height:100px}.stage3-launcher-glyph{width:54px;height:50px;font-size:16px}#stage3Window{height:min(680px,calc(100dvh - 72px));width:calc(100vw - 14px)}#stage3Titlebar{padding-left:7px;gap:5px}.stage3-title-main{font-size:9px}.stage3-title-sub{font-size:7px}.stage3-control{padding:4px 6px;font-size:7px}.stage3-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.stage3-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border-right:0;border-bottom:1px solid #29296f}.stage3-tab{min-height:32px;padding:5px 3px;text-align:center;font-size:7px}.stage3-sidebar-note{display:none}.stage3-main{padding:9px}.stage3-file-list{grid-template-columns:repeat(2,minmax(0,1fr))}.stage3-event{grid-template-columns:58px 48px minmax(0,1fr);gap:4px;padding:6px 5px;font-size:7px}.stage3-viewer{max-height:185px}.stage3-terminal{max-height:300px;min-height:200px}.stage3-window-controls{gap:3px}}",
+      "@media(max-width:650px){#stage3Launcher{left:122px;top:18px;width:94px;min-height:100px}.stage3-launcher-icon{width:56px;height:52px}#stage3Window{height:min(680px,calc(100dvh - 72px));width:calc(100vw - 14px)}#stage3Titlebar{padding-left:7px;gap:5px}.stage3-title-main{font-size:9px}.stage3-title-sub{font-size:7px}.stage3-control{padding:4px 6px;font-size:7px}.stage3-body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.stage3-sidebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;border-right:0;border-bottom:1px solid #29296f}.stage3-tab{min-height:32px;padding:5px 3px;text-align:center;font-size:7px}.stage3-sidebar-note{display:none}.stage3-main{padding:9px}.stage3-file-list{grid-template-columns:repeat(2,minmax(0,1fr))}.stage3-event{grid-template-columns:58px 48px minmax(0,1fr);gap:4px;padding:6px 5px;font-size:7px}.stage3-viewer{max-height:185px}.stage3-terminal{max-height:300px;min-height:200px}.stage3-window-controls{gap:3px}}",
       "@media(prefers-reduced-motion:reduce){#stage3Toast,.stage3-boot-bar span{transition:none}}"
     ].join("\n");
+    const archivePalette = [
+      ["#5555ff","#0000FF"],["#aaaaff","#0000FF"],["#7777ff","#0000FF"],["#5555cc","#0000FF"],
+      ["#6666ff","#0000FF"],["#29296f","#0000FF"],["#25255f","#0000FF"],["#9999cb","#0000FF"],
+      ["#6868a0","#0000FF"],["#9999c4","#0000FF"],["#2c2c70","#0000FF"],["#7777b4","#0000FF"],
+      ["#30306d","#0000FF"],["#1c1c4e","#0000FF"],["#7777bb","#0000FF"],["#8e8eff","#0000FF"],
+      ["#272765","#0000FF"],["#8383ba","#0000FF"],["#bdbdff","#0000FF"],["#9bffa5","#0000FF"],
+      ["#9cffa7","#0000FF"],["#8dff9a","#0000FF"],["#baffc0","#0000FF"],["#f3cf85","#0000FF"],
+      ["#d7d7ff","#FFFFFF"],["#c6c6ef","#FFFFFF"],["#e5e5ff","#FFFFFF"],["#b7b7df","#FFFFFF"],
+      ["#17175c","#000000"],["#030315","#000000"],["#090928","#000000"],["#20206b","#000000"],
+      ["#070716","#000000"],["#050511","#000000"],["#08081b","#000000"],["#03030b","#000000"],
+      ["#060616","#000000"],["#10103a","#000000"],["#010106","#000000"],["#23236d","#000000"],
+      ["#070714","#000000"],["#050510","#000000"],["#060615","#000000"],["#08082b","#000000"],
+      ["#02020a","#000000"],["#11115c","#0000FF"],["#29298c","#0000FF"],["#11114a","#0000FF"],
+      ["rgba(105,105,255,","rgba(0,0,255,"],["rgba(0,0,100,","rgba(0,0,255,"],["rgba(23,23,91,","rgba(0,0,255,"]
+    ];
+    style.textContent = archivePalette.reduce((css, pair) => css.replaceAll(pair[0], pair[1]), style.textContent);
     document.head.appendChild(style);
   }
 
@@ -273,7 +350,7 @@
       launcher.type = "button";
       launcher.setAttribute("aria-label", "Open Stage 03 Residual Archive");
       launcher.setAttribute("aria-expanded", "false");
-      launcher.innerHTML = '<span class="stage3-launcher-glyph" aria-hidden="true">03</span><span class="stage3-launcher-label">RESIDUAL ARCHIVE</span>';
+      launcher.innerHTML = '<img class="stage3-launcher-icon" src="./Reg-Folder.png" alt=""><span class="stage3-launcher-label">RESIDUAL ARCHIVE</span>';
       payload.appendChild(launcher);
     }
 
@@ -304,6 +381,7 @@
                   '<button class="stage3-file-card selected" type="button" data-stage3-file="trace"><span class="stage3-file-name">residual_trace.txt</span><span class="stage3-file-meta">MY DOCUMENTS // DYNAMIC</span></button>',
                   '<button class="stage3-file-card" type="button" data-stage3-file="iteration"><span class="stage3-file-name">iteration_map.log</span><span class="stage3-file-meta">ARCHIVE INDEX // LIVE</span></button>',
                   '<button class="stage3-file-card" type="button" data-stage3-file="report" disabled><span class="stage3-file-name">recovery_report.txt</span><span class="stage3-file-meta">LOCKED // READ-BACK REQUIRED</span></button>',
+                  '<button class="stage3-file-card" type="button" data-stage3-file="manifest" disabled><span class="stage3-file-name">recovery_manifest.txt</span><span class="stage3-file-meta">LOCKED // VERIFY RECOVERY REPORT</span></button>',
                 '</div>',
                 '<pre class="stage3-viewer" id="stage3FileViewer"></pre>',
                 '<div class="stage3-action-row"><button class="stage3-action" id="stage3OpenDocuments" type="button">OPEN MY DOCUMENTS</button><button class="stage3-action" id="stage3AdvanceRevision" type="button">SIMULATE FILE UPDATE</button><button class="stage3-action" id="stage3HimComplete" type="button" hidden>HIM ADMIN // COMPLETE STAGE 03</button></div>',
@@ -357,7 +435,13 @@
     if (reportButton) {
       reportButton.disabled = !state.resyncAccepted;
       const meta = reportButton.querySelector(".stage3-file-meta");
-      if (meta) meta.textContent = state.resyncAccepted ? "MY DOCUMENTS // UNLOCKED" : "LOCKED // READ-BACK REQUIRED";
+      if (meta) meta.textContent = !state.resyncAccepted ? "LOCKED // READ-BACK REQUIRED" : state.reportVerified ? "REPORT // VERIFIED" : state.reportOpened ? "MY DOCUMENTS // READY TO VERIFY" : "MY DOCUMENTS // OPEN TO READ TOKEN";
+    }
+    const manifestButton = document.querySelector('[data-stage3-file="manifest"]');
+    if (manifestButton) {
+      manifestButton.disabled = !state.reportVerified;
+      const meta = manifestButton.querySelector(".stage3-file-meta");
+      if (meta) meta.textContent = state.reportVerified ? "MY DOCUMENTS // RESTORED EVENT HISTORY" : "LOCKED // VERIFY RECOVERY REPORT";
     }
     if ($("stage3OpenDocuments")) $("stage3OpenDocuments").textContent = "OPEN MY DOCUMENTS";
     if ($("stage3AdvanceRevision")) $("stage3AdvanceRevision").disabled = state.revisionReleased;
@@ -369,6 +453,7 @@
     if (selectedFile === "trace") viewer.textContent = memoContent();
     else if (selectedFile === "iteration") viewer.textContent = iterationContent();
     else if (selectedFile === "report") viewer.textContent = state.resyncAccepted ? reportContent() : "ACCESS DENIED // READ-BACK REQUIRED.";
+    else if (selectedFile === "manifest") viewer.textContent = state.reportVerified ? manifestContent() : "ACCESS DENIED // VERIFY RECOVERY REPORT.";
     document.querySelectorAll("[data-stage3-file]").forEach(button => {
       button.classList.toggle("selected", button.dataset.stage3File === selectedFile);
     });
@@ -494,6 +579,7 @@
 
   function enableReportFile() {
     state.resyncAccepted = true;
+    ensureReportToken();
     saveState();
     installStage3Documents();
     selectedFile = "report";
@@ -536,6 +622,7 @@
       writeTerminal("STATUS        SHOW STORED PROGRESS");
       writeTerminal("SCAN          REFRESH THE ARCHIVE INDEX");
       writeTerminal("RESYNC BLUE-13  VERIFY THE REVISED DOCUMENT");
+      writeTerminal("VERIFY REPORT <TOKEN>  RESTORE THE RECOVERED EVENT MANIFEST");
       writeTerminal("EVENT         TRIGGER A TEST AMBIENT EVENT");
       if (hasHimAccess()) writeTerminal("HIM COMPLETE STAGE 03  BYPASS THE ARCHIVE READ-BACK CHECKS");
       writeTerminal("REBOOT        RESTART ONLY THE ARCHIVE SUBSYSTEM");
@@ -552,6 +639,8 @@
       writeTerminal("DOCUMENT READS : " + state.residualReads);
       writeTerminal("REVISION 02 : " + (state.revisionReleased ? "AVAILABLE" : "PENDING"));
       writeTerminal("READ-BACK : " + (state.resyncAccepted ? "ACCEPTED" : "NOT ACCEPTED"));
+      writeTerminal("REPORT : " + (!state.resyncAccepted ? "LOCKED" : state.reportVerified ? "VERIFIED" : state.reportOpened ? "OPENED // VERIFY TOKEN" : "ISSUED // NOT YET OPENED"));
+      writeTerminal("MANIFEST : " + (state.reportVerified ? "RESTORED" : "LOCKED"));
       writeTerminal("SUBSYSTEM REBOOTS : " + state.rebootCount);
       return;
     }
@@ -580,6 +669,33 @@
       } else {
         writeTerminal("HIM ADMIN COMMANDS : HIM COMPLETE STAGE 03", "ADMIN");
       }
+      return;
+    }
+    if (command === "verify") {
+      const reportMatch = argument.match(/^REPORT\\s+(RPT-[0-9A-F]{8})$/);
+      if (!state.resyncAccepted) {
+        writeTerminal("REPORT VERIFICATION UNAVAILABLE // COMPLETE ARCHIVE RESYNC FIRST.", "WARNING");
+        return;
+      }
+      if (!state.reportOpened) {
+        writeTerminal("REPORT NOT READ // OPEN recovery_report.txt IN MY DOCUMENTS FIRST.", "WARNING");
+        return;
+      }
+      if (!reportMatch || reportMatch[1] !== ensureReportToken()) {
+        writeTerminal("REPORT TOKEN REJECTED // CHECK recovery_report.txt.", "WARNING");
+        return;
+      }
+      if (state.reportVerified) {
+        writeTerminal("REPORT ALREADY VERIFIED // recovery_manifest.txt IS AVAILABLE.", "SUCCESS");
+        return;
+      }
+      state.reportVerified = true;
+      saveState();
+      installStage3Documents();
+      renderArchive();
+      recordEvent("RECOVERY REPORT TOKEN VERIFIED // EVENT MANIFEST RESTORED", "SUCCESS");
+      writeTerminal("REPORT VERIFIED // recovery_manifest.txt RESTORED TO MY DOCUMENTS.", "SUCCESS");
+      showToast("RECOVERY MANIFEST RESTORED");
       return;
     }
     if (command === "resync") {
@@ -620,7 +736,7 @@
       if (cover) cover.classList.remove("active");
       if (progress) progress.style.width = "0%";
       if (text) text.textContent = "RESTORING LOCAL INDEX...";
-      selectedFile = state.resyncAccepted ? "report" : "trace";
+      selectedFile = state.reportVerified ? "manifest" : state.resyncAccepted ? "report" : "trace";
       renderArchive();
       renderEventLog();
       updateStatus();
@@ -733,9 +849,13 @@
     $("stage3ResetPrototype")?.addEventListener("click", () => {
       const accepted = window.confirm("RESET ONLY THE STAGE 03 LOCAL PROTOTYPE DATA?");
       if (!accepted) return;
-      Object.assign(state, { pageLoads: 1, launchCount: 0, residualReads: 0, firstReadAt: 0, revisionReleased: false, resyncAccepted: false, rebootCount: 0, ambientCount: 0, history: [] });
-      if (typeof myDocumentFiles !== "undefined") delete myDocumentFiles.stage3Report;
+      Object.assign(state, { pageLoads: 1, launchCount: 0, residualReads: 0, firstReadAt: 0, revisionReleased: false, resyncAccepted: false, rebootCount: 0, ambientCount: 0, reportToken: "", reportOpened: false, reportVerified: false, history: [] });
+      if (typeof myDocumentFiles !== "undefined") {
+        delete myDocumentFiles.stage3Report;
+        delete myDocumentFiles.stage3Manifest;
+      }
       document.querySelector('#documentsWindow [data-document="stage3Report"]')?.remove();
+      document.querySelector('#documentsWindow [data-document="stage3Manifest"]')?.remove();
       saveState();
       installStage3Documents();
       terminalLines = [];
@@ -770,8 +890,13 @@
       if (!fileButton) return;
       if (fileButton.dataset.document === "stage3Residual") {
         onResidualDocumentOpened();
-      } else {
-        recordEvent("MY DOCUMENTS // recovery_report.txt OPENED", "APP");
+      } else if (fileButton.dataset.document === "stage3Report") {
+        state.reportOpened = true;
+        saveState();
+        recordEvent("MY DOCUMENTS // recovery_report.txt OPENED // REPORT TOKEN AVAILABLE", "APP");
+        showToast("REPORT OPENED // VERIFY TOKEN IN ARCHIVE TERMINAL");
+      } else if (fileButton.dataset.document === "stage3Manifest") {
+        recordEvent("MY DOCUMENTS // recovery_manifest.txt OPENED", "APP");
       }
     }, true);
 
@@ -801,6 +926,7 @@
     updateStatus();
     if (!state.history.length) recordEvent("STAGE 03 PROTOTYPE INITIALIZED // LOCAL STATE READY", "BOOT");
     else recordEvent("STAGE 03 SESSION RESTORED // " + state.history.length + " PRIOR EVENTS RETAINED", "BOOT");
+    if (state.resyncAccepted) ensureReportToken();
     if (state.firstReadAt) {
       window.setInterval(checkRevisionClock, 1000);
       checkRevisionClock();

@@ -2879,6 +2879,26 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
 
   await page.locator("#stage3OpenDocuments").click();
   await expect(page.locator('#documentsWindow [data-document="stage3Report"]')).toBeVisible();
+  await page.locator('#documentsWindow [data-document="stage3Report"]').click();
+  await expect(page.locator("#notepadTitle")).toHaveText("recovery_report.txt - Notepad");
+  const reportText = await page.locator("#notepadDocumentText").inputValue();
+  const token = reportText.match(/REPORT TOKEN : (RPT-[0-9A-F]{8})/)?.[1];
+  expect(token).toBeTruthy();
+  await page.locator("#notepadCloseButton").click();
+  await page.locator("#documentsCloseButton").click();
+  await page.locator("#stage3Launcher").click();
+  await page.locator('[data-stage3-tab="terminal"]').click();
+  await page.locator("#stage3TerminalInput").fill("VERIFY REPORT " + token);
+  await page.locator("#stage3TerminalInput").press("Enter");
+  await expect(page.locator("#stage3TerminalOutput")).toContainText("REPORT VERIFIED // recovery_manifest.txt RESTORED");
+  const reportState = await page.evaluate(() => window.IllusionedStage3.getState());
+  expect(reportState.reportOpened).toBe(true);
+  expect(reportState.reportVerified).toBe(true);
+  await page.locator("#stage3OpenDocuments").click();
+  await expect(page.locator('#documentsWindow [data-document="stage3Manifest"]')).toBeVisible();
+  await page.locator('#documentsWindow [data-document="stage3Manifest"]').click();
+  await expect(page.locator("#notepadTitle")).toHaveText("recovery_manifest.txt - Notepad");
+  await expect(page.locator("#notepadDocumentText")).toContainText("RESTORED EVENT HISTORY");
   expect(errors).toEqual([]);
 });
 
@@ -2926,4 +2946,22 @@ test("HIM TIMESKIP opens Puzzle 03 without Test-Key inputs and keeps the session
   await expect(page.locator("#timeskipDatePrompt")).toHaveCount(1);
   await expect(page.locator("#timeskipDatePrompt")).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+
+test("Residual Archive uses a folder launcher and pure blue interface accents", async ({ page }) => {
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
+  await page.evaluate(() => { document.querySelector("#payloadScreen").style.display = "block"; });
+  await expect(page.locator("#stage3Launcher img")).toHaveAttribute("src", "./Reg-Folder.png");
+  await page.locator("#stage3Launcher").click();
+  const colors = await page.evaluate(() => ({
+    border: getComputedStyle(document.querySelector("#stage3Window")).borderTopColor,
+    titlebar: getComputedStyle(document.querySelector("#stage3Titlebar")).backgroundImage,
+    activeTab: getComputedStyle(document.querySelector('[data-stage3-tab="archive"]')).color,
+    terminal: getComputedStyle(document.querySelector("#stage3TerminalOutput")).color
+  }));
+  expect(colors.border).toBe("rgb(0, 0, 255)");
+  expect(colors.titlebar).toContain("rgb(0, 0, 255)");
+  expect(colors.activeTab).toBe("rgb(255, 255, 255)");
+  expect(colors.terminal).toBe("rgb(0, 0, 255)");
 });
