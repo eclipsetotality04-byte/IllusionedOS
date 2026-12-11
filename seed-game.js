@@ -762,7 +762,7 @@
             <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
             <section class="seed-photosensitivity-warning" role="note" aria-labelledby="seedPhotosensitivityTitle">
               <strong id="seedPhotosensitivityTitle">PHOTOSENSITIVITY WARNING // PIXELATION</strong>
-              <p>PIXELATION contains bright color pulses, RGB distortion, moving geometric patterns, and fast scene transitions. Stop immediately if you feel discomfort. The REDUCE FLASHES control disables the strongest pulses.</p>
+              <p id="seedPhotosensitivityCopy">PIXELATION contains bright color pulses, RGB distortion, moving geometric patterns, and fast scene transitions. Stop immediately if you feel discomfort. The REDUCE FLASHES control disables the strongest pulses.</p>
               <button id="seedFlashModeToggle" class="seed-button secondary" type="button" aria-pressed="false">REDUCE FLASHES: OFF</button>
             </section>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
@@ -1246,7 +1246,7 @@
     preflight.querySelector(".seed-copy").textContent=forceGoofySeedMode?
       "A MYSTERIOUS E.G.O. IS SEALED INSIDE CYBERSPACE. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
-    preflight.querySelector(".seed-warning-line").textContent=forceGoofySeedMode?
+    byId("seedPhotosensitivityCopy").textContent=forceGoofySeedMode?
       "PIXELATION NOTICE: Bright RGB pulses, moving wireframes, chromatic color shifts, and animated HUD scenes are enabled. Use REDUCE FLASHES to soften the strongest effects.":
       "VISUAL NOTICE: The secret Pixelation theme may include bright color pulses, RGB distortion, moving geometry, and fast scene transitions. Use REDUCE FLASHES if needed.";
     syncPixelationFlashMode();

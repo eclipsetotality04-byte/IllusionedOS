@@ -2347,8 +2347,39 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 @media(prefers-reduced-motion:reduce){
   #seedProgramOverlay.seed-goofy-mode #seedPixelationStage::after{display:none!important}
   #seedProgramOverlay.seed-goofy-mode #seedPixelationScene,
-  #seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{visibility:hidden}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{visibility:visible}
+  #seedProgramOverlay.seed-goofy-mode .seed-pixelation-readout{animation:none!important}
 }
 
 /* floating Pixelation HUD never steals clicks from the minigame underneath */
 #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{pointer-events:none!important}
+
+
+/* Shared preflight photosensitivity notice: the standard SEED run can also roll
+   into the secret Pixelation soundtrack, so the warning is never Goofy-only. */
+#seedProgramOverlay .seed-photosensitivity-warning{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 14px;align-items:center;
+  margin:12px 0;padding:13px;color:#fff0dc;
+  background:linear-gradient(120deg,#25101b,#11132b 74%);
+  border:1px solid #ff8a65;border-left:4px solid #ff8a65;
+  box-shadow:0 0 16px rgba(255,104,100,.13);
+}
+#seedProgramOverlay .seed-photosensitivity-warning strong{
+  grid-column:1/-1;color:#ffb58e;font:700 11px/1.8 "Roboto Mono",monospace;letter-spacing:.055em;
+}
+#seedProgramOverlay .seed-photosensitivity-warning p{
+  margin:0;color:#f3e3e8;font:500 12px/1.8 "Roboto Mono",monospace;
+}
+#seedProgramOverlay #seedFlashModeToggle{
+  min-height:42px;padding:8px 11px;color:#e8f8ff;background:#071e35;
+  border:1px solid #6bcfff;font:700 10px/1.6 "Roboto Mono",monospace;white-space:normal;
+}
+#seedProgramOverlay #seedFlashModeToggle[aria-pressed="true"]{
+  color:#dfffb6;border-color:#b9ed78;background:#142b27;
+}
+@media(max-width:620px){
+  #seedProgramOverlay .seed-photosensitivity-warning{grid-template-columns:minmax(0,1fr);padding:10px}
+  #seedProgramOverlay .seed-photosensitivity-warning strong{font-size:10px}
+  #seedProgramOverlay .seed-photosensitivity-warning p{font-size:11px}
+  #seedProgramOverlay #seedFlashModeToggle{width:100%;min-height:46px}
+}
