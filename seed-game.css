@@ -2383,3 +2383,45 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   #seedProgramOverlay .seed-photosensitivity-warning p{font-size:11px}
   #seedProgramOverlay #seedFlashModeToggle{width:100%;min-height:46px}
 }
+
+
+/* AMBIENT PIXEL WORDS // readable terminal text, not dark glitch fragments. */
+#seedProgramOverlay.seed-goofy-mode .seed-ambient-message,
+#seedProgramOverlay.seed-goofy-mode .seed-corruption-word{
+  color:#b8f7ff!important;
+  opacity:.88!important;
+  font-family:"Roboto Mono","Courier New",monospace!important;
+  font-size:clamp(10px,1.25vw,13px)!important;
+  font-weight:700!important;
+  line-height:1.65!important;
+  letter-spacing:.025em!important;
+  text-shadow:0 0 2px rgba(11,20,48,.95),0 0 9px rgba(64,224,255,.38),0 0 15px rgba(178,109,255,.18)!important;
+  filter:none!important;
+  clip-path:none!important;
+  translate:0 0!important;
+  animation:seedPixelationAmbientFloat 7s ease-in-out infinite!important;
+  pointer-events:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-corruption-word{
+  color:#d5ffab!important;
+  opacity:.76!important;
+  font-size:clamp(9px,1.05vw,11px)!important;
+  text-shadow:0 0 2px rgba(4,16,27,.95),0 0 8px rgba(176,255,134,.3)!important;
+}
+@keyframes seedPixelationAmbientFloat{
+  0%,100%{translate:0 0;opacity:.78}
+  50%{translate:0 -4px;opacity:.94}
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationPhrase,
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-readout{
+  filter:none!important;
+  text-shadow:0 0 7px rgba(62,218,255,.22)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode .seed-ambient-message,
+  #seedProgramOverlay.seed-goofy-mode .seed-corruption-word{
+    animation:none!important;
+    opacity:.88!important;
+  }
+}

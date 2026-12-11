@@ -217,7 +217,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
   assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-04"></script>'), "Pixelation JavaScript must use its current cache version");
-  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-05">'), "Pixelation stylesheet must use its current cache version");
+  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-06">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2244,7 +2244,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "dark");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
-  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-05/);
+  await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-06/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-04/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
@@ -2560,7 +2560,7 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
   const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-04",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-05",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-06",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2658,6 +2658,9 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     ".seed-him-skip-control"
   ])expect(styles).toContain(marker);
   expect(styles).toContain("text-shadow:0 0 1px rgba(255,116,138,.18),0 0 2px rgba(82,215,255,.14),0 0 9px rgba(233,157,135,.24)!important;");
+  expect(styles).toContain("seedPixelationAmbientFloat");
+  expect(styles).toContain("color:#b8f7ff!important");
+  expect(styles).toContain('font-family:"Roboto Mono","Courier New",monospace!important');
   for(const marker of [
     'overlay.classList.toggle("seed-file-input-open",requiresInput)',
     'input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})',
