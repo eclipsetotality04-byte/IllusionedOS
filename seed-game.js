@@ -2038,6 +2038,11 @@
       logAdmin("PIXELATION OSU!MANIA // CHART LOAD FAILED // "+String(error?.message||error));
       return;
     }
+    if(audio&&audio.currentTime>.35){
+      audio.pause();audio.currentTime=0;
+      const restarted=audio.play();
+      if(restarted&&typeof restarted.catch==="function")restarted.catch(()=>{audioFailed=true;});
+    }
     updatePixelationRhythmProgress();
     byId("seedIllusionProgress").textContent="0 / "+chart.notes.length+" NOTES";
     byId("seedPixelationRhythmStatus").textContent="CHART READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES // "+Math.round(chart.bpm)+" BPM.";
@@ -3185,6 +3190,7 @@
     loop:Boolean(audio?.loop),
     paused:audio?.paused??true,
     currentTime:audio?.currentTime||0,
+    duration:audio?.duration||0,
     readyState:audio?.readyState||0,
     networkState:audio?.networkState||0,
     errorCode:audio?.error?.code??null,
@@ -3207,6 +3213,8 @@
     pixelationRhythmChartFirstNote:pixelationRhythmChartNotes[0]||null,
     pixelationRhythmChartPreview:pixelationRhythmChartNotes.slice(0,16),
     pixelationRhythmChartLastTimeMs:pixelationRhythmChartNotes.at(-1)?.timeMs||0,
+    pixelationRhythmAudioDuration:Number(audio?.duration)||0,
+    pixelationRhythmChartFitsTrack:Boolean(Number(audio?.duration)>0&&pixelationRhythmChartNotes.at(-1)?.timeMs<=Number(audio.duration)*1000+1500),
     pixelationRhythmHoldNoteCount:pixelationRhythmChartNotes.filter(note=>note.holdMs>0).length,
     pixelationRhythmDirections:PIXELATION_RHYTHM_DIRECTIONS.map(note=>note.id),
     pixelationRhythmOnsetCount,
