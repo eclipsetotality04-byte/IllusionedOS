@@ -1,0 +1,13 @@
+name = "illusionedos-recovery-api"
+main = "src/index.js"
+compatibility_date = "2026-12-11"
+
+[vars]
+# Exact GitHub Pages origin (scheme + host, no path).
+SITE_ORIGIN = "https://eclipsetotality04-byte.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "illusionedos-recovery"
+# Replace after: npx wrangler d1 create illusionedos-recovery
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
