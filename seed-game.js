@@ -1888,7 +1888,7 @@
       const panel=byId("seedPixelationRhythmPanel");if(panel)panel.hidden=false;
       if(field)field.hidden=true;
       byId("seedIllusionHeading").textContent="PIXEL TRACE // FOLLOW THE RHYTHM.";
-      challenge.querySelector(".seed-illusion-copy").textContent="FOUR DIRECTIONS. FOLLOW EACH FALLING NOTE AND PRESS THE MATCHING ARROW WHEN IT REACHES THE RGB LINE. COMPLETE 50 CLEAN HITS.";
+      challenge.querySelector(".seed-illusion-copy").textContent="FOUR LANES // A, S, ; AND ' // ARROW KEYS ALSO WORK. FOLLOW THE NOTES AND HIT THE MATCHING LANE WHEN EACH NOTE REACHES THE RECEPTOR. HOLD THE KEY THROUGH LONG NOTES. COMPLETE 50 HITS.";
       const inputLabel=challenge.querySelector(".seed-illusion-readouts span:nth-child(2)");
       if(inputLabel)inputLabel.firstChild.textContent="TIME LEFT ";
       byId("seedPixelationRhythmCount").textContent="00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
@@ -1897,6 +1897,9 @@
       seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
       byId("seedIllusionCountdown").textContent="15:00";
       byId("seedLayerDescription").textContent="CYBERSPACE // RESIDUAL RHYTHM // 50 HITS REQUIRED // SESSION 15:00.";
+      // Restart the selected short track for the rhythm round so its first 3 seconds
+      // remain an intro, independent of how long the earlier SEED stages took.
+      if(audio){try{audio.currentTime=0;}catch(error){}}
       startPixelationRhythm();updateSeedIllusionChallenge(performance.now());
       logAdmin("PIXELATION SEED.EXE // RESIDUAL RHYTHM STARTED // 50 DIRECTIONAL HITS REQUIRED");
       return;
