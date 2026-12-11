@@ -2358,8 +2358,8 @@ test("SEED soundtrack selection loops and secret SEED 4 doubles every session wo
   await expect(page.locator("#seedGameClock")).toHaveText("15:00");
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("secret-seed-4");
-  expect(state.trackLabel).toBe("SECRET SECRET SEED 4");
-  expect(state.source).toContain("secret%20secret%20seed4.mp3");
+  expect(state.trackLabel).toBe("CENSORED!!");
+  expect(state.source).toContain("Censored.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.gameDurationMs).toBe(900000);
@@ -2420,7 +2420,7 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1},
     {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1},
     {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1},
-    {id:"secret-seed-4",label:"SECRET SECRET SEED 4",file:"secret%20secret%20seed4.mp3",rolls:[0.01],multiplier:2}
+    {id:"secret-seed-4",label:"CENSORED!!",file:"Censored.mp3",rolls:[0.01],multiplier:2}
   ];
 
   for(const track of tracks){
@@ -2481,7 +2481,7 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await expect(page.locator("#seedWarningHeading")).toHaveText("GOOFY SEED.EXE IS READY");
-  await expect(page.locator("#seedPreflight")).toContainText("unreasonable amount of honking");
+  await expect(page.locator("#seedPreflight")).toContainText("PIXELATION NOTICE");
   await page.locator("#seedPreflightProceed").click();
   await expect(page.locator("#seedGame")).toBeVisible();
   await page.waitForFunction(()=>{
@@ -2491,7 +2491,7 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
 
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("secret-seed-4");
-  expect(state.trackLabel).toBe("SECRET SECRET SEED 4");
+  expect(state.trackLabel).toBe("CENSORED!!");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.goofyMode).toBe(true);
@@ -2502,8 +2502,15 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
   expect(state.goofyFileInputRequired).toBe(true);
   expect(state.fileCount).toBe(10);
   await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-goofy-mode/);
-  await expect(page.locator("#seedProgramTitle")).toHaveText("SEED.EXE // GOOFY MODE");
-  await expect(page.locator("#seedStageTitle")).toHaveText("ALIGN THE WOBBLY THING");
+  await expect(page.locator("#seedProgramTitle")).toHaveText("▣ PIXELATION ▣ // CENSORED!!");
+  await expect(page.locator("#seedStageTitle")).toHaveText("ALIGN THE CYBERSPACE SIGNAL");
+  await expect(page.locator("#seedPixelationStage")).toBeVisible();
+  await expect(page.locator("#seedPixelationVisualizer")).toBeVisible();
+  await expect(page.locator("#seedPixelationStage")).toContainText("PLAYER 1");
+  await expect(page.locator("#seedPixelationStage")).toContainText("PLAYER 2");
+  expect(state.pixelationVisualizerVisible).toBe(true);
+  expect(state.pixelationVisualizerActive).toBe(true);
+  expect(state.pixelationPhrase).not.toBe("");
   expect(errors).toEqual([]);
 });
 
@@ -2516,6 +2523,7 @@ test("Goofy SEED artwork assets are served in their native image formats", async
     ["assets/seed-goofy/sols-rng-meme.webp","image/webp"],
     ["assets/seed-goofy/broccoli-stream.webp","image/webp"],
     ["assets/seed-goofy/suit-face-meme.webp","image/webp"],
+    ["assets/seed-goofy/pixelation-error-panel.webp","image/webp"],
     ["dubis%20gut%20gegoof.jpeg","image/jpeg"],
     ["goofer.jpeg","image/jpeg"],
     ["gooffairs.jpeg","image/jpeg"],
@@ -2536,10 +2544,10 @@ test("Goofy SEED artwork assets are served in their native image formats", async
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261210-goofy-seed-meme-overhaul-04",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-01",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261210-goofy-seed-meme-overhaul-06",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-01",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2563,22 +2571,41 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'id:"goofy-pringle"',
     'id:"goofy-veritty"',
     'id:"goofy-you-were-here"',
+    'const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"CENSORED!!"',
+    'if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK',
+    '"I am GOD!!!"',
+    '"Totally HARMLESS!!!"',
+    '"EGO EGO EGO"',
+    '"Enjoy your time HERE!!!"',
+    '"PRESS START 2 PLAY!"',
+    '"GAME OVER!"',
+    '"PLAYER 2 HAS JOINED!"',
+    '"POWER-UP ACQUIRED!"',
+    '"WARNING! ENEMIES APPROACHING!"',
+    'const PIXELATION_SUBTEXTS=',
+    'function startPixelationPresentation()',
+    'function drawPixelationVisualizer()',
+    'seedPixelationVisualizer',
     'function playGoofyFailureSound',
     'goofy%20failure.mp3',
     'id="seedGoofySortSteps"',
     'CREATORS / CHESS / LAB NOTES',
     'GAME CLIPS / RNG / SAVED RECORDS',
-    'ODD / CURSED / UNKNOWN FILES'
+    'E.G.O. / SYSTEM DATA',
+    'PLAYER RECORDS / CYBERSPACE',
+    'CORRUPTED PIXEL DATA'
   ])expect(source).toContain(marker);
   expect(source).not.toContain("function quickFile(id)");
   expect(source).not.toContain("data-seed-quick-file");
   expect(source).not.toContain("seed-file-quick");
   expect(styles).not.toContain(".seed-file-quick");
   for(const marker of [
-    "seedGoofyPanelBounce",
-    "seedGoofyHeadingBounce",
-    "seedGoofyControlBounce",
-    "seedGoofyTextColor",
+    "seedPixelationPanelWobble",
+    "seedPixelationControlBounce",
+    "seedPixelationHue",
+    "Press+Start+2P",
+    "pixelation-error-panel.webp",
+    ".seed-ambient-message",
     ".seed-goofy-sort-steps",
     "font-size:16px",
     "#seedProgramOverlay.seed-file-input-open #seedFileSort .seed-folder-grid"
@@ -2601,4 +2628,19 @@ test("Carl and Puppet document shows the renamed filename in My Documents and No
   await file.click();
   await expect(page.locator("#notepadTitle")).toHaveText("carl_and_puppet_were_here.txt - Notepad");
   await expect(page.locator("#notepadStatus")).toHaveText("IMAGE FILE // VIEW ONLY");
+});
+
+
+test("Pixelation error panel is included in Goofy SEED and the secret theme remains a 5 percent roll", async ({ page }) => {
+  const response=await page.request.get(new URL("assets/seed-goofy/pixelation-error-panel.webp",SITE_URL).href);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]||"").toContain("image/webp");
+  const bytes=await response.body();
+  expect(bytes.length).toBeGreaterThan(1500);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-01",SITE_URL).href);
+  expect(source.ok()).toBe(true);
+  const code=await source.text();
+  expect(code).toContain('if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK');
+  expect(code).toContain('label:"CENSORED!!"');
+  expect(code).toContain("CYBERSPACE // PIXELATION");
 });
