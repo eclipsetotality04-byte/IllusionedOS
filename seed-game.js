@@ -2117,15 +2117,17 @@
     setTextIfChanged(byId("seedRhythmAccuracy"),accuracy.toFixed(2)+"%");
   }
   function updatePixelationRhythmProgress(){
-    const count=String(pixelationResidualHits).padStart(2,"0")+" / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
+    const total=pixelationRhythmChartNotes.length;
+    const count=String(pixelationResidualHits)+" / "+String(total);
     setTextIfChanged(byId("seedPixelationRhythmCount"),count);
-    setTextIfChanged(byId("seedIllusionProgress"),"RHYTHM HITS: "+count);
+    setTextIfChanged(byId("seedIllusionProgress"),"CHART NOTES: "+count);
     updatePixelationRhythmHud();
   }
   function registerPixelationRhythmMiss(note,statusText="MISSED // WATCH THE NEXT NOTE."){
     if(note){
       pixelationRhythmNotes.delete(note.id);pixelationRhythmActiveHolds.delete(note.direction);
       pixelationRhythmHeldDirections.delete(note.direction);note.element.remove();
+      pixelationRhythmRetryQueue.push({direction:note.direction,holdMs:note.holdMs||0});
     }
     pixelationRhythmMisses++;pixelationRhythmCombo=0;
     setTextIfChanged(byId("seedPixelationRhythmStatus"),statusText);
@@ -2136,7 +2138,7 @@
     if(!note||!pixelationRhythmNotes.has(note.id))return;
     pixelationRhythmNotes.delete(note.id);pixelationRhythmActiveHolds.delete(note.direction);
     note.element.remove();
-    pixelationResidualHits=Math.min(PIXELATION_RESIDUAL_NOTES_REQUIRED,pixelationResidualHits+1);
+    pixelationResidualHits=Math.min(pixelationRhythmChartNotes.length,pixelationResidualHits+1);
     pixelationRhythmCombo++;pixelationRhythmBestCombo=Math.max(pixelationRhythmBestCombo,pixelationRhythmCombo);
     pixelationRhythmScore+=note.holdMs?500:300;
     updatePixelationRhythmProgress();
@@ -2145,41 +2147,63 @@
     const control=byId("seedPixelationRhythmControls")?.querySelector('[data-rhythm-input="'+note.direction+'"]');
     if(control){control.classList.remove("is-pressed");void control.offsetWidth;control.classList.add("is-pressed");}
     window.IllusionedSFX?.play("seedTraceCapture",{intensity:.76});
-    if(pixelationResidualHits>=PIXELATION_RESIDUAL_NOTES_REQUIRED)completePixelationRhythm();
+    if(pixelationRhythmChartNotes.length&&pixelationResidualHits>=pixelationRhythmChartNotes.length)completePixelationRhythm();
   }
   function getPixelationRhythmSongTime(){
     return Math.max(0,Number(audio?.currentTime)||0);
   }
-  function spawnPixelationRhythmNote(now,chartIndex,hitSongTime){
-    if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||pixelationResidualHits>=PIXELATION_RESIDUAL_NOTES_REQUIRED)return null;
-    const chartDirection=PIXELATION_RHYTHM_CHART[chartIndex%PIXELATION_RHYTHM_CHART.length];
-    const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===chartDirection);
+  function spawnPixelationRhythmNote(now,chartIndex,noteData,hitSongTime){
+    if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||pixelationResidualHits>=pixelationRhythmChartNotes.length)return null;
+    const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===noteData.direction);
     const direction=descriptor?.id,board=byId("seedPixelationRhythmBoard");
     if(!direction||!board)return null;
     const lane=board.querySelector('[data-rhythm-lane="'+direction+'"]');if(!lane)return null;
     const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
-    const spawnSongTime=hitSongTime-travelSeconds;
+    const spawnSongTime=Math.max(PIXELATION_RHYTHM_AUDIO_START_SECONDS,hitSongTime-travelSeconds);
     const spawnAt=now-Math.max(0,(songTime-spawnSongTime)*1000);
     const hitAt=now+Math.max(0,(hitSongTime-songTime)*1000);
+    const holdMs=Math.max(0,Number(noteData.holdMs)||0);
     const id=++pixelationRhythmNoteId,note=document.createElement("span");
-    note.className="seed-rhythm-note";note.textContent=descriptor.symbol;
-    note.dataset.direction=direction;note.dataset.noteType="tap";
+    note.className="seed-rhythm-note"+(holdMs?" is-hold":"");note.textContent=descriptor.symbol;
+    note.dataset.direction=direction;note.dataset.noteType=holdMs?"hold":"tap";
     note.setAttribute("aria-hidden","true");lane.appendChild(note);
-    const state={id,direction,element:note,chartIndex,spawnSongTime,hitSongTime,spawnAt,hitAt,travelMs:PIXELATION_RHYTHM_TRAVEL_MS,holdMs:0,holdEndAt:0};
+    if(holdMs){
+      const boardHeight=Math.max(100,board.clientHeight||420);
+      const tail=Math.min(boardHeight*.8,Math.max(36,holdMs/1000/travelSeconds*(boardHeight-48)));
+      note.style.setProperty("--seed-rhythm-tail",tail.toFixed(0)+"px");
+    }
+    const state={id,direction,element:note,chartIndex,spawnSongTime,hitSongTime,spawnAt,hitAt,
+      travelMs:PIXELATION_RHYTHM_TRAVEL_MS,holdMs,holdEndSongTime:hitSongTime+holdMs/1000,holdEndAt:0};
     note.dataset.noteId=String(id);note.dataset.chartIndex=String(chartIndex);
     note.dataset.hitAt=String(hitAt);note.dataset.hitSongTime=String(hitSongTime);
+    note.dataset.endSongTime=String(state.holdEndSongTime);
     pixelationRhythmNotes.set(id,state);pixelationRhythmLastDirection=direction;
     return state;
   }
   function schedulePixelationRhythmChart(now){
-    if(!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions")return;
-    const songTime=getPixelationRhythmSongTime(),beatSeconds=PIXELATION_RHYTHM_BEAT_MS/1000,travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
-    while(pixelationRhythmChartIndex<PIXELATION_RESIDUAL_NOTES_REQUIRED+pixelationRhythmMisses){
-      const chartIndex=pixelationRhythmChartIndex;
-      const hitSongTime=PIXELATION_RHYTHM_AUDIO_START_SECONDS+travelSeconds+chartIndex*beatSeconds;
-      if(songTime<hitSongTime-travelSeconds)break;
-      spawnPixelationRhythmNote(now,chartIndex,hitSongTime);
-      pixelationRhythmChartIndex++;pixelationRhythmOnsetCount++;
+    if(!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions"||!pixelationRhythmChartNotes.length)return;
+    const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
+    const beatSeconds=60000/Math.max(1,pixelationRhythmMapBpm);
+    while(true){
+      let noteData,chartIndex,hitSongTime,spawnSongTime;
+      if(pixelationRhythmChartIndex<pixelationRhythmChartNotes.length){
+        chartIndex=pixelationRhythmChartIndex;noteData=pixelationRhythmChartNotes[chartIndex];
+        hitSongTime=noteData.timeMs/1000;
+        spawnSongTime=Math.max(PIXELATION_RHYTHM_AUDIO_START_SECONDS,hitSongTime-travelSeconds);
+      }else if(pixelationRhythmRetryCursor<pixelationRhythmRetryQueue.length){
+        chartIndex=pixelationRhythmChartIndex+pixelationRhythmRetryCursor;
+        noteData=pixelationRhythmRetryQueue[pixelationRhythmRetryCursor];
+        hitSongTime=Math.max(pixelationRhythmRetryLastHitTime+beatSeconds,songTime+travelSeconds);
+        spawnSongTime=hitSongTime-travelSeconds;
+      }else break;
+      if(songTime<spawnSongTime)break;
+      spawnPixelationRhythmNote(now,chartIndex,noteData,hitSongTime);
+      if(chartIndex<pixelationRhythmChartNotes.length)pixelationRhythmChartIndex++;
+      else{
+        pixelationRhythmRetryCursor++;
+        pixelationRhythmRetryLastHitTime=hitSongTime;
+      }
+      pixelationRhythmOnsetCount++;
     }
   }
   function updatePixelationRhythmNotes(){
@@ -2196,19 +2220,24 @@
       note.element.style.setProperty("--seed-rhythm-y",top.toFixed(2)+"px");
       note.hitAt=now+(note.hitSongTime-songTime)*1000;
       note.element.dataset.hitAt=String(note.hitAt);
-      if(songTime>note.hitSongTime+PIXELATION_RHYTHM_HIT_WINDOW_MS/1000)registerPixelationRhythmMiss(note);
+      if(note.holdEndSongTime>note.hitSongTime){
+        if(note.holdEndSongTime<=songTime){
+          if(pixelationRhythmHeldDirections.has(note.direction))registerPixelationRhythmHit(note);
+          else registerPixelationRhythmMiss(note,"HOLD MISSED // KEEP THE KEY DOWN TO THE END.");
+        }
+      }else if(songTime>note.hitSongTime+PIXELATION_RHYTHM_HIT_WINDOW_MS/1000)registerPixelationRhythmMiss(note);
     });
     pixelationRhythmFrame=window.requestAnimationFrame(updatePixelationRhythmNotes);
   }
   function completePixelationRhythm(){
-    if(pixelationResidualHits<PIXELATION_RESIDUAL_NOTES_REQUIRED||pixelationTraceSuccessTimer!==null)return;
+    if(!pixelationRhythmChartNotes.length||pixelationResidualHits<pixelationRhythmChartNotes.length||pixelationTraceSuccessTimer!==null)return;
     stopPixelationRhythm();seedIllusionActive=false;stopTicker();
-    byId("seedIllusionHeading").textContent="50 / 50 // RHYTHM COMPLETE.";
-    byId("seedPixelationRhythmStatus").textContent="ALL NOTES MATCHED // SIGNAL RESTORED.";
-    byId("seedPixelationRhythmInstructions").textContent="50 / 50 NOTES // COMPLETE. THE PIXELATION RHYTHM SESSION HAS ENDED.";
-    byId("seedIllusionProgress").textContent="RHYTHM COMPLETE // 50 / 50";
+    byId("seedIllusionHeading").textContent="FULL CHART // COMPLETE.";
+    byId("seedPixelationRhythmStatus").textContent="ALL "+pixelationRhythmChartNotes.length+" CHART NOTES CLEARED // SIGNAL RESTORED.";
+    byId("seedPixelationRhythmInstructions").textContent="THE ENTIRE "+pixelationRhythmChartDifficulty+" BEATMAP IS COMPLETE.";
+    byId("seedIllusionProgress").textContent="CHART COMPLETE // "+pixelationRhythmChartNotes.length+" NOTES";
     window.IllusionedSFX?.play("recallComplete");
-    logAdmin("PIXELATION SEED.EXE // RHYTHM-ONLY SESSION COMPLETE // 50/50 HITS");
+    logAdmin("PIXELATION SEED.EXE // FULL OSU!MANIA CHART COMPLETE // "+pixelationRhythmChartNotes.length+" NOTES");
   }
   function handlePixelationRhythmInput(direction,isDown=true){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||finished||pixelationTraceSuccessTimer!==null)return false;
@@ -2232,7 +2261,7 @@
       return false;
     }
     if(matching.holdMs){
-      matching.holdEndAt=matching.hitAt+matching.holdMs;
+      matching.holdEndAt=now+Math.max(0,(matching.holdEndSongTime-songTime)*1000);
       matching.element.classList.add("is-held");pixelationRhythmActiveHolds.set(direction,matching.id);
       setTextIfChanged(byId("seedPixelationRhythmStatus"),"HOLD // KEEP "+PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===direction).label+" DOWN.");
       return true;
@@ -2242,8 +2271,8 @@
   function handlePixelationRhythmRelease(direction){
     const wasHeld=pixelationRhythmHeldDirections.delete(direction);if(!wasHeld)return false;
     const id=pixelationRhythmActiveHolds.get(direction),note=id?pixelationRhythmNotes.get(id):null;
-    if(note&&note.holdEndAt){
-      if(performance.now()>=note.holdEndAt-18)registerPixelationRhythmHit(note);
+    if(note&&note.holdEndSongTime>note.hitSongTime){
+      if(getPixelationRhythmSongTime()>=note.holdEndSongTime-.018)registerPixelationRhythmHit(note);
       else registerPixelationRhythmMiss(note,"HOLD RELEASED TOO EARLY // FOLLOW THE BAR.");
     }
     return true;
@@ -2266,12 +2295,14 @@
     stopPixelationRhythm();pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmLastDirection=null;
     pixelationRhythmChartIndex=0;pixelationRhythmOnsetCount=0;pixelationRhythmStartedAt=performance.now();
     pixelationRhythmScore=0;pixelationRhythmCombo=0;pixelationRhythmBestCombo=0;
+    pixelationRhythmRetryQueue=[];pixelationRhythmRetryCursor=0;
+    pixelationRhythmRetryLastHitTime=pixelationRhythmChartNotes.at(-1)?.timeMs/1000||PIXELATION_RHYTHM_AUDIO_START_SECONDS;
     updatePixelationRhythmProgress();
     const songTime=getPixelationRhythmSongTime();
     const status=byId("seedPixelationRhythmStatus");
     if(status)status.textContent=songTime<PIXELATION_RHYTHM_AUDIO_START_SECONDS
-      ?"INTRO // FIRST NOTES AT 00:03 // 195 BPM."
-      :"SYNC LOCKED // AUDIO CLOCK // A S ; apostrophe";
+      ?"INTRO // FIRST NOTES AT 00:03 // "+Math.round(pixelationRhythmMapBpm)+" BPM."
+      :"SYNC LOCKED // "+pixelationRhythmChartDifficulty+" // "+Math.round(pixelationRhythmMapBpm)+" BPM.";
     pixelationRhythmFrame=window.requestAnimationFrame(updatePixelationRhythmNotes);
   }
   function updateSeedIllusionChallenge(now){
