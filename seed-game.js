@@ -146,7 +146,10 @@
     "BOSS INCOMING!",
     "FUEL LOW! RESUPPLY NEEDED!",
     "ENTER YOUR NAME FOR HIGH SCORE!",
-    "echante."
+    "echante.",
+    "MARK!!!!!!!!",
+    "yo i didnt kwot hsi even existed",
+    "hhaa get robered."
   ];
   const GOOFY_AMBIENT_MESSAGES=PIXELATION_ARCADE_MESSAGES;
   const GOOFY_CORRUPTION_WORDS=PIXELATION_ARCADE_MESSAGES;

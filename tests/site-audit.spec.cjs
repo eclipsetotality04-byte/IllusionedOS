@@ -56,7 +56,9 @@ async function launchSeedForTest(page) {
   await page.locator('#loopedTerminalInput').fill('seed.exe');
   await page.locator('#loopedTerminalInput').press('Enter');
   await expect(page.locator('#seedPreflight')).toBeVisible();
+  await page.evaluate(() => {window.__seedLaunchRandom=Math.random;Math.random=()=>.5;});
   await page.locator('#seedPreflightProceed').click();
+  await page.evaluate(() => {Math.random=window.__seedLaunchRandom;delete window.__seedLaunchRandom;});
   await expect(page.locator('#seedGame')).toBeVisible();
   await page.evaluate(() => {
     const native=performance.now.bind(performance);
@@ -242,7 +244,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /byId\("seedProgramWindow"\)\.hidden=false;\n    byId\("seedIllusionChallenge"\)\.hidden=true;\n    byId\("seedPreflight"\)\.hidden=false;/, "SEED retry must restore the parent program window before showing pre-flight");
   assert.match(html, /seedIllusionFailurePending/, "the maze retry route recognizes icon-hunt failures");
   assert.match(seedGame, /const BASE_LAYER_TWO_AT_MS = 90000/, "normal SEED Layer 2 begins at 1:30");
-  assert.match(seedGame, /LAYER_TWO_AT_MS=BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "the secret soundtrack doubles the Layer 2 hand-off time");
+  assert.match(seedGame, /LAYER_TWO_AT_MS=goofySeedMode\?450000:BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "Goofy CENSORED uses its 7:30 hand-off while other tracks use the doubled base timing");
   assert.match(seedGame, /wordRate=goofySeedMode\?\(layer===1\?3400:1850\):\(layer===1\?2600:1050\)/, "normal SEED keeps its original corruption cadence while Goofy mode uses the lighter cadence");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
