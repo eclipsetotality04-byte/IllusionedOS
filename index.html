@@ -10396,10 +10396,9 @@ function clearSpreadInspectionInputs() {
 }
 
 function showSpreadInspectionWarning(reason) {
+  const inspectionAttempt = /inspect|source|developer tools|devtools/i.test(String(reason || ""));
+  if (inspectionAttempt) clearSpreadInspectionInputs();
   if (spreadWarningShown || spreadCorruptionStarted || spreadCorruptionFinished) return;
-  if (/inspect|source|developer tools|devtools/i.test(String(reason || ""))) {
-    clearSpreadInspectionInputs();
-  }
   spreadWarningShown = true;
   spreadPendingReason = reason || "INSPECTION EVENT";
 
