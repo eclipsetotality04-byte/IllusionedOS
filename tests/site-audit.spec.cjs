@@ -79,7 +79,10 @@ async function finishSeedFrequencies(page) {
       await page.locator('#seedFrequencyCheckDuplicate').click({force:true});await expect(echo).toHaveCount(0);
     }
   };
-  for(const value of [47,62,39,76,54,83,68,32,71,91])await submit(value);
+  const copies=await page.evaluate(()=>window.getSeedSoundtrackState().channelCount>5?2:1);
+  for(let copy=0;copy<copies;copy++){
+    for(const value of [47,62,39,76,54,83,68,32,71,91])await submit(value);
+  }
 }
 
 test("static source, IDs, buttons, and local assets are consistent", async () => {
@@ -2693,8 +2696,6 @@ test("Pixelation Residual Trace follows CENSORED!! audio and accepts A, S, semic
     Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+window.__seedTestOffset});
     window.__rhythmAudioTime=2.95;
   });
-  await finishSeedFrequencies(page);
-  // Pixelation doubles the five-channel reference set, so finish the second copy too.
   await finishSeedFrequencies(page);
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
   await expect(page.locator("#seedPixelationRhythmPanel")).toBeVisible();
