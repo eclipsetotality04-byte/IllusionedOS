@@ -209,8 +209,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
-  assert.ok(fs.existsSync(path.join(ROOT, "censored!!.mp3")), "Pixelation CENSORED!! soundtrack must be present");
-  assert.match(seedGame, /censored%21%21\.mp3/, "Pixelation must use the bundled CENSORED!! soundtrack");
+  assert.ok(fs.existsSync(path.join(ROOT, "t+pazolite - CENSORED!! (short ver.).mp3")), "Pixelation short-version CENSORED!! soundtrack must be present");
+  assert.match(seedGame, /t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3/, "Pixelation must use the bundled CENSORED!! soundtrack");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
@@ -220,8 +220,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-10"></script>'), "Pixelation JavaScript must use its current cache version");
-  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-12">'), "Pixelation stylesheet must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-11"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-13">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2378,7 +2378,7 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("pixelation-censored");
   expect(state.trackLabel).toBe("CENSORED!!");
-  expect(state.source).toContain("censored%21%21.mp3");
+  expect(state.source).toContain("t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.pixelationMode).toBe(true);
@@ -2439,7 +2439,7 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1,pixelation:false},
     {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1,pixelation:false},
     {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1,pixelation:false},
-    {id:"pixelation-censored",label:"CENSORED!!",file:"censored%21%21.mp3",rolls:[0.01],multiplier:2,pixelation:true}
+    {id:"pixelation-censored",label:"CENSORED!!",file:"t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3",rolls:[0.01],multiplier:2,pixelation:true}
   ];
   for(const track of tracks){
     await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
@@ -2510,7 +2510,7 @@ test("HIM-only pixelation.exe command forces the CENSORED!! soundtrack and Pixel
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("pixelation-censored");
   expect(state.trackLabel).toBe("CENSORED!!");
-  expect(state.source).toContain("censored%21%21.mp3");
+  expect(state.source).toContain("t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.pixelationMode).toBe(true);
@@ -2549,29 +2549,35 @@ test("Pixelation reference artwork and CENSORED!! soundtrack are served in their
     expect(response.headers()["content-type"]||"").toContain(mime);
     expect((await response.body()).length).toBeGreaterThan(500);
   }
-  const audio=await page.request.get(new URL("censored!!.mp3",SITE_URL).href);
+  const audio=await page.request.get(new URL("t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3",SITE_URL).href);
   expect(audio.ok()).toBe(true);
   expect(audio.headers()["content-type"]||"").toContain("audio");
   expect((await audio.body()).length).toBeGreaterThan(10000);
 });
 
 test("Pixelation mode uses source references, a 50-note rhythm gate, and frame interruptions", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-10",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-11",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-12",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-13",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
     "PIXELATION_CENSORED_SOUNDTRACK",
     "PIXELATION_RESIDUAL_NOTES_REQUIRED=50",
+    "PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195",
+    "PIXELATION_RHYTHM_ONSET_GAP_MS=145",
+    "function handlePixelationRhythmKeyup(",
+    "function handlePixelationRhythmRelease(",
+    "function schedulePixelationRhythmFallback(",
+    "seedRhythmScore",
+    "t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3",
     "function handlePixelationRhythmInput",
     "function spawnPixelationRhythmNote(",
     "function updatePixelationRhythmNotes(",
     "function completePixelationRhythm(",
     'ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"',
-    "PIXELATION_RHYTHM_SPAWN_MS=620",
-    "PIXELATION_RHYTHM_HIT_WINDOW_MS=225",
+    "PIXELATION_RHYTHM_HIT_WINDOW_MS=110",
     "function showPixelationFrequencyInterrupt",
     "function verifySeedFileCustomInput",
     "function applyPixelationPresentation",
@@ -2586,7 +2592,7 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
     "seedFileDetailPreview",
     "function updateSeedSortProgress(",
     "function startEffects(layer)",
-    "censored%21%21.mp3",
+    "t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3",
     "PIXELATION // SIGNAL RECOVERED",
     "CYBERSPACE // ORIGINAL STATE",
     "WIREFRAME // SPATIAL SYNC",
@@ -2601,6 +2607,9 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
     "drawPixelationRgbWireCube",
     "drawPixelationRgbHexagon",
     "drawPixelationRgbFrame",
+    ".seed-rhythm-hud",
+    ".seed-rhythm-note.is-hold",
+    ".seed-rhythm-lane-target",
     "seedPixelationBeatImpact",
     "seed-pixelation-ambient-line",
     ".seed-sort-workspace",
@@ -2642,10 +2651,35 @@ test("Carl and Puppet document shows the renamed filename in My Documents and No
 });
 
 
-test("Pixelation Residual Trace is a four-direction rhythm game on desktop and mobile", async ({ page }) => {
+test("Pixelation Residual Trace follows CENSORED!! audio and accepts A, S, semicolon, apostrophe and arrow keys", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
-  await page.evaluate(()=>{if(!window.startSeedProgram("him",{pixelation:true}))throw new Error("Pixelation preflight did not open");});
+  await page.evaluate(()=>{
+    window.__rhythmAudioTime=0;window.__rhythmAudioLevel=22;
+    Object.defineProperty(HTMLMediaElement.prototype,"currentTime",{
+      configurable:true,
+      get(){return window.__rhythmAudioTime;},
+      set(value){window.__rhythmAudioTime=Number(value)||0;}
+    });
+    const analyser={
+      fftSize:1024,smoothingTimeConstant:.58,
+      get frequencyBinCount(){return this.fftSize/2;},
+      getByteFrequencyData(buffer){
+        buffer.fill(0);
+        for(let i=1;i<10&&i<buffer.length;i++)buffer[i]=window.__rhythmAudioLevel;
+      }
+    };
+    const node={connect(){return this;}};
+    class FakeRhythmAudioContext{
+      constructor(){this.state="running";this.destination={};}
+      createAnalyser(){return analyser;}
+      createMediaElementSource(){return node;}
+      resume(){this.state="running";return Promise.resolve();}
+    }
+    Object.defineProperty(window,"AudioContext",{configurable:true,value:FakeRhythmAudioContext});
+    Object.defineProperty(window,"webkitAudioContext",{configurable:true,value:FakeRhythmAudioContext});
+  });
+  await page.evaluate(()=>{if(!window.startSeedProgram("him",{pixelation:true}))throw new Error("Pixelation preflight failed");});
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await page.locator("#seedPreflightProceed").click();
   await expect(page.locator("#seedGame")).toBeVisible();
@@ -2653,25 +2687,34 @@ test("Pixelation Residual Trace is a four-direction rhythm game on desktop and m
     const native=performance.now.bind(performance);
     window.__seedTestNativeNow=native;window.__seedTestOffset=0;
     Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+window.__seedTestOffset});
+    window.__rhythmAudioTime=2.95;
   });
   await finishSeedFrequencies(page);
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
   await expect(page.locator("#seedPixelationRhythmPanel")).toBeVisible();
   await expect(page.locator("#seedPixelationRhythmBoard .seed-rhythm-lane")).toHaveCount(4);
   await expect(page.locator("#seedPixelationRhythmControls [data-rhythm-input]")).toHaveCount(4);
-  await expect(page.locator("#seedPixelationResidualTarget")).toHaveCount(0);
   await expect(page.locator("#seedPixelationRhythmCount")).toHaveText("00 / 50");
-  const noteHandle=await page.waitForFunction(()=>{
-    return window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.[0]||false;
-  });
+  expect((await page.evaluate(()=>window.getSeedSoundtrackState())).pixelationRhythmPendingNotes).toHaveLength(0);
+  await page.evaluate(()=>{window.__rhythmAudioLevel=255;});
+  await page.waitForTimeout(180);
+  expect((await page.evaluate(()=>window.getSeedSoundtrackState())).pixelationRhythmPendingNotes).toHaveLength(0);
+  await page.evaluate(()=>{window.__rhythmAudioLevel=22;window.__rhythmAudioTime=3.05;});
+  await page.waitForTimeout(430);
+  await page.evaluate(()=>{window.__rhythmAudioLevel=255;});
+  const noteHandle=await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.[0]||false,null,{timeout:4000});
   const note=await noteHandle.jsonValue();
   expect(["up","down","left","right"]).toContain(note.direction);
   await page.evaluate(hitAt=>{window.__seedTestOffset=hitAt-window.__seedTestNativeNow();},note.hitAt);
-  await page.keyboard.press(({up:"ArrowUp",down:"ArrowDown",left:"ArrowLeft",right:"ArrowRight"})[note.direction]);
+  const keyboardKey={left:"a",down:"s",up:";",right:"'"};
+  await page.keyboard.press(keyboardKey[note.direction]);
   await expect(page.locator("#seedPixelationRhythmCount")).toHaveText("01 / 50");
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.pixelationResidualHits).toBe(1);
   expect(state.pixelationRhythmActive).toBe(true);
+  expect(state.pixelationRhythmBpm).toBe(195);
+  expect(state.pixelationRhythmAudioStartSeconds).toBe(3);
+  expect(state.pixelationRhythmKeys).toEqual({a:"left",s:"down",";":"up","'":"right"});
   await page.setViewportSize({width:390,height:844});
   const controls=page.locator("#seedPixelationRhythmControls");
   await expect(controls).toBeVisible();
@@ -2680,7 +2723,6 @@ test("Pixelation Residual Trace is a four-direction rhythm game on desktop and m
   expect(bounds.height).toBeGreaterThanOrEqual(44);
   expect(errors).toEqual([]);
 });
-
 test("CENSORED!! bass onsets trigger brief Pixelation flashes and REDUCE FLASHES suppresses them", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
@@ -2734,7 +2776,7 @@ test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are p
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-10",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-11",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK");
