@@ -1452,6 +1452,21 @@ test("View Page Source shortcut and desktop context-menu action trigger SPREAD.E
   await page.locator("#sourceInspectionMenu button").click();
   await expect(page.locator("#spreadInspectionWarning")).toBeVisible();
   await expect(page.locator("#spreadWarningDescription")).toBeVisible();
+  await page.locator("#spreadWarningRestart").click();
+  await page.waitForLoadState("domcontentloaded");
+  await enterHim(page);
+  await page.evaluate(() => {
+    const field=document.getElementById("secureBoardAnswer1");
+    field.value="DEVTOOLS-PROBE";
+    field.defaultValue="DEVTOOLS-SAVED";
+    field.setAttribute("value","DEVTOOLS-ATTRIBUTE");
+  });
+  await page.keyboard.press("Control+Shift+I");
+  await expect(page.locator("#spreadInspectionWarning")).toBeVisible();
+  const devtoolsScrub=await page.locator("#secureBoardAnswer1").evaluate(field=>({
+    value:field.value,defaultValue:field.defaultValue,valueAttribute:field.getAttribute("value")
+  }));
+  expect(devtoolsScrub).toEqual({value:"",defaultValue:"",valueAttribute:null});
   expect(errors).toEqual([]);
 });
 
