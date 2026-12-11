@@ -13,7 +13,7 @@
     Object.freeze({id:"seed-2",label:"SEED 2",src:"./seed2.mp3?v=20261210-seed-soundtracks-01"}),
     Object.freeze({id:"seed-3",label:"SEED 3",src:"./seed3.mp3?v=20261210-seed-soundtracks-01"})
   ]);
-  const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"SECRET SECRET SEED 4",src:"./secret%20secret%20seed4.mp3?v=20261210-seed-soundtracks-01",secret:true});
+  const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"CENSORED!!",src:"https://sol-rng.fandom.com/wiki/Special:FilePath/Censored.mp3",secret:true});
   let selectedSeedSoundtrack = null;
   let seedChallengeMultiplier = 1;
   let goofySeedMode = false;
@@ -128,31 +128,55 @@
   let BACKGROUND_SPREAD_LAYER_FOUR_AT_MS = GAME_DURATION_MS - 10000;
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
-  const GOOFY_AMBIENT_MESSAGES=[
-    "beep boop. please clap.",
-    "the kernel is wearing a tiny hat.",
-    "who gave the files a kazoo?",
-    "ERROR 404: SERIOUSNESS NOT FOUND.",
-    "i am three beans in a trench coat.",
-    "please do not feed the slider after midnight.",
-    "the beans yearn for a little treat.",
-    "HONK // HONK // HONK // HONK",
-    "echante.",
-    "MARK!!!!!!!!",
-    "yo i didnt kwot hsi even existed",
-    "hhaa get robered.",
-    "THE BROCCOLI HAS ENTERED THE STREAM.",
-    "THE SUIT HAS ENTERED THE CHAT.",
-    "i wasnt ready for this patch note.",
-    "two pixels and a dream."
+  const PIXELATION_ARCADE_MESSAGES=[
+    "I am GOD!!!",
+    "Totally HARMLESS!!!",
+    "EGO EGO EGO",
+    "Enjoy your time HERE!!!",
+    "PRESS START 2 PLAY!",
+    "GAME OVER!",
+    "PLAYER 2 HAS JOINED!",
+    "POWER-UP ACQUIRED!",
+    "WARNING! ENEMIES APPROACHING!",
+    "PLAYER 1! READY!",
+    "INSERT COIN!",
+    "INSERT COIN TO CONTINUE!",
+    "CONGRATULATIONS! NEW HIGH SCORE!",
+    "DANGER! EVADE!",
+    "BOSS INCOMING!",
+    "FUEL LOW! RESUPPLY NEEDED!",
+    "ENTER YOUR NAME FOR HIGH SCORE!"
   ];
-  const GOOFY_CORRUPTION_WORDS=["BEANS.","BONK.","HONK.","WOBBLE.","GOOFY.","POTATO."];
+  const GOOFY_AMBIENT_MESSAGES=PIXELATION_ARCADE_MESSAGES;
+  const GOOFY_CORRUPTION_WORDS=PIXELATION_ARCADE_MESSAGES;
+  const PIXELATION_SUBTEXTS=[
+    "⇄ ◁ ▐▐ ▷ ⇄",
+    "CONGRATULATIONS! NEW HIGH SCORE!",
+    "POWER-UP ACQUIRED!",
+    "PLAYER 1! READY!",
+    "PRESS START 2 PLAY!",
+    "INSERT COIN!",
+    "DANGER! EVADE!",
+    "INSERT COIN TO CONTINUE!",
+    "FUEL LOW! RESUPPLY NEEDED!",
+    "BOSS INCOMING!",
+    "WARNING! ENEMIES APPROACHING!",
+    "PLAYER 2 HAS JOINED!",
+    "GAME OVER!",
+    "ENTER YOUR NAME FOR HIGH SCORE!",
+    "I am GOD!!!",
+    "Totally HARMLESS!!!",
+    "EGO EGO EGO",
+    "Enjoy your time HERE!!!"
+  ];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
   const AMBIENT_MESSAGE_HOLD_MIN_MS=1900;
   const AMBIENT_MESSAGE_HOLD_VARIANCE_MS=900;
   const AMBIENT_MESSAGE_GAP_MIN_MS=650;
   const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
   let overlay=null,audio=null,goofyFailureAudio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
+  let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null;
+  let pixelationPhraseTimer=null,pixelationPhraseIndex=0;
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
@@ -748,6 +772,24 @@
             </div>
           </section>
           <section id="seedGame" hidden aria-label="Frequency matching game">
+            <section id="seedPixelationStage" hidden aria-label="Pixelation visualizer and player status">
+              <div class="seed-pixelation-heading">
+                <strong>▣ PIXELATION ▣</strong>
+                <span id="seedPixelationPhrase" aria-live="off">⇄ ◁ ▐▐ ▷ ⇄</span>
+              </div>
+              <div class="seed-pixelation-core" aria-hidden="true">
+                <span class="seed-pixel-arrow seed-pixel-arrow-left">⇄</span>
+                <div class="seed-pixel-cube seed-pixel-cube-outer"><div class="seed-pixel-cube seed-pixel-cube-middle"><div class="seed-pixel-cube seed-pixel-cube-inner"></div></div></div>
+                <span class="seed-pixel-arrow seed-pixel-arrow-right">⇄</span>
+                <span class="seed-pixel-ship seed-pixel-ship-one">▲</span>
+                <span class="seed-pixel-ship seed-pixel-ship-two">◀</span>
+              </div>
+              <div class="seed-pixelation-players">
+                <div class="seed-pixel-player" id="seedPixelPlayerOne"><strong>PLAYER 1</strong><span>777 HP</span><i><b></b></i></div>
+                <div class="seed-pixel-player" id="seedPixelPlayerTwo"><strong>PLAYER 2</strong><span>777 HP</span><i><b></b></i></div>
+              </div>
+              <canvas id="seedPixelationVisualizer" aria-hidden="true"></canvas>
+            </section>
             <div id="seedHud">
               <span id="seedLayerLabel">LAYER 1 // SEED SIGNAL</span>
               <span id="seedGameClock" aria-live="off">03:30</span>
@@ -895,39 +937,39 @@
     if(!goofySeedMode||!overlay)return;
     const stageCopy={
       channels:{
-        kicker:"SILLY SIGNAL LAB // KEEP YOUR HANDS INSIDE THE WOBBLE",
-        title:"ALIGN THE WOBBLY THING",
-        copy:"The sliders have consumed three juice boxes. Match the numbers before the signal starts eating crayons.",
-        label:"GOOFY MODE // LAYER 1 // PEAK WOBBLE"
+        kicker:"CYBERSPACE // E.G.O. CORE // SIGNAL ALIGNMENT",
+        title:"ALIGN THE CYBERSPACE SIGNAL",
+        copy:"PLAYER 1! READY! Match the core frequency. The E.G.O. process claims this system is TOTALLY HARMLESS.",
+        label:"PIXELATION // LAYER 1 // CYBERSPACE"
       },
       files:{
-        kicker:"ARCHIVE OF VERY IMPORTANT GOOFS",
-        title:"SORT THE LITTLE GUYS",
-        copy:"Select a meme file, solve its custom prompt, press VERIFY INPUT, then choose the matching folder. Wrong folders are an instant BONK.",
-        label:"GOOFY MODE // LAYER 2 // BEAN SORTING"
+        kicker:"E.G.O. ARCHIVE // AVATAR DATA RECONSTRUCTION",
+        title:"RESTORE THE PIXEL RECORDS",
+        copy:"Select a file, inspect its image and clue, enter its answer, then verify it before choosing SYSTEM, ARCHIVE, or QUARANTINE.",
+        label:"PIXELATION // LAYER 2 // DATA RECOVERY"
       },
       final:{
-        kicker:"FINAL BOSS // THE BIG BONK",
-        title:"UN-WOBBLE THE WOBBLE",
-        copy:"One last set of suspiciously wiggly signals. Bring the numbers home, champion of beans.",
-        label:"GOOFY MODE // FINAL LAYER // BIG BONK ENERGY"
+        kicker:"CORE SYNCHRONIZATION // PLAYER 1 + PLAYER 2",
+        title:"STABILIZE THE E.G.O. CORE",
+        copy:"The final signal is desynchronized. Re-align the core before the CYBERSPACE session ends.",
+        label:"PIXELATION // FINAL LAYER // CORE SYNC"
       },
       recall:{
-        kicker:"MEMORY PARADE // THINK OF A BANANA",
-        title:"REMEMBER THE COLOUR BEANS",
-        copy:"A tiny parade of colours is coming. Remember the order. The colours have asked nicely.",
-        label:"GOOFY MODE // MEMORY PARADE"
+        kicker:"PIXEL ARRAY // PATTERN MEMORY",
+        title:"REPEAT THE PIXEL SEQUENCE",
+        copy:"Watch each image cue, memorize the order, and repeat the sequence. PLAYER 2 IS ONLINE.",
+        label:"PIXELATION // RECALL ARRAY"
       },
       waiting:{
-        kicker:"THE WAITING ROOM OF HONK",
-        title:"PLEASE ENJOY THIS BRIEF WOBBLE",
-        copy:"The next stage is putting on its tiny shoes. Please remain extremely silly.",
-        label:"GOOFY MODE // HOLD THE HONK"
+        kicker:"CYBERSPACE BUFFER // PLAYER 2 JOINING",
+        title:"PLAYER 2 HAS JOINED!",
+        copy:"The E.G.O. core is preparing the next array. Keep the signal synchronized.",
+        label:"PIXELATION // BUFFERING"
       }
     };
     const copy=stageCopy[currentStage]||stageCopy.channels;
     const titlebar=byId("seedProgramTitle");
-    if(titlebar)titlebar.textContent="SEED.EXE // GOOFY MODE";
+    if(titlebar)titlebar.textContent="▣ PIXELATION ▣ // CENSORED!!";
     const kicker=byId("seedStageKicker");
     const title=byId("seedStageTitle");
     const description=byId("seedStageCopy");
@@ -937,7 +979,77 @@
     if(description)description.textContent=copy.copy;
     if(label)label.textContent=copy.label;
     const layerDescription=byId("seedLayerDescription");
-    if(layerDescription)layerDescription.textContent="SYSTEM STATUS // BEANS SECURED // SILLY LEVELS CRITICAL";
+    if(layerDescription)layerDescription.textContent="CYBERSPACE // E.G.O. CORE ACTIVE // PLAYER 1 + PLAYER 2 ONLINE";
+  }
+
+
+  function stopPixelationPresentation(){
+    if(pixelationVisualizerFrame!==null)window.cancelAnimationFrame(pixelationVisualizerFrame);
+    pixelationVisualizerFrame=null;
+    if(pixelationPhraseTimer!==null)window.clearInterval(pixelationPhraseTimer);
+    pixelationPhraseTimer=null;
+    const stage=byId("seedPixelationStage");if(stage)stage.hidden=true;
+  }
+  function cyclePixelationPhrase(){
+    if(!goofySeedMode||!overlay||overlay.hidden||finished)return;
+    const node=byId("seedPixelationPhrase");if(!node)return;
+    if(pixelationPhraseIndex>=PIXELATION_SUBTEXTS.length)pixelationPhraseIndex=0;
+    node.textContent=PIXELATION_SUBTEXTS[pixelationPhraseIndex++];
+  }
+  function drawPixelationVisualizer(){
+    const canvas=byId("seedPixelationVisualizer");
+    if(!goofySeedMode||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    const ctx=pixelationVisualizerCanvasContext||(pixelationVisualizerCanvasContext=canvas.getContext("2d"));
+    if(!ctx){pixelationVisualizerFrame=null;return;}
+    ctx.clearRect(0,0,width,height);
+    const data=pixelationVisualizerData;
+    if(pixelationAudioAnalyser&&data)pixelationAudioAnalyser.getByteFrequencyData(data);
+    const bars=48,gap=Math.max(2,Math.round(3*dpr)),barWidth=Math.max(1,(width-gap*(bars-1))/bars);
+    const now=performance.now();
+    for(let i=0;i<bars;i++){
+      const sample=data?data[Math.min(data.length-1,Math.floor(i/bars*data.length))]/255:
+        (.16+.2*Math.abs(Math.sin(now*.0016+i*.57)));
+      const barHeight=Math.max(2*dpr,(.12+sample*.82)*height*.86);
+      const x=i*(barWidth+gap),y=(height-barHeight)/2;
+      ctx.fillStyle="rgba(255,35,120,.72)";ctx.fillRect(x-1*dpr,y+1*dpr,barWidth,barHeight);
+      ctx.fillStyle="rgba(0,220,255,.72)";ctx.fillRect(x+1*dpr,y-1*dpr,barWidth,barHeight);
+      ctx.fillStyle=i%3===0?"#fff36a":i%3===1?"#55f5ff":"#ff4fa7";
+      ctx.fillRect(x,y,barWidth,barHeight);
+    }
+    if(!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
+      pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
+    else pixelationVisualizerFrame=null;
+  }
+  function startPixelationPresentation(){
+    stopPixelationPresentation();
+    const stage=byId("seedPixelationStage");if(!stage)return;
+    stage.hidden=!goofySeedMode;
+    if(!goofySeedMode)return;
+    pixelationPhraseIndex=Math.floor(Math.random()*PIXELATION_SUBTEXTS.length);
+    cyclePixelationPhrase();
+    pixelationPhraseTimer=window.setInterval(cyclePixelationPhrase,3200);
+    try{
+      const AudioContextType=window.AudioContext||window.webkitAudioContext;
+      if(AudioContextType&&audio){
+        if(!pixelationAudioContext){
+          pixelationAudioContext=new AudioContextType();
+          pixelationAudioAnalyser=pixelationAudioContext.createAnalyser();
+          pixelationAudioAnalyser.fftSize=128;
+          pixelationAudioAnalyser.smoothingTimeConstant=.82;
+          pixelationAudioSourceNode=pixelationAudioContext.createMediaElementSource(audio);
+          pixelationAudioSourceNode.connect(pixelationAudioAnalyser);
+          pixelationAudioAnalyser.connect(pixelationAudioContext.destination);
+          pixelationVisualizerData=new Uint8Array(pixelationAudioAnalyser.frequencyBinCount);
+        }
+        if(pixelationAudioContext.state==="suspended")pixelationAudioContext.resume().catch(()=>{});
+      }
+    }catch(error){
+      logAdmin("PIXELATION // AUDIO VISUALIZER FALLBACK // "+String(error?.message||error));
+    }
+    pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
   }
 
   function spawnAmbientMessage(){
@@ -1023,10 +1135,10 @@
     preflight.querySelector(".seed-kicker").textContent=forceGoofySeedMode?"HIM OVERRIDE // GOOFY PRE-FLIGHT CHECK":"EXECUTION PERMISSION // PRE-FLIGHT CHECK";
     byId("seedWarningHeading").textContent=forceGoofySeedMode?"GOOFY SEED.EXE IS READY":"SEED.EXE IS READY";
     preflight.querySelector(".seed-copy").textContent=forceGoofySeedMode?
-      "THE BEANS HAVE BREACHED CONTAINMENT. PLEASE SECURE YOUR SILLY GOOSE.":
+      "A MYSTERIOUS E.G.O. IS SEALED INSIDE CYBERSPACE. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
     preflight.querySelector(".seed-warning-line").textContent=forceGoofySeedMode?
-      "GOOFINESS NOTICE: Expect wobbly headings, suspicious beans, and an unreasonable amount of honking.":
+      "PIXELATION NOTICE: Press Start 2P lettering, smooth RGB color cycling, pixel effects, and moving panels. The colors are animated without rapid full-screen flashing.":
       "VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.";
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
@@ -1069,6 +1181,8 @@
     audio.currentTime=0;audio.playbackRate=1;audioFailed=false;
     try{audio.preservesPitch=true;}catch(error){}
     const playPromise=audio.play();
+    if(goofySeedMode)startPixelationPresentation();
+    else stopPixelationPresentation();
     if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(()=>{
       audioFailed=true;const description=byId("seedLayerDescription");
       if(description&&!finished)description.textContent="AUDIO UNAVAILABLE // GAMEPLAY CONTINUES WITHOUT SOUND.";
@@ -1648,6 +1762,7 @@
   }
   function failSeedIllusionChallenge(){
     if(!seedIllusionActive||finished)return;
+    stopPixelationPresentation();
     playGoofyFailureSound();
     stopSeedIllusionChallenge();finished=true;stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
@@ -1754,7 +1869,7 @@
     window.IllusionedSFX?.playUi("filePick");
   }
 
-  function failSortingGame(){stopSeedIllusionChallenge();stopSeedPngCorruption();
+  function failSortingGame(){stopPixelationPresentation();stopSeedIllusionChallenge();stopSeedPngCorruption();
     if(finished)return;
     playGoofyFailureSound();
     finished=true;
@@ -2253,7 +2368,7 @@
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){playGoofyFailureSound();stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function failGame(){stopPixelationPresentation();playGoofyFailureSound();stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
     window.IllusionedSFX?.play("glitchBurst");
@@ -2317,7 +2432,7 @@
     return wasVisible;
   }
 
-  function closeProgram(){stopSeedIllusionChallenge();stopSeedSortPanelDrift();stopBalanceRestoredMusic();cancelSeedAudioFade();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function closeProgram(){stopPixelationPresentation();stopSeedIllusionChallenge();stopSeedSortPanelDrift();stopBalanceRestoredMusic();cancelSeedAudioFade();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();
@@ -2351,7 +2466,10 @@
     channelCount:channels.length,
     fileCount:files.length,
     finalTargetCount:finalTargets.length,
-    recallRoundCount:RECALL_LENGTHS.length
+    recallRoundCount:RECALL_LENGTHS.length,
+    pixelationPhrase:byId("seedPixelationPhrase")?.textContent||"",
+    pixelationVisualizerVisible:!Boolean(byId("seedPixelationStage")?.hidden),
+    pixelationVisualizerActive:pixelationVisualizerFrame!==null
   });
   window.terminateSeedProgramForSpread=terminateSeedProgramForSpread;
   window.startSeedProgram=startSeedProgram;
