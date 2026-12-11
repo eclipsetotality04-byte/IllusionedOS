@@ -40,7 +40,9 @@ async function enterHim(page) {
     memoryRequirement: document.querySelector("#loopedMemoryRequirement").textContent,
     bootScreenActive: document.querySelector("#loopedBootScreen").classList.contains("active"),
     primaryDesktopRevealCount: window.__primaryDesktopRevealCount,
-    primaryDesktopAudioPaused: document.querySelector("#backgroundAudio").paused
+    primaryDesktopAudioPaused: document.querySelector("#backgroundAudio").paused,
+    testSkipButtonsVisible: Array.from(document.querySelectorAll(".test-skip-button")).every(button=>!button.hidden&&!button.disabled),
+    memorySkipVisible: !document.querySelector("#loopedMemoryAdminSkip").hidden
   }));
   console.log("HIM ENTRY STATE", JSON.stringify(adminState));
   if (adminState.adminSkipHidden) {
@@ -48,6 +50,9 @@ async function enterHim(page) {
   }
   if (adminState.primaryDesktopRevealCount !== 0) {
     throw new Error("HIM unexpectedly revealed Desktop 1 before Desktop 2: " + JSON.stringify(adminState));
+  }
+  if (!adminState.testSkipButtonsVisible || !adminState.memorySkipVisible) {
+    throw new Error("HIM-only test controls were not exposed: " + JSON.stringify(adminState));
   }
   await expect(page.locator("#loopedBootScreen")).toBeVisible();
   await expect(page.locator("#loopedMemoryGame")).toBeVisible();
@@ -429,6 +434,38 @@ test("all audio assets preload immediately and blocked autoplay never creates a 
   });
   await expect(page.locator("#audioFallback")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("test skip controls are hidden and cannot be activated without HIM", async ({ page }) => {
+  await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
+  const initial=await page.evaluate(()=>({
+    buttons:Array.from(document.querySelectorAll(".test-skip-button")).map(button=>button.hidden),
+    memorySkipHidden:document.querySelector("#loopedMemoryAdminSkip").hidden,
+    him:himAdminEntry
+  }));
+  expect(initial.him).toBe(false);
+  expect(initial.buttons).toEqual([true,true,true]);
+  expect(initial.memorySkipHidden).toBe(true);
+  const state=await page.evaluate(()=>{
+    ["skipNodeCredentials","skipMessageRetrieval","skipSecurePuzzles","loopedMemoryAdminSkip"].forEach(id=>{
+      const button=document.getElementById(id);
+      button.hidden=false;button.disabled=false;button.click();
+    });
+    return {
+      him:himAdminEntry,
+      nodeAccepted:nodeCredentialsAccepted,
+      messageAccepted:messageRetrievalAccepted,
+      puzzlesSolved:securePuzzleSolved,
+      buttonsHidden:Array.from(document.querySelectorAll(".test-skip-button")).every(button=>button.hidden&&button.disabled),
+      memoryHidden:document.querySelector("#loopedMemoryAdminSkip").hidden
+    };
+  });
+  expect(state.him).toBe(false);
+  expect(state.nodeAccepted).toBe(false);
+  expect(state.messageAccepted).toBe(false);
+  expect(Object.values(state.puzzlesSolved).every(value=>!value)).toBe(true);
+  expect(state.buttonsHidden).toBe(true);
+  expect(state.memoryHidden).toBe(true);
 });
 
 test("standard authorization and Desktop 1 firmware boot", async ({ page }) => {
