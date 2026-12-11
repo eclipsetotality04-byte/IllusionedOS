@@ -60,7 +60,50 @@ style.textContent=[
 "#d2IdentitySpawn{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;perspective:900px}.d2-identity-word{position:absolute;display:block;max-width:96vw;white-space:pre;color:#0000FF;font-family:'Roboto Mono',monospace;font-weight:300;line-height:1.15;letter-spacing:.075em;text-shadow:0 0 8px rgba(0,0,255,.72);user-select:none;will-change:transform,opacity;animation:spreadWordDrift var(--spread-word-life,8s) ease-in-out forwards}.d2-identity-char{display:inline-block;color:#0000FF}.d2-identity-char.flash{animation:d2IdentityFlash var(--spread-flash-duration,2.1s) steps(2,end) var(--spread-flash-delay,0s) infinite}@keyframes d2IdentityFlash{0%,69%,73%,100%{color:#0000FF;text-shadow:0 0 8px rgba(0,0,255,.72)}70%,72%{color:#FFFFFF;text-shadow:0 0 8px #FFFFFF,0 0 18px rgba(255,255,255,.8)}}@media(prefers-reduced-motion:reduce){.d2-identity-word{animation:none;opacity:1}.d2-identity-char.flash{animation:none}}",
 "@media(max-width:600px){#d2RecoveryLauncher{width:88px;min-height:100px}#d2RecoveryLauncher img{width:50px;height:50px}#d2RecoveryWindow{width:calc(100% - 12px);height:calc(100% - 82px)}#d2RecoveryBody{padding:9px}.d2-cipher-form{flex-direction:column}.d2-cipher-form button{min-height:34px}.d2-identity-word{font-size:16px}}"
 ].join("\n");document.head.appendChild(style);
-const identityLayer=document.createElement("div");identityLayer.id="d2IdentitySpawn";identityLayer.setAttribute("aria-hidden","true");document.body.appendChild(identityLayer);let identityTimers=[];function spawnIdentity(){identityTimers.forEach(id=>window.clearTimeout(id));identityTimers=[];identityLayer.replaceChildren();if(typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<9;i++){const timer=window.setTimeout(()=>{if(!desktop.classList.contains("active"))return;const word=document.createElement("span");word.className="d2-identity-word";word.setAttribute("aria-hidden","true");const size=8+Math.random()*4,life=5.5+Math.random()*3;word.style.fontSize=size.toFixed(1)+"px";word.style.setProperty("--spread-word-life",life.toFixed(2)+"s");const estimatedWidth=8*size*.64,maxLeft=Math.max(2,Math.min(92,98-(estimatedWidth/Math.max(320,window.innerWidth))*100));word.style.left=(2+Math.random()*(maxLeft-2)).toFixed(2)+"%";word.style.top=(4+Math.random()*88).toFixed(2)+"vh";for(const character of "IDENTITY"){const span=document.createElement("span");span.className="d2-identity-char";span.textContent=character;if(Math.random()<.34){span.classList.add("flash");span.style.setProperty("--spread-flash-duration",(1.1+Math.random()*3.1).toFixed(2)+"s");span.style.setProperty("--spread-flash-delay",(-Math.random()*4.8).toFixed(2)+"s");}word.appendChild(span);}identityLayer.appendChild(word);window.setTimeout(()=>word.remove(),(life+1)*1000);while(identityLayer.children.length>30)identityLayer.removeChild(identityLayer.firstElementChild);},i*390);identityTimers.push(timer);}}
+const identityLayer=document.createElement("div");
+identityLayer.id="d2IdentitySpawn";
+identityLayer.setAttribute("aria-hidden","true");
+document.body.appendChild(identityLayer);
+let identityTimers=[];
+function stopIdentitySpawn(){
+ identityTimers.forEach(id=>window.clearTimeout(id));
+ identityTimers=[];
+ identityLayer.replaceChildren();
+}
+function spawnIdentity(){
+ stopIdentitySpawn();
+ if(typeof window.matchMedia==="function"&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ for(let i=0;i<9;i++){
+  const timer=window.setTimeout(()=>{
+   if(!desktop.classList.contains("active")||!panel.classList.contains("active"))return;
+   const word=document.createElement("span");
+   word.className="d2-identity-word";
+   word.setAttribute("aria-hidden","true");
+   const size=8+Math.random()*4,life=5.5+Math.random()*3;
+   word.style.fontSize=size.toFixed(1)+"px";
+   word.style.setProperty("--spread-word-life",life.toFixed(2)+"s");
+   const estimatedWidth=8*size*.64;
+   const maxLeft=Math.max(2,Math.min(92,98-(estimatedWidth/Math.max(320,window.innerWidth))*100));
+   word.style.left=(2+Math.random()*(maxLeft-2)).toFixed(2)+"%";
+   word.style.top=(4+Math.random()*88).toFixed(2)+"vh";
+   for(const character of "IDENTITY"){
+    const span=document.createElement("span");
+    span.className="d2-identity-char";
+    span.textContent=character;
+    if(Math.random()<.34){
+     span.classList.add("flash");
+     span.style.setProperty("--spread-flash-duration",(1.1+Math.random()*3.1).toFixed(2)+"s");
+     span.style.setProperty("--spread-flash-delay",(-Math.random()*4.8).toFixed(2)+"s");
+    }
+    word.appendChild(span);
+   }
+   identityLayer.appendChild(word);
+   window.setTimeout(()=>word.remove(),(life+1)*1000);
+   while(identityLayer.children.length>30)identityLayer.removeChild(identityLayer.firstElementChild);
+  },i*390);
+  identityTimers.push(timer);
+ }
+}
 const launcher=document.createElement("button");launcher.id="d2RecoveryLauncher";launcher.type="button";launcher.setAttribute("aria-label","Open recovered poem cipher archive");launcher.innerHTML='<img src="./Reg-Folder.png" alt=""><span>RECOVERY<br>FRAGMENTS</span>';const iconGrid=$("loopedDesktopIcons");if(!iconGrid)throw new Error("Desktop 2 icon grid not found");iconGrid.appendChild(launcher);
 const panel=document.createElement("section");panel.id="d2RecoveryWindow";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","false");panel.setAttribute("aria-label","Desktop 2 Recovery Fragments");
 panel.innerHTML=[
@@ -93,11 +136,18 @@ form.append(input,submit);card.append(form,message);
 if(progress.solved.every(Boolean)){const final=document.createElement("pre");final.className="d2-cipher-text";final.textContent="INDEX COMPLETE.";host.appendChild(final);}
 }
 function open(){panel.classList.add("active");panel.style.zIndex="214";launcher.setAttribute("aria-expanded","true");render();spawnIdentity();window.setIllusionedProcessTitle?.("RECOVERY FRAGMENTS","DESKTOP 2");}
-function close(){const wasOpen=panel.classList.contains("active");panel.classList.remove("active");launcher.setAttribute("aria-expanded","false");if(wasOpen&&desktop.classList.contains("active"))window.setIllusionedProcessTitle?.("SECONDARY SESSION","DESKTOP 2");}
+function close(){const wasOpen=panel.classList.contains("active");panel.classList.remove("active");stopIdentitySpawn();launcher.setAttribute("aria-expanded","false");if(wasOpen&&desktop.classList.contains("active"))window.setIllusionedProcessTitle?.("SECONDARY SESSION","DESKTOP 2");}
 launcher.addEventListener("click",open);$("d2RecoveryClose").addEventListener("click",close);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("active"))close();});
 window.addEventListener("storage",event=>{if(event.key===STAGE3_KEY)render();});
-window.setInterval(()=>{const show=desktop.classList.contains("active");launcher.classList.toggle("visible",show);if(!show)close();},1000);
+const syncLauncherVisibility=()=>{
+ const show=desktop.classList.contains("active");
+ launcher.classList.toggle("visible",show);
+ if(!show)close();
+};
+const desktopVisibilityObserver=new MutationObserver(syncLauncherVisibility);
+desktopVisibilityObserver.observe(desktop,{attributes:true,attributeFilter:["class"]});
+syncLauncherVisibility();
 render();
 window.IllusionedDesktop2Recovery={open,close,render,getProgress:()=>({solved:progress.solved.slice()})};
 })();
