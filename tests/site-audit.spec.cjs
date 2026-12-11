@@ -2586,7 +2586,7 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'function startPixelationPresentation()',
     'function drawPixelationVisualizer()',
     'stage.classList.add("is-floating")',
-    'game.insertBefore(stage,game.firstChild)',
+    'game.insertBefore(pixelationStage,game.firstChild)',
     'seedPixelationVisualizer',
     'function playGoofyFailureSound',
     'goofy%20failure.mp3',
