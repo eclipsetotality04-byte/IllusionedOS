@@ -7884,7 +7884,10 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   loopedReturnShortcutAvailable = true;
   pausePrimaryCodeStreams();
   const primaryMusic=$("backgroundAudio");
-  if(primaryMusic)primaryMusic.muted=true;
+  if(primaryMusic){
+    primaryMusic.muted=true;
+    stopAudio(primaryMusic);
+  }
   const secondaryMusic=$("loopedThemeAudio");
   if(secondaryMusic){
     secondaryMusic.loop=true;
