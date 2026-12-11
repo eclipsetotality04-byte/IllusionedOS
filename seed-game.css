@@ -2248,18 +2248,32 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 }
 #seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i b{
   display:block;width:100%;height:100%;
-  background:linear-gradient(90deg,#45e9ff,#8dffb7,#ff62dc);
+  background:linear-gradient(90deg,#ff3e58 0 33.333%,#45f27b 33.333% 66.666%,#438cff 66.666% 100%);
+  box-shadow:0 0 6px rgba(69,242,123,.24);
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i{
+  overflow:hidden;background:#050916!important;border:1px solid rgba(186,209,255,.38)!important;
 }
 #seedProgramOverlay.seed-pixelation-mode #seedPixelationVisualizer{
-  display:block;
-  width:100%;
-  height:34px;
-  min-height:34px;
-  background:#020817;
-  border:1px solid #3555ad;
-  box-shadow:0 0 10px rgba(0,200,255,.16);
-  image-rendering:pixelated;
+  display:block;width:100%;height:42px;min-height:42px;max-width:100%;
+  overflow:hidden;box-sizing:border-box;background:#020611!important;
+  border:1px solid transparent!important;border-image:linear-gradient(90deg,#ff3e58,#45f27b,#438cff) 1!important;
+  box-shadow:0 0 10px rgba(67,140,255,.16),inset 0 0 8px rgba(0,0,0,.42)!important;
+  image-rendering:auto;
 }
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-core{isolation:isolate;overflow:hidden!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-scene{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;display:block!important;overflow:hidden!important;
+  clip-path:inset(0)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-cube{
+  border-color:rgba(255,255,255,.82)!important;
+  box-shadow:-2px 0 0 rgba(255,62,88,.72),2px 0 0 rgba(67,140,255,.72),0 0 9px rgba(69,242,123,.22)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-cube-outer{border-color:#ff3e58!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-cube-middle{border-color:#45f27b!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-cube-inner{border-color:#438cff!important}
 #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage.is-floating{
   position:fixed;
   top:max(7px,env(safe-area-inset-top));
