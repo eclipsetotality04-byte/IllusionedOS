@@ -1360,3 +1360,111 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     scale:none!important;
   }
 }
+
+
+/* SUPPLIED ERROR PANEL // reused as the repeating Pixelation surface texture */
+#seedProgramOverlay.seed-goofy-mode .seed-warning-box,
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError:not(.is-disrupted),
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage{
+  background-image:
+    linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)),
+    url("./assets/seed-goofy/pixelation-error-panel.webp?v=20261211-pixelation-panel-01");
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  image-rendering:pixelated;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramWindow{
+  box-shadow:-6px 0 0 rgba(255,0,75,.84),6px 0 0 rgba(0,220,255,.84),0 0 34px rgba(255,255,255,.24);
+}
+#seedProgramOverlay.seed-goofy-mode .seed-ambient-message,
+#seedProgramOverlay.seed-goofy-mode .seed-corruption-word{
+  color:#111!important;
+  opacity:.42;
+  font-family:"Press Start 2P","Courier New",monospace!important;
+  font-size:clamp(8px,1.4vw,13px);
+  line-height:1.75;
+  letter-spacing:.025em;
+  text-shadow:-2px 0 rgba(255,0,90,.85),2px 0 rgba(0,205,255,.9),0 0 5px rgba(255,255,255,.8);
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.85));
+  animation:seedPixelationTextGlitch 1.4s steps(2,end) infinite,seedPixelationHue 4.7s linear infinite;
+  pointer-events:none;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-corruption-word{
+  opacity:.32;
+  font-size:clamp(7px,1.1vw,11px);
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading,
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-players,
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-core,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{
+  image-rendering:pixelated;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{
+  border:2px solid #111;
+  box-shadow:-3px 0 0 #ff2875,3px 0 0 #00cfff,0 0 18px rgba(0,200,255,.22);
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationPhrase{
+  min-height:2.1em;
+  line-height:1.7;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player{
+  box-shadow:-2px 0 #ff286c,2px 0 #00cfff,0 3px 0 rgba(0,0,0,.15);
+}
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError:not(.is-disrupted),
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input{
+  animation-duration:1.55s,5.2s;
+}
+@keyframes seedPixelationPanelWobble{
+  0%,100%{translate:0 0;rotate:0deg;scale:calc(1 + var(--seed-pixel-energy,0)*.035)}
+  17%{translate:0 -9px;rotate:-.9deg;scale:calc(1 + var(--seed-pixel-energy,0)*.065)}
+  34%{translate:0 5px;rotate:1.1deg;scale:calc(1 + var(--seed-pixel-energy,0)*.02)}
+  53%{translate:0 -8px;rotate:-.95deg;scale:calc(1 + var(--seed-pixel-energy,0)*.06)}
+  72%{translate:0 4px;rotate:.85deg;scale:calc(1 + var(--seed-pixel-energy,0)*.025)}
+  89%{translate:0 -3px;rotate:-.35deg;scale:calc(1 + var(--seed-pixel-energy,0)*.045)}
+}
+@keyframes seedPixelationControlBounce{
+  0%,100%{translate:0 0;rotate:0deg;scale:calc(1 + var(--seed-pixel-energy,0)*.02)}
+  23%{translate:0 -6px;rotate:-1deg;scale:calc(1 + var(--seed-pixel-energy,0)*.07)}
+  48%{translate:0 3px;rotate:1.1deg;scale:calc(1 + var(--seed-pixel-energy,0)*.025)}
+  73%{translate:0 -5px;rotate:-.8deg;scale:calc(1 + var(--seed-pixel-energy,0)*.06)}
+}
+@keyframes seedPixelationWindowWobble{
+  0%,100%{rotate:0deg;scale:calc(1 + var(--seed-pixel-energy,0)*.012)}
+  20%{rotate:-.4deg;scale:calc(1 + var(--seed-pixel-energy,0)*.035)}
+  40%{rotate:.5deg;scale:calc(1 + var(--seed-pixel-energy,0)*.008)}
+  62%{rotate:-.35deg;scale:calc(1 + var(--seed-pixel-energy,0)*.03)}
+  82%{rotate:.35deg;scale:calc(1 + var(--seed-pixel-energy,0)*.012)}
+}
+@keyframes seedPixelationTextGlitch{
+  0%,100%{translate:0 0;clip-path:inset(0)}
+  22%{translate:-1px 0;clip-path:inset(0 0 24% 0)}
+  24%{translate:1px 0;clip-path:inset(16% 0 0 0)}
+  50%{translate:0 0;clip-path:inset(0)}
+  76%{translate:1px 0;clip-path:inset(0 0 0 12%)}
+}
+@media(max-width:620px){
+  #seedProgramOverlay.seed-goofy-mode .seed-ambient-message{font-size:8px;max-width:88%;overflow-wrap:anywhere}
+  #seedProgramOverlay.seed-goofy-mode .seed-corruption-word{font-size:7px}
+  #seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading{font-size:7px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationPhrase{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode .seed-ambient-message,
+  #seedProgramOverlay.seed-goofy-mode .seed-corruption-word{animation:none!important}
+}
