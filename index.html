@@ -9808,6 +9808,9 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
     }else if(meetingDatePuzzleUnlocked){
       result.textContent="TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 IS ALREADY UNLOCKED.";
       output.appendChild(result);
+      $("puppetTerminalOverlay").hidden=true;
+      $("puppetTerminalOverlay").setAttribute("aria-hidden","true");
+      $("puppetMazeRestore").hidden=true;
       openSecureBoardWindow();
       $("secureBoardAnswer3").focus();
     }else{
