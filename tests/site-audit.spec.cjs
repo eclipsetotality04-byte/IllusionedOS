@@ -273,7 +273,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-spread-hardening-03"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-spread-hardening-04"></script>'), "Pixelation JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -1815,7 +1815,7 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
   await page.locator("#loopedLemniscateInput").fill("not-the-override");
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("CREDENTIAL REJECTED");
-  await page.locator("#loopedLemniscateInput").fill("796f752077657265206a757374206c696b6520227468656d222077686f20616c7761797320636f706965642e");
+  await page.locator("#loopedLemniscateInput").fill(testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,53,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]));
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
@@ -1930,7 +1930,7 @@ test("you_were_here.png opens the repository image and its ? hotspot reveals the
   await expect(output).toContainText("Wh4t 65-6c-73-65 do you w1nt to r3pl1c4t3?");
   await terminalInput.fill("continue");
   await terminalInput.press("Enter");
-  const credential = "796f752077657265206a757374206c696b6520227468656d222077686f20616c7761797320636f706965642e";
+  const credential = testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,53,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]);
   await expect(output).toContainText(credential);
   await terminalInput.fill("continue");
   await terminalInput.press("Enter");
@@ -2783,7 +2783,7 @@ test("Pixelation preflight locks the NOVICE beatmap before launch", async ({ pag
   await expect(page.locator("#seedPreflightProceed")).toHaveText("START NOVICE MODE");
 });
 test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-spread-hardening-03",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-spread-hardening-04",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
   const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-novice-02",SITE_URL).href);
@@ -3052,7 +3052,7 @@ test("Pixelation references remain available without a random SEED easter egg", 
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-spread-hardening-03",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-spread-hardening-04",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).not.toContain("secretRoll");
