@@ -5245,10 +5245,10 @@ function preloadAudioAssetsForBoot() {
   preloadAllAudioAssets();
 }
 
-function safePlay(audioElement, label) {
+function safePlay(audioElement, label, preservePosition=false) {
   if (!audioElement || spreadAudioLockActive) return null;
   try {
-    audioElement.currentTime = 0;
+    if(!preservePosition)audioElement.currentTime = 0;
     const promise = audioElement.play();
     if (promise && typeof promise.catch === "function") {
       promise.catch(error => {
@@ -5295,7 +5295,7 @@ function activateDesktopAudio(audioElement,volume,label,otherTrack,preservePosit
   audioElement.muted=false;
   if(!preservePosition){try{audioElement.currentTime=0;}catch(error){}}
   if(!audioElement.paused)return Promise.resolve();
-  return safePlay(audioElement,label);
+  return safePlay(audioElement,label,preservePosition);
 }
 
 let loopedThemeAudioContext = null;
