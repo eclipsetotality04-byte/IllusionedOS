@@ -2506,6 +2506,16 @@ test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens pause
   await expect(page.locator("#timeskipMonthSelect")).toBeVisible();
   await expect(page.locator("#timeskipDaySelect")).toBeDisabled();
 
+  const leapYear = await page.evaluate(() => {
+    const years=[...document.querySelector("#timeskipYearSelect").options].map(option=>Number(option.value)).filter(Boolean);
+    return years.find(year=>year%4===0&&(year%100!==0||year%400===0));
+  });
+  await page.locator("#timeskipYearSelect").selectOption(String(leapYear));
+  await page.locator("#timeskipMonthSelect").selectOption("02");
+  const februaryDays=await page.locator("#timeskipDaySelect option").evaluateAll(options=>options.map(option=>option.value).filter(Boolean));
+  expect(februaryDays).toContain("29");
+  expect(februaryDays.at(-1)).toBe("29");
+
   const meetingDates = await page.evaluate(() => {
     const parts=getMeetingDateParts();
     const iso=getMeetingDateIso();
@@ -2544,6 +2554,7 @@ test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens pause
   await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
   await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
   await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
+  await expect(page.locator("#testKeyOverlay")).not.toHaveClass(/active/);
   await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
   await expect(page.locator("#secureBoardPrompt")).toHaveText("DATE SYNCHRONIZED // PUZZLE 03 ACTIVE");
   const pausedState=await page.evaluate(()=>({
