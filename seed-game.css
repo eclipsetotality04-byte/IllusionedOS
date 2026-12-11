@@ -1524,3 +1524,321 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 @media(prefers-reduced-motion:reduce){
   #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{transform:translateX(-50%)}
 }
+
+
+/* GOOFY SEED // GLOBAL NIGHT-SCREEN PANEL THEME
+   Match the supplied reference: near-black navy surfaces, cobalt edges,
+   lavender headings, lime status text, and deep blue action buttons. */
+#seedProgramOverlay.seed-goofy-mode{
+  --goofy-screen:#030511;
+  --goofy-panel:#070b1b;
+  --goofy-panel-deep:#030611;
+  --goofy-panel-raised:#0a1228;
+  --goofy-border:#202d83;
+  --goofy-border-bright:#343fba;
+  --goofy-text:#d5d9f4;
+  --goofy-muted:#9ca6d0;
+  --goofy-lavender:#b3b7ff;
+  --goofy-lime:#c9ef84;
+  --goofy-teal:#00283d;
+  color:var(--goofy-text)!important;
+  color-scheme:dark;
+  background:var(--goofy-screen)!important;
+  background-image:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramWindow,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-program-window{
+  color:var(--goofy-text)!important;
+  background:var(--goofy-panel-deep)!important;
+  background-image:none!important;
+  border:1px solid var(--goofy-border)!important;
+  outline:0!important;
+  box-shadow:0 0 20px rgba(0,0,255,.16),0 0 0 1px rgba(18,31,91,.35)!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-titlebar{
+  color:var(--goofy-lavender)!important;
+  background:#080d22!important;
+  background-image:none!important;
+  border-bottom:1px solid var(--goofy-border-bright)!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-titlebar strong{
+  color:var(--goofy-lavender)!important;
+  text-shadow:0 0 7px rgba(151,164,255,.18)!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramBody,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-window-body{
+  color:var(--goofy-text)!important;
+  background:#030714!important;
+  background-image:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError:not(.is-disrupted),
+#seedProgramOverlay.seed-goofy-mode #seedRecallError.is-disrupted,
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode .seed-warning-box,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-independent-panel,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage,
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps{
+  color:var(--goofy-text)!important;
+  background:var(--goofy-panel)!important;
+  background-image:none!important;
+  border:1px solid var(--goofy-border)!important;
+  outline:0!important;
+  box-shadow:inset 0 0 0 1px rgba(74,94,190,.06)!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError,
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+#seedProgramOverlay.seed-goofy-mode .seed-warning-box,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage{
+  background-image:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-kicker,
+#seedProgramOverlay.seed-goofy-mode #seedLayerLabel,
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-name,
+#seedProgramOverlay.seed-goofy-mode .seed-folder strong,
+#seedProgramOverlay.seed-goofy-mode .seed-file strong,
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps strong{
+  color:var(--goofy-lavender)!important;
+  text-shadow:0 0 7px rgba(151,164,255,.12)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-heading,
+#seedProgramOverlay.seed-goofy-mode #seedGameClock,
+#seedProgramOverlay.seed-goofy-mode #seedLayerDescription,
+#seedProgramOverlay.seed-goofy-mode #seedFileStatus,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-count,
+#seedProgramOverlay.seed-goofy-mode .seed-readout,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualCount,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInputStatus,
+#seedProgramOverlay.seed-goofy-mode .seed-recall-meta,
+#seedProgramOverlay.seed-goofy-mode .seed-recall-progress,
+#seedProgramOverlay.seed-goofy-mode #seedRecallProgress,
+#seedProgramOverlay.seed-goofy-mode #seedRecallStatus{
+  color:var(--goofy-lime)!important;
+  text-shadow:0 0 7px rgba(201,239,132,.10)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-copy,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-help,
+#seedProgramOverlay.seed-goofy-mode .seed-file small,
+#seedProgramOverlay.seed-goofy-mode .seed-folder small,
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input>small,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-copy,
+#seedProgramOverlay.seed-goofy-mode #seedRecallCopy{
+  color:#b6bfdc!important;
+  text-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-button,
+#seedProgramOverlay.seed-goofy-mode #seedGameExit,
+#seedProgramOverlay.seed-goofy-mode .seed-folder,
+#seedProgramOverlay.seed-goofy-mode .seed-file,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInputSubmit{
+  color:#dce5ff!important;
+  background:var(--goofy-teal)!important;
+  border:1px solid var(--goofy-border-bright)!important;
+  border-radius:0!important;
+  box-shadow:inset 0 0 0 1px rgba(82,129,200,.08)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-file{
+  background:#070e22!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-folder{
+  background:#002238!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-button:hover,
+#seedProgramOverlay.seed-goofy-mode .seed-folder:hover,
+#seedProgramOverlay.seed-goofy-mode .seed-file:hover,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInputSubmit:hover{
+  border-color:#7183ff!important;
+  background:#0a2840!important;
+  box-shadow:inset 0 0 0 1px rgba(126,152,255,.15)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-file[aria-pressed="true"],
+#seedProgramOverlay.seed-goofy-mode .seed-folder.is-hint-target{
+  border-color:var(--goofy-lime)!important;
+  background:#102d35!important;
+  box-shadow:inset 0 0 0 1px rgba(201,239,132,.2),0 0 10px rgba(201,239,132,.08)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-file.is-sorted{
+  background:#050d18!important;
+  border-color:#28365d!important;
+  color:#7582a9!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedGameExit{
+  color:#d4d8ff!important;
+  background:#09152a!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInput{
+  color:#e0e8ff!important;
+  caret-color:var(--goofy-lime);
+  background:#020611!important;
+  border:1px solid #5365ba!important;
+  border-radius:0!important;
+  color-scheme:dark;
+}
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInput::placeholder{color:#7c87b4!important}
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input label{color:var(--goofy-lavender)!important}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps{
+  background:#050a18!important;
+  border:1px solid #2b367f!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps li::marker{color:var(--goofy-lime)!important}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps em{color:var(--goofy-lime)!important}
+#seedProgramOverlay.seed-goofy-mode .seed-frequency-wave{
+  background:linear-gradient(90deg,rgba(10,18,54,.55),rgba(20,27,75,.85),rgba(10,18,54,.55))!important;
+  border-top:1px solid #273379!important;
+  border-bottom:1px solid #273379!important;
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-wave-path{
+  stroke:#fa4d91!important;
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-wave-secondary{
+  stroke:#5be7ff!important;
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-match-track,
+#seedProgramOverlay.seed-goofy-mode #seedProgressTrack{
+  background:#08142b!important;
+  border:1px solid #24316c!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgressFill,
+#seedProgramOverlay.seed-goofy-mode #seedMatchProgress{
+  background:#1717e8!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedRecallCue,
+#seedProgramOverlay.seed-goofy-mode .seed-recall-cue,
+#seedProgramOverlay.seed-goofy-mode #seedRecallColors .recall-color,
+#seedProgramOverlay.seed-goofy-mode .recall-color.recall-image{
+  color:#dce2ff!important;
+  background:#070d21!important;
+  border-color:#27358a!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-recall-cue.is-goofy-image img,
+#seedProgramOverlay.seed-goofy-mode .recall-color.recall-image img{
+  background:#050918!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-residual-target{
+  background:#08132b!important;
+  border:2px solid #29388f!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-residual-target:active,
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-residual-target.is-tapped{
+  filter:brightness(1.14);
+  box-shadow:0 0 12px rgba(91,231,255,.18)!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage{
+  color:var(--goofy-text)!important;
+  background:#050918!important;
+  border-color:#27358a!important;
+  box-shadow:inset 0 0 0 1px rgba(91,231,255,.06)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading,
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading strong{
+  color:var(--goofy-lavender)!important;
+  text-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationPhrase{color:var(--goofy-lime)!important;text-shadow:none!important}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-core{
+  background:#020713!important;
+  border:1px solid #27358a!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player{
+  color:#dce2ff!important;
+  background:#080e20!important;
+  border:1px solid #26347e!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player i{background:#101a31!important;border-color:#34406e!important}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{
+  background:#020611!important;
+  border:1px solid #2d3b8c!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-echo-independent-panel{background:#070b1b!important}
+#seedProgramOverlay.seed-goofy-mode .seed-file-meme-thumb{
+  background:#020611!important;border-color:#27358a!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-frequency-interrupt{
+  background:rgba(2,5,17,.94)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-frequency-interrupt img{
+  border-color:#4b63b8!important;box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-ambient-message,
+#seedProgramOverlay.seed-goofy-mode .seed-corruption-word{
+  color:#aeb7f2!important;
+  text-shadow:0 0 4px rgba(120,145,255,.2)!important;
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramWindow,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-program-window,
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError,
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode .seed-warning-box,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-window-body,
+#seedProgramOverlay.seed-goofy-mode .seed-echo-independent-panel{
+  background-image:none!important;
+}
+
+/* PERFORMANCE // Preserve movement, reduce per-control and filter repaint work. */
+#seedProgramOverlay.seed-goofy-mode .seed-file,
+#seedProgramOverlay.seed-goofy-mode .seed-folder,
+#seedProgramOverlay.seed-goofy-mode .seed-button:not(:disabled){
+  animation:none!important;
+  filter:none!important;
+  will-change:auto;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-file:hover,
+#seedProgramOverlay.seed-goofy-mode .seed-folder:hover,
+#seedProgramOverlay.seed-goofy-mode .seed-button:hover{
+  translate:0 -2px;
+  rotate:0deg;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-wave-path,
+#seedProgramOverlay.seed-goofy-mode .seed-frequency-wave,
+#seedProgramOverlay.seed-goofy-mode .seed-file,
+#seedProgramOverlay.seed-goofy-mode .seed-folder{
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-cube{
+  animation-duration:7s,2.8s!important;
+  box-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-ship,
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-arrow{
+  text-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode *{
+    scroll-behavior:auto!important;
+  }
+}
