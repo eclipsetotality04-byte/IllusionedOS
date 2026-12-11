@@ -799,6 +799,8 @@ test("HIM enters Desktop 2 directly and desktop soundtracks switch cleanly on re
   expect(secondary.secondarySrc).toContain("METAROOM");
   expect(secondary.secondaryTime).toBeGreaterThan(0);
   expect(secondary.secondaryError).toBeNull();
+  await page.evaluate(()=>document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true})));
+  expect(await page.locator("#loopedThemeAudio").evaluate(audio=>audio.muted)).toBe(false);
 
   await page.locator("#loopedReturn").click();
   await expect(page.locator("#loopedDesktop")).not.toHaveClass(/active/);
@@ -807,6 +809,8 @@ test("HIM enters Desktop 2 directly and desktop soundtracks switch cleanly on re
     const secondary=document.querySelector("#loopedThemeAudio");
     return !primary.paused&&!primary.muted&&primary.loop&&secondary.paused;
   },null,{timeout:10000});
+  await page.evaluate(()=>document.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true})));
+  expect(await page.locator("#backgroundAudio").evaluate(audio=>audio.muted)).toBe(false);
   await page.locator("#returnToLoopedDesktop").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
   await page.waitForFunction(()=>{
