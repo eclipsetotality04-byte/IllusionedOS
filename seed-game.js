@@ -890,7 +890,7 @@
     overlay.appendChild(skipPrompt);
     const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
     illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
-    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedPixelationResidualTapPanel" class="seed-pixelation-residual-panel" hidden><button id="seedPixelationResidualTarget" class="seed-pixelation-residual-target" type="button" aria-label="Capture Pixelation reference fragments 50 times"><img src="./assets/seed-pixelation/mark-rober.webp?v=20261210-pixelation-seed-01" alt="Residual Trace meme image" loading="eager" draggable="false"></button><p>CAPTURE 50 PIXEL FRAGMENTS TO CONTINUE.</p><strong id="seedPixelationResidualCount" aria-live="polite">00 / 50</strong></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
+    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedPixelationResidualTapPanel" class="seed-pixelation-residual-panel" hidden><button id="seedPixelationResidualTarget" class="seed-pixelation-residual-target" type="button" aria-label="Capture Pixelation reference fragments 50 times"><img src="./assets/seed-pixelation/pixelation-boot.jpg?v=20261211-reference-01" alt="Pixelation boot-frame reference" loading="eager" draggable="false"></button><p>CAPTURE 50 PIXEL FRAGMENTS TO CONTINUE.</p><strong id="seedPixelationResidualCount" aria-live="polite">00 / 50</strong></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
     overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
@@ -942,40 +942,14 @@
   function applyPixelationPresentation(){
     if(!pixelationMode||!overlay)return;
     const stageCopy={
-      channels:{
-        kicker:"CYBERSPACE // E.G.O. CORE // SIGNAL ALIGNMENT",
-        title:"ALIGN THE CYBERSPACE SIGNAL",
-        copy:"PLAYER 1! READY! Match the core frequency. The E.G.O. process claims this system is TOTALLY HARMLESS.",
-        label:"PIXELATION // LAYER 1 // CYBERSPACE"
-      },
-      files:{
-        kicker:"E.G.O. ARCHIVE // AVATAR DATA RECONSTRUCTION",
-        title:"RESTORE THE PIXEL FRAMES",
-        copy:"Select a file, inspect its image and clue, enter its answer, then verify it before choosing SYSTEM, ARCHIVE, or QUARANTINE.",
-        label:"PIXELATION // LAYER 2 // DATA RECOVERY"
-      },
-      final:{
-        kicker:"CORE SYNCHRONIZATION // PLAYER 1 + PLAYER 2",
-        title:"STABILIZE THE E.G.O. CORE",
-        copy:"The final signal is desynchronized. Re-align the core before the CYBERSPACE session ends.",
-        label:"PIXELATION // FINAL LAYER // CORE SYNC"
-      },
-      recall:{
-        kicker:"PIXEL ARRAY // PATTERN MEMORY",
-        title:"REPEAT THE PIXEL SEQUENCE",
-        copy:"Watch each image cue, memorize the order, and repeat the sequence. PLAYER 2 IS ONLINE.",
-        label:"PIXELATION // RECALL ARRAY"
-      },
-      waiting:{
-        kicker:"CYBERSPACE BUFFER // PLAYER 2 JOINING",
-        title:"PLAYER 2 HAS JOINED!",
-        copy:"The E.G.O. core is preparing the next array. Keep the signal synchronized.",
-        label:"PIXELATION // BUFFERING"
-      }
+      channels:{kicker:"PIXELATION // CYBERSPACE // SIGNAL ALIGNMENT",title:"ALIGN THE PIXEL SIGNAL",copy:"Match the reference frequency while the source-video frames move through the sequence.",label:"PIXELATION // LAYER 1 // CYBERSPACE"},
+      files:{kicker:"PIXELATION // REFERENCE ARCHIVE",title:"RESTORE THE PIXEL FRAMES",copy:"Identify each source-video frame from its image and clue, verify its answer, then file it into the matching visual category.",label:"PIXELATION // LAYER 2 // REFERENCE RECOVERY"},
+      final:{kicker:"PIXELATION // FINAL SYNCHRONIZATION",title:"STABILIZE THE PIXEL SIGNAL",copy:"The final reference sequence is desynchronized. Re-align the core before the session ends.",label:"PIXELATION // FINAL LAYER // CORE SYNC"},
+      recall:{kicker:"PIXELATION // FRAME MEMORY",title:"REPEAT THE REFERENCE SEQUENCE",copy:"Watch the source-video frames, memorize their order, and repeat the sequence.",label:"PIXELATION // RECALL ARRAY"},
+      waiting:{kicker:"PIXELATION // FRAME BUFFER",title:"REFERENCE FRAMES BUFFERING",copy:"The next source-video frame is loading. Keep the signal synchronized.",label:"PIXELATION // BUFFERING"}
     };
     const copy=stageCopy[currentStage]||stageCopy.channels;
-    const titlebar=byId("seedProgramTitle");
-    setTextIfChanged(titlebar,"▣ PIXELATION ▣ // MARK ROBER AUDIO");
+    setTextIfChanged(byId("seedProgramTitle"),"▣ PIXELATION ▣ // MARK ROBER AUDIO");
     setTextIfChanged(byId("seedStageKicker"),copy.kicker);
     setTextIfChanged(byId("seedStageTitle"),copy.title);
     setTextIfChanged(byId("seedStageCopy"),copy.copy);
@@ -1240,7 +1214,7 @@
     resetGameState();syncHimSkipControls();
     const preflight=byId("seedPreflight");
     preflight.querySelector(".seed-kicker").textContent=forcePixelationMode?"HIM OVERRIDE // PIXELATION PRE-FLIGHT CHECK":"EXECUTION PERMISSION // PRE-FLIGHT CHECK";
-    byId("seedWarningHeading").textContent=forcePixelationMode?"PIXELATION SEED.EXE IS READY":"SEED.EXE IS READY";
+    byId("seedWarningHeading").textContent=forcePixelationMode?"PIXELATION MODE IS READY":"SEED.EXE IS READY";
     preflight.querySelector(".seed-copy").textContent=forcePixelationMode?
       "THE PIXELATION SOURCE FRAMES AND MARK ROBER AUDIO WILL LOAD AFTER YOU PROCEED.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
@@ -1925,7 +1899,7 @@
       const button=document.createElement("button");button.type="button";button.className="seed-file";
       button.dataset.seedFile=file.id;button.id="seedFile-"+file.id;button.setAttribute("aria-pressed","false");
       if(pixelationMode&&file.image){
-        const image=document.createElement("img");image.className="seed-file-meme-thumb";image.src=file.image;image.alt="Pixelation source-video reference";image.loading="lazy";image.decoding="async";image.className="seed-file-reference-thumb";
+        const image=document.createElement("img");image.className="seed-file-reference-thumb";image.src=file.image;image.alt="Pixelation source-video reference";image.loading="lazy";image.decoding="async";image.className="seed-file-reference-thumb";
         button.appendChild(image);
       }
       const name=document.createElement("strong");name.textContent=file.name;
@@ -2261,7 +2235,7 @@
       button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red","recall-image");
       if(pixelationMode){
         button.classList.add("recall-image");
-        button.setAttribute("aria-label","Meme image choice "+(index+1));
+        button.setAttribute("aria-label","Pixelation reference choice "+(index+1));
         button.replaceChildren();
         const src=pixelationRecallImageMap[visible];
         if(src){
