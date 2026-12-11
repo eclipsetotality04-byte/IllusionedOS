@@ -13,7 +13,6 @@
     Object.freeze({id:"seed-2",label:"SEED 2",src:"./seed2.mp3?v=20261210-seed-soundtracks-01"}),
     Object.freeze({id:"seed-3",label:"SEED 3",src:"./seed3.mp3?v=20261210-seed-soundtracks-01"})
   ]);
-  const PIXELATION_CENSORED_SOUNDTRACK = Object.freeze({id:"pixelation-censored",label:"CENSORED!!",src:"./t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3?v=20261211-censored-short-01",pixelation:true});
   let selectedSeedSoundtrack = null;
   let seedChallengeMultiplier = 1;
   let pixelationMode = false;
@@ -214,19 +213,15 @@ function getSeedRecoveryCode() {
   }
 
   function selectSeedSoundtrack(){
-    if(forcePixelationMode){
-      selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK;
-    }else if(Math.random()<0.65){
+    if(Math.random()<0.65){
       selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
     }else{
       selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
     }
-    pixelationMode=Boolean(selectedSeedSoundtrack.pixelation);
-    overlay?.classList.toggle("seed-pixelation-mode",pixelationMode);
-    setSeedChallengeMultiplier(selectedSeedSoundtrack.pixelation?2:1);
-    logAdmin("SEED.EXE // SOUNDTRACK SELECTED // "+selectedSeedSoundtrack.label+
-      (seedChallengeMultiplier===2?" // DUPLICATE SESSION PROFILE ACTIVE":"")+
-      (pixelationMode?" // PIXELATION PRESENTATION ENABLED":""));
+    pixelationMode=false;
+    overlay?.classList.remove("seed-pixelation-mode");
+    setSeedChallengeMultiplier(1);
+    logAdmin("SEED.EXE // SOUNDTRACK SELECTED // "+selectedSeedSoundtrack.label);
     return selectedSeedSoundtrack;
   }
 
@@ -1442,7 +1437,7 @@ function getSeedRecoveryCode() {
   function startSeedProgram(source="him",options={}){
     if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return false;
     if(source!=="record"&&!hasHimAccess())return false;
-    const requestedPixelationMode=options?.pixelation===true;
+    const requestedPixelationMode=false;
     if(requestedPixelationMode&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
     forcePixelationMode=requestedPixelationMode;
