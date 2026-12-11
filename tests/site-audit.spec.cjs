@@ -2544,10 +2544,10 @@ test("Goofy SEED artwork assets are served in their native image formats", async
 });
 
 test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-02",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-03",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-02",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-03",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2595,8 +2595,22 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'GAME CLIPS / RNG / SAVED RECORDS',
     'E.G.O. / SYSTEM DATA',
     'PLAYER RECORDS / CYBERSPACE',
-    'CORRUPTED PIXEL DATA'
+    'CORRUPTED PIXEL DATA',
+    'NOT QUITE // ',
+    'BELONGS IN ',
+    'goofyFolderHintTimer',
+    'const wordRate=goofySeedMode?',
+    'const pixelRate=goofySeedMode?',
+    'const bars=32',
+    'lastPaintAt',
+    'positionDiagnosticAt',
+    'const excessPixels=Math.max(0,existingPixels.length-cap)',
+    'function setTextIfChanged'
   ])expect(source).toContain(marker);
+  expect(source).toContain('if(goofySeedMode){');
+  expect(source).toContain('window.setTimeout(()=>{');
+  expect(source).toContain('return;');
+  expect(source).toContain('failSortingGame();return;');
   expect(source).not.toContain("function quickFile(id)");
   expect(source).not.toContain("data-seed-quick-file");
   expect(source).not.toContain("seed-file-quick");
@@ -2612,7 +2626,13 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     ".seed-ambient-message",
     ".seed-goofy-sort-steps",
     "font-size:16px",
-    "#seedProgramOverlay.seed-file-input-open #seedFileSort .seed-folder-grid"
+    "#seedProgramOverlay.seed-file-input-open #seedFileSort .seed-folder-grid",
+    "--goofy-panel:#070b1b",
+    "background:var(--goofy-panel)!important",
+    "#seedProgramOverlay.seed-goofy-mode #seedRecallError.is-disrupted",
+    "#seedProgramOverlay.seed-goofy-mode #seedPixelationStage",
+    "#seedProgramOverlay.seed-goofy-mode .seed-echo-program-window",
+    "animation:none!important"
   ])expect(styles).toContain(marker);
   for(const marker of [
     'overlay.classList.toggle("seed-file-input-open",requiresInput)',
@@ -2641,7 +2661,7 @@ test("Pixelation error panel is included in Goofy SEED and the secret theme rema
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   const bytes=await response.body();
   expect(bytes.length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-02",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-03",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain('if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK');
