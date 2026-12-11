@@ -2372,7 +2372,7 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage.is-floating .seed-pixelation-readout{font-size:7px;padding:2px 4px}
 }
 
-/* BEAT FLASH // short, measured CENSORED!! bass onsets; confined to Pixelation */
+/* BEAT FLASH // short, measured soundtrack bass onsets; confined to Pixelation */
 #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage{position:relative;isolation:isolate}
 #seedProgramOverlay.seed-pixelation-mode #seedPixelationBeatFlash{
   position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;
@@ -2747,4 +2747,75 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   #seedProgramOverlay.seed-pixelation-mode .seed-folder{grid-template-columns:28px minmax(0,1fr);min-height:66px}
   #seedProgramOverlay.seed-pixelation-mode .seed-folder-symbol{grid-row:1/4}
   #seedProgramOverlay.seed-pixelation-mode .seed-folder-count{grid-column:2}
+}
+
+
+/* ARCHIVE SORT // shared workspace structure for regular and Pixelation sessions */
+#seedProgramOverlay #seedFileSort{min-width:0}
+#seedProgramOverlay .seed-sort-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  border-bottom:1px solid #273a6a;padding-bottom:8px;margin-bottom:8px;
+}
+#seedProgramOverlay .seed-sort-session-tag{
+  display:grid;gap:3px;padding:5px 8px;text-align:right;flex:0 0 auto;
+  border:1px solid #34456f;background:#0b1020;color:#94a7c7;
+  font:700 8px/1.4 "Roboto Mono",monospace;letter-spacing:.08em;
+}
+#seedProgramOverlay .seed-sort-session-tag strong{font-size:9px;color:#d5e8ff}
+#seedProgramOverlay .seed-sort-progress-panel{
+  display:grid;gap:6px;padding:9px 10px;margin:0 0 10px;
+  border:1px solid #2a355d;background:#080d1b;
+}
+#seedProgramOverlay .seed-sort-progress-meta,
+#seedProgramOverlay .seed-sort-progress-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  color:#9aaaca;font:700 8px/1.5 "Roboto Mono",monospace;letter-spacing:.07em;
+}
+#seedProgramOverlay #seedSortProgressCount{font-size:15px;color:#f0f5ff}
+#seedProgramOverlay .seed-sort-progress-track{height:5px;overflow:hidden;background:#151b31;border:1px solid #35436b}
+#seedProgramOverlay #seedSortProgressFill{display:block;width:0;height:100%;background:#627aff;transition:width .18s ease}
+#seedProgramOverlay .seed-sort-progress-foot{font-size:7px;color:#8896b8}
+#seedProgramOverlay #seedSortSelectedLabel{color:#b8dfff;text-align:right}
+#seedProgramOverlay .seed-sort-workspace{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(190px,.85fr);gap:10px;align-items:start;
+}
+#seedProgramOverlay .seed-sort-queue,
+#seedProgramOverlay .seed-file-inspector{
+  min-width:0;padding:9px;border:1px solid #29385f;background:#080d1b;
+}
+#seedProgramOverlay .seed-sort-section-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid #273454;
+  color:#c5d4f0;font:700 8px/1.4 "Roboto Mono",monospace;letter-spacing:.07em;
+}
+#seedProgramOverlay .seed-sort-section-head span{color:#929fbd;font-size:7px;text-align:right}
+#seedProgramOverlay .seed-file-inspector{display:grid;gap:7px;position:sticky;top:8px}
+#seedProgramOverlay .seed-file-detail-preview{
+  display:grid;place-items:center;min-height:112px;max-height:160px;overflow:hidden;
+  border:1px solid #29395f;background:#050914;color:#889bbf;font:22px/1 "Roboto Mono",monospace;
+}
+#seedProgramOverlay .seed-file-detail-preview img{
+  display:block;width:100%;height:100%;max-height:160px;object-fit:contain;background:#050914;
+}
+#seedProgramOverlay #seedFileDetailName{margin:0;color:#e2eaff;font:700 10px/1.5 "Roboto Mono",monospace;overflow-wrap:anywhere}
+#seedProgramOverlay #seedFileDetailClue{margin:0;color:#b1bdd3;font:500 9px/1.6 "Roboto Mono",monospace}
+#seedProgramOverlay .seed-file-kind{font-size:7px;letter-spacing:.06em;color:#8295bd}
+#seedProgramOverlay .seed-file-state{font-size:7px;letter-spacing:.06em;color:#8998bb}
+#seedProgramOverlay .seed-folder-count{font-size:7px;letter-spacing:.05em;color:#8a9ab8}
+#seedProgramOverlay .seed-folder-symbol{
+  display:grid;place-items:center;width:26px;height:30px;
+  border:1px solid #38496c;background:#080e1c;color:#c0d5ff;
+  font:700 13px/1 "Roboto Mono",monospace;
+}
+#seedProgramOverlay .seed-sort-destinations{margin-top:10px}
+#seedProgramOverlay .seed-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+#seedProgramOverlay .seed-folder{min-width:0;text-align:left}
+@media(max-width:720px){
+  #seedProgramOverlay .seed-sort-workspace{grid-template-columns:minmax(0,1fr)}
+  #seedProgramOverlay .seed-file-inspector{position:relative;top:auto}
+}
+@media(max-width:620px){
+  #seedProgramOverlay .seed-sort-heading{gap:7px}
+  #seedProgramOverlay .seed-sort-session-tag{display:none}
+  #seedProgramOverlay .seed-sort-workspace{gap:8px}
 }
