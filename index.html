@@ -9707,13 +9707,14 @@ function showPuppetChoice(){
     },760);
   };
 }
+function isTestKeyFlowComplete(){return testKeyAnswersMatch()&&testKeyProceedState==="accepted";}
 function getTimeskipHelpLabel(){
  if(meetingDatePuzzleUnlocked)return "TIMESKIP [PUZZLE 03 UNLOCKED]";
- return testKeyAnswersMatch()?"TIMESKIP":"TIMESKIP [LOCKED]";
+ return isTestKeyFlowComplete()?"TIMESKIP":"TIMESKIP [LOCKED]";
 }
 function openTimeskipDatePrompt(output, options = {}){
  const himAdminOverride=options.himAdminOverride===true&&himAdminEntry===true;
- const hasAuthorization=()=>testKeyAnswersMatch()||(himAdminOverride&&himAdminEntry===true);
+ const hasAuthorization=()=>isTestKeyFlowComplete()||(himAdminOverride&&himAdminEntry===true);
  if(!output||!hasAuthorization())return false;
  const previous=output.querySelector("#timeskipDatePrompt");
  if(previous)previous.remove();
@@ -10153,9 +10154,9 @@ loopedTerminalForm.addEventListener("submit", async event => {
       if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
       input.value="";
       return;
-    } else if (!testKeyAnswersMatch()) {
+    } else if (!isTestKeyFlowComplete()) {
       window.IllusionedSFX?.play("terminalReject");
-      response.textContent = "TIMESKIP LOCKED // COMPLETE BOTH TEST-KEY CHECKS FIRST.";
+      response.textContent = "TIMESKIP LOCKED // COMPLETE AND CONFIRM BOTH TEST-KEY CHECKS FIRST.";
     } else {
       window.IllusionedSFX?.play("terminalAccept");
       response.textContent = "TIMESKIP READY // MEETING DATE REQUIRED.";
