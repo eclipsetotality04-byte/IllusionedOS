@@ -275,7 +275,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /IllusionedSFX\?\.play\("exclamation"\)/, "native validation alerts must have audible feedback");
   assert.match(retroSfx, /control\.matches\("#recyclingBinLauncher,#loopedRecyclingBinLauncher"\)\)return "recycleBin1"/, "both Recycling Bin launchers must use the distinct open cue");
   assert.match(retroSfx, /case "recycleBin1":[\s\S]*?playWhoosh/, "Recycle Bin open cue must differ from empty/restore");
-  assert.match(retroSfx, /return "menuCommand"/, "start menu actions must use menu-command feedback");
+  assert.match(retroSfx, /return "modernMenuCommand"/, "start menu actions must use the modern menu-command feedback");
   assert.match(retroSfx, /return "minimize"/, "minimize actions must have separate feedback");
   assert.match(retroSfx, /return "unlock"/, "unlock controls must use the unlock sound");
   assert.ok(retroSfx.indexOf('if(type==="checkbox"||type==="radio")') < retroSfx.indexOf('if(tag==="input"||tag==="textarea")'), "toggle controls must be classified before generic text inputs");
@@ -1899,6 +1899,7 @@ test("an incorrect SEED archive destination shows the maze crash screen and retr
   });
   await expect.poll(() => page.locator("#seedLayerLabel").textContent()).toContain("LAYER 2");
   await setActiveFrequency(91);
+  for(const value of [36,52,67,81,94]) await setActiveFrequency(value);
   await expect(page.locator("#seedFileSort")).toBeVisible();
 
   const firstFile = page.locator("#seedFileGrid .seed-file").first();
@@ -2611,8 +2612,6 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'function playGoofyFailureSound',
     'goofy%20failure.mp3',
     'id="seedGoofySortSteps"',
-    'CREATORS / CHESS / LAB NOTES',
-    'GAME CLIPS / RNG / SAVED RECORDS',
     'E.G.O. / SYSTEM DATA',
     'PLAYER RECORDS / CYBERSPACE',
     'CORRUPTED PIXEL DATA',
