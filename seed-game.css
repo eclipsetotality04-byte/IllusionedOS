@@ -2372,52 +2372,29 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage.is-floating .seed-pixelation-readout{font-size:7px;padding:2px 4px}
 }
 
-/* FLASH MODE // scoped to the Pixelation visual panel, never the whole page */
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:4;
-  pointer-events:none;
-  opacity:0;
-  background:linear-gradient(115deg,rgba(255,255,255,.07),rgba(54,231,255,.18),rgba(255,63,218,.12));
-  animation:seedPixelationPanelFlash 3.6s steps(1,end) infinite;
+/* BEAT FLASH // short, measured CENSORED!! bass onsets; confined to Pixelation */
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage{position:relative;isolation:isolate}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationBeatFlash{
+  position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(255,49,92,.44),rgba(255,200,63,.12),rgba(60,229,138,.32),rgba(49,217,237,.2),rgba(67,133,255,.34),rgba(179,91,255,.17));
+  mix-blend-mode:screen;
 }
-@keyframes seedPixelationPanelFlash{
-  0%,15%,17%,42%,44%,72%,74%,100%{opacity:0}
-  16%,43%,73%{opacity:.62}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationBeatFlash.is-active{
+  animation:seedPixelationBeatImpact 112ms steps(2,end) 1;
 }
-#seedProgramOverlay.seed-pixelation-mode:not(.seed-reduced-flash) #seedPixelationStage{
-  animation:seedPixelationAuraPulse 3.6s ease-in-out infinite!important;
+@keyframes seedPixelationBeatImpact{
+  0%{opacity:var(--seed-beat-opacity,.34)}
+  42%{opacity:.12}
+  100%{opacity:0}
 }
-@keyframes seedPixelationAuraPulse{
-  0%,100%{box-shadow:0 0 16px rgba(0,90,255,.14),inset 0 0 16px rgba(0,0,0,.35)}
-  18%{box-shadow:0 0 28px rgba(0,225,255,.36),inset 0 0 22px rgba(38,88,255,.16)}
-  50%{box-shadow:0 0 17px rgba(226,54,245,.2),inset 0 0 18px rgba(0,0,0,.28)}
-  74%{box-shadow:0 0 30px rgba(181,255,128,.26),inset 0 0 20px rgba(31,120,178,.12)}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage.is-beat{
+  box-shadow:0 0 0 1px rgba(235,245,255,.4),0 0 18px rgba(42,202,255,.3),inset 0 0 16px rgba(255,255,255,.06);
 }
-#seedProgramOverlay.seed-reduced-flash #seedPixelationStage::after{
-  animation:none!important;opacity:0!important;
-}
-#seedProgramOverlay.seed-reduced-flash #seedPixelationStage{
-  animation:none!important;
-  box-shadow:0 0 12px rgba(0,90,255,.13),inset 0 0 16px rgba(0,0,0,.3)!important;
-}
-#seedProgramOverlay.seed-reduced-flash #seedPixelationStage .seed-pixel-cube{
-  animation:seedPixelationCube 12s linear infinite!important;
-}
-#seedProgramOverlay.seed-reduced-flash .seed-pixelation-heading,
-#seedProgramOverlay.seed-reduced-flash #seedPixelationPhrase{
-  animation:none!important;
-  filter:none!important;
-}
+#seedProgramOverlay.seed-reduced-flash #seedPixelationBeatFlash{display:none!important}
 @media(prefers-reduced-motion:reduce){
-  #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage::after{display:none!important}
-  #seedProgramOverlay.seed-pixelation-mode #seedPixelationScene,
-  #seedProgramOverlay.seed-pixelation-mode #seedPixelationVisualizer{visibility:visible}
-  #seedProgramOverlay.seed-pixelation-mode .seed-pixelation-readout{animation:none!important}
+  #seedProgramOverlay.seed-pixelation-mode #seedPixelationBeatFlash{display:none!important}
+  #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage.is-beat{box-shadow:none!important}
 }
-
 /* floating Pixelation HUD never steals clicks from the minigame underneath */
 #seedProgramOverlay.seed-pixelation-mode #seedPixelationStage.is-floating{pointer-events:none!important}
 
@@ -2500,20 +2477,31 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 }
 
 
-/* PIXELATION SPECTRUM REMASTER // vivid moving rainbow instead of fixed cyan/lime text */
+
+/* PIXELATION VISUAL SYSTEM // dark, clean terminal geometry; colour reserved for signals */
 #seedProgramOverlay.seed-pixelation-mode{
-  --seed-rainbow-red:#ff244d;
-  --seed-rainbow-yellow:#ffe52e;
-  --seed-rainbow-green:#24ff75;
-  --seed-rainbow-cyan:#20eaff;
-  --seed-rainbow-blue:#347dff;
-  --seed-rainbow-violet:#bb46ff;
-  --seed-rainbow-flow:linear-gradient(90deg,#ff244d 0%,#ff8a24 12%,#ffe52e 24%,#24ff75 38%,#20eaff 52%,#347dff 67%,#bb46ff 82%,#ff3b9a 92%,#ff244d 100%);
+  --seed-rainbow-trim:linear-gradient(90deg,#ff315c 0%,#ffc83f 18%,#3ce58a 38%,#31d9ed 58%,#4385ff 78%,#b35bff 100%);
 }
 #seedProgramOverlay.seed-pixelation-mode #seedProgramWindow{
-  border:2px solid transparent!important;
-  border-image:linear-gradient(90deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff,#ff244d) 1!important;
-  box-shadow:-3px 0 0 rgba(255,36,77,.7),3px 0 0 rgba(52,125,255,.7),0 0 26px rgba(32,234,255,.2)!important;
+  animation:none!important;filter:none!important;
+  border:1px solid #284b92!important;background:#030815!important;
+  box-shadow:0 0 0 1px rgba(50,113,255,.12),0 14px 44px rgba(0,0,0,.54)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar{
+  background:#050b19!important;border-bottom:1px solid #233f7f!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;
+  background:var(--seed-rainbow-trim);opacity:.9;pointer-events:none;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar strong{
+  color:#eaf4ff!important;text-shadow:0 0 7px rgba(66,199,255,.22)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedProgramBody{
+  background-color:#030815!important;
+  background-image:linear-gradient(rgba(54,97,164,.05) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(54,97,164,.05) 1px,transparent 1px)!important;
+  background-size:18px 18px!important;
 }
 #seedProgramOverlay.seed-pixelation-mode #seedHud,
 #seedProgramOverlay.seed-pixelation-mode #seedFrequencyPanel,
@@ -2521,184 +2509,242 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 #seedProgramOverlay.seed-pixelation-mode #seedRecallError:not(.is-disrupted),
 #seedProgramOverlay.seed-pixelation-mode #seedResult,
 #seedProgramOverlay.seed-pixelation-mode .seed-illusion-status,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmPanel,
-#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input,
-#seedProgramOverlay.seed-pixelation-mode .seed-echo-program-window,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage{
-  background-color:#030817!important;
-  background-image:none!important;
-  border:1px solid transparent!important;
-  border-image:linear-gradient(115deg,#ff244d 0%,#ffe52e 22%,#24ff75 43%,#20eaff 61%,#347dff 79%,#bb46ff 100%) 1!important;
-  box-shadow:-2px 0 0 rgba(255,36,77,.22),2px 0 0 rgba(52,125,255,.25),0 0 17px rgba(32,234,255,.09),inset 0 0 0 1px rgba(255,255,255,.025)!important;
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmPanel{
+  border:1px solid #29477f!important;background:#050c1b!important;
+  box-shadow:inset 0 0 0 1px rgba(85,143,226,.035)!important;
 }
-#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar{
-  background:#050b1a!important;
-  border-bottom:1px solid transparent!important;
-  border-image:linear-gradient(90deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff) 1!important;
+#seedProgramOverlay.seed-pixelation-mode .seed-heading,
+#seedProgramOverlay.seed-pixelation-mode #seedLayerLabel,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-name,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading strong{
+  color:#d7e8ff!important;text-shadow:0 0 8px rgba(71,185,255,.16)!important;
+  animation:none!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-kicker,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationPhrase{
+  color:#6feaff!important;text-shadow:0 0 8px rgba(45,209,255,.2)!important;
+  animation:none!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-copy,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-help,
+#seedProgramOverlay.seed-pixelation-mode .seed-file small,
+#seedProgramOverlay.seed-pixelation-mode .seed-folder small,
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps{
+  color:#aebdd7!important;text-shadow:none!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedGameClock,
+#seedProgramOverlay.seed-pixelation-mode #seedFileStatus,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-count,
+#seedProgramOverlay.seed-pixelation-mode .seed-readout,
+#seedProgramOverlay.seed-pixelation-mode .seed-channel-status,
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmCount{
+  color:#d9ff9b!important;text-shadow:0 0 7px rgba(197,239,132,.12)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-readout{animation:none!important;text-shadow:none!important}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationSceneName{color:#83eaff!important}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationAudioState{color:#bdf08d!important}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage{
+  border:1px solid #2c4c9a!important;
+  box-shadow:inset 0 0 0 1px rgba(73,128,255,.045),0 0 16px rgba(22,92,214,.1)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationStage::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--seed-rainbow-trim);opacity:.84;pointer-events:none;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedPixelationVisualizer{
+  border:1px solid transparent!important;border-image:var(--seed-rainbow-trim) 1!important;
+  box-shadow:0 0 8px rgba(65,178,255,.12)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player{
+  border:1px solid #294b81!important;background:#07142a!important;
+  box-shadow:inset 0 0 0 1px rgba(77,163,255,.04)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i b{
+  background:var(--seed-rainbow-trim)!important;box-shadow:none!important;animation:none!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-hit-line{
+  background:var(--seed-rainbow-trim)!important;animation:none!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-note,
+#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-lane-target{
+  box-shadow:none!important;text-shadow:0 0 5px rgba(65,207,255,.22)!important;
 }
 #seedProgramOverlay.seed-pixelation-mode .seed-file,
 #seedProgramOverlay.seed-pixelation-mode .seed-folder,
 #seedProgramOverlay.seed-pixelation-mode .seed-button:not(:disabled),
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control,
 #seedProgramOverlay.seed-pixelation-mode #seedGameExit,
 #seedProgramOverlay.seed-pixelation-mode #seedFileCustomInputSubmit{
-  border:1px solid transparent!important;
-  border-image:linear-gradient(135deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff) 1!important;
-  background-color:#071329!important;
-  box-shadow:-1px 0 0 rgba(255,36,77,.32),1px 0 0 rgba(52,125,255,.34),inset 0 0 0 1px rgba(255,255,255,.035)!important;
+  border:1px solid #294a84!important;border-radius:0!important;
+  background:#071329!important;box-shadow:none!important;
+  color:#dceaff!important;text-shadow:none!important;
 }
 #seedProgramOverlay.seed-pixelation-mode .seed-file[aria-pressed="true"],
 #seedProgramOverlay.seed-pixelation-mode .seed-folder.is-hint-target{
-  border-image:linear-gradient(90deg,#ffe52e,#24ff75,#20eaff,#347dff) 1!important;
-  box-shadow:0 0 14px rgba(36,255,117,.18)!important;
+  border-color:#93eaff!important;background:#0b2138!important;
+  box-shadow:inset 0 0 0 1px rgba(73,220,255,.22)!important;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player,
-#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-core,
-#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-readout,
-#seedProgramOverlay.seed-pixelation-mode .seed-echo-independent-panel{
-  border-color:rgba(75,166,255,.8)!important;
-  box-shadow:-2px 0 rgba(255,36,77,.36),2px 0 rgba(52,125,255,.38),0 0 12px rgba(36,255,117,.08)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationVisualizer{
-  border:2px solid transparent!important;
-  border-image:linear-gradient(90deg,#ff244d,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff,#ff244d) 1!important;
-  box-shadow:0 0 14px rgba(32,234,255,.22),inset 0 0 10px rgba(0,0,0,.5)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i{
-  overflow:hidden!important;background:#020611!important;
-  border:1px solid rgba(215,235,255,.75)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i b{
-  background:linear-gradient(90deg,#ff244d 0 33.333%,#24ff75 33.333% 66.666%,#347dff 66.666% 100%)!important;
-  background-size:220% 100%!important;
-  animation:seedPixelationRainbowFlow 5.8s linear infinite!important;
-  box-shadow:0 0 8px rgba(32,234,255,.28)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-hit-line{
-  height:3px!important;
-  background:linear-gradient(90deg,#ff244d,#ff8a24,#ffe52e,#24ff75,#20eaff,#347dff,#bb46ff,#ff3b9a,#ff244d)!important;
-  background-size:250% 100%!important;
-  animation:seedPixelationRainbowFlow 6.2s linear infinite!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control{
-  text-shadow:-2px 0 rgba(255,36,77,.9),2px 0 rgba(52,125,255,.9),0 0 8px rgba(36,255,117,.35)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-note,
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-lane-target{
-  text-shadow:-2px 0 #ff244d,2px 0 #347dff,0 0 10px rgba(36,255,117,.6)!important;
-  box-shadow:-2px 0 rgba(255,36,77,.82),2px 0 rgba(52,125,255,.82),0 0 15px rgba(36,255,117,.28)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-wave-path,
-#seedProgramOverlay.seed-pixelation-mode .seed-wave-secondary{
-  stroke:#24ff75!important;
-  filter:drop-shadow(-2px 0 #ff244d) drop-shadow(2px 0 #347dff)!important;
-}
-#seedProgramOverlay.seed-pixelation-mode #seedProgressFill,
-#seedProgramOverlay.seed-pixelation-mode #seedMatchProgress{
-  background:linear-gradient(90deg,#ff244d 0%,#ff8a24 12%,#ffe52e 24%,#24ff75 38%,#20eaff 52%,#347dff 67%,#bb46ff 82%,#ff3b9a 92%,#ff244d 100%)!important;
-  background-size:240% 100%!important;
-  animation:seedPixelationRainbowFlow 6.8s linear infinite!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-heading,
-#seedProgramOverlay.seed-pixelation-mode .seed-kicker,
-#seedProgramOverlay.seed-pixelation-mode .seed-copy,
-#seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar strong,
-#seedProgramOverlay.seed-pixelation-mode #seedGameExit,
-#seedProgramOverlay.seed-pixelation-mode #seedLayerLabel,
-#seedProgramOverlay.seed-pixelation-mode #seedLayerDescription,
-#seedProgramOverlay.seed-pixelation-mode #seedGameClock,
-#seedProgramOverlay.seed-pixelation-mode .seed-channel-name,
-#seedProgramOverlay.seed-pixelation-mode .seed-channel-count,
-#seedProgramOverlay.seed-pixelation-mode .seed-channel-help,
-#seedProgramOverlay.seed-pixelation-mode .seed-readout,
-#seedProgramOverlay.seed-pixelation-mode .seed-channel-status,
-#seedProgramOverlay.seed-pixelation-mode .seed-file strong,
-#seedProgramOverlay.seed-pixelation-mode .seed-file small,
-#seedProgramOverlay.seed-pixelation-mode .seed-folder strong,
-#seedProgramOverlay.seed-pixelation-mode .seed-folder small,
-#seedProgramOverlay.seed-pixelation-mode #seedFileStatus,
-#seedProgramOverlay.seed-pixelation-mode #seedRecallTitle,
-#seedProgramOverlay.seed-pixelation-mode #seedRecallCopy,
-#seedProgramOverlay.seed-pixelation-mode #seedRecallProgress,
-#seedProgramOverlay.seed-pixelation-mode #seedRecallStatus,
-#seedProgramOverlay.seed-pixelation-mode .seed-recall-meta,
-#seedProgramOverlay.seed-pixelation-mode .seed-recall-progress,
-#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input label,
-#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input small,
-#seedProgramOverlay.seed-pixelation-mode #seedFileCustomInputStatus,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmPanel p,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationRhythmCount,
-#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps,
-#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading,
-#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading strong,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationPhrase,
-#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-readout,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationSceneName,
-#seedProgramOverlay.seed-pixelation-mode #seedPixelationAudioState,
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-heading,
-#seedProgramOverlay.seed-pixelation-mode .seed-rhythm-status,
-#seedProgramOverlay.seed-pixelation-mode .seed-illusion-kicker,
-#seedProgramOverlay.seed-pixelation-mode .seed-illusion-status h2,
-#seedProgramOverlay.seed-pixelation-mode .seed-illusion-copy,
-#seedProgramOverlay.seed-pixelation-mode .seed-illusion-readouts{
-  color:#f4f8ff!important;
-  background-image:var(--seed-rainbow-flow)!important;
-  background-size:260% 100%!important;
-  background-position:0 50%!important;
-  background-clip:text!important;
-  -webkit-background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;
-  text-shadow:-1.5px 0 rgba(255,36,77,.72),1.5px 0 rgba(52,125,255,.72),0 0 9px rgba(36,255,117,.2)!important;
-  animation:seedPixelationRainbowFlow 7.2s linear infinite!important;
-}
-#seedProgramOverlay.seed-pixelation-mode .seed-illusion-readouts strong{
-  color:#f4f8ff!important;
-  background-image:var(--seed-rainbow-flow)!important;
-  background-size:260% 100%!important;
-  background-clip:text!important;-webkit-background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;
-  animation:seedPixelationRainbowFlow 5.4s linear infinite!important;
+#seedProgramOverlay.seed-pixelation-mode .seed-file.is-sorted{
+  opacity:.52;border-color:#24415c!important;background:#050b15!important;
 }
 #seedProgramOverlay.seed-pixelation-mode .seed-ambient-message,
 #seedProgramOverlay.seed-pixelation-mode .seed-corruption-word{
-  color:#f4f8ff!important;
-  background-image:var(--seed-rainbow-flow)!important;
-  background-size:260% 100%!important;
-  background-clip:text!important;-webkit-background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;
-  text-shadow:-1px 0 rgba(255,36,77,.72),1px 0 rgba(52,125,255,.72),0 0 10px rgba(36,255,117,.28)!important;
-  animation:seedPixelationRainbowFlow 6.4s linear infinite!important;
+  color:#b8eaff!important;text-shadow:none!important;
 }
-@keyframes seedPixelationRainbowFlow{
-  0%{background-position:0% 50%}
-  100%{background-position:260% 50%}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-ambient-line{
+  position:absolute;left:3%;right:auto;bottom:8%;top:auto;max-width:min(70%,620px);
+  padding:3px 6px;color:#82eaff!important;background:rgba(2,8,20,.84);
+  border-left:2px solid #31d9ed;font:700 9px/1.5 "Roboto Mono",monospace!important;
+  letter-spacing:.04em;text-shadow:none!important;animation:none!important;pointer-events:none;
 }
-@media(prefers-reduced-motion:reduce){
-  #seedProgramOverlay.seed-pixelation-mode .seed-heading,
-  #seedProgramOverlay.seed-pixelation-mode .seed-kicker,
-  #seedProgramOverlay.seed-pixelation-mode .seed-copy,
-  #seedProgramOverlay.seed-pixelation-mode #seedProgramTitlebar strong,
-  #seedProgramOverlay.seed-pixelation-mode #seedLayerLabel,
-  #seedProgramOverlay.seed-pixelation-mode #seedLayerDescription,
-  #seedProgramOverlay.seed-pixelation-mode #seedGameClock,
-  #seedProgramOverlay.seed-pixelation-mode .seed-channel-name,
-  #seedProgramOverlay.seed-pixelation-mode .seed-channel-count,
-  #seedProgramOverlay.seed-pixelation-mode .seed-channel-help,
-  #seedProgramOverlay.seed-pixelation-mode .seed-channel-status,
-  #seedProgramOverlay.seed-pixelation-mode .seed-file strong,
-  #seedProgramOverlay.seed-pixelation-mode .seed-file small,
-  #seedProgramOverlay.seed-pixelation-mode .seed-folder strong,
-  #seedProgramOverlay.seed-pixelation-mode .seed-folder small,
-  #seedProgramOverlay.seed-pixelation-mode .seed-pixelation-heading,
-  #seedProgramOverlay.seed-pixelation-mode #seedPixelationPhrase,
-  #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-heading,
-  #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-status{
-    animation:none!important;background-position:50% 50%!important;
-  }
-  #seedProgramOverlay.seed-pixelation-mode .seed-pixel-player i b,
-  #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-hit-line,
-  #seedProgramOverlay.seed-pixelation-mode #seedProgressFill,
-  #seedProgramOverlay.seed-pixelation-mode #seedMatchProgress{
-    animation:none!important;background-position:50% 50%!important;
-  }
+#seedProgramOverlay.seed-pixelation-mode #seedCorruptionLayer{
+  opacity:.2;mix-blend-mode:screen;
+  background:repeating-linear-gradient(0deg,rgba(76,132,202,.055) 0 1px,transparent 1px 4px);
+  pointer-events:none;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-corruption-word{display:none!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-particle{
+  opacity:0;box-shadow:none!important;border-radius:0!important;
+  animation:seedPixelAppear var(--seed-pixel-life,720ms) steps(1,end) forwards!important;
+  image-rendering:pixelated;
+}
+/* ARCHIVE SORT // compact index, one clear inspector, three explicit destinations */
+#seedProgramOverlay.seed-pixelation-mode #seedFileSort{
+  display:block!important;padding:clamp(10px,1.8vw,16px)!important;
+  background:#040b19!important;border:1px solid #29477f!important;
+  box-shadow:inset 0 0 0 1px rgba(70,148,230,.035)!important;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedFileSort[hidden]{display:none!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-heading{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  border-bottom:1px solid #1c376c;padding-bottom:9px;margin-bottom:8px;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-heading .seed-kicker{margin-bottom:4px}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-session-tag{
+  display:grid;gap:3px;text-align:right;padding:5px 8px;border:1px solid #29477f;
+  background:#071328;flex:0 0 auto;font:700 8px/1.4 "Roboto Mono",monospace;
+  color:#7896c7;letter-spacing:.08em;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-session-tag strong{color:#9beaff;font-size:9px}
+#seedProgramOverlay.seed-pixelation-mode #seedFileSort > .seed-copy{
+  margin:0 0 10px;color:#afc3df!important;font:500 11px/1.65 "Roboto Mono",monospace;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
+  margin:10px 0 12px;padding:8px 8px 8px 26px;border:1px solid #263e71;
+  background:#061020;color:#adc4df;font:500 9px/1.5 "Roboto Mono",monospace;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps[hidden]{display:none!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps li{padding:2px 3px}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps li::marker{color:#7ceaff}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps strong{display:block;color:#d6edff}
+#seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps em{color:#b7f28b;font-style:normal;font-weight:700}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-progress-panel{
+  display:grid;gap:6px;padding:9px 10px;margin:0 0 10px;
+  border:1px solid #203a70;background:#050f20;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-progress-meta,
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-progress-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  color:#87a7d4;font:700 8px/1.5 "Roboto Mono",monospace;letter-spacing:.09em;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedSortProgressCount{
+  color:#c8ff9d;font:700 15px/1.2 "Roboto Mono",monospace;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-progress-track{
+  position:relative;height:5px;overflow:hidden;background:#0d1a33;border:1px solid #2a477b;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedSortProgressFill{
+  display:block;width:0;height:100%;background:var(--seed-rainbow-trim);transition:width .18s steps(5,end);
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-progress-foot{font-size:7px;color:#6f91c4}
+#seedProgramOverlay.seed-pixelation-mode #seedSortSelectedLabel{color:#91e5ff;text-align:right}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-workspace{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(210px,.8fr);gap:10px;align-items:start;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-queue,
+#seedProgramOverlay.seed-pixelation-mode .seed-file-inspector{
+  min-width:0;padding:9px;border:1px solid #233c70;background:#050d1c;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-section-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;
+  padding-bottom:6px;border-bottom:1px solid #1d3565;color:#a8d2ee;
+  font:700 8px/1.4 "Roboto Mono",monospace;letter-spacing:.08em;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-section-head span{color:#6c92c7;font-size:7px;text-align:right}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  max-height:340px;overflow:auto;padding:1px 3px 2px 1px;
+  scrollbar-color:#31518c #050d1c;scrollbar-width:thin;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file{
+  display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;
+  align-items:center;gap:3px 7px;position:relative;min-width:0;min-height:74px;
+  padding:6px;text-align:left;background:#071226!important;border:1px solid #253f72!important;color:#d9e9ff!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file[aria-pressed="true"]{border-color:#79dcff!important;background:#0a1b34!important;box-shadow:inset 0 0 0 1px rgba(60,218,255,.16)!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-file.is-sorted{opacity:.52;border-color:#24415c!important;background:#050b15!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-icon{
+  grid-row:1/3;display:grid;place-items:center;min-width:0;width:48px;height:48px;
+  color:#72dcf7;background:#030914;border:1px solid #1f3d68;font:700 18px/1 "Roboto Mono",monospace;overflow:hidden;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-reference-thumb{display:block;width:100%;height:100%;margin:0;object-fit:contain;background:#020711;border:0!important;box-shadow:none!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-details{display:grid;gap:3px;min-width:0}
+#seedProgramOverlay.seed-pixelation-mode .seed-file strong{display:block;min-width:0;overflow-wrap:anywhere;color:#dcecff!important;font:700 8px/1.4 "Roboto Mono",monospace!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-file small{display:-webkit-box;min-width:0;overflow-wrap:anywhere;color:#8ea7c7!important;font:500 7px/1.4 "Roboto Mono",monospace!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-kind{grid-column:2;color:#7198ca;font:700 6px/1.25 "Roboto Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-state{grid-column:1/-1;justify-self:end;color:#6786ac;font:700 6px/1 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-file.is-sorted .seed-file-state{color:#8ceba7}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-inspector{display:grid;gap:7px;position:sticky;top:8px}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-detail-preview{
+  display:grid;place-items:center;min-height:125px;max-height:175px;overflow:hidden;background:#020712;border:1px solid #294a81;color:#7095cf;font:24px/1 "Roboto Mono",monospace;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-detail-preview img{display:block;width:100%;height:100%;max-height:175px;object-fit:contain;background:#020712}
+#seedProgramOverlay.seed-pixelation-mode #seedFileDetailName{margin:0;color:#dcecff;font:700 10px/1.5 "Roboto Mono",monospace;overflow-wrap:anywhere}
+#seedProgramOverlay.seed-pixelation-mode #seedFileDetailClue{margin:0;color:#91aace;font:500 9px/1.65 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input{
+  display:grid;gap:7px;min-width:0;margin:0;padding:9px;border:1px solid #34528a!important;background:#071326!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input[hidden]{display:none!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input label{color:#8beaff!important;font:700 8px/1.5 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input>small{color:#a3b9d5!important;font:500 8px/1.5 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-file-custom-input-row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#seedProgramOverlay.seed-pixelation-mode #seedFileCustomInput{
+  width:100%;min-width:0;min-height:44px;padding:8px;color:#f1f7ff!important;background:#020711!important;border:1px solid #3a65a5!important;
+  font:700 14px/1.4 "Roboto Mono",monospace!important;box-sizing:border-box;
+}
+#seedProgramOverlay.seed-pixelation-mode #seedFileCustomInputSubmit{width:100%;min-height:42px;color:#d9f6ff!important;background:#09233a!important;border:1px solid #3a6bab!important;font:700 9px/1.4 "Roboto Mono",monospace!important}
+#seedProgramOverlay.seed-pixelation-mode #seedFileCustomInputStatus{margin:0;color:#b8ecff!important;font:700 8px/1.55 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-sort-destinations{margin-top:10px}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder{
+  display:grid;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;
+  gap:3px 7px;min-width:0;min-height:72px;padding:8px;text-align:left;background:#071226!important;border:1px solid #294879!important;
+}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder-symbol{grid-row:1/4;display:grid;place-items:center;width:26px;height:32px;color:#7fe8ff;border:1px solid #2a5a92;background:#04101f;font:700 13px/1 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder strong{min-width:0;color:#d9eaff!important;font:700 8px/1.4 "Roboto Mono",monospace;overflow-wrap:anywhere}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder small{min-width:0;color:#859fc2!important;font:500 7px/1.45 "Roboto Mono",monospace;overflow-wrap:anywhere}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder-count{grid-column:2;color:#6d98c8;font:700 6px/1.3 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder-system{border-top:2px solid #48d98a!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder-archive{border-top:2px solid #35d6ef!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder-quarantine{border-top:2px solid #a78bfa!important}
+#seedProgramOverlay.seed-pixelation-mode .seed-folder.is-hint-target{border-color:#a5e5ff!important;background:#0b1f37!important}
+#seedProgramOverlay.seed-pixelation-mode #seedFileStatus{margin-top:9px;padding:8px;border:1px solid #223d70;background:#050f20;color:#aee6ff!important;font:700 8px/1.6 "Roboto Mono",monospace}
+@media(max-width:720px){
+  #seedProgramOverlay.seed-pixelation-mode .seed-sort-workspace{grid-template-columns:minmax(0,1fr)}
+  #seedProgramOverlay.seed-pixelation-mode .seed-file-inspector{position:relative;top:auto}
+}
+@media(max-width:620px){
+  #seedProgramOverlay.seed-pixelation-mode .seed-pixelation-sort-steps{grid-template-columns:repeat(2,minmax(0,1fr));font-size:8px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-file-grid{grid-template-columns:minmax(0,1fr);max-height:300px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder{grid-template-columns:1fr;justify-items:start;min-height:90px;padding:6px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder-symbol{grid-row:auto;width:24px;height:25px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder-count{grid-column:1;font-size:6px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-sort-session-tag{display:none}
+}
+@media(max-width:380px){
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder-grid{grid-template-columns:1fr}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder{grid-template-columns:28px minmax(0,1fr);min-height:66px}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder-symbol{grid-row:1/4}
+  #seedProgramOverlay.seed-pixelation-mode .seed-folder-count{grid-column:2}
 }

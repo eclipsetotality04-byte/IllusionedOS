@@ -160,6 +160,8 @@
   const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
   let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null,pixelationSceneCanvasContext=null;
+  let pixelationBeatBaseline=.035,pixelationPreviousBass=0,pixelationBassEnergy=0,pixelationBeatLastAt=0,pixelationBeatCount=0,pixelationBeatFlashTimer=null,pixelationBeatFlashActive=false;
+  const PIXELATION_BEAT_MIN_GAP_MS=360,PIXELATION_BEAT_FLASH_MS=112;
   let pixelationPhraseTimer=null,pixelationPhraseIndex=0,pixelationVisualizerLastFrame=0,pixelationSceneIndex=-1,pixelationReducedFlash=false,pixelationReferenceImageCache=[];
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
@@ -758,7 +760,7 @@
             <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
             <section class="seed-photosensitivity-warning" role="note" aria-labelledby="seedPhotosensitivityTitle">
               <strong id="seedPhotosensitivityTitle">PHOTOSENSITIVITY WARNING // PIXELATION</strong>
-              <p id="seedPhotosensitivityCopy">PIXELATION contains bright color pulses, RGB distortion, moving geometric patterns, and fast scene transitions. Stop immediately if you feel discomfort. The REDUCE FLASHES control disables the strongest pulses.</p>
+              <p id="seedPhotosensitivityCopy">PIXELATION uses brief, beat-synchronized RGB flashes inside its own visual panel, plus moving pixel patterns. The flashes are tied to CENSORED!! audio peaks and are rate-limited. Stop if you feel discomfort; REDUCE FLASHES disables them.</p>
               <button id="seedFlashModeToggle" class="seed-button secondary" type="button" aria-pressed="false">REDUCE FLASHES: OFF</button>
             </section>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
@@ -791,6 +793,7 @@
                 <div class="seed-pixel-player" id="seedPixelPlayerTwo"><strong>PLAYER 2</strong><span>777 HP</span><i><b></b></i></div>
               </div>
               <canvas id="seedPixelationVisualizer" aria-hidden="true"></canvas>
+              <div id="seedPixelationBeatFlash" class="seed-pixelation-beat-flash" aria-hidden="true"></div>
             </section>
             <div id="seedHud">
               <span id="seedLayerLabel">LAYER 1 // SEED SIGNAL</span>
@@ -827,34 +830,53 @@
             </section>
             </div>
             <section id="seedFileSort" hidden aria-labelledby="seedFileSortTitle">
-              <p class="seed-kicker">LAYER 2 // ARCHIVE RECONSTRUCTION</p>
-              <h3 id="seedFileSortTitle" class="seed-heading">SORT THE FILES</h3>
-              <p class="seed-copy">Select one file, then place it in the folder that matches its origin. All five records must be filed correctly.</p>
+              <div class="seed-sort-heading">
+                <div><p class="seed-kicker">LAYER 2 // ARCHIVE RECONSTRUCTION</p><h3 id="seedFileSortTitle" class="seed-heading">SORT THE FILES</h3></div>
+                <div class="seed-sort-session-tag"><span>SESSION</span><strong>02 // ARCHIVE</strong></div>
+              </div>
+              <p class="seed-copy">Select a record, inspect its preview and clue, verify its answer if prompted, then file it into the correct destination. Correct placements are kept; a wrong destination triggers archive failure.</p>
               <ol id="seedPixelationSortSteps" class="seed-pixelation-sort-steps" hidden>
-                <li><strong>SELECT A FILE.</strong> Choose one reference card from the file grid.</li>
-                <li><strong>ANSWER ITS PROMPT.</strong> Type the requested answer and press <em>VERIFY INPUT</em>. A green confirmation means the file is unlocked.</li>
-                <li><strong>CHOOSE ITS FOLDER.</strong> Use the folder guide below. Only file it after the answer is accepted.</li>
-                <li><strong>REPEAT.</strong> Sort every card. A wrong folder choice triggers the archive failure.</li>
+                <li><strong>SELECT A RECORD.</strong> Choose a card from the unfiled queue.</li>
+                <li><strong>INSPECT AND VERIFY.</strong> Use the frame preview and clue. Enter the requested reference answer and verify it.</li>
+                <li><strong>FILE THE RECORD.</strong> Choose SYSTEM DATA, SOURCE ARCHIVE, or QUARANTINE.</li>
+                <li><strong>COMPLETE THE INDEX.</strong> File every record to unlock final synchronization.</li>
               </ol>
-              <div id="seedFileGrid" class="seed-file-grid"></div>
-              <div id="seedFileCustomInputPanel" class="seed-file-custom-input" hidden>
-                <label for="seedFileCustomInput">PIXELATION REFERENCE INPUT // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
-                <small id="seedFileCustomInputHint">A file may require a custom answer before it can be sorted.</small>
-                <div class="seed-file-custom-input-row">
-                  <input id="seedFileCustomInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="done" inputmode="text" spellcheck="false" placeholder="TYPE THE ANSWER">
-                  <button id="seedFileCustomInputSubmit" class="seed-button secondary" type="button">VERIFY INPUT</button>
+              <div class="seed-sort-progress-panel">
+                <div class="seed-sort-progress-meta"><span>ARCHIVE RECOVERY</span><strong id="seedSortProgressCount">00 / 10</strong></div>
+                <div class="seed-sort-progress-track" role="progressbar" aria-label="Archive recovery progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="seedSortProgressBar"><span id="seedSortProgressFill"></span></div>
+                <div class="seed-sort-progress-foot"><span><b id="seedSortUnfiledCount">10</b> UNFILED</span><span><b id="seedSortSelectedLabel">NO RECORD SELECTED</b></span></div>
+              </div>
+              <div class="seed-sort-workspace">
+                <section class="seed-sort-queue" aria-labelledby="seedSortQueueTitle">
+                  <div class="seed-sort-section-head"><strong id="seedSortQueueTitle">UNFILED RECORDS</strong><span id="seedSortQueueCount">10 AVAILABLE</span></div>
+                  <div id="seedFileGrid" class="seed-file-grid"></div>
+                </section>
+                <aside id="seedFileInspector" class="seed-file-inspector" aria-label="Selected file details">
+                  <div class="seed-sort-section-head"><strong>RECORD INSPECTOR</strong><span id="seedFileInspectorState">AWAITING SELECTION</span></div>
+                  <div id="seedFileDetailPreview" class="seed-file-detail-preview"><span>▣</span></div>
+                  <h4 id="seedFileDetailName">NO RECORD SELECTED</h4>
+                  <p id="seedFileDetailClue">Select a record from the queue to inspect its source frame and clue.</p>
+                  <div id="seedFileCustomInputPanel" class="seed-file-custom-input" hidden>
+                    <label for="seedFileCustomInput">REFERENCE VERIFICATION // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
+                    <small id="seedFileCustomInputHint">A record may require a source-video answer before filing.</small>
+                    <div class="seed-file-custom-input-row">
+                      <input id="seedFileCustomInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="done" inputmode="text" spellcheck="false" placeholder="TYPE THE REFERENCE ANSWER">
+                      <button id="seedFileCustomInputSubmit" class="seed-button secondary" type="button">VERIFY ANSWER</button>
+                    </div>
+                    <p id="seedFileCustomInputStatus" role="status" aria-live="polite">INPUT // WAITING FOR FILE SELECTION.</p>
+                  </div>
+                </aside>
+              </div>
+              <section class="seed-sort-destinations" aria-labelledby="seedSortDestinationsTitle">
+                <div class="seed-sort-section-head"><strong id="seedSortDestinationsTitle">FILING DESTINATIONS</strong><span>SELECT THE MATCHING CATEGORY</span></div>
+                <div id="seedFolderGrid" class="seed-folder-grid">
+                  <button class="seed-folder seed-folder-system" data-seed-folder="system" type="button"><span class="seed-folder-symbol" aria-hidden="true">▣</span><strong>SYSTEM DATA</strong><small id="seedFolderSystemDescription">CORE / VERIFIED</small><span class="seed-folder-count" id="seedFolderSystemCount">00 / 00 FILED</span></button>
+                  <button class="seed-folder seed-folder-archive" data-seed-folder="archive" type="button"><span class="seed-folder-symbol" aria-hidden="true">▤</span><strong>SOURCE ARCHIVE</strong><small id="seedFolderArchiveDescription">RETAINED RECORDS</small><span class="seed-folder-count" id="seedFolderArchiveCount">00 / 00 FILED</span></button>
+                  <button class="seed-folder seed-folder-quarantine" data-seed-folder="quarantine" type="button"><span class="seed-folder-symbol" aria-hidden="true">▥</span><strong>QUARANTINE</strong><small id="seedFolderQuarantineDescription">DAMAGED / UNKNOWN</small><span class="seed-folder-count" id="seedFolderQuarantineCount">00 / 00 FILED</span></button>
                 </div>
-                <p id="seedFileCustomInputStatus" role="status" aria-live="polite">INPUT // WAITING FOR FILE SELECTION.</p>
-              </div>
-              <div class="seed-folder-grid">
-                <button class="seed-folder" data-seed-folder="system" type="button"><strong>SYSTEM</strong><small id="seedFolderSystemDescription">CORE / VERIFIED</small></button>
-                <button class="seed-folder" data-seed-folder="archive" type="button"><strong>ARCHIVE</strong><small id="seedFolderArchiveDescription">RETAINED RECORDS</small></button>
-                <button class="seed-folder" data-seed-folder="quarantine" type="button"><strong>QUARANTINE</strong><small id="seedFolderQuarantineDescription">DAMAGED / UNKNOWN</small></button>
-              </div>
-              <p id="seedFileStatus" role="status">FILE SORT // AWAITING SELECTION.</p>
-              <div class="seed-actions seed-him-actions">
-                <button class="seed-button secondary seed-him-skip-control" data-him-skip="sort" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ARCHIVE SORT</button>
-              </div>
+              </section>
+              <p id="seedFileStatus" role="status" aria-live="polite">FILE SORT // AWAITING SELECTION.</p>
+              <div class="seed-actions seed-him-actions"><button class="seed-button secondary seed-him-skip-control" data-him-skip="sort" type="button" hidden>HIM ADMIN OVERRIDE // SKIP ARCHIVE SORT</button></div>
             </section>
             <section id="seedRecallError" class="seed-recall-error" hidden aria-live="polite" aria-labelledby="seedRecallTitle">
               <p class="seed-kicker">FINAL MINIGAME // REPEAT THE SIGNAL</p>
@@ -993,13 +1015,14 @@
     if(pixelationVisualizerFrame!==null)window.cancelAnimationFrame(pixelationVisualizerFrame);
     pixelationVisualizerFrame=null;pixelationVisualizerLastFrame=0;pixelationSceneIndex=-1;
     if(pixelationPhraseTimer!==null)window.clearInterval(pixelationPhraseTimer);
-    pixelationPhraseTimer=null;
+    pixelationPhraseTimer=null;clearPixelationBeatFlash();
     const stage=byId("seedPixelationStage");if(stage)stage.hidden=true;
   }
   function syncPixelationFlashMode(){
     const systemReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
     const reduced=pixelationReducedFlash||systemReduced;
     overlay?.classList.toggle("seed-reduced-flash",reduced);
+    if(reduced)clearPixelationBeatFlash();
     const toggle=byId("seedFlashModeToggle");
     if(toggle){toggle.setAttribute("aria-pressed",String(reduced));toggle.textContent=reduced?"REDUCE FLASHES: ON":"REDUCE FLASHES: OFF";}
     return reduced;
@@ -1018,7 +1041,7 @@
       if(!pixelationAudioContext)pixelationAudioContext=new AudioContextClass();
       if(!pixelationAudioAnalyser){
         pixelationAudioAnalyser=pixelationAudioContext.createAnalyser();
-        pixelationAudioAnalyser.fftSize=256;pixelationAudioAnalyser.smoothingTimeConstant=.82;
+        pixelationAudioAnalyser.fftSize=1024;pixelationAudioAnalyser.smoothingTimeConstant=.58;
         pixelationAudioSourceNode=pixelationAudioContext.createMediaElementSource(audio);
         pixelationAudioSourceNode.connect(pixelationAudioAnalyser);pixelationAudioAnalyser.connect(pixelationAudioContext.destination);
         pixelationVisualizerData=new Uint8Array(pixelationAudioAnalyser.frequencyBinCount);
@@ -1026,7 +1049,7 @@
       if(pixelationAudioContext.state==="suspended")pixelationAudioContext.resume().catch(()=>{});
       return true;
     }catch(error){
-      pixelationAudioAnalyser=null;pixelationVisualizerData=null;
+      pixelationAudioAnalyser=null;pixelationVisualizerData=null;clearPixelationBeatFlash();
       try{if(pixelationAudioSourceNode&&pixelationAudioContext)pixelationAudioSourceNode.connect(pixelationAudioContext.destination);}catch(fallbackError){}
       return false;
     }
@@ -1045,6 +1068,53 @@
       return Math.max(.05,Math.min(1,total/Math.max(1,end-2)/255));
     }
     return .22+.28*Math.abs(Math.sin(songTime*1.35))+.17*Math.abs(Math.sin(songTime*2.1));
+  }
+  function clearPixelationBeatFlash(){
+    if(pixelationBeatFlashTimer!==null)window.clearTimeout(pixelationBeatFlashTimer);
+    pixelationBeatFlashTimer=null;pixelationBeatFlashActive=false;
+    const stage=byId("seedPixelationStage"),flash=byId("seedPixelationBeatFlash");
+    stage?.classList.remove("is-beat");
+    flash?.classList.remove("is-active");
+    flash?.style.removeProperty("--seed-beat-opacity");
+  }
+  function detectPixelationBeat(now=performance.now()){
+    if(!pixelationAudioAnalyser||!pixelationVisualizerData||!audio||audio.paused||audio.ended||
+       pixelationReducedFlash||window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches){
+      pixelationBassEnergy=0;pixelationPreviousBass=0;return 0;
+    }
+    pixelationAudioAnalyser.getByteFrequencyData(pixelationVisualizerData);
+    const end=Math.min(10,pixelationVisualizerData.length);
+    let bass=0,weightTotal=0;
+    for(let i=1;i<end;i++){
+      const weight=1/(.65+i*.14);
+      bass+=(pixelationVisualizerData[i]/255)*weight;weightTotal+=weight;
+    }
+    bass=weightTotal?bass/weightTotal:0;
+    const previous=pixelationPreviousBass;
+    pixelationPreviousBass=bass;pixelationBassEnergy=bass;
+    const threshold=Math.max(.115,pixelationBeatBaseline*1.34+.022);
+    const attackThreshold=Math.max(.022,pixelationBeatBaseline*.2);
+    const attack=bass-previous;
+    pixelationBeatBaseline=bass>pixelationBeatBaseline
+      ?pixelationBeatBaseline*.985+bass*.015
+      :pixelationBeatBaseline*.92+bass*.08;
+    if(bass>threshold&&attack>attackThreshold&&now-pixelationBeatLastAt>=PIXELATION_BEAT_MIN_GAP_MS){
+      pixelationBeatLastAt=now;pixelationBeatCount++;
+      const opacity=Math.min(.42,Math.max(.28,.28+(bass-threshold)*.48));
+      const stage=byId("seedPixelationStage"),flash=byId("seedPixelationBeatFlash");
+      if(stage&&flash){
+        if(pixelationBeatFlashTimer!==null)window.clearTimeout(pixelationBeatFlashTimer);
+        stage.classList.remove("is-beat");flash.classList.remove("is-active");void stage.offsetWidth;
+        flash.style.setProperty("--seed-beat-opacity",opacity.toFixed(3));
+        stage.classList.add("is-beat");flash.classList.add("is-active");pixelationBeatFlashActive=true;
+        pixelationBeatFlashTimer=window.setTimeout(()=>{
+          stage.classList.remove("is-beat");flash.classList.remove("is-active");
+          flash.style.removeProperty("--seed-beat-opacity");
+          pixelationBeatFlashTimer=null;pixelationBeatFlashActive=false;
+        },PIXELATION_BEAT_FLASH_MS);
+      }
+    }
+    return pixelationBeatFlashActive?.85:0;
   }
   function drawPixelationHexagon(ctx,cx,cy,r,color,lineWidth=1.5,rotation=0){
     ctx.beginPath();
@@ -1190,8 +1260,10 @@
     const canvas=byId("seedPixelationVisualizer"),scene=byId("seedPixelationScene");
     if(!pixelationMode||document.hidden||overlay?.hidden||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
     const now=performance.now();if(pixelationVisualizerLastFrame&&now-pixelationVisualizerLastFrame<1000/30){pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);return;}pixelationVisualizerLastFrame=now;
-    const songTime=audio&&!audio.paused?audio.currentTime:performance.now()/1000;let energy=getPixelationAudioEnergy(songTime);const beat=Math.pow(Math.max(0,Math.sin(songTime*10.8)),5);
-    energy=Math.max(.08,Math.min(1,energy*.82+beat*.18));overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));drawPixelationScene(scene,songTime,energy);
+    const songTime=audio&&!audio.paused?audio.currentTime:performance.now()/1000;
+    const energyBase=getPixelationAudioEnergy(songTime),beat=detectPixelationBeat(now);
+    const energy=Math.max(.08,Math.min(1,energyBase*.9+beat*.1));
+    overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));drawPixelationScene(scene,songTime,energy);
     const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,window.innerWidth<=620?1:1.25),width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     const ctx=pixelationVisualizerCanvasContext||(pixelationVisualizerCanvasContext=canvas.getContext("2d",{alpha:false,desynchronized:true})||canvas.getContext("2d"));if(!ctx){pixelationVisualizerFrame=null;return;}ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1248,9 +1320,14 @@
     lastAmbientMessageIndex=index;
     const message=messages[index],node=document.createElement("span");
     node.className="seed-ambient-message";
-    node.style.left=Math.random()<.5?"3%":"auto";
-    node.style.right=node.style.left==="auto"?"3%":"auto";
-    node.style.top=(8+Math.random()*78).toFixed(1)+"%";
+    if(pixelationMode){
+      node.classList.add("seed-pixelation-ambient-line");
+      node.style.left="3%";node.style.right="auto";node.style.top="auto";node.style.bottom="8%";
+    }else{
+      node.style.left=Math.random()<.5?"3%":"auto";
+      node.style.right=node.style.left==="auto"?"3%":"auto";
+      node.style.top=(8+Math.random()*78).toFixed(1)+"%";
+    }
     host.replaceChildren(node);ambientMessageNode=node;
     let character=0;
     ambientTypingTimer=window.setInterval(()=>{
@@ -1325,8 +1402,8 @@
       "THE PIXELATION SOURCE FRAMES AND CENSORED!! AUDIO WILL LOAD AFTER YOU PROCEED.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
     byId("seedPhotosensitivityCopy").textContent=forcePixelationMode?
-      "PIXELATION NOTICE: The source video contains bright RGB transitions, animated wireframes, color shifts, and fast scene changes. Use REDUCE FLASHES to soften the strongest effects.":
-      "VISUAL NOTICE: The standard SEED selection can roll into the Pixelation reference sequence with bright color transitions and fast scene changes. Use REDUCE FLASHES if needed.";
+      "PIXELATION NOTICE: brief RGB flashes are triggered by detected bass/beat peaks in CENSORED!! audio. They stay inside the Pixelation display and are rate-limited. REDUCE FLASHES disables them.":
+      "VISUAL NOTICE: the standard SEED selection can roll into the Pixelation soundtrack. Its short beat-synchronized flashes stay inside the Pixelation display. REDUCE FLASHES disables them.";
     syncPixelationFlashMode();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
@@ -1348,6 +1425,7 @@
     elapsedMs=0;startedAt=0;seedTracePendingBonusSeconds=0;seedTraceAppliedBonusSeconds=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
     selectedFile=null;selectedFileInputAccepted=true;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;
     pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;pixelationRhythmLastDirection=null;stopPixelationRhythm();pixelationRecallImageMap={};
+    pixelationBeatBaseline=.035;pixelationPreviousBass=0;pixelationBassEnergy=0;pixelationBeatLastAt=0;pixelationBeatCount=0;clearPixelationBeatFlash();
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
 
@@ -2060,8 +2138,8 @@
     byId("seedFileStatus").textContent=(pixelationMode?"E.G.O. ARCHIVE":"ARCHIVE")+" // "+files.length+" UNFILED RECORDS.";
     const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
     if(fileInstruction)fileInstruction.textContent=pixelationMode
-      ?"PIXEL DATA RECOVERY // "+files.length+" RECORDS. Select a file, inspect its preview and clue, enter the answer, press VERIFY INPUT, then choose SYSTEM, ARCHIVE, or QUARANTINE. A wrong folder corrupts the record."
-      :"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
+      ?"SELECT A RECORD, INSPECT ITS FRAME AND CLUE, VERIFY THE REFERENCE ANSWER, THEN FILE IT IN ONE OF THREE DESTINATIONS. WRONG DESTINATIONS ARE REJECTED; CORRECT RECORDS ARE SAVED."
+      :"SELECT A RECORD, READ ITS CLUE, THEN FILE IT IN THE CATEGORY THAT MATCHES ITS ORIGIN. ALL "+files.length+" RECORDS MUST BE FILED CORRECTLY.";
     const pixelationSteps=byId("seedPixelationSortSteps");if(pixelationSteps)pixelationSteps.hidden=!pixelationMode;
     const folderDescriptions={
       system:pixelationMode?"E.G.O. / SYSTEM DATA":"CORE / VERIFIED",
@@ -2071,28 +2149,58 @@
     byId("seedFolderSystemDescription").textContent=folderDescriptions.system;
     byId("seedFolderArchiveDescription").textContent=folderDescriptions.archive;
     byId("seedFolderQuarantineDescription").textContent=folderDescriptions.quarantine;
+    updateSeedSortProgress();
     syncHimSkipControls();
     resetSeedPanelPosition();startSeedSortPanelDrift();
     logAdmin("SEED.EXE // "+channels.length+" PRIMARY FREQUENCIES STABILIZED // "+files.length+" ARCHIVE RECORDS ENABLED");
   }
 
+  function resetSeedFileInspector(){
+    const preview=byId("seedFileDetailPreview");
+    if(preview){preview.replaceChildren();const placeholder=document.createElement("span");placeholder.textContent="▣";preview.appendChild(placeholder);}
+    setTextIfChanged(byId("seedFileDetailName"),"NO RECORD SELECTED");
+    setTextIfChanged(byId("seedFileDetailClue"),"Select a record from the queue to inspect its source frame and clue.");
+    setTextIfChanged(byId("seedFileInspectorState"),"AWAITING SELECTION");
+    const panel=byId("seedFileCustomInputPanel");if(panel)panel.hidden=true;
+  }
+  function updateSeedSortProgress(){
+    const total=files.length,done=sortedFiles.size,remaining=Math.max(0,total-done);
+    setTextIfChanged(byId("seedSortProgressCount"),String(done).padStart(2,"0")+" / "+String(total).padStart(2,"0"));
+    setTextIfChanged(byId("seedSortUnfiledCount"),String(remaining).padStart(2,"0"));
+    setTextIfChanged(byId("seedSortQueueCount"),remaining+" AVAILABLE");
+    const progress=byId("seedSortProgressFill"),bar=byId("seedSortProgressBar");
+    if(progress)progress.style.width=(total?done/total*100:0).toFixed(1)+"%";
+    if(bar){bar.setAttribute("aria-valuemax",String(total));bar.setAttribute("aria-valuenow",String(done));}
+    setTextIfChanged(byId("seedSortSelectedLabel"),selectedFile?("SELECTED // "+(files.find(file=>file.id===selectedFile)?.name||selectedFile)):"NO RECORD SELECTED");
+    ["system","archive","quarantine"].forEach(category=>{
+      const group=files.filter(file=>file.destination===category),filed=group.filter(file=>sortedFiles.has(file.id)).length;
+      const id=category==="system"?"seedFolderSystemCount":category==="archive"?"seedFolderArchiveCount":"seedFolderQuarantineCount";
+      setTextIfChanged(byId(id),String(filed).padStart(2,"0")+" / "+String(group.length).padStart(2,"0")+" FILED");
+    });
+  }
   function renderFiles(){
     if(pixelationFolderHintTimer!==null)window.clearTimeout(pixelationFolderHintTimer);pixelationFolderHintTimer=null;
     overlay?.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
-    const grid=byId("seedFileGrid");grid.replaceChildren();
+    const grid=byId("seedFileGrid");grid.replaceChildren();selectedFile=null;
     files.forEach(file=>{
       const button=document.createElement("button");button.type="button";button.className="seed-file";
       button.dataset.seedFile=file.id;button.id="seedFile-"+file.id;button.setAttribute("aria-pressed","false");
+      button.setAttribute("aria-label","Select "+file.name+". "+file.clue);
+      const icon=document.createElement("span");icon.className="seed-file-icon";
       if(pixelationMode&&file.image){
-        const image=document.createElement("img");image.className="seed-file-reference-thumb";image.src=file.image;image.alt="Pixelation source-video reference";image.loading="lazy";image.decoding="async";image.className="seed-file-reference-thumb";
-        button.appendChild(image);
-      }
+        const image=document.createElement("img");image.src=file.image;image.alt="";image.loading="lazy";image.decoding="async";icon.appendChild(image);
+      }else icon.textContent="▣";
+      const details=document.createElement("span");details.className="seed-file-details";
       const name=document.createElement("strong");name.textContent=file.name;
-      const clue=document.createElement("small");clue.textContent=file.clue;button.append(name,clue);grid.appendChild(button);
+      const clue=document.createElement("small");clue.textContent=file.clue;
+      const kind=document.createElement("span");kind.className="seed-file-kind";
+      kind.textContent=pixelationMode?(file.image?"SOURCE FRAME":"DATA RECORD"):(file.name.split(".").pop()||"FILE").toUpperCase()+" // RECORD";
+      details.append(name,clue,kind);
+      const state=document.createElement("span");state.className="seed-file-state";state.textContent="UNFILED";
+      button.append(icon,details,state);grid.appendChild(button);
     });
-    const inputPanel=byId("seedFileCustomInputPanel");if(inputPanel)inputPanel.hidden=true;
-    overlay?.classList.remove("seed-file-input-open");
-    selectedFileInputAccepted=true;
+    overlay?.classList.remove("seed-file-input-open");selectedFileInputAccepted=true;
+    resetSeedFileInspector();updateSeedSortProgress();
   }
 
   function normalizePixelationFileInput(value){
@@ -2107,11 +2215,13 @@
     if(accepted.includes(normalizePixelationFileInput(input.value))){
       selectedFileInputAccepted=true;
       status.textContent=file.inputMessage||"INPUT ACCEPTED // FILE UNLOCKED.";
-      input.blur();
+      setTextIfChanged(byId("seedFileInspectorState"),"ANSWER VERIFIED // READY TO FILE");
+      input.blur();updateSeedSortProgress();
       overlay.classList.remove("seed-file-input-open");
       window.IllusionedSFX?.play("ting");
     }else{
       selectedFileInputAccepted=false;
+      setTextIfChanged(byId("seedFileInspectorState"),"ANSWER NOT VERIFIED");
       status.textContent="NOPE // TRY AGAIN. CHECK THE FILE CLUE.";
       window.IllusionedSFX?.play("enk");
     }
@@ -2123,7 +2233,19 @@
     selectedFile=id;selectedFileInputAccepted=!pixelationMode;
     overlay.querySelectorAll("[data-seed-file]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.seedFile===id?"true":"false"));
     const file=files.find(item=>item.id===id);
-    if(file)byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
+    if(file){
+      byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
+      setTextIfChanged(byId("seedFileDetailName"),file.name);
+      setTextIfChanged(byId("seedFileDetailClue"),file.clue||file.hints?.[0]||"SOURCE RECORD // NO CLUE STORED.");
+      setTextIfChanged(byId("seedFileInspectorState"),pixelationMode&&file.customInput?"REFERENCE ANSWER REQUIRED":"READY TO FILE");
+      const preview=byId("seedFileDetailPreview");preview?.replaceChildren();
+      if(preview){
+        if(pixelationMode&&file.image){
+          const image=document.createElement("img");image.src=file.image;image.alt="Selected Pixelation source frame";image.loading="eager";image.decoding="async";preview.appendChild(image);
+        }else{const glyph=document.createElement("span");glyph.textContent="▣";preview.appendChild(glyph);}
+      }
+    }
+    updateSeedSortProgress();
     const inputPanel=byId("seedFileCustomInputPanel");
     if(inputPanel){
       const requiresInput=pixelationMode&&Boolean(file?.customInput);
@@ -2136,6 +2258,7 @@
         byId("seedFileCustomInputHint").textContent=file.inputHint||file.clue;
         input.value="";
         byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // SOLVE BEFORE FILING.";
+        setTextIfChanged(byId("seedFileInspectorState"),"VERIFY TO UNLOCK FILING");
         input.focus();
         window.setTimeout(()=>{
           if(input.isConnected&&!inputPanel.hidden){
@@ -2187,7 +2310,7 @@
   function placeSelectedFile(folder){
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";window.IllusionedSFX?.play("enk");return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
-    if(pixelationMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";window.IllusionedSFX?.play("enk");return;}
+    if(pixelationMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";setTextIfChanged(byId("seedFileInspectorState"),"VERIFY ANSWER BEFORE FILING");window.IllusionedSFX?.play("enk");return;}
     if(file.destination!==folder){
       window.IllusionedSFX?.play("fileReject");
       if(pixelationMode){
@@ -2208,7 +2331,10 @@
     window.IllusionedSFX?.play("fileSuccess");
     sortedFiles.add(file.id);
     const button=byId("seedFile-"+file.id);button.classList.add("is-sorted");button.setAttribute("aria-pressed","false");button.disabled=true;
-    byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";selectedFile=null;selectedFileInputAccepted=true;byId("seedFileCustomInputPanel").hidden=true;overlay.classList.remove("seed-file-input-open");
+    const state=button.querySelector(".seed-file-state");if(state)state.textContent="FILED";
+    byId("seedFileStatus").textContent=file.name+" // FILED IN "+folder.toUpperCase()+".";
+    selectedFile=null;selectedFileInputAccepted=true;byId("seedFileCustomInputPanel").hidden=true;overlay.classList.remove("seed-file-input-open");
+    resetSeedFileInspector();updateSeedSortProgress();
     if(sortedFiles.size===files.length)startFinalSync();
     else{overlay.querySelectorAll("[data-seed-file]").forEach(item=>item.setAttribute("aria-pressed","false"));queueSeedPanelMove();}
   }
@@ -2244,8 +2370,12 @@
 
   function startEffects(layer){
     stopEffects();
-    const wordRate=pixelationMode?(layer===1?3400:1850):(layer===1?2600:1050);
-    const pixelRate=pixelationMode?(layer===1?2800:2200):(layer===1?1800:1450);
+    if(pixelationMode){
+      spawnCorruptionPixels(layer);
+      pixelTimer=window.setInterval(()=>spawnCorruptionPixels(layer),layer===1?3100:2350);
+      return;
+    }
+    const wordRate=layer===1?2600:1050,pixelRate=layer===1?1800:1450;
     spawnCorruptionWord(layer);spawnCorruptionPixels(layer);
     wordTimer=window.setInterval(()=>spawnCorruptionWord(layer),wordRate);
     pixelTimer=window.setInterval(()=>spawnCorruptionPixels(layer),pixelRate);
@@ -2259,7 +2389,7 @@
   }
 
   function spawnCorruptionWord(layer){
-    if(document.hidden||!overlay||overlay.hidden||finished)return;
+    if(pixelationMode||document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedCorruptionLayer");if(!host)return;
     const word=document.createElement("span");word.className="seed-corruption-word";
     const words=pixelationMode?PIXELATION_CORRUPTION_WORDS:CORRUPTION_WORDS;
@@ -2277,7 +2407,24 @@
   function spawnCorruptionPixels(layer){
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedCorruptionLayer");if(!host)return;
-    const count=pixelationMode?(layer===1?1:2):(layer===1?2:4);
+    if(pixelationMode){
+      const count=layer===1?2:3,colors=["#ff315c","#3ce58a","#4385ff"];
+      for(let i=0;i<count;i++){
+        const pixel=document.createElement("i");pixel.className="seed-corruption-pixel seed-pixelation-particle";
+        const edge=Math.random()<.5;
+        pixel.style.left=(edge?2+Math.random()*9:88+Math.random()*9).toFixed(1)+"%";
+        pixel.style.top=(8+Math.random()*82).toFixed(1)+"%";
+        const size=3+Math.random()*5;
+        pixel.style.width=size.toFixed(0)+"px";pixel.style.height=size.toFixed(0)+"px";
+        pixel.style.background=colors[(Math.floor(performance.now()/700)+i)%colors.length];
+        pixel.style.setProperty("--seed-pixel-life",(620+Math.random()*240).toFixed(0)+"ms");
+        host.appendChild(pixel);pixel.addEventListener("animationend",()=>pixel.remove(),{once:true});
+      }
+      const existing=host.querySelectorAll(".seed-pixelation-particle"),cap=9;
+      for(let index=0;index<Math.max(0,existing.length-cap);index++)existing[index]?.remove();
+      return;
+    }
+    const count=layer===1?2:4;
     for(let i=0;i<count;i++){
       const pixel=document.createElement("i");pixel.className="seed-corruption-pixel";
       pixel.style.left=(Math.random()*96).toFixed(1)+"%";pixel.style.top=(Math.random()*96).toFixed(1)+"%";
@@ -2286,10 +2433,8 @@
       pixel.style.setProperty("--seed-pixel-life",(layer===1?850:950)+"ms");
       host.appendChild(pixel);pixel.addEventListener("animationend",()=>pixel.remove(),{once:true});
     }
-    const cap=pixelationMode?(layer===1?5:9):(layer===1?8:16);
-    const existingPixels=host.querySelectorAll(".seed-corruption-pixel");
-    const excessPixels=Math.max(0,existingPixels.length-cap);
-    for(let index=0;index<excessPixels;index++)existingPixels[index]?.remove();
+    const existing=host.querySelectorAll(".seed-corruption-pixel"),cap=layer===1?8:16;
+    for(let index=0;index<Math.max(0,existing.length-cap);index++)existing[index]?.remove();
   }
 
   function tick(){
@@ -2763,6 +2908,10 @@
     pixelationVisualizerActive:pixelationVisualizerFrame!==null,
     pixelationSceneVisible:!Boolean(byId("seedPixelationScene")?.hidden),
     pixelationAudioAnalyserActive:Boolean(pixelationAudioAnalyser),
+    pixelationBeatDetectorActive:Boolean(pixelationAudioAnalyser&&audio&&!audio.paused),
+    pixelationBeatCount,
+    pixelationBassEnergy,
+    pixelationBeatFlashActive,
     pixelationReducedFlash:overlay?.classList.contains("seed-reduced-flash")||false
   });
   window.terminateSeedProgramForSpread=terminateSeedProgramForSpread;
