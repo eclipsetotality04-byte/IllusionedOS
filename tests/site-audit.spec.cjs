@@ -2742,7 +2742,7 @@ test("Pixelation Residual Trace is rhythm-only and chart-synced from 00:03 using
   for(let index=0;index<inputs.length;index++){
     const input=inputs[index];
     await page.evaluate(({time})=>{window.__rhythmAudioTime=time;},input);
-    await page.waitForFunction(chartIndex=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.some(note=>note.chartIndex===chartIndex)||window.getSeedSoundtrackState?.().pixelationResidualHits>chartIndex,null,{timeout:3000},input.chartIndex);
+    await page.waitForFunction(chartIndex=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.some(note=>note.chartIndex===chartIndex)||window.getSeedSoundtrackState?.().pixelationResidualHits>chartIndex,input.chartIndex,{timeout:3000});
     await page.keyboard.press(input.key);
     await expect(page.locator("#seedPixelationRhythmCount")).toHaveText(String(index+1).padStart(2,"0")+" / 50");
   }
