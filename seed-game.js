@@ -757,6 +757,12 @@
 
   function ensureOverlay(){
     if(overlay)return;
+    if(!document.getElementById("seedPixelationRhythmPadStyles")){
+      const padStyle=document.createElement("style");
+      padStyle.id="seedPixelationRhythmPadStyles";
+      padStyle.textContent="\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-pad-board{\n display:block!important;position:relative;width:min(100%,460px);height:auto;min-height:0;margin:16px auto 10px;\n padding:0!important;overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-pad-controls{\n display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0!important;width:100%;max-width:460px;\n margin:0 auto!important;padding:0!important;background:transparent!important;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-lane{\n display:grid!important;place-items:center;min-width:0;min-height:0;width:100%;height:auto;padding:0!important;\n overflow:visible!important;border:0!important;background:transparent!important;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-lane:nth-child(1){--pad-color:#ff7188}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-lane:nth-child(2){--pad-color:#61d9a9}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-lane:nth-child(3){--pad-color:#71caff}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-lane:nth-child(4){--pad-color:#edbd67}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control{\n position:relative;display:grid!important;place-content:center;justify-items:center;align-content:center;gap:4px;\n width:100%;max-width:none;min-width:0;min-height:0;height:auto;aspect-ratio:1/1;margin:0;padding:8px 3px;\n overflow:visible;border:3px solid var(--pad-color);border-radius:50%;color:#f4f8ff!important;\n background:radial-gradient(circle at center,#071426 0 61%,#0b1930 62% 100%)!important;\n box-shadow:inset 0 0 0 2px rgba(255,255,255,.055),0 0 0 1px rgba(0,0,0,.8);\n font:700 12px/1.1 \"Roboto Mono\",monospace!important;touch-action:manipulation;\n transition:filter .12s ease,transform .12s ease,box-shadow .12s ease;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control::before{\n content:\"\";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;\n background:conic-gradient(var(--pad-color) var(--pad-angle,0deg),rgba(135,164,205,.16) 0);\n -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));\n mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control b{\n display:block;color:var(--pad-color)!important;font:700 clamp(34px,7vw,54px)/1 \"Roboto Mono\",monospace!important;\n text-shadow:0 0 14px var(--pad-color);\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control kbd{\n display:grid;place-items:center;min-width:28px;height:23px;padding:0 7px;border:1px solid rgba(210,230,255,.35);\n border-radius:5px;background:rgba(2,8,18,.78);color:#eff6ff;font:700 11px/1 \"Roboto Mono\",monospace;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-pad-time{\n display:block;min-height:12px;color:#d8e8ff;font:700 8px/1.2 \"Roboto Mono\",monospace;letter-spacing:.05em;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-pad-queue{\n position:absolute;top:10px;right:12px;color:var(--pad-color);font:700 9px/1 \"Roboto Mono\",monospace;font-style:normal;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control.is-approaching{\n filter:brightness(1.14);box-shadow:inset 0 0 0 3px rgba(255,255,255,.09),0 0 18px rgba(80,170,255,.3);\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control.is-ready{\n filter:brightness(1.45);transform:scale(.975);box-shadow:inset 0 0 0 4px rgba(255,255,255,.18),0 0 28px rgba(110,190,255,.55);\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control.is-holding{\n background:radial-gradient(circle at center,#17405b 0 61%,#0b1930 62% 100%)!important;\n}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control.is-hit{filter:brightness(1.7);transform:scale(.94)}\n#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control:focus-visible{outline:3px solid #fff;outline-offset:5px}\n@media(max-width:620px){\n #seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-pad-board{width:min(100%,360px);margin:13px auto 8px}\n #seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control{gap:3px;padding:5px 2px}\n #seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control b{font-size:clamp(30px,9vw,42px)!important}\n #seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control kbd{min-width:24px;height:21px}\n #seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-pad-time{font-size:7px}\n}\n@media(prefers-reduced-motion:reduce){#seedProgramOverlay.seed-pixelation-mode .seed-pulse-rhythm .seed-rhythm-control{transition:none}}\n";
+      document.head.appendChild(padStyle);
+    }
     overlay=document.createElement("div");
     overlay.id="seedProgramOverlay";overlay.hidden=true;overlay.dataset.spreadLayer="1";
     overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","seedProgramTitle");
@@ -941,13 +947,14 @@
     overlay.appendChild(skipPrompt);
     const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
     illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
-    illusionChallenge.innerHTML=`<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedPixelationRhythmPanel" class="seed-pixelation-rhythm" hidden>
-      <div class="seed-rhythm-heading"><span>PIXELATION.EXE // NOVICE RHYTHM</span><strong id="seedPixelationRhythmCount" aria-live="polite">0 / 0</strong></div>
-      <p id="seedPixelationRhythmInstructions">NOVICE DIFFICULTY // LARGE COLORED NOTES // FOLLOW THE ARROWS TO THE HIT LINE.</p>
+    illusionChallenge.innerHTML=`<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedPixelationRhythmPanel" class="seed-pixelation-rhythm seed-pulse-rhythm" hidden>
+      <div class="seed-rhythm-heading"><span>PIXELATION.EXE // OSU!MANIA NOVICE</span><strong id="seedPixelationRhythmCount" aria-live="polite">0 / 0</strong></div>
+      <p id="seedPixelationRhythmInstructions">NOVICE CHART // FOUR CONNECTED PADS // FOLLOW THE NEXT PULSE.</p>
       <div class="seed-rhythm-hud" aria-label="Rhythm performance">
         <div><span>TRACK TIME</span><strong id="seedRhythmSongTime">00:00</strong></div>
         <div><span>SCORE</span><strong id="seedRhythmScore">000000</strong></div>
         <div><span>COMBO</span><strong id="seedRhythmCombo">00</strong></div>
+        <div><span>ACCURACY</span><strong id="seedRhythmAccuracy">100%</strong></div>
       </div>
       <div class="seed-rhythm-song-track" aria-hidden="true"><span id="seedRhythmSongProgress"></span></div>
       <div class="seed-rhythm-next" aria-label="Upcoming notes">
@@ -959,30 +966,21 @@
           <span class="seed-rhythm-next-note" data-lane="right">'</span>
         </div>
       </div>
-      <div id="seedPixelationRhythmBoard" class="seed-pixelation-rhythm-board" aria-label="Four clear vertical rhythm lanes">
-        <div class="seed-rhythm-lane" data-rhythm-lane="left">
-          <div class="seed-rhythm-lane-label"><span>LEFT</span><kbd>A</kbd></div>
-          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>←</b><small>HIT A</small></span>
+      <div id="seedPixelationRhythmBoard" class="seed-pixelation-rhythm-board seed-rhythm-pad-board" aria-label="Four large connected rhythm pads">
+        <div id="seedPixelationRhythmControls" class="seed-rhythm-controls seed-rhythm-pad-controls" role="group" aria-label="Four connected rhythm pads">
+          <div class="seed-rhythm-lane" data-rhythm-lane="left">
+            <button type="button" class="seed-rhythm-control seed-rhythm-lane-target" data-rhythm-input="left" aria-label="Left pad, press A or left arrow"><b>←</b><kbd>A</kbd><small class="seed-rhythm-pad-time">WAIT</small><em class="seed-rhythm-pad-queue"></em></button>
+          </div>
+          <div class="seed-rhythm-lane" data-rhythm-lane="down">
+            <button type="button" class="seed-rhythm-control seed-rhythm-lane-target" data-rhythm-input="down" aria-label="Down pad, press S or down arrow"><b>↓</b><kbd>S</kbd><small class="seed-rhythm-pad-time">WAIT</small><em class="seed-rhythm-pad-queue"></em></button>
+          </div>
+          <div class="seed-rhythm-lane" data-rhythm-lane="up">
+            <button type="button" class="seed-rhythm-control seed-rhythm-lane-target" data-rhythm-input="up" aria-label="Up pad, press semicolon or up arrow"><b>↑</b><kbd>;</kbd><small class="seed-rhythm-pad-time">WAIT</small><em class="seed-rhythm-pad-queue"></em></button>
+          </div>
+          <div class="seed-rhythm-lane" data-rhythm-lane="right">
+            <button type="button" class="seed-rhythm-control seed-rhythm-lane-target" data-rhythm-input="right" aria-label="Right pad, press apostrophe or right arrow"><b>→</b><kbd>'</kbd><small class="seed-rhythm-pad-time">WAIT</small><em class="seed-rhythm-pad-queue"></em></button>
+          </div>
         </div>
-        <div class="seed-rhythm-lane" data-rhythm-lane="down">
-          <div class="seed-rhythm-lane-label"><span>DOWN</span><kbd>S</kbd></div>
-          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>↓</b><small>HIT S</small></span>
-        </div>
-        <div class="seed-rhythm-lane" data-rhythm-lane="up">
-          <div class="seed-rhythm-lane-label"><span>UP</span><kbd>;</kbd></div>
-          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>↑</b><small>HIT ;</small></span>
-        </div>
-        <div class="seed-rhythm-lane" data-rhythm-lane="right">
-          <div class="seed-rhythm-lane-label"><span>RIGHT</span><kbd>'</kbd></div>
-          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>→</b><small>HIT '</small></span>
-        </div>
-        <div class="seed-rhythm-hit-line" aria-hidden="true"></div>
-      </div>
-      <div id="seedPixelationRhythmControls" class="seed-rhythm-controls" role="group" aria-label="Four-key rhythm controls">
-        <button type="button" class="seed-rhythm-control" data-rhythm-input="left" aria-label="Press A or left arrow"><span>←</span><small>A</small></button>
-        <button type="button" class="seed-rhythm-control" data-rhythm-input="down" aria-label="Press S or down arrow"><span>↓</span><small>S</small></button>
-        <button type="button" class="seed-rhythm-control" data-rhythm-input="up" aria-label="Press semicolon or up arrow"><span>↑</span><small>;</small></button>
-        <button type="button" class="seed-rhythm-control" data-rhythm-input="right" aria-label="Press apostrophe or right arrow"><span>→</span><small>'</small></button>
       </div>
       <p id="seedPixelationRhythmStatus" class="seed-rhythm-status" aria-live="polite">NOVICE CHART READY // FIRST NOTES AT 00:03.</p>
     </div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>`;
@@ -2044,7 +2042,7 @@
     const field=byId("seedIllusionIconField");if(field){field.hidden=true;field.replaceChildren();}
     const panel=byId("seedPixelationRhythmPanel");if(panel)panel.hidden=false;
     byId("seedIllusionHeading").textContent="PIXELATION // NOVICE RHYTHM.";
-    challenge.querySelector(".seed-illusion-copy").textContent="NOVICE DIFFICULTY // FOUR CLEAR LANES // FOLLOW THE LARGE COLORED ARROWS TO THE KEY LINE. A, S, ; AND ' OR THE ARROW KEYS.";
+    challenge.querySelector(".seed-illusion-copy").textContent="NOVICE DIFFICULTY // FOUR LARGE CONNECTED PADS // WATCH THE COLOR PULSE, THEN PRESS THE MATCHING PAD. A, S, ; AND ' OR THE ARROW KEYS."; 
     const readouts=challenge.querySelectorAll(".seed-illusion-readouts > span");
     if(readouts[1])readouts[1].hidden=true;
     if(readouts[2])readouts[2].hidden=true;
@@ -2052,7 +2050,7 @@
     byId("seedPixelationRhythmCount").textContent="0 / ...";
     byId("seedIllusionProgress").textContent="LOADING OSU!MANIA BEATMAP...";
     byId("seedPixelationRhythmStatus").textContent="LOADING NOVICE BEATMAP...";
-    byId("seedPixelationRhythmInstructions").textContent="NOVICE DIFFICULTY // LARGE COLOR-CODED NOTES // 2.2-SECOND APPROACH // THE FIRST NOTE STARTS AT 00:03.";
+    byId("seedPixelationRhythmInstructions").textContent="CS' NOVICE!! // FOUR CONNECTED CIRCULAR PADS // WATCH EACH PAD FILL, THEN PRESS ITS KEY WHEN THE PULSE ARRIVES. A / S / ; / '. FIRST NOTES AT 00:03.";
     byId("seedLayerDescription").textContent="PIXELATION // NOVICE RHYTHM // NO SESSION TIMER.";
     pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;
     pixelationRhythmChartIndex=0;pixelationRhythmOnsetCount=0;
@@ -2085,7 +2083,7 @@
     updatePixelationRhythmProgress();
     byId("seedIllusionProgress").textContent="0 / "+chart.notes.length+" NOTES";
     byId("seedPixelationRhythmStatus").textContent="CHART READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES // "+Math.round(chart.bpm)+" BPM.";
-    byId("seedPixelationRhythmInstructions").textContent="COMPLETE THE ENTIRE CHART // A = LEFT, S = DOWN, ; = UP, ' = RIGHT. HOLD NOTES REQUIRE HOLDING THE KEY.";
+    byId("seedPixelationRhythmInstructions").textContent="COMPLETE THE ENTIRE NOVICE CHART // PRESS THE MATCHING CIRCLE WHEN ITS RING FILLS // A = LEFT, S = DOWN, ; = UP, ' = RIGHT. HOLD NOTES REQUIRE HOLDING THE KEY.";
     byId("seedLayerDescription").textContent="PIXELATION // "+chart.difficulty+" // "+chart.notes.length+" NOTES // NO TIMER.";
     startPixelationRhythm();
     logAdmin("PIXELATION SEED.EXE // OSU!MANIA CHART LOADED // "+chart.difficulty+" // "+chart.notes.length+" NOTES // START 00:03");
@@ -2145,7 +2143,7 @@
     pixelationRhythmSpawnTimer=null;
     if(pixelationRhythmFrame!==null)window.cancelAnimationFrame(pixelationRhythmFrame);
     pixelationRhythmFrame=null;
-    pixelationRhythmNotes.forEach(note=>note.element.remove());
+    pixelationRhythmNotes.forEach(note=>note.element?.remove());
     pixelationRhythmNotes.clear();pixelationRhythmHeldDirections.clear();pixelationRhythmActiveHolds.clear();
   }
   function updatePixelationRhythmHud(){
@@ -2162,20 +2160,48 @@
     updatePixelationRhythmPreview();
   }
   function updatePixelationRhythmPreview(){
-    const preview=byId("seedPixelationNextNotes");if(!preview)return;
+    const preview=byId("seedPixelationNextNotes");
     const active=Array.from(pixelationRhythmNotes.values()).sort((a,b)=>a.hitSongTime-b.hitSongTime);
     const future=pixelationRhythmChartNotes.slice(pixelationRhythmChartIndex,pixelationRhythmChartIndex+4);
     const upcoming=active.concat(future).slice(0,4);
-    const slots=preview.querySelectorAll(".seed-rhythm-next-note");
-    slots.forEach((slot,index)=>{
-      const note=upcoming[index];
-      if(!note){slot.hidden=true;slot.textContent="—";slot.removeAttribute("data-lane");return;}
-      const direction=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===note.direction);
-      slot.hidden=false;slot.textContent=direction?.label||"?";slot.dataset.lane=note.direction;
-      slot.setAttribute("aria-label","Upcoming lane "+(direction?.label||"unknown"));
+    if(preview){
+      const slots=preview.querySelectorAll(".seed-rhythm-next-note");
+      slots.forEach((slot,index)=>{
+        const note=upcoming[index];
+        if(!note){slot.hidden=true;slot.textContent="—";slot.removeAttribute("data-lane");return;}
+        const direction=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===note.direction);
+        slot.hidden=false;slot.textContent=direction?.label||"?";slot.dataset.lane=note.direction;
+        slot.setAttribute("aria-label","Upcoming lane "+(direction?.label||"unknown"));
+      });
+    }
+    const songTime=getPixelationRhythmSongTime();
+    PIXELATION_RHYTHM_DIRECTIONS.forEach(item=>{
+      const pad=byId("seedPixelationRhythmControls")?.querySelector('[data-rhythm-input="'+item.id+'"]');
+      if(!pad)return;
+      const queue=active.filter(note=>note.direction===item.id).sort((a,b)=>a.hitSongTime-b.hitSongTime);
+      const next=queue[0],timeLabel=pad.querySelector(".seed-rhythm-pad-time"),queueLabel=pad.querySelector(".seed-rhythm-pad-queue");
+      pad.classList.toggle("is-holding",pixelationRhythmActiveHolds.has(item.id));
+      pad.classList.remove("is-approaching","is-ready");
+      pad.style.setProperty("--pad-angle","0deg");
+      if(queueLabel)queueLabel.textContent=queue.length>1?"+"+(queue.length-1):"";
+      if(!next){
+        if(timeLabel)timeLabel.textContent=pixelationRhythmChartIndex>=pixelationRhythmChartNotes.length?"DONE":"WAIT";
+        return;
+      }
+      const delta=next.hitSongTime-songTime;
+      const progress=Math.max(0,Math.min(1,(songTime-next.spawnSongTime)/(next.travelDurationSeconds||PIXELATION_RHYTHM_TRAVEL_MS/1000)));
+      pad.style.setProperty("--pad-angle",(progress*360).toFixed(1)+"deg");
+      if(delta<=.42&&delta>=-.16){
+        pad.classList.add("is-ready");
+        if(timeLabel)timeLabel.textContent="HIT NOW";
+      }else{
+        pad.classList.add("is-approaching");
+        if(timeLabel)timeLabel.textContent=delta>0?delta.toFixed(1)+" SEC":"LATE";
+      }
+      if(next.holdMs>0&&pixelationRhythmActiveHolds.has(item.id)&&timeLabel)timeLabel.textContent="HOLD";
     });
   }
-  function updatePixelationRhythmProgress(){
+
     const total=pixelationRhythmChartNotes.length;
     const count=String(pixelationResidualHits)+" / "+String(total);
     setTextIfChanged(byId("seedPixelationRhythmCount"),count);
@@ -2185,7 +2211,7 @@
   function registerPixelationRhythmMiss(note,statusText="MISSED // WATCH THE NEXT NOTE."){
     if(note){
       pixelationRhythmNotes.delete(note.id);pixelationRhythmActiveHolds.delete(note.direction);
-      pixelationRhythmHeldDirections.delete(note.direction);note.element.remove();
+      pixelationRhythmHeldDirections.delete(note.direction);note.element?.remove();
       pixelationRhythmRetryQueue.push({direction:note.direction,holdMs:note.holdMs||0});
     }
     pixelationRhythmMisses++;pixelationRhythmCombo=0;
@@ -2196,7 +2222,7 @@
   function registerPixelationRhythmHit(note){
     if(!note||!pixelationRhythmNotes.has(note.id))return;
     pixelationRhythmNotes.delete(note.id);pixelationRhythmActiveHolds.delete(note.direction);
-    note.element.remove();
+    note.element?.remove();
     pixelationResidualHits=Math.min(pixelationRhythmChartNotes.length,pixelationResidualHits+1);
     pixelationRhythmCombo++;pixelationRhythmBestCombo=Math.max(pixelationRhythmBestCombo,pixelationRhythmCombo);
     pixelationRhythmScore+=note.holdMs?500:300;
@@ -2204,7 +2230,7 @@
     const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===note.direction);
     setTextIfChanged(byId("seedPixelationRhythmStatus"),(note.holdMs?"HOLD COMPLETE":"HIT")+" // "+descriptor.label+" // GOOD TIMING.");
     const control=byId("seedPixelationRhythmControls")?.querySelector('[data-rhythm-input="'+note.direction+'"]');
-    if(control){control.classList.remove("is-pressed");void control.offsetWidth;control.classList.add("is-pressed");}
+    if(control){control.classList.remove("is-pressed","is-hit");void control.offsetWidth;control.classList.add("is-pressed","is-hit");window.setTimeout(()=>control.classList.remove("is-hit","is-pressed"),150);}
     window.IllusionedSFX?.play("seedTraceCapture",{intensity:.76});
     if(pixelationRhythmChartNotes.length&&pixelationResidualHits>=pixelationRhythmChartNotes.length)completePixelationRhythm();
   }
@@ -2214,33 +2240,21 @@
   function spawnPixelationRhythmNote(now,chartIndex,noteData,hitSongTime){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||pixelationResidualHits>=pixelationRhythmChartNotes.length)return null;
     const descriptor=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===noteData.direction);
-    const direction=descriptor?.id,board=byId("seedPixelationRhythmBoard");
-    if(!direction||!board)return null;
-    const lane=board.querySelector('[data-rhythm-lane="'+direction+'"]');if(!lane)return null;
+    const direction=descriptor?.id;
+    if(!direction)return null;
     const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
     const spawnSongTime=Math.max(PIXELATION_RHYTHM_AUDIO_START_SECONDS,hitSongTime-travelSeconds);
     const travelDurationSeconds=Math.max(.08,hitSongTime-spawnSongTime);
     const spawnAt=now-Math.max(0,(songTime-spawnSongTime)*1000);
     const hitAt=now+Math.max(0,(hitSongTime-songTime)*1000);
     const holdMs=Math.max(0,Number(noteData.holdMs)||0);
-    const id=++pixelationRhythmNoteId,note=document.createElement("span");
-    note.className="seed-rhythm-note"+(holdMs?" is-hold":"");note.textContent=descriptor.symbol;
-    note.dataset.direction=direction;note.dataset.noteType=holdMs?"hold":"tap";
-    note.setAttribute("aria-hidden","true");lane.appendChild(note);
-    if(holdMs){
-      const boardHeight=Math.max(100,board.clientHeight||420);
-      const tail=Math.min(boardHeight*.8,Math.max(36,holdMs/1000/travelSeconds*(boardHeight-48)));
-      note.style.setProperty("--seed-rhythm-tail",tail.toFixed(0)+"px");
-    }
-    const state={id,direction,element:note,chartIndex,spawnSongTime,hitSongTime,spawnAt,hitAt,
+    const id=++pixelationRhythmNoteId;
+    const state={id,direction,element:null,chartIndex,spawnSongTime,hitSongTime,spawnAt,hitAt,
       travelMs:PIXELATION_RHYTHM_TRAVEL_MS,travelDurationSeconds,holdMs,holdEndSongTime:hitSongTime+holdMs/1000,holdEndAt:0};
-    note.dataset.noteId=String(id);note.dataset.chartIndex=String(chartIndex);
-    note.dataset.hitAt=String(hitAt);note.dataset.hitSongTime=String(hitSongTime);
-    note.dataset.endSongTime=String(state.holdEndSongTime);
     pixelationRhythmNotes.set(id,state);pixelationRhythmLastDirection=direction;
     return state;
   }
-  function schedulePixelationRhythmChart(now){
+
     if(!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions"||!pixelationRhythmChartNotes.length)return;
     const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
     const beatSeconds=60000/Math.max(1,pixelationRhythmMapBpm);
@@ -2268,34 +2282,23 @@
   }
   function updatePixelationRhythmNotes(){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"){pixelationRhythmFrame=null;return;}
-    const now=performance.now(),board=byId("seedPixelationRhythmBoard");
-    if(!board){pixelationRhythmFrame=null;return;}
+    const now=performance.now();
     if(pixelationAudioAnalyser)detectPixelationBeat(now);
     schedulePixelationRhythmChart(now);
-    updatePixelationRhythmHud();
     const songTime=getPixelationRhythmSongTime();
-    const boardHeight=board.clientHeight||390;
-    const noteHeight=54,targetHeight=58;
-    const targetCenter=boardHeight-12-targetHeight/2;
-    board.style.setProperty("--seed-rhythm-note-height",noteHeight+"px");
-    board.style.setProperty("--seed-rhythm-hit-line-y",targetCenter.toFixed(1)+"px");
-    const targetTop=Math.max(0,targetCenter-noteHeight/2);
     pixelationRhythmNotes.forEach(note=>{
-      const progress=Math.max(0,Math.min(1,(songTime-note.spawnSongTime)/(note.travelDurationSeconds||note.travelMs/1000)));
-      const top=-noteHeight+progress*(targetTop+noteHeight);
-      note.element.style.setProperty("--seed-rhythm-y",top.toFixed(2)+"px");
       note.hitAt=now+(note.hitSongTime-songTime)*1000;
-      note.element.dataset.hitAt=String(note.hitAt);
       if(note.holdEndSongTime>note.hitSongTime){
         if(note.holdEndSongTime<=songTime){
           if(pixelationRhythmHeldDirections.has(note.direction))registerPixelationRhythmHit(note);
-          else registerPixelationRhythmMiss(note,"HOLD MISSED // KEEP THE KEY DOWN TO THE END.");
+          else registerPixelationRhythmMiss(note,"HOLD MISSED // KEEP THE MATCHING PAD PRESSED.");
         }
       }else if(songTime>note.hitSongTime+PIXELATION_RHYTHM_HIT_WINDOW_MS/1000)registerPixelationRhythmMiss(note);
     });
+    updatePixelationRhythmHud();
     pixelationRhythmFrame=window.requestAnimationFrame(updatePixelationRhythmNotes);
   }
-  function completePixelationRhythm(){
+
     if(!pixelationRhythmChartNotes.length||pixelationResidualHits<pixelationRhythmChartNotes.length||pixelationTraceSuccessTimer!==null)return;
     stopPixelationRhythm();seedIllusionActive=false;stopTicker();
     byId("seedIllusionHeading").textContent="NOVICE CHART // COMPLETE.";
@@ -2328,7 +2331,7 @@
     }
     if(matching.holdMs){
       matching.holdEndAt=now+Math.max(0,(matching.holdEndSongTime-songTime)*1000);
-      matching.element.classList.add("is-held");pixelationRhythmActiveHolds.set(direction,matching.id);
+      matching.holding=true;const holdPad=byId("seedPixelationRhythmControls")?.querySelector('[data-rhythm-input="'+direction+'"]');holdPad?.classList.add("is-holding");pixelationRhythmActiveHolds.set(direction,matching.id);
       setTextIfChanged(byId("seedPixelationRhythmStatus"),"HOLD // KEEP "+PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===direction).label+" DOWN.");
       return true;
     }
@@ -3264,6 +3267,7 @@
     pixelationRhythmActive:currentStage==="illusions"&&pixelationRhythmFrame!==null,
     pixelationRhythmPendingNotes:Array.from(pixelationRhythmNotes.values()).map(note=>({id:note.id,direction:note.direction,chartIndex:note.chartIndex,hitAt:note.hitAt,hitSongTime:note.hitSongTime,holdMs:note.holdMs||0})),
     pixelationRhythmOnly:pixelationRhythmOnlyRun,
+    pixelationRhythmDisplay:"connected-four-pad-grid",
     pixelationRhythmChartIndex,
     pixelationRhythmChartLoaded:Boolean(pixelationRhythmChartSourceNotes.length),
     pixelationRhythmChartSourceLength:pixelationRhythmChartSourceNotes.length,
