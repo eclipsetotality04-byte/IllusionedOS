@@ -1440,8 +1440,20 @@
       "VISUAL NOTICE: the standard SEED selection can roll into the Pixelation soundtrack. Its short beat-synchronized flashes stay inside the Pixelation display. REDUCE FLASHES disables them.";
     syncPixelationFlashMode();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
-    byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
+    byId("seedPreflightProceed").disabled=forcePixelationMode;byId("seedPreflightProceed").textContent=forcePixelationMode?"LOADING BEATMAP...":"PROCEED";
+    byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
     byId("seedPreflightProceed").focus();
+    if(forcePixelationMode){
+      loadPixelationOsuChart().then(chart=>{
+        if(byId("seedPreflight").hidden)return;
+        byId("seedPreflightProceed").disabled=false;byId("seedPreflightProceed").textContent="PROCEED";
+        byId("seedPhotosensitivityCopy").textContent="PIXELATION NOTICE: brief RGB flashes are beat-triggered and remain inside the Pixelation display. REDUCE FLASHES disables them. BEATMAP READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES.";
+      }).catch(error=>{
+        if(byId("seedPreflight").hidden)return;
+        byId("seedPreflightProceed").disabled=true;
+        byId("seedPhotosensitivityCopy").textContent="BEATMAP LOAD FAILED // "+String(error?.message||error)+" // RELOAD THE PAGE TO RETRY.";
+      });
+    }
     logAdmin(source==="record"?"MEETING_0318.OLD // SEED.EXE AUTO-LAUNCH REQUESTED":"HIM ADMIN // SEED.EXE PRE-FLIGHT REQUESTED");
     return true;
   }
@@ -1983,12 +1995,12 @@
     return pixelationRhythmChartLoadPromise;
   }
 
-  function beginPixelationRhythmOnlyRun(){
+  async function beginPixelationRhythmOnlyRun(){
     const game=byId("seedGame"),challenge=byId("seedIllusionChallenge"),stage=byId("seedPixelationStage");
     if(!game||!challenge||!stage)throw new Error("PIXELATION RHYTHM // REQUIRED UI NOT FOUND");
     pixelationRhythmOnlyRun=true;currentStage="illusions";
     seedIllusionActive=true;seedIllusionSpawned=0;seedIllusionCaptured=0;
-    seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
+    seedIllusionDeadlineAt=0;
     if(stage.parentElement!==game)game.insertBefore(stage,game.firstChild);
     stage.classList.remove("is-floating");stage.hidden=false;
     if(challenge.parentElement!==game)game.appendChild(challenge);
@@ -2002,24 +2014,37 @@
     const field=byId("seedIllusionIconField");if(field){field.hidden=true;field.replaceChildren();}
     const panel=byId("seedPixelationRhythmPanel");if(panel)panel.hidden=false;
     byId("seedIllusionHeading").textContent="RESIDUAL TRACE // FOLLOW THE RHYTHM.";
-    challenge.querySelector(".seed-illusion-copy").textContent="FOUR LANES // A, S, ; AND ' // MATCH EACH NOTE TO ITS LANE WHEN IT REACHES THE LINE. THE TRACK INTRO PLAYS FIRST; NOTES BEGIN AT 00:03.";
+    challenge.querySelector(".seed-illusion-copy").textContent="FOUR LANES // A, S, ; AND ' // MATCH EACH NOTE TO ITS LANE WHEN IT REACHES THE LINE. ALL NOTES ARE READ FROM THE UPLOADED OSU!MANIA EXHAUST!! CHART.";
     const readouts=challenge.querySelectorAll(".seed-illusion-readouts > span");
-    if(readouts[1])readouts[1].firstChild.textContent="TIME LEFT ";
+    if(readouts[1])readouts[1].hidden=true;
     if(readouts[2])readouts[2].hidden=true;
-    byId("seedPixelationRhythmCount").textContent="00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
-    byId("seedIllusionProgress").textContent="RHYTHM HITS: 00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
-    byId("seedIllusionCountdown").textContent="15:00";
-    byId("seedPixelationRhythmStatus").textContent="TRACK INTRO // FIRST NOTE AT 00:03.";
-    byId("seedPixelationRhythmInstructions").textContent="FOLLOW THE FOUR LANES // A = LEFT, S = DOWN, ; = UP, ' = RIGHT. NOTES ARRIVE IN SYNC WITH CENSORED!! FROM 00:03.";
-    byId("seedLayerDescription").textContent="PIXELATION // RHYTHM ONLY // 50 NOTES // 15:00.";
+    byId("seedIllusionCountdown").hidden=true;
+    byId("seedPixelationRhythmCount").textContent="0 / ...";
+    byId("seedIllusionProgress").textContent="LOADING OSU!MANIA BEATMAP...";
+    byId("seedPixelationRhythmStatus").textContent="LOADING CHART // EXHAUST!!";
+    byId("seedPixelationRhythmInstructions").textContent="THE THREE-SECOND INTRO PLAYS BEFORE THE FIRST NOTE. THE FULL BEATMAP MUST BE COMPLETED.";
+    byId("seedLayerDescription").textContent="PIXELATION // FULL OSU!MANIA CHART // NO SESSION TIMER.";
     pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;
     pixelationRhythmChartIndex=0;pixelationRhythmOnsetCount=0;
+    pixelationRhythmRetryQueue=[];pixelationRhythmRetryCursor=0;pixelationRhythmRetryLastHitTime=0;
     pixelationRhythmScore=0;pixelationRhythmCombo=0;pixelationRhythmBestCombo=0;
     pixelationRhythmLastDirection=null;pixelationRhythmHeldDirections.clear();pixelationRhythmActiveHolds.clear();
-    updatePixelationRhythmProgress();syncHimSkipControls();applyPixelationPresentation();
+    syncHimSkipControls();applyPixelationPresentation();
+    let chart;
+    try{chart=await loadPixelationOsuChart();}
+    catch(error){
+      byId("seedPixelationRhythmStatus").textContent="BEATMAP LOAD FAILED.";
+      byId("seedPixelationRhythmInstructions").textContent=String(error?.message||error);
+      logAdmin("PIXELATION OSU!MANIA // CHART LOAD FAILED // "+String(error?.message||error));
+      return;
+    }
+    updatePixelationRhythmProgress();
+    byId("seedIllusionProgress").textContent="0 / "+chart.notes.length+" NOTES";
+    byId("seedPixelationRhythmStatus").textContent="CHART READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES // "+Math.round(chart.bpm)+" BPM.";
+    byId("seedPixelationRhythmInstructions").textContent="COMPLETE THE ENTIRE CHART // A = LEFT, S = DOWN, ; = UP, ' = RIGHT. HOLD NOTES REQUIRE HOLDING THE KEY.";
+    byId("seedLayerDescription").textContent="PIXELATION // "+chart.difficulty+" // "+chart.notes.length+" NOTES // NO TIMER.";
     startPixelationRhythm();
-    updateSeedIllusionChallenge(performance.now());
-    logAdmin("PIXELATION SEED.EXE // RHYTHM-ONLY SESSION // FOUR LANES // 50 NOTES // START 00:03");
+    logAdmin("PIXELATION SEED.EXE // OSU!MANIA CHART LOADED // "+chart.difficulty+" // "+chart.notes.length+" NOTES // START 00:03");
   }
 
   function beginSeedIllusionChallenge(){
@@ -2689,7 +2714,8 @@
 
   function tick(){
     if(document.hidden||!startedAt||finished||overlay.hidden||byId("seedGame").hidden)return;
-    elapsedMs=Math.min(GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000,performance.now()-startedAt);
+    elapsedMs=Math.max(0,performance.now()-startedAt);
+    if(pixelationRhythmOnlyRun){applyPixelationPresentation();return;}
     const remaining=Math.max(0,Math.ceil((GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000-elapsedMs)/1000));
     byId("seedGameClock").textContent=String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0");
     window.IllusionedSFX?.tickCountdown("seed-game-clock",remaining,{intensity:0.62});
@@ -2697,7 +2723,7 @@
     if(!pixelationRhythmOnlyRun)updateLayer(elapsedMs);
     applyPixelationPresentation();
     if(!pixelationRhythmOnlyRun)updateSeedBackgroundSpread(elapsedMs);
-    if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
+    if(seedIllusionActive&&!pixelationRhythmOnlyRun)updateSeedIllusionChallenge(performance.now());
     if(!pixelationRhythmOnlyRun&&elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500*seedChallengeMultiplier:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
     if(!pixelationRhythmOnlyRun&&elapsedMs>=GAME_DURATION_MS+seedTraceAppliedBonusSeconds*1000)failGame();
   }
