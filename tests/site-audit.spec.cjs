@@ -2546,11 +2546,9 @@ test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens pause
   await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
   expect(await page.evaluate(()=>timeskipPuzzleThreeActive)).toBe(false);
 
-  await page.locator("#timeskipYearSelect").selectOption(meetingDates.year);
-  await page.locator("#timeskipMonthSelect").selectOption(meetingDates.month);
-  await page.locator("#timeskipDaySelect").selectOption(meetingDates.day);
+  await expect(page.locator("#timeskipHimAutoSync")).toBeVisible();
   const acceptedTimerState=await page.evaluate(()=>({remaining:sessionTimeRemaining,wasPaused:sessionTimerPaused}));
-  await page.locator("#timeskipDateSubmit").click();
+  await page.locator("#timeskipHimAutoSync").click();
   await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
   await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
   await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
@@ -2837,5 +2835,30 @@ test("HIM desktop and terminal no longer expose Pixelation", async ({ page }) =>
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeHidden();
   await expect(page.locator("#loopedTerminalOutput")).not.toContainText("PIXELATION.EXE PRE-FLIGHT OPENED");
+  expect(errors).toEqual([]);
+});
+
+
+test("HIM Stage 03 override is hidden from players and completes archive recovery for admins", async ({ page }) => {
+  const errors = watchPageErrors(page);
+  await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
+  await page.evaluate(() => { document.querySelector("#payloadScreen").style.display = "block"; });
+  await page.locator("#stage3Launcher").click();
+  await expect(page.locator("#stage3HimComplete")).toBeHidden();
+  await page.locator("#stage3Close").click();
+
+  await enterHim(page);
+  await page.evaluate(() => returnToPrimaryDesktop());
+  await page.locator("#stage3Launcher").click();
+  await expect(page.locator("#stage3HimComplete")).toBeVisible();
+  await page.locator("#stage3HimComplete").click();
+  await expect(page.locator("#stage3MetaRevision")).toHaveText("INDEX : 03");
+  const state = await page.evaluate(() => window.IllusionedStage3.getState());
+  expect(state.resyncAccepted).toBe(true);
+  expect(state.residualReads).toBeGreaterThanOrEqual(2);
+  expect(state.revisionReleased).toBe(true);
+
+  await page.locator("#stage3OpenDocuments").click();
+  await expect(page.locator('#documentsWindow [data-document="stage3Report"]')).toBeVisible();
   expect(errors).toEqual([]);
 });

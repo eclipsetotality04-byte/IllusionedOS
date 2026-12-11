@@ -3781,6 +3781,7 @@ body.spread-phase-three #testKeyWindow {
 .puppet-maze-countdown{min-height:30px;padding:6px 8px;border:1px solid #555;background:#080808;color:#fff;text-align:center;font:600 12px/1.4 "Roboto Mono",monospace;letter-spacing:.12em;font-variant-numeric:tabular-nums}
 .puppet-maze-countdown[hidden]{display:none!important}
 .looped-him-override-button,.puppet-maze-admin-skip{display:inline-block;margin:8px 0;padding:9px 12px;border:1px solid #0000FF;border-radius:0;background:#05050f;color:#0000FF;font:8px/1.6 "Roboto Mono",monospace;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
+.looped-him-override-button[hidden],.puppet-maze-admin-skip[hidden]{display:none!important}
 .looped-him-override-button:hover,.looped-him-override-button:focus-visible,.puppet-maze-admin-skip:hover,.puppet-maze-admin-skip:focus-visible{outline:1px solid #0000FF;background:#171744;color:#fff}
 .looped-him-override-button:disabled{opacity:.5;cursor:default}
 .puppet-maze-admin-skip[hidden]{display:none!important}
@@ -4980,6 +4981,7 @@ function syncHimOnlyTestOptions(){
     memorySkip.disabled=!allowed;
     memorySkip.setAttribute("aria-hidden",String(!allowed));
   }
+  window.dispatchEvent(new Event("illusioned:him-access-change"));
   return allowed;
 }
 document.getElementById("loopedMemoryAdminSkip")?.addEventListener("click", () => {
@@ -9726,12 +9728,28 @@ function openTimeskipDatePrompt(output){
  submit.id="timeskipDateSubmit";
  submit.type="submit";
  submit.textContent="CONFIRM DATE";
- const status=document.createElement("div");
+ const himAutoSync=document.createElement("button");
+ himAutoSync.id="timeskipHimAutoSync";
+ himAutoSync.type="button";
+ himAutoSync.className="looped-him-override-button";
+ himAutoSync.textContent="HIM ADMIN OVERRIDE // AUTO-SYNC MEETING DATE";
+ himAutoSync.hidden=!himAdminEntry;
+ himAutoSync.addEventListener("click",()=>{
+  if(!himAdminEntry||!testKeyAnswersMatch())return;
+  const target=getMeetingDateParts();
+  yearSelect.value=String(target.year);
+  yearSelect.dispatchEvent(new Event("change",{bubbles:true}));
+  monthSelect.value=String(target.month).padStart(2,"0");
+  monthSelect.dispatchEvent(new Event("change",{bubbles:true}));
+  daySelect.value=String(target.day).padStart(2,"0");
+  form.requestSubmit(submit);
+ });
+const status=document.createElement("div");
  status.id="timeskipDateStatus";
  status.setAttribute("role","status");
  status.setAttribute("aria-live","polite");
  status.textContent="AWAITING DATE SELECTION.";
- form.append(heading,copy,fields,submit,status);
+ form.append(heading,copy,fields,himAutoSync,submit,status);
  form.addEventListener("submit",event=>{
   event.preventDefault();
   if(!testKeyAnswersMatch()){

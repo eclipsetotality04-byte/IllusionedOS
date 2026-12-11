@@ -50,6 +50,19 @@
   let bootTimer = null;
   let toastTimer = null;
   let terminalLines = [];
+  function hasHimAccess() {
+    return typeof himAdminEntry !== "undefined" && himAdminEntry === true;
+  }
+
+  function syncHimAdminControls() {
+    const button = $("stage3HimComplete");
+    if (!button) return;
+    const allowed = hasHimAccess();
+    button.hidden = !allowed;
+    button.disabled = !allowed;
+    button.setAttribute("aria-hidden", String(!allowed));
+  }
+
   const ambientMessages = [
     "CACHE LINE REORDERED // INDEX HASH UPDATED",
     "UNREFERENCED ENTRY DETECTED // SOURCE NOT ASSIGNED",
@@ -293,7 +306,7 @@
                   '<button class="stage3-file-card" type="button" data-stage3-file="report" disabled><span class="stage3-file-name">recovery_report.txt</span><span class="stage3-file-meta">LOCKED // READ-BACK REQUIRED</span></button>',
                 '</div>',
                 '<pre class="stage3-viewer" id="stage3FileViewer"></pre>',
-                '<div class="stage3-action-row"><button class="stage3-action" id="stage3OpenDocuments" type="button">OPEN MY DOCUMENTS</button><button class="stage3-action" id="stage3AdvanceRevision" type="button">SIMULATE FILE UPDATE</button></div>',
+                '<div class="stage3-action-row"><button class="stage3-action" id="stage3OpenDocuments" type="button">OPEN MY DOCUMENTS</button><button class="stage3-action" id="stage3AdvanceRevision" type="button">SIMULATE FILE UPDATE</button><button class="stage3-action" id="stage3HimComplete" type="button" hidden>HIM ADMIN // COMPLETE STAGE 03</button></div>',
                 '<p class="stage3-section-copy" style="margin-top:10px">TEST FLOW : OPEN THE RESIDUAL TRACE IN MY DOCUMENTS, WAIT FOR ITS REVISION (OR SIMULATE THE UPDATE), THEN OPEN IT AGAIN IN NOTEPAD.</p>',
               '</section>',
               '<section class="stage3-pane" data-stage3-pane="terminal">',
@@ -490,6 +503,26 @@
     showToast("ARCHIVE SYNCHRONIZED // RECOVERY REPORT UNLOCKED");
   }
 
+  function completeStage3WithHimOverride() {
+    if (!hasHimAccess()) {
+      syncHimAdminControls();
+      writeTerminal("ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.", "WARNING");
+      return false;
+    }
+    if (state.resyncAccepted) {
+      writeTerminal("STAGE 03 ALREADY COMPLETE.", "SUCCESS");
+      return true;
+    }
+    state.firstReadAt = state.firstReadAt || Date.now();
+    state.residualReads = Math.max(2, state.residualReads);
+    state.revisionReleased = true;
+    saveState();
+    recordEvent("HIM ADMIN OVERRIDE // RESIDUAL READ-BACK CHECKS BYPASSED", "ADMIN");
+    enableReportFile();
+    writeTerminal("HIM ADMIN OVERRIDE ACCEPTED // STAGE 03 COMPLETE.", "ADMIN");
+    return true;
+  }
+
   function runCommand(raw) {
     const input = String(raw || "").trim();
     if (!input) return;
@@ -504,6 +537,7 @@
       writeTerminal("SCAN          REFRESH THE ARCHIVE INDEX");
       writeTerminal("RESYNC BLUE-13  VERIFY THE REVISED DOCUMENT");
       writeTerminal("EVENT         TRIGGER A TEST AMBIENT EVENT");
+      if (hasHimAccess()) writeTerminal("HIM COMPLETE STAGE 03  BYPASS THE ARCHIVE READ-BACK CHECKS");
       writeTerminal("REBOOT        RESTART ONLY THE ARCHIVE SUBSYSTEM");
       writeTerminal("CLEAR         CLEAR THIS TERMINAL");
       return;
@@ -534,6 +568,18 @@
     }
     if (command === "reboot") {
       rebootSubsystem();
+      return;
+    }
+    if (command === "him") {
+      if (!hasHimAccess()) {
+        writeTerminal("ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.", "WARNING");
+        return;
+      }
+      if (argument === "COMPLETE" || argument === "COMPLETE STAGE 03" || argument === "BYPASS STAGE 03") {
+        completeStage3WithHimOverride();
+      } else {
+        writeTerminal("HIM ADMIN COMMANDS : HIM COMPLETE STAGE 03", "ADMIN");
+      }
       return;
     }
     if (command === "resync") {
@@ -606,6 +652,7 @@
     overlay.setAttribute("aria-hidden", "false");
     $("stage3Launcher")?.setAttribute("aria-expanded", "true");
     focusStage3();
+    syncHimAdminControls();
     renderArchive();
     renderEventLog();
     updateStatus();
@@ -675,6 +722,8 @@
     $("stage3OpenDocuments")?.addEventListener("click", openDocumentsForTesting);
     $("stage3AdvanceRevision")?.addEventListener("click", () => releaseRevision(true));
     $("stage3TriggerEvent")?.addEventListener("click", () => triggerAmbientEvent(true));
+    $("stage3HimComplete")?.addEventListener("click", completeStage3WithHimOverride);
+    window.addEventListener("illusioned:him-access-change", syncHimAdminControls);
     $("stage3ClearHistory")?.addEventListener("click", () => {
       state.history = [];
       saveState();
@@ -746,6 +795,7 @@
     installStage3Documents();
     installTaskbarIntegration();
     installEventHandlers();
+    syncHimAdminControls();
     renderArchive();
     renderEventLog();
     updateStatus();
@@ -768,6 +818,7 @@
     getState: () => ({ ...state, history: state.history.slice() }),
     triggerEvent: () => triggerAmbientEvent(true),
     releaseRevision: () => releaseRevision(true),
-    reboot: rebootSubsystem
+    reboot: rebootSubsystem,
+    adminComplete: completeStage3WithHimOverride
   };
 })();
