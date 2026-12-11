@@ -63,7 +63,7 @@ form.append(input,submit);card.append(form,message);
 if(progress.solved.every(Boolean)){const final=document.createElement("pre");final.className="d2-cipher-text";final.textContent="THREE SOURCES RESTORED. THE WORDING WAS NEVER LOST; ONLY ITS FORM WAS CHANGED.";host.appendChild(final);}
 }
 function open(){if(!available())return;panel.classList.add("active");panel.style.zIndex="214";launcher.setAttribute("aria-expanded","true");render();window.setIllusionedProcessTitle?.("RECOVERY FRAGMENTS","DESKTOP 2");}
-function close(){panel.classList.remove("active");launcher.setAttribute("aria-expanded","false");window.setIllusionedProcessTitle?.("SECONDARY SESSION","DESKTOP 2");}
+function close(){const wasOpen=panel.classList.contains("active");panel.classList.remove("active");launcher.setAttribute("aria-expanded","false");if(wasOpen&&desktop.classList.contains("active"))window.setIllusionedProcessTitle?.("SECONDARY SESSION","DESKTOP 2");}
 launcher.addEventListener("click",open);$("d2RecoveryClose").addEventListener("click",close);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("active"))close();});
 window.addEventListener("storage",event=>{if(event.key===STAGE3_KEY)render();});
