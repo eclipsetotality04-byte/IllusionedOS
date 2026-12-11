@@ -140,6 +140,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
   const seedStyles = fs.readFileSync(path.join(ROOT, "seed-game.css"), "utf8");
+  const stage3 = fs.readFileSync(path.join(ROOT, "stage3.js"), "utf8");
   assert.doesNotThrow(() => new Function(retroSfx), "retro sound engine JavaScript must parse");
   assert.ok(html.includes('<script src="./retro-sfx.js?v=20261210-modern-ui-sfx-01"></script>'), "versioned modern sound engine must load before the application script");
   assert.match(retroSfx, /case "windowOpen"/, "classic window-open sound must be available");
@@ -268,6 +269,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /addEventListener\("ended",finishBalanceRestoredMusic\)/, "the desktop theme must resume when balance music ends");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
+  assert.doesNotThrow(() => new Function(stage3), "Residual Archive JavaScript must parse");
+  assert.match(seedGame, /playUi\(pixelationReducedFlash \? "toggleOn" : "toggleOff"\)/, "Pixelation flash toggle must use registered on/off sounds");
+  assert.match(stage3, /function ensureRevisionClock\(\)/, "Residual Archive must start its revision clock on demand");
+  assert.match(stage3, /function stopRevisionClock\(\)/, "Residual Archive must stop its revision clock after release");
+  assert.doesNotMatch(stage3, /window\.setInterval\(\(\) => \{\s*if \(state\.firstReadAt\)/, "Residual Archive must not poll before its first read");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
   assert.match(seedGame, /AMBIENT_MESSAGE_HOLD_MIN_MS=1900/, "typed messages should not linger too long");
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS=650/, "the next typed message should start with a shorter pause");
@@ -275,7 +281,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-desktop-audio-handoff-01"></script>'), "SEED JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>'), "SEED JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">'), "SEED stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -441,7 +447,7 @@ test("all three access terminal credentials authorize and the maze canvas remain
 });
 
 
-test("all audio assets preload immediately and blocked autoplay never creates a prompt", async ({ page }) => {
+test("audio assets load by priority and blocked autoplay never creates a prompt", async ({ page }) => {
   const errors = watchPageErrors(page);
   await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
   const state = await page.evaluate(() => ({
@@ -453,12 +459,17 @@ test("all audio assets preload immediately and blocked autoplay never creates a 
     spreadPreload:spreadCorruptionAudio.preload,
     puzzle3WarmupStarted:!!puzzle3AudioBytesPromise
   }));
+  const preloadById=Object.fromEntries(state.audioElements.map(audio=>[audio.id,audio.preload]));
   expect(state.audioPromptExists).toBe(false);
   expect(state.audioElements.length).toBeGreaterThanOrEqual(7);
-  expect(state.audioElements.every(audio => audio.preload === "auto")).toBe(true);
+  expect(preloadById.bootAudio).toBe("auto");
+  expect(preloadById.backgroundAudio).toBe("auto");
+  expect(preloadById.heartbeatAudio).toBe("metadata");
+  expect(preloadById.loopedThemeAudio).toBe("metadata");
+  expect(state.audioElements.filter(audio=>!["bootAudio","backgroundAudio","heartbeatAudio","loopedThemeAudio"].includes(audio.id)).every(audio=>audio.preload==="none")).toBe(true);
   expect(state.warmupStarted).toBe(true);
-  expect(state.spreadPreload).toBe("auto");
-  expect(state.puzzle3WarmupStarted).toBe(true);
+  expect(state.spreadPreload).toBe("none");
+  expect(state.puzzle3WarmupStarted).toBe(false);
   await page.evaluate(() => {
     const audio=document.querySelector("#loopedThemeAudio");
     audio.play=()=>Promise.reject(new DOMException("Autoplay blocked","NotAllowedError"));
