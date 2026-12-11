@@ -170,8 +170,9 @@
   let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null,pixelationSceneCanvasContext=null;
   let pixelationBeatBaseline=.035,pixelationPreviousBass=0,pixelationBassEnergy=0,pixelationBeatLastAt=0,pixelationBeatCount=0,pixelationBeatFlashTimer=null,pixelationBeatFlashActive=false;
   let pixelationRhythmOnsetCount=0,pixelationRhythmChartIndex=0,pixelationRhythmStartedAt=0,pixelationRhythmOnlyRun=false;
-  let pixelationRhythmChartNotes=[],pixelationRhythmChartDifficulty="",pixelationRhythmChartKeyCount=0,pixelationRhythmMapBpm=PIXELATION_RHYTHM_BPM;
+  let pixelationRhythmChartNotes=[],pixelationRhythmChartSourceNotes=[],pixelationRhythmChartDifficulty="",pixelationRhythmChartKeyCount=0,pixelationRhythmMapBpm=PIXELATION_RHYTHM_BPM;
   let pixelationRhythmChartLoadPromise=null,pixelationRhythmChartLoadError="",pixelationRhythmRetryQueue=[],pixelationRhythmRetryCursor=0,pixelationRhythmRetryLastHitTime=0;
+  let pixelationSelectedMode="full-chart",pixelationActiveMode="full-chart";
   let pixelationRhythmScore=0,pixelationRhythmCombo=0,pixelationRhythmBestCombo=0;
   const pixelationRhythmHeldDirections=new Set(),pixelationRhythmActiveHolds=new Map();
   const PIXELATION_BEAT_MIN_GAP_MS=360,PIXELATION_BEAT_FLASH_MS=112;
@@ -771,6 +772,20 @@
             <p class="seed-kicker">EXECUTION PERMISSION // PRE-FLIGHT CHECK</p>
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
             <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
+            <section id="seedPixelationModePicker" class="seed-mode-picker" hidden aria-label="Choose Pixelation game mode">
+              <strong class="seed-mode-picker-title">SELECT PIXELATION MODE</strong>
+              <div class="seed-mode-options" role="radiogroup" aria-label="Pixelation modes">
+                <button id="seedPixelationFullChart" class="seed-mode-option is-selected" type="button" role="radio" aria-checked="true" data-pixelation-mode="full-chart">
+                  <strong>FULL CHART</strong>
+                  <span>Play the entire uploaded EXHAUST!! beatmap.</span>
+                </button>
+                <button id="seedPixelationPractice" class="seed-mode-option" type="button" role="radio" aria-checked="false" data-pixelation-mode="practice">
+                  <strong>PRACTICE // 50 NOTES</strong>
+                  <span>Play the first 50 notes from the same beatmap.</span>
+                </button>
+              </div>
+              <p id="seedPixelationModeDetails" class="seed-mode-details">FULL CHART MODE // PLAY THE ENTIRE UPLOADED EXHAUST!! MAP.</p>
+            </section>
             <section class="seed-photosensitivity-warning" role="note" aria-labelledby="seedPhotosensitivityTitle">
               <strong id="seedPhotosensitivityTitle">PHOTOSENSITIVITY WARNING // PIXELATION</strong>
               <p id="seedPhotosensitivityCopy">PIXELATION uses brief, beat-synchronized RGB flashes inside its own visual panel, plus moving pixel patterns. The flashes are tied to CENSORED!! audio peaks and are rate-limited. Stop if you feel discomfort; REDUCE FLASHES disables them.</p>
@@ -975,6 +990,10 @@
     byId("seedGameExit").addEventListener("click",closeProgram);
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
     byId("seedPreflightProceed").addEventListener("click",beginGame);
+    byId("seedPixelationModePicker").addEventListener("click",event=>{
+      const button=event.target instanceof Element?event.target.closest("[data-pixelation-mode]"):null;
+      if(button)choosePixelationMode(button.dataset.pixelationMode);
+    });
     byId("seedFlashModeToggle").addEventListener("click",()=>{
       const systemReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
       pixelationReducedFlash=systemReduced?true:!pixelationReducedFlash;
@@ -1421,6 +1440,8 @@
     if(requestedPixelationMode&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
     forcePixelationMode=requestedPixelationMode;
+    pixelationSelectedMode="full-chart";
+    syncPixelationModePicker();
     pixelationMode=requestedPixelationMode;
     overlay.classList.remove("seed-pixelation-mode");
     previousFocus=document.activeElement;
@@ -1439,6 +1460,8 @@
       "PIXELATION NOTICE: brief RGB flashes are triggered by detected bass/beat peaks in CENSORED!! audio. They stay inside the Pixelation display and are rate-limited. REDUCE FLASHES disables them.":
       "VISUAL NOTICE: the standard SEED selection can roll into the Pixelation soundtrack. Its short beat-synchronized flashes stay inside the Pixelation display. REDUCE FLASHES disables them.";
     syncPixelationFlashMode();
+    byId("seedPixelationModePicker").hidden=!forcePixelationMode;
+    if(forcePixelationMode)syncPixelationModePicker();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=forcePixelationMode;byId("seedPreflightProceed").textContent=forcePixelationMode?"LOADING BEATMAP...":"PROCEED";
     byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
@@ -1448,6 +1471,7 @@
         if(byId("seedPreflight").hidden)return;
         byId("seedPreflightProceed").disabled=false;byId("seedPreflightProceed").textContent="PROCEED";
         byId("seedPhotosensitivityCopy").textContent="PIXELATION NOTICE: brief RGB flashes are beat-triggered and remain inside the Pixelation display. REDUCE FLASHES disables them. BEATMAP READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES.";
+        syncPixelationModePicker(chart);
       }).catch(error=>{
         if(byId("seedPreflight").hidden)return;
         byId("seedPreflightProceed").disabled=true;
@@ -1981,7 +2005,8 @@
       if(!candidates.length)throw new Error("The uploaded archive contains no four-key Osu!Mania charts.");
       const selected=candidates.find(map=>map.difficulty.toUpperCase()===PIXELATION_OSU_PREFERRED_DIFFICULTY)||
         candidates.sort((a,b)=>b.notes.length-a.notes.length)[0];
-      pixelationRhythmChartNotes=selected.notes;
+      pixelationRhythmChartSourceNotes=selected.notes.slice();
+      pixelationRhythmChartNotes=selected.notes.slice();
       pixelationRhythmChartDifficulty=selected.difficulty;
       pixelationRhythmChartKeyCount=selected.keyCount;
       pixelationRhythmMapBpm=selected.bpm;
@@ -1993,6 +2018,33 @@
       throw error;
     });
     return pixelationRhythmChartLoadPromise;
+  }
+
+  function syncPixelationModePicker(chart=null){
+    if(!overlay)return;
+    const picker=byId("seedPixelationModePicker");
+    if(picker)picker.hidden=!forcePixelationMode;
+    const full=byId("seedPixelationFullChart"),practice=byId("seedPixelationPractice");
+    [full,practice].forEach(button=>{
+      if(!button)return;
+      const selected=button.dataset.pixelationMode===pixelationSelectedMode;
+      button.setAttribute("aria-checked",String(selected));
+      button.classList.toggle("is-selected",selected);
+    });
+    const details=byId("seedPixelationModeDetails");
+    if(details){
+      const count=chart?.notes?.length||pixelationRhythmChartSourceNotes.length;
+      details.textContent=pixelationSelectedMode==="practice"
+        ?"PRACTICE MODE // FIRST "+Math.min(50,count||50)+" NOTES OF THE UPLOADED "+PIXELATION_OSU_PREFERRED_DIFFICULTY+" MAP."
+        :"FULL CHART MODE // PLAY ALL "+(count?count+" ":"")+"NOTES FROM THE UPLOADED "+PIXELATION_OSU_PREFERRED_DIFFICULTY+" MAP.";
+    }
+  }
+  function choosePixelationMode(mode){
+    if(!forcePixelationMode||!["full-chart","practice"].includes(mode))return;
+    pixelationSelectedMode=mode;
+    syncPixelationModePicker(pixelationRhythmChartSourceNotes.length?{notes:pixelationRhythmChartSourceNotes}:null);
+    window.IllusionedSFX?.playUi("toggle");
+    logAdmin("PIXELATION.EXE // MODE SELECTED // "+(mode==="practice"?"PRACTICE // 50 NOTES":"FULL EXHAUST!! CHART"));
   }
 
   async function beginPixelationRhythmOnlyRun(){
@@ -2036,6 +2088,19 @@
       byId("seedPixelationRhythmStatus").textContent="BEATMAP LOAD FAILED.";
       byId("seedPixelationRhythmInstructions").textContent=String(error?.message||error);
       logAdmin("PIXELATION OSU!MANIA // CHART LOAD FAILED // "+String(error?.message||error));
+      return;
+    }
+    pixelationActiveMode=pixelationSelectedMode;
+    pixelationRhythmChartNotes=pixelationActiveMode==="practice"
+      ?chart.notes.slice(0,Math.min(50,chart.notes.length))
+      :chart.notes.slice();
+    chart={...chart,notes:pixelationRhythmChartNotes,difficulty:pixelationActiveMode==="practice"
+      ?chart.difficulty+" // PRACTICE"
+      :chart.difficulty};
+    if(!chart.notes.length){
+      byId("seedPixelationRhythmStatus").textContent="NO NOTES AVAILABLE FOR THIS MODE.";
+      byId("seedPixelationRhythmInstructions").textContent="THE SELECTED BEATMAP MODE CONTAINS NO PLAYABLE NOTES.";
+      seedIllusionActive=false;
       return;
     }
     if(audio&&audio.currentTime>.35){
@@ -3205,7 +3270,10 @@
     pixelationRhythmPendingNotes:Array.from(pixelationRhythmNotes.values()).map(note=>({id:note.id,direction:note.direction,chartIndex:note.chartIndex,hitAt:note.hitAt,hitSongTime:note.hitSongTime,holdMs:note.holdMs||0})),
     pixelationRhythmOnly:pixelationRhythmOnlyRun,
     pixelationRhythmChartIndex,
-    pixelationRhythmChartLoaded:Boolean(pixelationRhythmChartNotes.length),
+    pixelationRhythmChartLoaded:Boolean(pixelationRhythmChartSourceNotes.length),
+    pixelationRhythmChartSourceLength:pixelationRhythmChartSourceNotes.length,
+    pixelationSelectedMode,
+    pixelationActiveMode,
     pixelationRhythmChartLoadError,
     pixelationRhythmChartDifficulty,
     pixelationRhythmChartLength:pixelationRhythmChartNotes.length,
