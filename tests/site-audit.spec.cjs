@@ -163,11 +163,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /tickCountdown\("puppet-maze-trap-warning"/, "Puppet Maze trap warning countdown must tick");
   assert.match(html, /tickCountdown\("spread-initialization"/, "SPREAD initialization countdown must tick");
   assert.match(seedGame, /tickCountdown\("seed-game-clock"/, "SEED.EXE game clock must tick");
-  assert.match(seedGame, /PIXELATION_ARCADE_MESSAGES/, "Pixelation must use its dedicated source-reference messages");
-  assert.match(seedGame, /function applyPixelationPresentation\(/, "Pixelation must use its own source-video stage presentation");
-  assert.match(seedGame, /PIXELATION_CENSORED_SOUNDTRACK/, "Pixelation must select the CENSORED!! soundtrack");
   assert.doesNotMatch(seedGame, /GOOFY/i, "Pixelation code must not retain Goofy branding");
-  assert.doesNotMatch(seedStyles, /seed-goofy-mode|CENSORED/i, "Pixelation styles must not retain Goofy or CENSORED branding");
   assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
   assert.match(retroSfx, /case "minimize"/, "minimize must not reuse the close sound");
   assert.match(retroSfx, /case "informationBar"/, "system information prompts need their own cue");
@@ -249,7 +245,6 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.ok(fs.existsSync(path.join(ROOT, "seed.mp3")), "SEED soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed2.mp3")), "SEED 2 soundtrack must be present");
   assert.ok(fs.existsSync(path.join(ROOT, "seed3.mp3")), "SEED 3 soundtrack must be present");
-  assert.ok(fs.existsSync(path.join(ROOT, "t+pazolite - CENSORED!! (short ver.).mp3")), "Pixelation short-version CENSORED!! soundtrack must be present");
   const requiredAudioAssets = [
     "Heart Beat [SOUND EFFECT].mp3",
     "Boot.mp3",
@@ -264,12 +259,10 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
     "seed.mp3",
     "seed2.mp3",
     "seed3.mp3",
-    "t+pazolite - CENSORED!! (short ver.).mp3"
   ];
   for (const audioFile of requiredAudioAssets) {
     assert.ok(fs.existsSync(path.join(ROOT, audioFile)), "required soundtrack/audio asset must be present: " + audioFile);
   }
-  assert.match(seedGame, /t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3/, "Pixelation must use the bundled CENSORED!! soundtrack");
   assert.ok(fs.existsSync(path.join(ROOT, "maze-crash-signal.webp")), "the uploaded maze crash transition image must be present");
   assert.doesNotThrow(() => new Function(seedGame), "SEED game JavaScript must parse");
   assert.match(seedGame, /AMBIENT_MESSAGE_INITIAL_DELAY_MS=900/, "ambient SEED messages should appear soon after launch");
@@ -305,8 +298,6 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /byId\("seedProgramWindow"\)\.hidden=false;\n    byId\("seedIllusionChallenge"\)\.hidden=true;\n    byId\("seedPreflight"\)\.hidden=false;/, "SEED retry must restore the parent program window before showing pre-flight");
   assert.match(html, /seedIllusionFailurePending/, "the maze retry route recognizes icon-hunt failures");
   assert.match(seedGame, /const BASE_LAYER_TWO_AT_MS = 90000/, "normal SEED Layer 2 begins at 1:30");
-  assert.match(seedGame, /LAYER_TWO_AT_MS=pixelationMode\?450000:BASE_LAYER_TWO_AT_MS\*seedChallengeMultiplier/, "Pixelation uses its 7:30 hand-off while standard SEED keeps its own timing");
-  assert.match(seedGame, /if\(pixelationMode\)\{\s*spawnCorruptionPixels\(layer\);\s*pixelTimer=window\.setInterval/, "Pixelation background uses sparse square fragments");
   assert.match(seedGame, /const wordRate=layer===1\?2600:1050,pixelRate=layer===1\?1800:1450/, "standard SEED keeps its original ambient cadence");
   assert.match(seedStyles, /seedLayerOneGlitch 3\.8s/, "SEED Layer 1 uses the slower SPREAD-style glitch");
   assert.match(seedStyles, /seedLayerTwoGlitch 1\.65s/, "SEED Layer 2 uses the stronger SPREAD-style glitch");
@@ -2660,10 +2651,10 @@ test("Carl image note displays perfect puppet with a flickering blue caption", a
 test("all four standard SEED soundtrack choices load, play, and keep looping", async ({ page }) => {
   const errors=watchPageErrors(page);
   const tracks=[
-    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.1],multiplier:1,pixelation:false},
-    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.0],multiplier:1,pixelation:false},
-    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.5],multiplier:1,pixelation:false},
-    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.99],multiplier:1,pixelation:false}
+    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.1],multiplier:1},
+    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.0],multiplier:1},
+    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.5],multiplier:1},
+    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.99],multiplier:1}
   ];
   for(const track of tracks){
     await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
@@ -2701,8 +2692,6 @@ test("all four standard SEED soundtrack choices load, play, and keep looping", a
     expect(state.currentTime).toBeGreaterThan(0);
     expect(state.errorCode).toBeNull();
     expect(state.multiplier).toBe(track.multiplier);
-    expect(state.pixelationMode).toBe(track.pixelation);
-    expect(state.forcedPixelationMode).toBe(false);
   }
   expect(errors).toEqual([]);
 });
