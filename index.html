@@ -8276,8 +8276,8 @@ $("illusionedReportClose").addEventListener("click",closeIllusionedReport);
 $("illusionedReportOverlay").addEventListener("click",event=>{if(event.target===$("illusionedReportOverlay"))closeIllusionedReport();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&$("illusionedReportOverlay").classList.contains("active"))closeIllusionedReport();});
  // VIEW SOURCE // the browser does not expose native menu-item selection events.
-function triggerSpreadFromSourceInspection() {
-  showSpreadInspectionWarning("VIEW PAGE SOURCE // SOURCE INSPECTION DETECTED");
+function triggerSpreadFromSourceInspection(reason = "VIEW PAGE SOURCE // SOURCE INSPECTION DETECTED") {
+  showSpreadInspectionWarning(reason);
 }
 function closeSourceInspectionMenu() {
   const menu = $("sourceInspectionMenu");
@@ -8286,10 +8286,16 @@ function closeSourceInspectionMenu() {
 document.addEventListener("keydown", event => {
   const key = String(event.key || "").toLowerCase();
   const sourceShortcut = (event.ctrlKey && key === "u") || (event.metaKey && event.altKey && key === "u");
-  if (!sourceShortcut) return;
-  if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+  const devtoolsShortcut = key === "f12" ||
+    ((event.ctrlKey || event.metaKey) && event.shiftKey && ["i", "j", "c"].includes(key)) ||
+    (event.metaKey && event.altKey && key === "i");
+  if (!sourceShortcut && !devtoolsShortcut) return;
+  if (sourceShortcut && event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select, [contenteditable='true']")) return;
   event.preventDefault();
-  triggerSpreadFromSourceInspection();
+  triggerSpreadFromSourceInspection(devtoolsShortcut
+    ? "DEVELOPER TOOLS // INSPECTION SHORTCUT DETECTED"
+    : "VIEW PAGE SOURCE // SOURCE INSPECTION DETECTED");
 });
 document.addEventListener("contextmenu", event => {
   const desktop = event.target.closest("#payloadScreen, #loopedDesktop");
