@@ -264,7 +264,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-seed-audio-recovery-01"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-seed-frequency-recovery-02"></script>'), "Pixelation JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -2138,7 +2138,7 @@ test("SEED.EXE is HIM-gated, shows a pre-flight warning, and launches the timed 
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await page.evaluate(() => {
     window.__seedRandomBeforeSoundtrack=Math.random;
-    const rolls=[0.9,0.1];let index=0;
+    const rolls=[0.1];let index=0;
     Math.random=()=>rolls[index++]??0.5;
   });
   await page.locator("#seedPreflightProceed").click();
@@ -2570,14 +2570,13 @@ test("Carl image note displays perfect puppet with a flickering blue caption", a
 });
 
 
-test("all five SEED soundtrack choices load, play, and keep looping", async ({ page }) => {
+test("all four standard SEED soundtrack choices load, play, and keep looping", async ({ page }) => {
   const errors=watchPageErrors(page);
   const tracks=[
-    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.9,0.1],multiplier:1,pixelation:false},
-    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1,pixelation:false},
-    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1,pixelation:false},
-    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1,pixelation:false},
-    {id:"pixelation-censored",label:"CENSORED!!",file:"t%2Bpazolite%20-%20CENSORED%21%21%20%28short%20ver.%29.mp3",rolls:[0.01],multiplier:2,pixelation:true}
+    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.1],multiplier:1,pixelation:false},
+    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.0],multiplier:1,pixelation:false},
+    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.5],multiplier:1,pixelation:false},
+    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.99],multiplier:1,pixelation:false}
   ];
   for(const track of tracks){
     await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
@@ -2681,7 +2680,7 @@ test("HIM-only pixelation.exe command forces the CENSORED!! soundtrack and Pixel
   expect(state.channelCount).toBe(0);
   await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-pixelation-mode/);
   await expect(page.locator("#seedProgramOverlay")).not.toHaveClass(/seed-goofy-mode/);
-  await expect(page.locator("#seedProgramTitle")).toHaveText("▣ PIXELATION ▣ // CENSORED!! AUDIO");
+  await expect(page.locator("#seedProgramTitle")).toHaveText("SEED.EXE CORRUPTION");
   await expect(page.locator("#seedPixelationStage")).toBeVisible();
   await expect(page.locator("#seedPixelationVisualizer")).toBeVisible();
   await expect(page.locator("#seedPixelationScene")).toBeVisible();
@@ -2734,7 +2733,7 @@ test("Pixelation preflight locks the NOVICE beatmap before launch", async ({ pag
   await expect(page.locator("#seedPreflightProceed")).toHaveText("START NOVICE MODE");
 });
 test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-seed-audio-recovery-01",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-seed-frequency-recovery-02",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
   const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-novice-02",SITE_URL).href);
@@ -2998,16 +2997,16 @@ test("CENSORED!! bass onsets trigger brief Pixelation flashes and REDUCE FLASHES
   expect(finalState.pixelationBeatDetectorActive).toBe(true);
   expect(errors).toEqual([]);
 });
-test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are present", async ({ page }) => {
+test("Pixelation references remain available without a random SEED easter egg", async ({ page }) => {
   const response=await page.request.get(new URL("assets/seed-pixelation/pixelation-error-panel.webp",SITE_URL).href);
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-seed-audio-recovery-01",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-seed-frequency-recovery-02",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
-  expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK");
+  expect(code).not.toContain("secretRoll");
   expect(code).toContain('label:"CENSORED!!"');
   expect(code).toContain("PIXELATION // CYBERSPACE");
-  expect(code).toContain('label:"CENSORED!!"');
+  expect(code).toContain('setTextIfChanged(byId("seedProgramTitle"),"SEED.EXE CORRUPTION")');
 });
