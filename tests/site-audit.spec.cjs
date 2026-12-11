@@ -2547,7 +2547,7 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
   const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-03",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-03",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-04",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2632,8 +2632,14 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     "#seedProgramOverlay.seed-goofy-mode #seedRecallError.is-disrupted",
     "#seedProgramOverlay.seed-goofy-mode #seedPixelationStage",
     "#seedProgramOverlay.seed-goofy-mode .seed-echo-program-window",
-    "animation:none!important"
+    "animation:none!important",
+    "#seedProgramOverlay .seed-him-skip-card .seed-heading",
+    "#e99d87!important",
+    "animation:none!important",
+    "line-height:2!important",
+    ".seed-him-skip-control"
   ])expect(styles).toContain(marker);
+  expect(styles).toContain("text-shadow:0 0 1px rgba(255,116,138,.18),0 0 2px rgba(82,215,255,.14),0 0 9px rgba(233,157,135,.24)!important;");
   for(const marker of [
     'overlay.classList.toggle("seed-file-input-open",requiresInput)',
     'input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})',

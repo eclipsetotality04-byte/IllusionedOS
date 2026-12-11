@@ -1842,3 +1842,117 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     scroll-behavior:auto!important;
   }
 }
+
+
+/* HIM STAGE OVERRIDE // clean readable RGB pixel typography.
+   Keep the Press Start face, but remove hue cycling, split-channel offsets,
+   clipped flicker, and bouncing from administrative instructions. */
+#seedProgramOverlay .seed-him-skip-prompt,
+#seedProgramOverlay .seed-him-skip-card{
+  color:#e99d87!important;
+}
+#seedProgramOverlay .seed-him-skip-card{
+  background:#050713!important;
+  border:1px solid #39427e!important;
+  box-shadow:0 0 24px rgba(0,0,255,.14),0 0 14px rgba(233,157,135,.06)!important;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-kicker,
+#seedProgramOverlay .seed-him-skip-card .seed-heading,
+#seedProgramOverlay .seed-him-skip-card .seed-copy,
+#seedProgramOverlay .seed-him-skip-card .seed-button{
+  font-family:"Press Start 2P","Courier New",monospace!important;
+  color:#e99d87!important;
+  font-smooth:never;
+  -webkit-font-smoothing:none;
+  text-shadow:0 0 1px rgba(255,116,138,.18),0 0 2px rgba(82,215,255,.14),0 0 9px rgba(233,157,135,.24)!important;
+  filter:none!important;
+  opacity:1!important;
+  clip-path:none!important;
+  transform:none!important;
+  translate:none!important;
+  rotate:none!important;
+  scale:none!important;
+  animation:none!important;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-kicker{
+  margin:0 0 12px;
+  font-size:clamp(7px,1vw,9px)!important;
+  line-height:1.8!important;
+  letter-spacing:.045em!important;
+  overflow-wrap:anywhere;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-heading{
+  margin:0 0 14px;
+  font-size:clamp(11px,1.8vw,16px)!important;
+  line-height:1.8!important;
+  letter-spacing:.025em!important;
+  overflow-wrap:anywhere;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-copy{
+  margin:0;
+  color:#e6aaa0!important;
+  font-size:clamp(8px,1.25vw,11px)!important;
+  font-weight:400!important;
+  line-height:2!important;
+  letter-spacing:.015em!important;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-actions .seed-button{
+  min-height:44px;
+  padding:10px 12px;
+  border:1px solid #8a5262!important;
+  background:#07182a!important;
+  font-size:clamp(7px,.95vw,9px)!important;
+  line-height:1.8!important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  cursor:pointer;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-actions .seed-button:focus-visible,
+#seedProgramOverlay .seed-him-skip-card .seed-actions .seed-button:hover{
+  border-color:#e99d87!important;
+  background:#102239!important;
+  outline:1px solid rgba(233,157,135,.55);
+  outline-offset:2px;
+}
+#seedProgramOverlay .seed-him-skip-card .seed-actions .seed-button:disabled{
+  opacity:.6!important;
+}
+#seedProgramOverlay .seed-him-skip-control{
+  font-family:"Press Start 2P","Courier New",monospace!important;
+  color:#e99d87!important;
+  border-color:#8a5262!important;
+  background:#07182a!important;
+  font-size:clamp(7px,1vw,9px)!important;
+  line-height:1.8!important;
+  letter-spacing:.015em!important;
+  text-shadow:0 0 2px rgba(82,215,255,.14),0 0 8px rgba(233,157,135,.2)!important;
+  filter:none!important;
+  animation:none!important;
+}
+#seedProgramOverlay .seed-him-skip-control:hover,
+#seedProgramOverlay .seed-him-skip-control:focus-visible{
+  color:#ffd0bf!important;
+  border-color:#e99d87!important;
+  background:#102239!important;
+}
+@media(max-width:520px){
+  #seedProgramOverlay .seed-him-skip-card{
+    width:100%;
+    padding:16px 12px!important;
+  }
+  #seedProgramOverlay .seed-him-skip-card .seed-copy{
+    font-size:8px!important;
+    line-height:2.05!important;
+  }
+  #seedProgramOverlay .seed-him-skip-card .seed-heading{
+    font-size:11px!important;
+    line-height:1.9!important;
+  }
+  #seedProgramOverlay .seed-him-skip-card .seed-actions .seed-button{
+    width:100%;
+    min-height:48px;
+    font-size:8px!important;
+  }
+}
