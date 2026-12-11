@@ -5003,6 +5003,9 @@ function syncHimOnlyTestOptions(){
   }
   return allowed;
 }
+$("loopedMemoryAdminSkip")?.addEventListener("click", () => {
+  if (!himAdminEntry) syncHimOnlyTestOptions();
+});
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
@@ -11242,6 +11245,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261211-seed-frequency-recovery-02"></script>
+<script src="./seed-game.js?v=20261211-spread-hardening-03"></script>
 </body>
 </html>
