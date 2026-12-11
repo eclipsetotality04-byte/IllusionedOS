@@ -2263,7 +2263,6 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-pixelation-13/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-11/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-pixelation-11/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2588,6 +2587,9 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
     "function startPixelationPresentation",
     "function drawPixelationVisualizer",
     "function drawPixelationScene",
+    "function drawPixelationRgbWireCube(ctx,cx,cy,size,angle)",
+    "function drawPixelationRgbHexagon(ctx,cx,cy,r,lineWidth,rotation)",
+    "function drawPixelationRgbFrame(ctx,x,y,w,h)",
     "function preparePixelationAudioAnalyser",
     "function detectPixelationBeat(",
     "PIXELATION_BEAT_MIN_GAP_MS=360",
@@ -2608,9 +2610,6 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
   for(const marker of [
     "background:linear-gradient(90deg,#ed63a8 0 25%,#dce7f2 25% 50%,#66d9e8 50% 75%,#a18bff 75% 100%)",
     "clip-path:inset(0)!important",
-    "drawPixelationRgbWireCube",
-    "drawPixelationRgbHexagon",
-    "drawPixelationRgbFrame",
     ".seed-rhythm-hud",
     ".seed-rhythm-note.is-hold",
     ".seed-rhythm-lane-target",
