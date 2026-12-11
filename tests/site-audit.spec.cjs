@@ -2362,7 +2362,7 @@ test("SEED soundtrack selection loops and secret SEED 4 doubles every session wo
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
   expect(state.trackId).toBe("secret-seed-4");
   expect(state.trackLabel).toBe("CENSORED!!");
-  expect(state.source).toContain("Censored.mp3");
+  expect(state.source).toContain("secret%20secret%20seed4.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
   expect(state.gameDurationMs).toBe(900000);
@@ -2602,7 +2602,7 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'function preparePixelationAudioAnalyser',
     'CENSORED AUDIO // LIVE FFT',
     'seedPixelationScene',
-    'seedPixelationAudioAnalyserActive',
+    'pixelationAudioAnalyserActive',
     'pixelationStage.classList.add("is-floating")',
     'game.insertBefore(pixelationStage,game.firstChild)',
     'seedPixelationVisualizer',
