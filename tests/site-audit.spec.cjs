@@ -223,8 +223,8 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-14"></script>'), "Pixelation JavaScript must use its current cache version");
-  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-16">'), "Pixelation stylesheet must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-novice-01"></script>'), "Pixelation JavaScript must use its current cache version");
+  assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-01">'), "Pixelation stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
   assert.match(seedGame, /function beginSeedIllusionChallenge/, "early first-layer completion starts the icon hunt");
@@ -2394,7 +2394,7 @@ test("Pixelation soundtrack selection loops and doubles the reference-session wo
   expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
   expect(state.pixelationRhythmChartLoaded).toBe(true);
   expect(state.pixelationRhythmChartKeyCount).toBe(4);
-  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("EXHAUST");
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("NOVICE");
   expect(state.channelCount).toBe(0);
   expect(state.fileCount).toBe(0);
   expect(state.finalTargetCount).toBe(0);
@@ -2553,7 +2553,7 @@ test("HIM-only pixelation.exe command forces the CENSORED!! soundtrack and Pixel
   expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
   expect(state.pixelationRhythmChartLoaded).toBe(true);
   expect(state.pixelationRhythmChartKeyCount).toBe(4);
-  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("EXHAUST");
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("NOVICE");
   expect(state.fileCount).toBe(0);
   expect(state.channelCount).toBe(0);
   await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-pixelation-mode/);
@@ -2594,28 +2594,27 @@ test("Pixelation reference artwork and CENSORED!! soundtrack are served in their
   expect((await audio.body()).length).toBeGreaterThan(10000);
 });
 
-test("Pixelation mode chooser offers full chart and 50-note practice before launch", async ({ page }) => {
+test("Pixelation preflight locks the NOVICE beatmap before launch", async ({ page }) => {
   await enterHim(page);
   await page.evaluate(()=>{if(!window.startSeedProgram("him",{pixelation:true}))throw new Error("Pixelation preflight failed");});
-  await expect(page.locator("#seedPixelationModePicker")).toBeVisible();
-  await expect(page.locator("#seedPixelationFullChart")).toHaveAttribute("aria-checked","true");
+  await expect(page.locator("#seedPixelationDifficultyCard")).toBeVisible();
+  await expect(page.locator("#seedPixelationDifficultyTitle")).toHaveText("NOVICE // SELECTED");
   await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmChartLoaded===true,null,{timeout:20000});
-  await page.locator("#seedPixelationPractice").click();
-  await expect(page.locator("#seedPixelationPractice")).toHaveAttribute("aria-checked","true");
-  await expect(page.locator("#seedPreflightProceed")).toHaveText("START PRACTICE");
-  let state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.pixelationSelectedMode).toBe("practice");
-  await page.locator("#seedPixelationFullChart").click();
-  await expect(page.locator("#seedPixelationFullChart")).toHaveAttribute("aria-checked","true");
-  await expect(page.locator("#seedPreflightProceed")).toHaveText("START FULL CHART");
-  state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.pixelationSelectedMode).toBe("full-chart");
+  const state=await page.evaluate(()=>window.getSeedSoundtrackState());
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toBe("NOVICE");
+  expect(state.pixelationRhythmChartLength).toBeGreaterThan(0);
+  expect(state.pixelationRhythmChartLength).toBe(state.pixelationRhythmChartSourceLength);
+  expect(state.pixelationSelectedMode).toBe("novice");
+  expect(state.pixelationActiveMode).toBe("novice");
+  await expect(page.locator("#seedPixelationDifficultyDetails")).toContainText("NOVICE");
+  await expect(page.locator("#seedPreflightProceed")).toBeEnabled();
+  await expect(page.locator("#seedPreflightProceed")).toHaveText("START NOVICE MODE");
 });
 test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-14",SITE_URL).href);
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-novice-01",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-16",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-novice-01",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
@@ -2623,7 +2622,7 @@ test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", 
     "PIXELATION_RESIDUAL_NOTES_REQUIRED=50",
     "PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195",
     "PIXELATION_OSU_ARCHIVE_URL",
-    "PIXELATION_OSU_PREFERRED_DIFFICULTY=\"EXHAUST!!\"",
+    "PIXELATION_OSU_PREFERRED_DIFFICULTY=\"NOVICE\"",
     "function inflatePixelationZipMember(",
     "function readPixelationZipDirectory(",
     "function parsePixelationOsuBeatmap(",
@@ -2633,7 +2632,7 @@ test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", 
     "function schedulePixelationRhythmChart(",
     "pixelationRhythmChartNotes[chartIndex]",
     "pixelationRhythmOnlyRun=true",
-    "PIXELATION_RHYTHM_TRAVEL_MS=1450",
+    "PIXELATION_RHYTHM_TRAVEL_MS=2200",
     "function handlePixelationRhythmKeyup(",
     "function handlePixelationRhythmRelease(",
     "function schedulePixelationRhythmChart(",
@@ -2646,7 +2645,7 @@ test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", 
     "const now=performance.now(),songTime=getPixelationRhythmSongTime()",
     "function completePixelationRhythm(",
     'ArrowLeft:"left",ArrowDown:"down",ArrowUp:"up",ArrowRight:"right"',
-    "PIXELATION_RHYTHM_HIT_WINDOW_MS=110",
+    "PIXELATION_RHYTHM_HIT_WINDOW_MS=160",
     "function showPixelationFrequencyInterrupt",
     "function verifySeedFileCustomInput",
     "function applyPixelationPresentation",
@@ -2682,8 +2681,10 @@ test("Pixelation mode loads the uploaded Osu!Mania chart and frame references", 
     ".seed-rhythm-hud",
     ".seed-rhythm-note.is-hold",
     ".seed-rhythm-lane-target",
-    "PIXELATION.EXE // CLEAR MODE CHOICE + FOUR CONNECTED RHYTHM RECEPTORS",
-    "var(--seed-rhythm-receptor-size,180px)",
+    "PIXELATION.EXE // NOVICE RHYTHM BOARD REBUILD",
+    "var(--seed-rhythm-hit-line-y",
+    ".seed-rhythm-next-notes",
+    ".seed-rhythm-lane-label",
     "seedPixelationBeatImpact",
     "seed-pixelation-ambient-line",
     ".seed-sort-workspace",
@@ -2727,7 +2728,7 @@ test("Carl and Puppet document shows the renamed filename in My Documents and No
 });
 
 
-test("Pixelation plays the uploaded EXHAUST!! Osu!Mania chart from 00:03 with A, S, ; and apostrophe", async ({ page }) => {
+test("Pixelation plays the uploaded NOVICE Osu!Mania chart from 00:03 with A, S, ; and apostrophe", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(()=>{
@@ -2742,13 +2743,11 @@ test("Pixelation plays the uploaded EXHAUST!! Osu!Mania chart from 00:03 with A,
   await expect(page.locator("#seedPreflight")).toBeVisible();
   await expect(page.locator("#seedPreflightProceed")).toBeDisabled();
   await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmChartLoaded===true,null,{timeout:20000});
-  await expect(page.locator("#seedPixelationModePicker")).toBeVisible();
-  await expect(page.locator("#seedPixelationFullChart")).toHaveAttribute("aria-checked","true");
-  await page.locator("#seedPixelationPractice").click();
-  await expect(page.locator("#seedPixelationPractice")).toHaveAttribute("aria-checked","true");
-  await expect(page.locator("#seedPixelationModeDetails")).toContainText("PRACTICE SELECTED");
+  await expect(page.locator("#seedPixelationDifficultyCard")).toBeVisible();
+  await expect(page.locator("#seedPixelationDifficultyTitle")).toHaveText("NOVICE // SELECTED");
+  await expect(page.locator("#seedPixelationDifficultyDetails")).toContainText("NOVICE");
   await expect(page.locator("#seedPreflightProceed")).toBeEnabled();
-  await expect(page.locator("#seedPreflightProceed")).toHaveText("START PRACTICE");
+  await expect(page.locator("#seedPreflightProceed")).toHaveText("START NOVICE MODE");
   await page.locator("#seedPreflightProceed").click();
   await expect(page.locator("#seedGame")).toBeVisible();
   await expect(page.locator("#seedProgramWindow")).toBeVisible();
@@ -2767,11 +2766,11 @@ test("Pixelation plays the uploaded EXHAUST!! Osu!Mania chart from 00:03 with A,
   expect(state.currentStage).toBe("illusions");
   expect(state.pixelationRhythmActive).toBe(true);
   expect(state.pixelationRhythmChartLoaded).toBe(true);
-  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("EXHAUST");
+  expect(state.pixelationRhythmChartDifficulty.toUpperCase()).toContain("NOVICE");
   expect(state.pixelationRhythmChartKeyCount).toBe(4);
-  expect(state.pixelationSelectedMode).toBe("practice");
-  expect(state.pixelationActiveMode).toBe("practice");
-  expect(state.pixelationRhythmChartLength).toBe(50);
+  expect(state.pixelationSelectedMode).toBe("novice");
+  expect(state.pixelationActiveMode).toBe("novice");
+  expect(state.pixelationRhythmChartLength).toBe(state.pixelationRhythmChartSourceLength);
   expect(state.pixelationRhythmChartFirstNote.timeMs).toBeGreaterThanOrEqual(3000);
   expect(state.pixelationRhythmChartLastTimeMs).toBeGreaterThan(state.pixelationRhythmChartFirstNote.timeMs);
   expect(state.pixelationRhythmBpm).toBeGreaterThan(0);
@@ -2779,7 +2778,7 @@ test("Pixelation plays the uploaded EXHAUST!! Osu!Mania chart from 00:03 with A,
   expect(state.pixelationRhythmPendingNotes).toHaveLength(0);
 
   const first=state.pixelationRhythmChartFirstNote;
-  const spawnTime=Math.max(3,first.timeMs/1000-1.45);
+  const spawnTime=Math.max(3,first.timeMs/1000-2.2);
   await page.evaluate(time=>{window.__rhythmAudioTime=time;},spawnTime+.01);
   await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.some(note=>note.chartIndex===0),null,{timeout:3000});
   const pending=await page.evaluate(()=>window.getSeedSoundtrackState().pixelationRhythmPendingNotes.find(note=>note.chartIndex===0));
@@ -2801,16 +2800,17 @@ test("Pixelation plays the uploaded EXHAUST!! Osu!Mania chart from 00:03 with A,
   const bounds=await controls.boundingBox();
   expect(bounds.width).toBeLessThanOrEqual(390);
   expect(bounds.height).toBeGreaterThanOrEqual(44);
-  const receptors=await page.locator("#seedPixelationRhythmBoard .seed-rhythm-lane-target").evaluateAll(nodes=>nodes.map(node=>{
-    const rect=node.getBoundingClientRect();return {x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+  await expect(page.locator("#seedPixelationNextNotes .seed-rhythm-next-note")).toHaveCount(4);
+  const targets=await page.locator("#seedPixelationRhythmBoard .seed-rhythm-lane-target").evaluateAll(nodes=>nodes.map(node=>{
+    const rect=node.getBoundingClientRect(),lane=node.closest(".seed-rhythm-lane").getBoundingClientRect();
+    return {x:rect.x,y:rect.y,width:rect.width,height:rect.height,laneX:lane.x,laneWidth:lane.width};
   }));
-  expect(receptors).toHaveLength(4);
-  for(const receptor of receptors){
-    expect(Math.abs(receptor.width-receptor.height)).toBeLessThanOrEqual(2);
-    expect(receptor.width).toBeGreaterThanOrEqual(70);
-  }
-  for(let index=1;index<receptors.length;index++){
-    expect(Math.abs(receptors[index-1].x+receptors[index-1].width-receptors[index].x)).toBeLessThanOrEqual(3);
+  expect(targets).toHaveLength(4);
+  for(const target of targets){
+    expect(target.width).toBeGreaterThan(44);
+    expect(target.height).toBeGreaterThanOrEqual(48);
+    expect(target.x).toBeGreaterThanOrEqual(target.laneX-1);
+    expect(target.x+target.width).toBeLessThanOrEqual(target.laneX+target.laneWidth+1);
   }
   expect(errors).toEqual([]);
 });
@@ -2880,7 +2880,7 @@ test("Pixelation error panel and CENSORED!! 5 percent soundtrack selection are p
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]||"").toContain("image/webp");
   expect((await response.body()).length).toBeGreaterThan(1500);
-  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-14",SITE_URL).href);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-novice-01",SITE_URL).href);
   expect(source.ok()).toBe(true);
   const code=await source.text();
   expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_CENSORED_SOUNDTRACK");
