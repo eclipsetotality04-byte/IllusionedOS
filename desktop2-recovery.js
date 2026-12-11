@@ -68,7 +68,7 @@ function close(){const wasOpen=panel.classList.contains("active");panel.classLis
 launcher.addEventListener("click",open);$("d2RecoveryClose").addEventListener("click",close);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("active"))close();});
 window.addEventListener("storage",event=>{if(event.key===STAGE3_KEY)render();});
-window.setInterval(()=>{const show=desktop.classList.contains("active");launcher.classList.toggle("visible",show);if(!show)close();else if(panel.classList.contains("active"))render();},1000);
+window.setInterval(()=>{const show=desktop.classList.contains("active");launcher.classList.toggle("visible",show);if(!show)close();},1000);
 render();
 window.IllusionedDesktop2Recovery={open,close,render,getProgress:()=>({solved:progress.solved.slice()})};
 })();
