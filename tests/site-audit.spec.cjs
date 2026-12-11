@@ -130,6 +130,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, "expected one inline application script");
   assert.doesNotThrow(() => new Function(scripts[0][1]), "inline JavaScript must parse");
+  const earlyMemorySkipListener = html.indexOf('document.getElementById("loopedMemoryAdminSkip")?.addEventListener');
+  const selectorHelperDeclaration = html.indexOf("const $ = id => document.getElementById(id);");
+  assert.ok(earlyMemorySkipListener >= 0, "HIM-only memory skip listener must be wired");
+  assert.ok(selectorHelperDeclaration > earlyMemorySkipListener, "the early listener must not depend on the later selector helper");
+  assert.doesNotMatch(html.slice(earlyMemorySkipListener, selectorHelperDeclaration), /\$\s*\(/, "code before the selector helper must not call the uninitialized $ helper");
 
   const retroSfx = fs.readFileSync(path.join(ROOT, "retro-sfx.js"), "utf8");
   const seedGame = fs.readFileSync(path.join(ROOT, "seed-game.js"), "utf8");
