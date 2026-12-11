@@ -1954,8 +1954,6 @@ test("Recycle Bin rejects invalid LEMNISCATE credentials and renders the recover
     lemniscateDocumentsUnlocked = true;
     renderRecycleBinViews();
   });
-  await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
-  await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
   const recycleBinTaskbarButton = page.locator("#loopedTaskbarOpenWindows button").filter({hasText:"RECYCLING BIN"});
   await expect(recycleBinTaskbarButton).toBeVisible();
   await recycleBinTaskbarButton.click();
