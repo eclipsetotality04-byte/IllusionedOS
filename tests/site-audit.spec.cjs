@@ -275,7 +275,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(seedGame, /AMBIENT_MESSAGE_GAP_MIN_MS\+Math\.random\(\)\*AMBIENT_MESSAGE_GAP_VARIANCE_MS/, "ambient messages should recur on the shorter randomized gap");
   assert.match(seedGame, /character\+\+;node\.textContent=message\.slice\(0,character\)/, "ambient messages must retain their character-by-character typing effect");
   assert.match(seedGame, /\},105\+Math\.random\(\)\*55\);/, "ambient typewriter cadence should remain unchanged");
-  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-pixelation-retired-01"></script>'), "SEED JavaScript must use its current cache version");
+  assert.ok(html.includes('<script src="./seed-game.js?v=20261211-desktop-audio-handoff-01"></script>'), "SEED JavaScript must use its current cache version");
   assert.ok(html.includes('<link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">'), "SEED stylesheet must use its current cache version");
   assert.match(seedGame, /GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS/, "the icon hunt starts only when the frequency layer ends before 2:00");
   assert.match(seedGame, /SEED_ILLUSION_NO_INPUT_MS = 10000/, "the icon hunt has a ten-second inactivity deadline");
@@ -823,7 +823,7 @@ test("Puppet Maze failure and completion restore the active desktop soundtrack",
     await page.evaluate(()=>triggerPuppetMazeFailure());
     await expect(page.locator("#crashScreen")).toHaveClass(/maze-failure/);
     await page.locator("#mazeFailureRetry").click();
-    await page.waitForFunction(()=>puppetMazeRunActive&&!sessionEnded);
+    await page.waitForFunction(()=>puppetMazeRunActive&&!sessionEnded&&puppetMazeState?.phase==="playing",null,{timeout:12000});
     await page.evaluate(()=>{
       puppetMazeStageIndex=4;
       puppetMazeCompleteStage();
@@ -2573,7 +2573,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "illusionedOS — Access Terminal");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-novice-02/);
-  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-seed-audio-recovery-01/);
+  await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-desktop-audio-handoff-01/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
