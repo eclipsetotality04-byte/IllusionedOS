@@ -2202,6 +2202,7 @@
     });
   }
 
+  function updatePixelationRhythmProgress(){
     const total=pixelationRhythmChartNotes.length;
     const count=String(pixelationResidualHits)+" / "+String(total);
     setTextIfChanged(byId("seedPixelationRhythmCount"),count);
@@ -2255,6 +2256,7 @@
     return state;
   }
 
+  function schedulePixelationRhythmChart(now){
     if(!audio||audio.paused||audio.ended||!seedIllusionActive||currentStage!=="illusions"||!pixelationRhythmChartNotes.length)return;
     const songTime=getPixelationRhythmSongTime(),travelSeconds=PIXELATION_RHYTHM_TRAVEL_MS/1000;
     const beatSeconds=60000/Math.max(1,pixelationRhythmMapBpm);
@@ -2299,6 +2301,7 @@
     pixelationRhythmFrame=window.requestAnimationFrame(updatePixelationRhythmNotes);
   }
 
+  function completePixelationRhythm(){
     if(!pixelationRhythmChartNotes.length||pixelationResidualHits<pixelationRhythmChartNotes.length||pixelationTraceSuccessTimer!==null)return;
     stopPixelationRhythm();seedIllusionActive=false;stopTicker();
     byId("seedIllusionHeading").textContent="NOVICE CHART // COMPLETE.";
