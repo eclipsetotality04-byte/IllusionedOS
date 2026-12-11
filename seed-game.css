@@ -1956,3 +1956,399 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     font-size:8px!important;
   }
 }
+
+
+/* PIXELATION REMASTER // HIGH-CONTRAST TERMINAL TYPOGRAPHY */
+#seedProgramOverlay.seed-goofy-mode,
+#seedProgramOverlay.seed-goofy-mode *{
+  font-family:"Roboto Mono","Courier New",monospace!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-heading,
+#seedProgramOverlay.seed-goofy-mode .seed-kicker,
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-name,
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading strong,
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player strong,
+#seedProgramOverlay.seed-goofy-mode #seedPixelationSceneName{
+  font-family:"Press Start 2P","Courier New",monospace!important;
+  color:#f0f8ff!important;
+  text-shadow:0 0 7px rgba(74,220,255,.22)!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedProgramTitlebar strong{
+  letter-spacing:.035em;
+  font-size:clamp(8px,1.2vw,10px);
+}
+#seedProgramOverlay.seed-goofy-mode .seed-heading{
+  font-size:clamp(11px,1.7vw,16px)!important;
+  line-height:1.85!important;
+  letter-spacing:.015em;
+  animation:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-kicker{
+  color:#71eaff!important;
+  font-size:clamp(8px,1.05vw,10px)!important;
+  line-height:1.8!important;
+  animation:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-copy,
+#seedProgramOverlay.seed-goofy-mode .seed-warning-line,
+#seedProgramOverlay.seed-goofy-mode #seedLayerDescription,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-help,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-status,
+#seedProgramOverlay.seed-goofy-mode .seed-file small,
+#seedProgramOverlay.seed-goofy-mode .seed-folder small,
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-copy,
+#seedProgramOverlay.seed-goofy-mode #seedRecallCopy{
+  font-family:"Roboto Mono","Courier New",monospace!important;
+  color:#dcecff!important;
+  font-size:clamp(11px,1.25vw,13px)!important;
+  font-weight:500;
+  line-height:1.8!important;
+  letter-spacing:.005em;
+  text-shadow:none!important;
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-copy{max-width:100%;overflow-wrap:anywhere}
+#seedProgramOverlay.seed-goofy-mode .seed-file strong,
+#seedProgramOverlay.seed-goofy-mode .seed-folder strong{
+  font-family:"Roboto Mono","Courier New",monospace!important;
+  color:#e7f5ff!important;
+  font-size:12px!important;
+  font-weight:700;
+  line-height:1.55;
+  text-shadow:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedGameClock,
+#seedProgramOverlay.seed-goofy-mode #seedFileStatus,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInputStatus,
+#seedProgramOverlay.seed-goofy-mode .seed-readout,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-count,
+#seedProgramOverlay.seed-goofy-mode .seed-channel-status,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-readouts,
+#seedProgramOverlay.seed-goofy-mode #seedRecallProgress,
+#seedProgramOverlay.seed-goofy-mode #seedRecallStatus{
+  font-family:"Roboto Mono","Courier New",monospace!important;
+  color:#d5ff9a!important;
+  font-size:12px!important;
+  font-weight:700;
+  line-height:1.7;
+  text-shadow:0 0 6px rgba(181,255,134,.15)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-button,
+#seedProgramOverlay.seed-goofy-mode #seedGameExit,
+#seedProgramOverlay.seed-goofy-mode .seed-file,
+#seedProgramOverlay.seed-goofy-mode .seed-folder,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInput,
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInputSubmit{
+  font-family:"Roboto Mono","Courier New",monospace!important;
+  -webkit-font-smoothing:antialiased;
+  font-size:12px!important;
+  line-height:1.6;
+  text-shadow:none!important;
+  filter:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedFileCustomInput{
+  min-height:46px;
+  font-size:16px!important;
+  color:#f1fbff!important;
+  background:#020818!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-goofy-sort-steps,
+#seedProgramOverlay.seed-goofy-mode .seed-file-custom-input,
+#seedProgramOverlay.seed-goofy-mode .seed-warning-box,
+#seedProgramOverlay.seed-goofy-mode #seedHud,
+#seedProgramOverlay.seed-goofy-mode #seedFrequencyPanel,
+#seedProgramOverlay.seed-goofy-mode #seedFileSort,
+#seedProgramOverlay.seed-goofy-mode #seedRecallError,
+#seedProgramOverlay.seed-goofy-mode #seedResult,
+#seedProgramOverlay.seed-goofy-mode .seed-illusion-status,
+#seedProgramOverlay.seed-goofy-mode #seedGoofyResidualTapPanel{
+  background-color:#050b1a!important;
+  background-image:none!important;
+  border:1px solid #344d9f!important;
+  box-shadow:inset 0 0 0 1px rgba(65,165,255,.07),0 0 16px rgba(0,50,180,.10)!important;
+}
+
+/* PRE-FLIGHT // THE PHOTOSENSITIVITY NOTICE APPEARS BEFORE PIXELATION RUNS */
+#seedProgramOverlay.seed-goofy-mode .seed-photosensitivity-warning{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:9px 14px;
+  align-items:center;
+  margin:12px 0;
+  padding:13px;
+  color:#fff0dc!important;
+  background:linear-gradient(120deg,#25101b,#11132b 74%)!important;
+  border:1px solid #ff8a65!important;
+  border-left:4px solid #ff8a65!important;
+  box-shadow:0 0 16px rgba(255,104,100,.13)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-photosensitivity-warning strong{
+  grid-column:1/-1;
+  color:#ffb58e!important;
+  font:700 11px/1.8 "Roboto Mono",monospace!important;
+  letter-spacing:.055em;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-photosensitivity-warning p{
+  margin:0;
+  color:#f3e3e8!important;
+  font:500 12px/1.8 "Roboto Mono",monospace!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedFlashModeToggle{
+  min-height:42px;
+  padding:8px 11px;
+  color:#e8f8ff!important;
+  background:#071e35!important;
+  border:1px solid #6bcfff!important;
+  font:700 10px/1.6 "Roboto Mono",monospace!important;
+  white-space:normal;
+}
+#seedProgramOverlay.seed-goofy-mode #seedFlashModeToggle[aria-pressed="true"]{
+  color:#dfffb6!important;
+  border-color:#b9ed78!important;
+  background:#142b27!important;
+}
+@media(max-width:620px){
+  #seedProgramOverlay.seed-goofy-mode .seed-photosensitivity-warning{
+    grid-template-columns:minmax(0,1fr);
+    padding:10px;
+  }
+  #seedProgramOverlay.seed-goofy-mode .seed-photosensitivity-warning strong{font-size:10px!important}
+  #seedProgramOverlay.seed-goofy-mode .seed-photosensitivity-warning p{font-size:11px!important}
+  #seedProgramOverlay.seed-goofy-mode #seedFlashModeToggle{width:100%;min-height:46px}
+}
+
+/* REFERENCE SCENES // CYBERSPACE BLUE, E.G.O. GREEN, NEON MAGENTA HUD */
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:7px;
+  margin:0 0 13px;
+  padding:9px 11px;
+  overflow:hidden;
+  position:relative;
+  isolation:isolate;
+  color:#eef8ff!important;
+  background:#030713!important;
+  background-image:linear-gradient(130deg,rgba(0,90,255,.17),transparent 46%,rgba(250,45,211,.10))!important;
+  border:1px solid #3b4fbd!important;
+  box-shadow:0 0 18px rgba(0,70,255,.15),inset 0 0 18px rgba(20,40,130,.18)!important;
+  pointer-events:none;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage[hidden]{display:none!important}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:7px 14px;
+  min-width:0;
+  color:#f2f6ff!important;
+  font:700 10px/1.6 "Roboto Mono",monospace!important;
+  letter-spacing:.07em;
+  text-shadow:0 0 7px rgba(83,221,255,.2)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-heading strong{
+  color:#f6f8ff!important;
+  font-size:clamp(9px,1.25vw,12px)!important;
+  letter-spacing:.07em;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationPhrase{
+  display:inline-block;
+  min-width:0;
+  min-height:1.5em;
+  max-width:62%;
+  color:#9ff8ff!important;
+  font:700 clamp(9px,1.05vw,11px)/1.6 "Roboto Mono",monospace!important;
+  letter-spacing:.02em;
+  text-align:right;
+  overflow-wrap:anywhere;
+  text-shadow:0 0 9px rgba(73,219,255,.35)!important;
+  animation:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-core{
+  position:relative;
+  display:block;
+  height:156px;
+  min-height:156px;
+  overflow:hidden;
+  background:#030817!important;
+  border:1px solid #4154bd!important;
+  box-shadow:0 0 15px rgba(0,91,255,.15),inset 0 0 24px rgba(0,0,0,.5)!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-scene{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  image-rendering:pixelated;
+  pointer-events:none;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-arrow,
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-ship{
+  z-index:2;
+  color:#e7fbff!important;
+  text-shadow:0 0 5px #35e8ff,0 0 12px rgba(53,232,255,.45)!important;
+  opacity:.65;
+  filter:none!important;
+  animation:none!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-cube{
+  z-index:2;
+  border-color:#d8f8ff!important;
+  box-shadow:0 0 7px rgba(0,220,255,.42),inset 0 0 8px rgba(0,220,255,.13)!important;
+  background:rgba(2,8,25,.08)!important;
+  animation:seedPixelationCube 9s linear infinite!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-cube-middle{border-color:#ff68de!important}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-cube-inner{border-color:#c6ff8c!important}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-readout{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:5px 12px;
+  min-width:0;
+  padding:5px 7px;
+  border-left:2px solid #7beaff;
+  background:linear-gradient(90deg,rgba(8,39,84,.72),rgba(11,13,40,.5));
+  color:#b6dfff;
+  font:700 9px/1.5 "Roboto Mono",monospace;
+  letter-spacing:.045em;
+  text-transform:uppercase;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationSceneName{color:#a5f5ff!important;font:700 9px/1.5 "Roboto Mono",monospace!important}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationAudioState{color:#d5ffa0;font:700 9px/1.5 "Roboto Mono",monospace}
+#seedProgramOverlay.seed-goofy-mode .seed-pixelation-players{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px 8px;
+  min-width:0;
+  padding:6px 8px;
+  color:#e8f6ff!important;
+  background:#07172b!important;
+  border:1px solid #2e66a8!important;
+  box-shadow:inset 0 0 0 1px rgba(78,208,255,.08)!important;
+  font:700 9px/1.5 "Roboto Mono",monospace!important;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player strong{font:700 9px/1.5 "Roboto Mono",monospace!important;color:#a8f2ff!important}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player span{color:#d7ff9c!important;font:700 9px/1.5 "Roboto Mono",monospace!important;text-align:right}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player i{
+  display:block;grid-column:1/-1;height:5px;overflow:hidden;
+  background:#101c34;border:1px solid #375a86;
+}
+#seedProgramOverlay.seed-goofy-mode .seed-pixel-player i b{
+  display:block;width:100%;height:100%;
+  background:linear-gradient(90deg,#45e9ff,#8dffb7,#ff62dc);
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{
+  display:block;
+  width:100%;
+  height:34px;
+  min-height:34px;
+  background:#020817;
+  border:1px solid #3555ad;
+  box-shadow:0 0 10px rgba(0,200,255,.16);
+  image-rendering:pixelated;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{
+  position:fixed;
+  top:max(7px,env(safe-area-inset-top));
+  left:50%;
+  z-index:2147483301;
+  width:min(820px,calc(100vw - 18px));
+  max-width:calc(100vw - 18px);
+  max-height:218px;
+  margin:0;
+  padding:6px 8px;
+  gap:4px;
+  transform:translateX(-50%);
+  pointer-events:none;
+  box-shadow:0 0 20px rgba(0,90,255,.22),0 6px 24px rgba(0,0,0,.5)!important;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-core{
+  height:82px;min-height:82px;
+}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-outer{width:30px;height:30px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-middle{width:22px;height:22px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-inner{width:14px;height:14px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating #seedPixelationVisualizer{height:20px;min-height:20px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-players{gap:5px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-player{padding:3px 5px;font-size:7px}
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-readout{padding:3px 5px;font-size:8px}
+@media(max-width:620px){
+  #seedProgramOverlay.seed-goofy-mode .seed-pixelation-core{height:124px;min-height:124px}
+  #seedProgramOverlay.seed-goofy-mode .seed-pixelation-readout{font-size:8px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationAudioState,
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationSceneName{font-size:8px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{
+    top:max(5px,env(safe-area-inset-top));
+    width:calc(100vw - 10px);max-width:calc(100vw - 10px);
+    max-height:190px;padding:5px 6px;gap:3px;
+  }
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-core{height:66px;min-height:66px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-outer{width:25px;height:25px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-middle{width:18px;height:18px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-cube-inner{width:12px;height:12px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-players{gap:4px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixel-player{font-size:6px;padding:2px 4px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating #seedPixelationVisualizer{height:15px;min-height:15px}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating .seed-pixelation-readout{font-size:7px;padding:2px 4px}
+}
+
+/* FLASH MODE // scoped to the Pixelation visual panel, never the whole page */
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  opacity:0;
+  background:linear-gradient(115deg,rgba(255,255,255,.07),rgba(54,231,255,.18),rgba(255,63,218,.12));
+  animation:seedPixelationPanelFlash 3.6s steps(1,end) infinite;
+}
+@keyframes seedPixelationPanelFlash{
+  0%,15%,17%,42%,44%,72%,74%,100%{opacity:0}
+  16%,43%,73%{opacity:.62}
+}
+#seedProgramOverlay.seed-goofy-mode:not(.seed-reduced-flash) #seedPixelationStage{
+  animation:seedPixelationAuraPulse 3.6s ease-in-out infinite!important;
+}
+@keyframes seedPixelationAuraPulse{
+  0%,100%{box-shadow:0 0 16px rgba(0,90,255,.14),inset 0 0 16px rgba(0,0,0,.35)}
+  18%{box-shadow:0 0 28px rgba(0,225,255,.36),inset 0 0 22px rgba(38,88,255,.16)}
+  50%{box-shadow:0 0 17px rgba(226,54,245,.2),inset 0 0 18px rgba(0,0,0,.28)}
+  74%{box-shadow:0 0 30px rgba(181,255,128,.26),inset 0 0 20px rgba(31,120,178,.12)}
+}
+#seedProgramOverlay.seed-reduced-flash #seedPixelationStage::after{
+  animation:none!important;opacity:0!important;
+}
+#seedProgramOverlay.seed-reduced-flash #seedPixelationStage{
+  animation:none!important;
+  box-shadow:0 0 12px rgba(0,90,255,.13),inset 0 0 16px rgba(0,0,0,.3)!important;
+}
+#seedProgramOverlay.seed-reduced-flash #seedPixelationStage .seed-pixel-cube{
+  animation:seedPixelationCube 12s linear infinite!important;
+}
+#seedProgramOverlay.seed-reduced-flash .seed-pixelation-heading,
+#seedProgramOverlay.seed-reduced-flash #seedPixelationPhrase{
+  animation:none!important;
+  filter:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationStage::after{display:none!important}
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationScene,
+  #seedProgramOverlay.seed-goofy-mode #seedPixelationVisualizer{visibility:hidden}
+}
+
+/* floating Pixelation HUD never steals clicks from the minigame underneath */
+#seedProgramOverlay.seed-goofy-mode #seedPixelationStage.is-floating{pointer-events:none!important}
