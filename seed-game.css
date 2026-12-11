@@ -3002,3 +3002,75 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     height:clamp(220px,39vh,330px);
   }
 }
+
+
+/* PIXELATION.EXE // selectable full-chart and practice modes */
+.seed-mode-picker{
+  margin:14px 0 16px;
+  padding:12px;
+  border:1px solid #34347e;
+  background:linear-gradient(145deg,rgba(13,13,45,.96),rgba(3,3,14,.98));
+  box-shadow:inset 0 0 0 1px rgba(70,95,255,.08);
+}
+.seed-mode-picker[hidden]{display:none!important}
+.seed-mode-picker-title{
+  display:block;
+  margin:0 0 10px;
+  color:#d8dcff;
+  font:10px/1.5 "Press Start 2P","Roboto Mono",monospace;
+  letter-spacing:.04em;
+}
+.seed-mode-options{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.seed-mode-option{
+  display:flex;
+  min-height:78px;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:8px;
+  padding:11px;
+  border:1px solid #34345e;
+  border-radius:0;
+  background:#070716;
+  color:#c4c8e8;
+  text-align:left;
+  cursor:pointer;
+  transition:border-color .14s ease,background-color .14s ease,box-shadow .14s ease;
+}
+.seed-mode-option strong{
+  color:#f2f3ff;
+  font:10px/1.5 "Press Start 2P","Roboto Mono",monospace;
+}
+.seed-mode-option span{
+  color:#aeb5d4;
+  font:11px/1.55 "Roboto Mono",monospace;
+}
+.seed-mode-option:hover,.seed-mode-option:focus-visible{
+  outline:1px solid #8585ff;
+  outline-offset:2px;
+  border-color:#7777ff;
+}
+.seed-mode-option.is-selected{
+  border-color:#7878ff;
+  background:linear-gradient(145deg,rgba(32,32,105,.62),rgba(7,7,25,.98));
+  box-shadow:inset 0 0 0 1px rgba(120,120,255,.35),0 0 14px rgba(65,65,255,.12);
+}
+.seed-mode-option.is-selected strong{color:#fff}
+.seed-mode-details{
+  margin:10px 0 0;
+  color:#aebdff;
+  font:10px/1.6 "Roboto Mono",monospace;
+}
+@media(max-width:620px){
+  .seed-mode-picker{padding:10px}
+  .seed-mode-picker-title{font-size:9px}
+  .seed-mode-options{grid-template-columns:1fr}
+  .seed-mode-option{min-height:66px;padding:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .seed-mode-option{transition:none}
+}
