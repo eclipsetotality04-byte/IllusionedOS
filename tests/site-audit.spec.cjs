@@ -356,7 +356,17 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /id="loopedTerminalActionBar"/, "command terminal must have a dedicated override action strip");
   assert.ok(html.includes("min-height:48px"), "mobile override must have a finger-sized touch target");
   assert.doesNotMatch(html, /audioFallback|audio-fallback|ENABLE AUDIO/, "audio fallback prompt must not be present");
-  assert.doesNotMatch(html, /<audio\b[^>]*preload="none"/i, "site audio must use eager preload");
+  const audioPreloadById = Object.fromEntries([...html.matchAll(/<audio\b([^>]*)>/gi)].map(([, attributes]) => [
+    attributes.match(/\bid="([^"]+)"/i)?.[1],
+    attributes.match(/\bpreload="([^"]+)"/i)?.[1]
+  ]));
+  assert.equal(audioPreloadById.bootAudio, "auto", "boot audio should be ready immediately");
+  assert.equal(audioPreloadById.backgroundAudio, "auto", "the primary desktop theme should be ready immediately");
+  assert.equal(audioPreloadById.heartbeatAudio, "metadata", "heartbeat audio should not download its full track on startup");
+  assert.equal(audioPreloadById.loopedThemeAudio, "metadata", "the secondary desktop theme should load only its metadata initially");
+  for (const id of ["spectrogramAudio","loopedMemorySuccessAudio","loopedMemoryFailureAudio","terminationAudio","puppetMazeAudio"]) {
+    assert.equal(audioPreloadById[id], "none", id + " should load only when requested");
+  }
   assert.match(html, /<canvas id="puppetMazeCanvas"\s+width="352"\s+height="352"/, "maze canvas ID must remain a standalone HTML attribute");
 
   const localRefs = new Set();
