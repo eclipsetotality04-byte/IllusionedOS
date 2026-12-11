@@ -1925,7 +1925,7 @@ test("Recycle Bin restores DO_NOT_RESTORE.sys into the LEMNISCATE panel and gate
   await page.locator("#loopedLemniscateInput").fill("not-the-override");
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("CREDENTIAL REJECTED");
-  await page.locator("#loopedLemniscateInput").fill(testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,53,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]));
+  await page.locator("#loopedLemniscateInput").fill(testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]));
   await page.locator("#loopedLemniscateForm").locator("button[type='submit']").click();
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("OVERRIDE ACCEPTED");
   await expect(page.locator("#loopedLemniscateStatus")).toContainText("meeting_0318.old");
@@ -2040,7 +2040,7 @@ test("you_were_here.png opens the repository image and its ? hotspot reveals the
   await expect(output).toContainText("Wh4t 65-6c-73-65 do you w1nt to r3pl1c4t3?");
   await terminalInput.fill("continue");
   await terminalInput.press("Enter");
-  const credential = testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,53,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]);
+  const credential = testText([55,57,54,102,55,53,50,48,55,55,54,53,55,50,54,53,50,48,54,97,55,53,55,51,55,52,50,48,54,99,54,57,54,98,54,53,50,48,50,50,55,52,54,56,54,100,50,50,50,48,55,55,54,56,54,102,50,48,54,49,54,99,55,55,54,49,55,57,55,51,50,48,54,51,54,102,55,48,54,57,54,53,54,52,50,101]);
   await expect(output).toContainText(credential);
   await terminalInput.fill("continue");
   await terminalInput.press("Enter");
