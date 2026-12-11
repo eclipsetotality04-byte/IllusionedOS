@@ -32,9 +32,9 @@
   const PIXELATION_RHYTHM_CODE_MAP=Object.freeze({KeyA:"left",KeyS:"down",Semicolon:"up",Quote:"right"});
   const PIXELATION_RHYTHM_AUDIO_START_SECONDS=3,PIXELATION_RHYTHM_BPM=195;
   const PIXELATION_RHYTHM_BEAT_MS=60000/PIXELATION_RHYTHM_BPM;
-  const PIXELATION_RHYTHM_TRAVEL_MS=1450,PIXELATION_RHYTHM_HIT_WINDOW_MS=110;
+  const PIXELATION_RHYTHM_TRAVEL_MS=2200,PIXELATION_RHYTHM_HIT_WINDOW_MS=160;
   const PIXELATION_OSU_ARCHIVE_URL="./476221%20t%2Bpazolite%20-%20CENSORED%21%21.osz?v=20261211-osu-chart-01";
-  const PIXELATION_OSU_PREFERRED_DIFFICULTY="EXHAUST!!";
+  const PIXELATION_OSU_PREFERRED_DIFFICULTY="NOVICE";
   const PIXELATION_REFERENCE_IMAGES=Object.freeze([
     "./assets/seed-pixelation/pixelation-boot.jpg?v=20261211-reference-01",
     "./assets/seed-pixelation/pixelation-cyberspace-cards.jpg?v=20261211-reference-01",
@@ -172,7 +172,7 @@
   let pixelationRhythmOnsetCount=0,pixelationRhythmChartIndex=0,pixelationRhythmStartedAt=0,pixelationRhythmOnlyRun=false;
   let pixelationRhythmChartNotes=[],pixelationRhythmChartSourceNotes=[],pixelationRhythmChartDifficulty="",pixelationRhythmChartKeyCount=0,pixelationRhythmMapBpm=PIXELATION_RHYTHM_BPM;
   let pixelationRhythmChartLoadPromise=null,pixelationRhythmChartLoadError="",pixelationRhythmRetryQueue=[],pixelationRhythmRetryCursor=0,pixelationRhythmRetryLastHitTime=0;
-  let pixelationSelectedMode="full-chart",pixelationActiveMode="full-chart";
+  let pixelationSelectedMode="novice",pixelationActiveMode="novice";
   let pixelationRhythmScore=0,pixelationRhythmCombo=0,pixelationRhythmBestCombo=0;
   const pixelationRhythmHeldDirections=new Set(),pixelationRhythmActiveHolds=new Map();
   const PIXELATION_BEAT_MIN_GAP_MS=360,PIXELATION_BEAT_FLASH_MS=112;
@@ -772,19 +772,10 @@
             <p class="seed-kicker">EXECUTION PERMISSION // PRE-FLIGHT CHECK</p>
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
             <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
-            <section id="seedPixelationModePicker" class="seed-mode-picker" hidden aria-label="Choose Pixelation game mode">
-              <strong class="seed-mode-picker-title">SELECT YOUR MODE // CHOOSE BEFORE STARTING</strong>
-              <div class="seed-mode-options" role="radiogroup" aria-label="Pixelation modes">
-                <button id="seedPixelationFullChart" class="seed-mode-option is-selected" type="button" role="radio" aria-checked="true" aria-label="Full chart mode, play every note" data-pixelation-mode="full-chart">
-                  <strong>FULL CHART</strong>
-                  <span>Play every note in the uploaded EXHAUST!! beatmap.</span>
-                </button>
-                <button id="seedPixelationPractice" class="seed-mode-option" type="button" role="radio" aria-checked="false" aria-label="Practice mode, play the first 50 notes" data-pixelation-mode="practice">
-                  <strong>PRACTICE // 50 NOTES</strong>
-                  <span>Play the first 50 notes from the same beatmap.</span>
-                </button>
-              </div>
-              <p id="seedPixelationModeDetails" class="seed-mode-details" aria-live="polite">FULL CHART SELECTED // ALL NOTES // COMPLETE THE ENTIRE EXHAUST!! BEATMAP.</p>
+            <section id="seedPixelationDifficultyCard" class="seed-difficulty-card" hidden aria-label="Selected Pixelation difficulty">
+              <div class="seed-difficulty-card-top"><span>GAME DIFFICULTY</span><strong id="seedPixelationDifficultyTitle">NOVICE // SELECTED</strong></div>
+              <p id="seedPixelationDifficultyDetails" aria-live="polite">THE NOVICE FOUR-KEY BEATMAP IS LOADING.</p>
+              <div class="seed-difficulty-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             </section>
             <section class="seed-photosensitivity-warning" role="note" aria-labelledby="seedPhotosensitivityTitle">
               <strong id="seedPhotosensitivityTitle">PHOTOSENSITIVITY WARNING // PIXELATION</strong>
@@ -951,21 +942,40 @@
     const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
     illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
     illusionChallenge.innerHTML=`<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedPixelationRhythmPanel" class="seed-pixelation-rhythm" hidden>
-      <div class="seed-rhythm-heading"><span>RESIDUAL TRACE // RHYTHM RECOVERY</span><strong id="seedPixelationRhythmCount" aria-live="polite">00 / 50</strong></div>
-      <p id="seedPixelationRhythmInstructions">FOUR LANES // 195 BPM // NOTES FOLLOW THE CENSORED!! TRACK FROM 00:03. KEYS A, S, ; AND ' // ARROW KEYS ALSO WORK.</p>
+      <div class="seed-rhythm-heading"><span>PIXELATION.EXE // NOVICE RHYTHM</span><strong id="seedPixelationRhythmCount" aria-live="polite">0 / 0</strong></div>
+      <p id="seedPixelationRhythmInstructions">NOVICE DIFFICULTY // LARGE COLORED NOTES // FOLLOW THE ARROWS TO THE HIT LINE.</p>
       <div class="seed-rhythm-hud" aria-label="Rhythm performance">
-        <div><span>TRACK</span><strong id="seedRhythmSongTime">00:00</strong></div>
-        <div><span>TEMPO</span><strong>195 BPM</strong></div>
+        <div><span>TRACK TIME</span><strong id="seedRhythmSongTime">00:00</strong></div>
         <div><span>SCORE</span><strong id="seedRhythmScore">000000</strong></div>
         <div><span>COMBO</span><strong id="seedRhythmCombo">00</strong></div>
-        <div><span>ACCURACY</span><strong id="seedRhythmAccuracy">100.00%</strong></div>
       </div>
       <div class="seed-rhythm-song-track" aria-hidden="true"><span id="seedRhythmSongProgress"></span></div>
-      <div id="seedPixelationRhythmBoard" class="seed-pixelation-rhythm-board" aria-label="Four-key rhythm board">
-        <div class="seed-rhythm-lane" data-rhythm-lane="left"><span class="seed-rhythm-lane-target" aria-hidden="true"><b>A</b></span></div>
-        <div class="seed-rhythm-lane" data-rhythm-lane="down"><span class="seed-rhythm-lane-target" aria-hidden="true"><b>S</b></span></div>
-        <div class="seed-rhythm-lane" data-rhythm-lane="up"><span class="seed-rhythm-lane-target" aria-hidden="true"><b>;</b></span></div>
-        <div class="seed-rhythm-lane" data-rhythm-lane="right"><span class="seed-rhythm-lane-target" aria-hidden="true"><b>'</b></span></div>
+      <div class="seed-rhythm-next" aria-label="Upcoming notes">
+        <span class="seed-rhythm-next-label">UP NEXT</span>
+        <div id="seedPixelationNextNotes" class="seed-rhythm-next-notes">
+          <span class="seed-rhythm-next-note" data-lane="left">A</span>
+          <span class="seed-rhythm-next-note" data-lane="down">S</span>
+          <span class="seed-rhythm-next-note" data-lane="up">;</span>
+          <span class="seed-rhythm-next-note" data-lane="right">'</span>
+        </div>
+      </div>
+      <div id="seedPixelationRhythmBoard" class="seed-pixelation-rhythm-board" aria-label="Four clear vertical rhythm lanes">
+        <div class="seed-rhythm-lane" data-rhythm-lane="left">
+          <div class="seed-rhythm-lane-label"><span>LEFT</span><kbd>A</kbd></div>
+          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>←</b><small>HIT A</small></span>
+        </div>
+        <div class="seed-rhythm-lane" data-rhythm-lane="down">
+          <div class="seed-rhythm-lane-label"><span>DOWN</span><kbd>S</kbd></div>
+          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>↓</b><small>HIT S</small></span>
+        </div>
+        <div class="seed-rhythm-lane" data-rhythm-lane="up">
+          <div class="seed-rhythm-lane-label"><span>UP</span><kbd>;</kbd></div>
+          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>↑</b><small>HIT ;</small></span>
+        </div>
+        <div class="seed-rhythm-lane" data-rhythm-lane="right">
+          <div class="seed-rhythm-lane-label"><span>RIGHT</span><kbd>'</kbd></div>
+          <span class="seed-rhythm-lane-target" aria-hidden="true"><b>→</b><small>HIT '</small></span>
+        </div>
         <div class="seed-rhythm-hit-line" aria-hidden="true"></div>
       </div>
       <div id="seedPixelationRhythmControls" class="seed-rhythm-controls" role="group" aria-label="Four-key rhythm controls">
@@ -974,7 +984,7 @@
         <button type="button" class="seed-rhythm-control" data-rhythm-input="up" aria-label="Press semicolon or up arrow"><span>↑</span><small>;</small></button>
         <button type="button" class="seed-rhythm-control" data-rhythm-input="right" aria-label="Press apostrophe or right arrow"><span>→</span><small>'</small></button>
       </div>
-      <p id="seedPixelationRhythmStatus" class="seed-rhythm-status" aria-live="polite">WAITING FOR THE TRACK // NOTES BEGIN AT 00:03.</p>
+      <p id="seedPixelationRhythmStatus" class="seed-rhythm-status" aria-live="polite">NOVICE CHART READY // FIRST NOTES AT 00:03.</p>
     </div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>`;
     overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
@@ -990,10 +1000,6 @@
     byId("seedGameExit").addEventListener("click",closeProgram);
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
     byId("seedPreflightProceed").addEventListener("click",beginGame);
-    byId("seedPixelationModePicker").addEventListener("click",event=>{
-      const button=event.target instanceof Element?event.target.closest("[data-pixelation-mode]"):null;
-      if(button)choosePixelationMode(button.dataset.pixelationMode);
-    });
     byId("seedFlashModeToggle").addEventListener("click",()=>{
       const systemReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
       pixelationReducedFlash=systemReduced?true:!pixelationReducedFlash;
@@ -1440,8 +1446,7 @@
     if(requestedPixelationMode&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
     forcePixelationMode=requestedPixelationMode;
-    pixelationSelectedMode="full-chart";
-    syncPixelationModePicker();
+    pixelationSelectedMode="novice";pixelationActiveMode="novice";
     pixelationMode=requestedPixelationMode;
     overlay.classList.remove("seed-pixelation-mode");
     previousFocus=document.activeElement;
@@ -1460,8 +1465,7 @@
       "PIXELATION NOTICE: brief RGB flashes are triggered by detected bass/beat peaks in CENSORED!! audio. They stay inside the Pixelation display and are rate-limited. REDUCE FLASHES disables them.":
       "VISUAL NOTICE: the standard SEED selection can roll into the Pixelation soundtrack. Its short beat-synchronized flashes stay inside the Pixelation display. REDUCE FLASHES disables them.";
     syncPixelationFlashMode();
-    byId("seedPixelationModePicker").hidden=!forcePixelationMode;
-    if(forcePixelationMode)syncPixelationModePicker();
+    byId("seedPixelationDifficultyCard").hidden=!forcePixelationMode;
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=forcePixelationMode;byId("seedPreflightProceed").textContent=forcePixelationMode?"LOADING BEATMAP...":"PROCEED";
     byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
@@ -1469,9 +1473,10 @@
     if(forcePixelationMode){
       loadPixelationOsuChart().then(chart=>{
         if(byId("seedPreflight").hidden)return;
-        byId("seedPreflightProceed").disabled=false;byId("seedPreflightProceed").textContent=pixelationSelectedMode==="practice"?"START PRACTICE":"START FULL CHART";
-        byId("seedPhotosensitivityCopy").textContent="PIXELATION NOTICE: brief RGB flashes are beat-triggered and remain inside the Pixelation display. REDUCE FLASHES disables them. BEATMAP READY // "+chart.difficulty+" // "+chart.notes.length+" NOTES.";
-        syncPixelationModePicker(chart);
+        byId("seedPreflightProceed").disabled=false;byId("seedPreflightProceed").textContent="START NOVICE MODE";
+        byId("seedPixelationDifficultyTitle").textContent="NOVICE // SELECTED";
+        byId("seedPixelationDifficultyDetails").textContent=chart.difficulty+" // "+chart.notes.length+" NOTES // FOUR LANES // FULL NOVICE BEATMAP.";
+        byId("seedPhotosensitivityCopy").textContent="PIXELATION NOTICE: brief RGB flashes are beat-triggered and remain inside the Pixelation display. REDUCE FLASHES disables them. NOVICE BEATMAP READY // "+chart.notes.length+" NOTES.";
       }).catch(error=>{
         if(byId("seedPreflight").hidden)return;
         byId("seedPreflightProceed").disabled=true;
@@ -2003,8 +2008,8 @@
         if(map)candidates.push(map);
       }
       if(!candidates.length)throw new Error("The uploaded archive contains no four-key Osu!Mania charts.");
-      const selected=candidates.find(map=>map.difficulty.toUpperCase()===PIXELATION_OSU_PREFERRED_DIFFICULTY)||
-        candidates.sort((a,b)=>b.notes.length-a.notes.length)[0];
+      const selected=candidates.find(map=>map.difficulty.trim().toUpperCase()===PIXELATION_OSU_PREFERRED_DIFFICULTY);
+      if(!selected)throw new Error("The uploaded archive does not contain the four-key NOVICE difficulty.");
       pixelationRhythmChartSourceNotes=selected.notes.slice();
       pixelationRhythmChartNotes=selected.notes.slice();
       pixelationRhythmChartDifficulty=selected.difficulty;
@@ -2018,35 +2023,6 @@
       throw error;
     });
     return pixelationRhythmChartLoadPromise;
-  }
-
-  function syncPixelationModePicker(chart=null){
-    if(!overlay)return;
-    const picker=byId("seedPixelationModePicker");
-    if(picker)picker.hidden=!forcePixelationMode;
-    const full=byId("seedPixelationFullChart"),practice=byId("seedPixelationPractice");
-    [full,practice].forEach(button=>{
-      if(!button)return;
-      const selected=button.dataset.pixelationMode===pixelationSelectedMode;
-      button.setAttribute("aria-checked",String(selected));
-      button.classList.toggle("is-selected",selected);
-    });
-    const details=byId("seedPixelationModeDetails");
-    if(details){
-      const count=chart?.notes?.length||pixelationRhythmChartSourceNotes.length;
-      details.textContent=pixelationSelectedMode==="practice"
-        ?"PRACTICE SELECTED // FIRST "+Math.min(50,count||50)+" NOTES // LEARN THE LANES BEFORE THE FULL RUN."
-        :"FULL CHART SELECTED // ALL "+(count?count+" ":"")+"NOTES // COMPLETE THE ENTIRE EXHAUST!! BEATMAP.";
-    }
-    const proceed=byId("seedPreflightProceed");
-    if(proceed&&!proceed.disabled)proceed.textContent=pixelationSelectedMode==="practice"?"START PRACTICE":"START FULL CHART";
-  }
-  function choosePixelationMode(mode){
-    if(!forcePixelationMode||!["full-chart","practice"].includes(mode))return;
-    pixelationSelectedMode=mode;
-    syncPixelationModePicker(pixelationRhythmChartSourceNotes.length?{notes:pixelationRhythmChartSourceNotes}:null);
-    window.IllusionedSFX?.playUi("toggle");
-    logAdmin("PIXELATION.EXE // MODE SELECTED // "+(mode==="practice"?"PRACTICE // 50 NOTES":"FULL EXHAUST!! CHART"));
   }
 
   async function beginPixelationRhythmOnlyRun(){
@@ -2067,17 +2043,17 @@
     byId("seedRecallError").hidden=true;byId("seedResult").hidden=true;
     const field=byId("seedIllusionIconField");if(field){field.hidden=true;field.replaceChildren();}
     const panel=byId("seedPixelationRhythmPanel");if(panel)panel.hidden=false;
-    byId("seedIllusionHeading").textContent="RESIDUAL TRACE // FOLLOW THE RHYTHM.";
-    challenge.querySelector(".seed-illusion-copy").textContent="FOUR LANES // A, S, ; AND ' // MATCH EACH NOTE TO ITS LANE WHEN IT REACHES THE LINE. ALL NOTES ARE READ FROM THE UPLOADED OSU!MANIA EXHAUST!! CHART.";
+    byId("seedIllusionHeading").textContent="PIXELATION // NOVICE RHYTHM.";
+    challenge.querySelector(".seed-illusion-copy").textContent="NOVICE DIFFICULTY // FOUR CLEAR LANES // FOLLOW THE LARGE COLORED ARROWS TO THE KEY LINE. A, S, ; AND ' OR THE ARROW KEYS.";
     const readouts=challenge.querySelectorAll(".seed-illusion-readouts > span");
     if(readouts[1])readouts[1].hidden=true;
     if(readouts[2])readouts[2].hidden=true;
     byId("seedIllusionCountdown").hidden=true;
     byId("seedPixelationRhythmCount").textContent="0 / ...";
     byId("seedIllusionProgress").textContent="LOADING OSU!MANIA BEATMAP...";
-    byId("seedPixelationRhythmStatus").textContent="LOADING CHART // EXHAUST!!";
-    byId("seedPixelationRhythmInstructions").textContent="THE THREE-SECOND INTRO PLAYS BEFORE THE FIRST NOTE. THE FULL BEATMAP MUST BE COMPLETED.";
-    byId("seedLayerDescription").textContent="PIXELATION // FULL OSU!MANIA CHART // NO SESSION TIMER.";
+    byId("seedPixelationRhythmStatus").textContent="LOADING NOVICE BEATMAP...";
+    byId("seedPixelationRhythmInstructions").textContent="NOVICE DIFFICULTY // LARGE COLOR-CODED NOTES // 2.2-SECOND APPROACH // THE FIRST NOTE STARTS AT 00:03.";
+    byId("seedLayerDescription").textContent="PIXELATION // NOVICE RHYTHM // NO SESSION TIMER.";
     pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;
     pixelationRhythmChartIndex=0;pixelationRhythmOnsetCount=0;
     pixelationRhythmRetryQueue=[];pixelationRhythmRetryCursor=0;pixelationRhythmRetryLastHitTime=0;
@@ -2092,16 +2068,12 @@
       logAdmin("PIXELATION OSU!MANIA // CHART LOAD FAILED // "+String(error?.message||error));
       return;
     }
-    pixelationActiveMode=pixelationSelectedMode;
-    pixelationRhythmChartNotes=pixelationActiveMode==="practice"
-      ?chart.notes.slice(0,Math.min(50,chart.notes.length))
-      :chart.notes.slice();
-    chart={...chart,notes:pixelationRhythmChartNotes,difficulty:pixelationActiveMode==="practice"
-      ?chart.difficulty+" // PRACTICE"
-      :chart.difficulty};
+    pixelationSelectedMode="novice";pixelationActiveMode="novice";
+    pixelationRhythmChartNotes=chart.notes.slice();
+    chart={...chart,notes:pixelationRhythmChartNotes};
     if(!chart.notes.length){
-      byId("seedPixelationRhythmStatus").textContent="NO NOTES AVAILABLE FOR THIS MODE.";
-      byId("seedPixelationRhythmInstructions").textContent="THE SELECTED BEATMAP MODE CONTAINS NO PLAYABLE NOTES.";
+      byId("seedPixelationRhythmStatus").textContent="NO NOVICE NOTES AVAILABLE.";
+      byId("seedPixelationRhythmInstructions").textContent="THE NOVICE DIFFICULTY CONTAINS NO PLAYABLE NOTES.";
       seedIllusionActive=false;
       return;
     }
@@ -2187,6 +2159,21 @@
     const total=pixelationResidualHits+pixelationRhythmMisses;
     const accuracy=total?pixelationResidualHits/total*100:100;
     setTextIfChanged(byId("seedRhythmAccuracy"),accuracy.toFixed(2)+"%");
+    updatePixelationRhythmPreview();
+  }
+  function updatePixelationRhythmPreview(){
+    const preview=byId("seedPixelationNextNotes");if(!preview)return;
+    const active=Array.from(pixelationRhythmNotes.values()).sort((a,b)=>a.hitSongTime-b.hitSongTime);
+    const future=pixelationRhythmChartNotes.slice(pixelationRhythmChartIndex,pixelationRhythmChartIndex+4);
+    const upcoming=active.concat(future).slice(0,4);
+    const slots=preview.querySelectorAll(".seed-rhythm-next-note");
+    slots.forEach((slot,index)=>{
+      const note=upcoming[index];
+      if(!note){slot.hidden=true;slot.textContent="—";slot.removeAttribute("data-lane");return;}
+      const direction=PIXELATION_RHYTHM_DIRECTIONS.find(item=>item.id===note.direction);
+      slot.hidden=false;slot.textContent=direction?.label||"?";slot.dataset.lane=note.direction;
+      slot.setAttribute("aria-label","Upcoming lane "+(direction?.label||"unknown"));
+    });
   }
   function updatePixelationRhythmProgress(){
     const total=pixelationRhythmChartNotes.length;
@@ -2287,17 +2274,15 @@
     schedulePixelationRhythmChart(now);
     updatePixelationRhythmHud();
     const songTime=getPixelationRhythmSongTime();
-    const boardWidth=board.clientWidth||720,boardHeight=board.clientHeight||390;
-    const receptorSize=Math.max(48,Math.min(boardWidth/4,180,boardHeight*.64));
-    const noteSize=52;
-    const receptorCenter=boardHeight-12-receptorSize/2;
-    board.style.setProperty("--seed-rhythm-receptor-size",receptorSize.toFixed(1)+"px");
-    board.style.setProperty("--seed-rhythm-note-size",noteSize+"px");
-    board.style.setProperty("--seed-rhythm-receptor-center",receptorCenter.toFixed(1)+"px");
-    const targetTop=Math.max(0,receptorCenter-noteSize/2);
+    const boardHeight=board.clientHeight||390;
+    const noteHeight=54,targetHeight=58;
+    const targetCenter=boardHeight-12-targetHeight/2;
+    board.style.setProperty("--seed-rhythm-note-height",noteHeight+"px");
+    board.style.setProperty("--seed-rhythm-hit-line-y",targetCenter.toFixed(1)+"px");
+    const targetTop=Math.max(0,targetCenter-noteHeight/2);
     pixelationRhythmNotes.forEach(note=>{
       const progress=Math.max(0,Math.min(1,(songTime-note.spawnSongTime)/(note.travelDurationSeconds||note.travelMs/1000)));
-      const top=-34+progress*(targetTop+34);
+      const top=-noteHeight+progress*(targetTop+noteHeight);
       note.element.style.setProperty("--seed-rhythm-y",top.toFixed(2)+"px");
       note.hitAt=now+(note.hitSongTime-songTime)*1000;
       note.element.dataset.hitAt=String(note.hitAt);
@@ -2313,12 +2298,12 @@
   function completePixelationRhythm(){
     if(!pixelationRhythmChartNotes.length||pixelationResidualHits<pixelationRhythmChartNotes.length||pixelationTraceSuccessTimer!==null)return;
     stopPixelationRhythm();seedIllusionActive=false;stopTicker();
-    byId("seedIllusionHeading").textContent="FULL CHART // COMPLETE.";
-    byId("seedPixelationRhythmStatus").textContent="ALL "+pixelationRhythmChartNotes.length+" CHART NOTES CLEARED // SIGNAL RESTORED.";
-    byId("seedPixelationRhythmInstructions").textContent="THE ENTIRE "+pixelationRhythmChartDifficulty+" BEATMAP IS COMPLETE.";
-    byId("seedIllusionProgress").textContent="CHART COMPLETE // "+pixelationRhythmChartNotes.length+" NOTES";
+    byId("seedIllusionHeading").textContent="NOVICE CHART // COMPLETE.";
+    byId("seedPixelationRhythmStatus").textContent="ALL "+pixelationRhythmChartNotes.length+" NOVICE NOTES CLEARED // SIGNAL RESTORED.";
+    byId("seedPixelationRhythmInstructions").textContent="THE ENTIRE NOVICE BEATMAP IS COMPLETE.";
+    byId("seedIllusionProgress").textContent="NOVICE CHART COMPLETE // "+pixelationRhythmChartNotes.length+" NOTES";
     window.IllusionedSFX?.play("recallComplete");
-    logAdmin("PIXELATION SEED.EXE // FULL OSU!MANIA CHART COMPLETE // "+pixelationRhythmChartNotes.length+" NOTES");
+    logAdmin("PIXELATION SEED.EXE // NOVICE OSU!MANIA CHART COMPLETE // "+pixelationRhythmChartNotes.length+" NOTES");
   }
   function handlePixelationRhythmInput(direction,isDown=true){
     if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||finished||pixelationTraceSuccessTimer!==null)return false;
