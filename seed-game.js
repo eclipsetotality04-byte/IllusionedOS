@@ -60,7 +60,10 @@
   const SEED_ILLUSION_NO_INPUT_MS = 10000;
   const SEED_ILLUSION_SPAWN_INTERVAL_MS = 1000;
   const SEED_ILLUSION_SPREAD_MS = 4200;
-  const CODE_REWARD = "736565642e6578652d3035";
+  const SEED_RECOVERY_CODE_POINTS = [55,51,54,53,54,53,54,52,50,101,54,53,55,56,54,53,50,100,51,48,51,53];
+function getSeedRecoveryCode() {
+  return String.fromCharCode(...SEED_RECOVERY_CODE_POINTS);
+}
   const BASE_CHANNELS = [
     {id:1,targets:[47],tolerance:5},{id:2,targets:[62],tolerance:4},
     {id:3,targets:[39,76],tolerance:3},{id:4,targets:[54,83,68],tolerance:2},
@@ -2931,9 +2934,9 @@
     if(!recoveryCodeGenerated)return false;
     const keyOne=document.getElementById("puppetPathYesAnswer1");
     if(!keyOne)return false;
-    keyOne.value=CODE_REWARD;
-    keyOne.defaultValue=CODE_REWARD;
-    keyOne.setAttribute("value",CODE_REWARD);
+    keyOne.value=getSeedRecoveryCode();
+    keyOne.defaultValue=getSeedRecoveryCode();
+    keyOne.setAttribute("value",getSeedRecoveryCode());
     keyOne.dispatchEvent(new Event("input",{bubbles:true}));
     return true;
   }
@@ -3187,7 +3190,7 @@
     byId("seedResultCopy").textContent=himSkippedStages.length?
       "SEED.EXE execution completed. HIM ADMIN OVERRIDE bypassed "+himSkippedStages.length+" stage(s). One recovery code generated.":
       channels.length+" frequencies stabilized. "+files.length+" records placed. Final synchronization accepted. One recovery code generated.";
-    byId("seedRewardCode").textContent=CODE_REWARD;
+    byId("seedRewardCode").textContent=getSeedRecoveryCode();
     recoveryCodeGenerated=true;
     syncSeedRecoveryCodeToTestKey();
     fadeSeedAudioIntoBalanceMusic();
@@ -3224,9 +3227,9 @@
   async function copyReward(){
     const status=byId("seedCopyStatus");
     try{
-      if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(CODE_REWARD);status.textContent="CODE COPIED.";}
+      if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(getSeedRecoveryCode());status.textContent="CODE COPIED.";}
       else{
-        const selection=document.createElement("textarea");selection.value=CODE_REWARD;selection.setAttribute("readonly","");
+        const selection=document.createElement("textarea");selection.value=getSeedRecoveryCode();selection.setAttribute("readonly","");
         selection.style.position="fixed";selection.style.opacity="0";document.body.appendChild(selection);selection.select();
         const copied=document.execCommand("copy");selection.remove();status.textContent=copied?"CODE COPIED.":"SELECT THE CODE ABOVE TO COPY IT.";
       }
