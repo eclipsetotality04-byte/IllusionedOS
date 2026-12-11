@@ -1924,11 +1924,11 @@
     if(layer===currentEffectLayer)return;
     currentEffectLayer=layer;overlay.dataset.spreadLayer=String(layer);
     if(layer===1){
-      byId("seedLayerLabel").textContent="LAYER 1 // SEED SIGNAL";
-      byId("seedLayerDescription").textContent="INITIAL CORRUPTION // FREQUENCY RECOVERY IN PROGRESS.";
+      byId("seedLayerLabel").textContent=goofySeedMode?"CYBERSPACE // PIXELATION":"LAYER 1 // SEED SIGNAL";
+      byId("seedLayerDescription").textContent=goofySeedMode?"I am GOD!!! // E.G.O. CORE ACTIVE // PLAYER 1 READY.":"INITIAL CORRUPTION // FREQUENCY RECOVERY IN PROGRESS.";
     }else{
-      byId("seedLayerLabel").textContent="LAYER 2 // SPREAD PATTERN";
-      byId("seedLayerDescription").textContent="SECONDARY CORRUPTION // ARCHIVE AND FINAL SIGNAL ACTIVE.";
+      byId("seedLayerLabel").textContent=goofySeedMode?"E.G.O. ARCHIVE // PIXEL DATA":"LAYER 2 // SPREAD PATTERN";
+      byId("seedLayerDescription").textContent=goofySeedMode?"PLAYER 2 HAS JOINED! // RESTORE THE PIXEL RECORDS.":"SECONDARY CORRUPTION // ARCHIVE AND FINAL SIGNAL ACTIVE.";
       if(currentStage==="waiting"||currentStage==="illusions")beginFileSort();
     }
     startEffects(layer);
