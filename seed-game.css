@@ -3077,7 +3077,7 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 
 
 /* PIXELATION.EXE // CLEAR MODE CHOICE + FOUR CONNECTED RHYTHM RECEPTORS */
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-picker{
+#seedProgramOverlay #seedPreflight .seed-mode-picker{
   margin:16px 0 18px;
   padding:clamp(13px,2.2vw,20px);
   border:1px solid #5262b5;
@@ -3086,18 +3086,18 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
     linear-gradient(145deg,#080d20,#030711 78%);
   box-shadow:inset 0 0 0 1px rgba(110,130,255,.12),0 0 20px rgba(48,82,220,.13);
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-picker-title{
+#seedProgramOverlay #seedPreflight .seed-mode-picker-title{
   margin:0 0 14px;
   color:#dbe9ff;
   font:700 clamp(10px,1.3vw,13px)/1.5 "Roboto Mono",monospace;
   letter-spacing:.12em;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-options{
+#seedProgramOverlay #seedPreflight .seed-mode-options{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option{
+#seedProgramOverlay #seedPreflight .seed-mode-option{
   position:relative;
   display:grid;
   grid-template-columns:22px minmax(0,1fr);
@@ -3111,7 +3111,7 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   background:linear-gradient(155deg,#09152b,#050a16);
   text-align:left;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option::before{
+#seedProgramOverlay #seedPreflight .seed-mode-option::before{
   content:"";
   grid-column:1;
   grid-row:1 / span 2;
@@ -3122,29 +3122,29 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
   background:#030812;
   box-shadow:inset 0 0 0 3px #030812;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option.is-selected::before{
+#seedProgramOverlay #seedPreflight .seed-mode-option.is-selected::before{
   border-color:#b6f4ff;
   background:#58dfff;
   box-shadow:inset 0 0 0 4px #07152d,0 0 12px rgba(78,219,255,.72);
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option strong{
+#seedProgramOverlay #seedPreflight .seed-mode-option strong{
   grid-column:2;
   color:#f4f8ff;
   font:700 clamp(9px,1.1vw,12px)/1.5 "Roboto Mono",monospace;
   letter-spacing:.06em;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option span{
+#seedProgramOverlay #seedPreflight .seed-mode-option span{
   grid-column:2;
   color:#b9cbe6;
   font:11px/1.55 "Roboto Mono",monospace;
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option.is-selected{
+#seedProgramOverlay #seedPreflight .seed-mode-option.is-selected{
   border-color:#70dcff;
   background:linear-gradient(145deg,rgba(24,74,132,.75),rgba(5,14,31,.98));
   box-shadow:inset 0 0 0 1px rgba(112,220,255,.38),0 0 18px rgba(44,153,255,.16);
 }
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-option.is-selected strong{color:#fff}
-#seedProgramOverlay.seed-pixelation-mode .seed-mode-details{
+#seedProgramOverlay #seedPreflight .seed-mode-option.is-selected strong{color:#fff}
+#seedProgramOverlay #seedPreflight .seed-mode-details{
   margin:13px 0 0;
   padding:9px 11px;
   border-left:3px solid #68dcff;
@@ -3218,11 +3218,11 @@ body.seed-performance-mode .spread-word{ text-shadow:0 0 4px rgba(0,0,255,.55); 
 #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control span{font-size:23px}
 #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control small{font-size:10px}
 @media(max-width:620px){
-  #seedProgramOverlay.seed-pixelation-mode .seed-mode-options{grid-template-columns:1fr;gap:8px}
-  #seedProgramOverlay.seed-pixelation-mode .seed-mode-option{min-height:82px;padding:11px}
+  #seedProgramOverlay #seedPreflight .seed-mode-options{grid-template-columns:1fr;gap:8px}
+  #seedProgramOverlay #seedPreflight .seed-mode-option{min-height:82px;padding:11px}
   #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-controls{width:100%}
   #seedProgramOverlay.seed-pixelation-mode .seed-rhythm-control{min-height:62px}
 }
 @media(prefers-reduced-motion:reduce){
-  #seedProgramOverlay.seed-pixelation-mode .seed-mode-option{transition:none}
+  #seedProgramOverlay #seedPreflight .seed-mode-option{transition:none}
 }
