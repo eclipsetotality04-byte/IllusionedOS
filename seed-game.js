@@ -1920,40 +1920,6 @@
 
   function beginSeedIllusionChallenge(){
     if(finished||!overlay)return;
-    stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearInterference();currentStage="illusions";
-    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
-    const pixelationStage=byId("seedPixelationStage");
-    if(pixelationMode&&pixelationStage){overlay.appendChild(pixelationStage);pixelationStage.classList.add("is-floating");pixelationStage.hidden=false;}
-    byId("seedProgramWindow").hidden=true;
-    const challenge=byId("seedIllusionChallenge"),field=byId("seedIllusionIconField");
-    if(!challenge||!field){byId("seedProgramWindow").hidden=false;beginFileSort();return;}
-    challenge.hidden=false;overlay.setAttribute("aria-labelledby","seedIllusionHeading");
-    seedIllusionActive=true;seedIllusionSpawned=0;seedIllusionCaptured=0;seedIllusionIcons.clear();
-    seedIllusionDeadlineAt=performance.now()+SEED_ILLUSION_NO_INPUT_MS*seedChallengeMultiplier;field.replaceChildren();
-    byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
-    byId("seedIllusionCountdown").textContent="10S";window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
-    byId("seedLayerDescription").textContent="THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
-    if(pixelationMode){
-      pixelationResidualHits=0;pixelationRhythmMisses=0;pixelationRhythmNoteId=0;pixelationRhythmLastDirection=null;
-      const panel=byId("seedPixelationRhythmPanel");if(panel)panel.hidden=false;
-      if(field)field.hidden=true;
-      byId("seedIllusionHeading").textContent="PIXEL TRACE // FOLLOW THE RHYTHM.";
-      challenge.querySelector(".seed-illusion-copy").textContent="FOUR LANES // A, S, ; AND ' // ARROW KEYS ALSO WORK. FOLLOW THE NOTES AND HIT THE MATCHING LANE WHEN EACH NOTE REACHES THE RECEPTOR. HOLD THE KEY THROUGH LONG NOTES. COMPLETE 50 HITS.";
-      const inputLabel=challenge.querySelector(".seed-illusion-readouts span:nth-child(2)");
-      if(inputLabel)inputLabel.firstChild.textContent="TIME LEFT ";
-      byId("seedPixelationRhythmCount").textContent="00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
-      byId("seedIllusionProgress").textContent="RHYTHM HITS: 00 / "+PIXELATION_RESIDUAL_NOTES_REQUIRED;
-      byId("seedPixelationRhythmStatus").textContent="WAIT FOR THE FIRST NOTES.";
-      seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
-      byId("seedIllusionCountdown").textContent="15:00";
-      byId("seedLayerDescription").textContent="CYBERSPACE // RESIDUAL RHYTHM // 50 HITS REQUIRED // SESSION 15:00.";
-      // Restart the selected short track for the rhythm round so its first 3 seconds
-      // remain an intro, independent of how long the earlier SEED stages took.
-      if(audio){try{audio.currentTime=0;}catch(error){}}
-      startPixelationRhythm();updateSeedIllusionChallenge(performance.now());
-      logAdmin("PIXELATION SEED.EXE // RESIDUAL RHYTHM STARTED // 50 DIRECTIONAL HITS REQUIRED");
-      return;
-    }
     const pixelationPanel=byId("seedPixelationRhythmPanel");if(pixelationPanel)pixelationPanel.hidden=true;
     if(field)field.hidden=false;
     spawnNextSeedIllusionIcon();
