@@ -3716,16 +3716,18 @@ body.spread-phase-three #testKeyWindow {
 #puppetTerminalForm label{flex:0 0 auto;color:#fff;font:13px "Roboto Mono",monospace}
 #puppetTerminalInput{flex:1 1 auto;min-width:0;min-height:32px;border:0;outline:0;background:transparent;color:#fff;font:16px "Roboto Mono",monospace;caret-color:#fff}
 #puppetTerminalInput::placeholder{color:#777;opacity:1}
-#timeskipDatePrompt{display:grid;gap:10px;width:min(100%,480px);margin:12px 0;padding:14px;border:1px solid #555;background:#050505;color:#fff;font:11px/1.6 "Roboto Mono",monospace}
+#timeskipDatePrompt{display:grid;gap:10px;width:min(100%,520px);margin:12px 0;padding:14px;border:1px solid #555;background:#050505;color:#fff;font:11px/1.6 "Roboto Mono",monospace}
 #timeskipDatePrompt strong{color:#bdbdff;letter-spacing:.08em}
-#timeskipDatePrompt label{font-size:10px;letter-spacing:.06em}
-#timeskipDateInput{display:block;width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid #777;border-radius:0;background:#050505;color:#fff;color-scheme:dark;font:14px "Roboto Mono",monospace}
+#timeskipDatePrompt .timeskip-date-copy{color:#aaa;font-size:10px}
+#timeskipDateFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#timeskipDateFields label{display:grid;min-width:0;gap:5px;color:#ddd;font-size:10px;letter-spacing:.06em}
+#timeskipDateFields select{display:block;width:100%;min-width:0;min-height:44px;padding:7px;border:1px solid #777;border-radius:0;background:#050505;color:#fff;color-scheme:dark;font:13px "Roboto Mono",monospace}
+#timeskipDateFields select:disabled{opacity:.48}
 #timeskipDateSubmit{min-height:42px;padding:8px 12px;border:1px solid #aaa;border-radius:0;background:#10103b;color:#fff;font:10px "Roboto Mono",monospace;letter-spacing:.08em;cursor:pointer;touch-action:manipulation}
 #timeskipDateSubmit:disabled{opacity:.5;cursor:default}
 #timeskipDateStatus{min-height:20px;color:#aaa;font-size:10px;overflow-wrap:anywhere}
 #timeskipDateStatus.success{color:#fff}
-@media(max-width:600px){#timeskipDatePrompt{padding:12px}#timeskipDateInput,#timeskipDateSubmit{min-height:48px;font-size:12px}}
-@media(max-width:600px){.puppet-choice-screen{min-height:calc(100dvh - 80px);padding-top:9vh;padding-bottom:5vh}.puppet-choice-options{gap:15px}.puppet-choice-button{min-height:56px}#puppetTerminalWindow{height:calc(100dvh - 16px)}#puppetTerminalTitlebar{min-height:42px;flex-basis:42px;font-size:10px}#puppetTerminalBody{gap:10px;padding:10px}#puppetTerminalImagePlaceholder{min-height:118px;width:min(230px,100%)}#puppetTerminalOutput{font-size:12px}#puppetTerminalForm{min-height:54px}}
+@media(max-width:600px){#timeskipDatePrompt{padding:12px}#timeskipDateFields{gap:5px}#timeskipDateFields label{font-size:9px}#timeskipDateFields select,#timeskipDateSubmit{min-height:48px;font-size:11px;padding:6px 3px}}
 @media(prefers-reduced-motion:reduce){.puppet-choice-button.is-glitching,.puppet-choice-button.is-yes-glitching{animation:none}}
 
 #puppetTerminalOverlay .puppet-maze-panel[hidden]{display:none!important}
@@ -5119,9 +5121,13 @@ function getMeetingDateForNow(now = new Date()) {
   return new Date(Date.UTC(year, month, day + 12));
 }
 
-function getMeetingDateIso(now = new Date()) {
+function getMeetingDateParts(now = new Date()) {
   const meetingDate = getMeetingDateForNow(now);
-  return [meetingDate.getUTCFullYear(), String(meetingDate.getUTCMonth() + 1).padStart(2, "0"), String(meetingDate.getUTCDate()).padStart(2, "0")].join("-");
+  return {year:meetingDate.getUTCFullYear(),month:meetingDate.getUTCMonth()+1,day:meetingDate.getUTCDate()};
+}
+function getMeetingDateIso(now = new Date()) {
+  const {year,month,day}=getMeetingDateParts(now);
+  return [year,String(month).padStart(2,"0"),String(day).padStart(2,"0")].join("-");
 }
 
 function formatMeetingNoteDate(now = new Date()) {
@@ -5163,6 +5169,8 @@ function startAccessCountdown() {
 
 let bootStarted = false;
 let sessionEnded = false;
+let timeskipPuzzleThreeActive = false;
+let timeskipPuzzleThreeTimerWasPaused = true;
 let startupSecondaryEntry = null;
 // Only direct startup entries into Desktop 2 unlock the return shortcut on Desktop 1.
 let loopedReturnShortcutAvailable = false;
@@ -5733,7 +5741,7 @@ function pauseSessionTimer() {
 }
 
 function resumeSessionTimer() {
-  if (clockDriftEnabled || sessionEnded || !sessionTimerPaused) return;
+  if (timeskipPuzzleThreeActive || clockDriftEnabled || sessionEnded || !sessionTimerPaused) return;
   sessionTimerPaused = false;
   if (sessionTimeRemaining <= 0) {
     terminateSession();
@@ -7355,6 +7363,9 @@ function updateSecurePuzzleBoardStatus() {
   const allPuzzlesSolved = [1, 2, 3].every(number => securePuzzleSolved[number]);
   const sequenceComplete = nodeCredentialsAccepted && messageRetrievalAccepted && allPuzzlesSolved;
   $("secureBoardRestart").hidden = !allPuzzlesSolved;
+  $("secureBoardPrompt").textContent = securePuzzleSolved[3]
+    ? "PUZZLE 03 VERIFIED // RECORD ACCEPTED"
+    : (meetingDatePuzzleUnlocked ? "DATE SYNCHRONIZED // PUZZLE 03 ACTIVE" : "ENTER CLEARANCE CODE");
   $("loopedCodeReveal").classList.toggle("visible", sequenceComplete);
   $("loopedCodeRevealValue").textContent = sequenceComplete ? getLoopedDesktopCode() : "";
   $("payloadScreen").classList.toggle("looped-access-released", sequenceComplete);
@@ -7415,7 +7426,7 @@ function closeSecureFolderWindow() {
   renderTaskbarWindowButtons();
 }
 function openSecureBoardWindow() {
-  if (!nodeCredentialsAccepted || !messageRetrievalAccepted) return;
+  if ((!nodeCredentialsAccepted || !messageRetrievalAccepted) && !meetingDatePuzzleUnlocked) return;
   setIllusionedProcessTitle("SECURE BOARD");
   pauseSessionTimer();
   startSecureBoardHintStream();
@@ -9231,6 +9242,8 @@ function startPuppetMazeMinigame(isReplay=false){
  puppetMazeHexAnswerValue="";
  if(!isReplay){
   meetingDatePuzzleUnlocked=false;
+  timeskipPuzzleThreeActive=false;
+  timeskipPuzzleThreeTimerWasPaused=true;
   resetTestKeyProceedFlow();
   updateSecurePuzzleBoardStatus();
  }
@@ -9657,16 +9670,58 @@ function openTimeskipDatePrompt(output){
  const heading=document.createElement("strong");
  heading.textContent="TIMESKIP // DATE SYNCHRONIZATION";
  const copy=document.createElement("div");
- copy.textContent="CALENDAR OFFSET // AWAITING INPUT."
- const label=document.createElement("label");
- label.htmlFor="timeskipDateInput";
- label.textContent="DATE:";
- const dateInput=document.createElement("input");
- dateInput.id="timeskipDateInput";
- dateInput.name="meetingDate";
- dateInput.type="date";
- dateInput.required=true;
- dateInput.autocomplete="off";
+ copy.className="timeskip-date-copy";
+ copy.textContent="SELECT THE YEAR, MONTH, AND DAY RECORDED ON THE TEST-KEY PANEL.";
+ const fields=document.createElement("div");
+ fields.id="timeskipDateFields";
+ const makeField=(labelText,id)=>{
+  const wrap=document.createElement("label");
+  wrap.textContent=labelText;
+  const select=document.createElement("select");
+  select.id=id;
+  select.name=id;
+  select.required=true;
+  wrap.appendChild(select);
+  fields.appendChild(wrap);
+  return select;
+ };
+ const yearSelect=makeField("YEAR","timeskipYearSelect");
+ const monthSelect=makeField("MONTH","timeskipMonthSelect");
+ const daySelect=makeField("DAY","timeskipDaySelect");
+ const addOption=(select,value,label)=>{
+  const option=document.createElement("option");
+  option.value=value;
+  option.textContent=label;
+  select.appendChild(option);
+ };
+ addOption(yearSelect,"","SELECT YEAR");
+ addOption(monthSelect,"","SELECT MONTH");
+ addOption(daySelect,"","SELECT DAY");
+ const targetDate=getMeetingDateParts();
+ for(let year=targetDate.year-5;year<=targetDate.year+5;year++)addOption(yearSelect,String(year),String(year));
+ const monthNames=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+ monthNames.forEach((name,index)=>addOption(monthSelect,String(index+1).padStart(2,"0"),name));
+ const refreshDays=()=>{
+  const previousDay=daySelect.value;
+  daySelect.replaceChildren();
+  addOption(daySelect,"","SELECT DAY");
+  const year=Number(yearSelect.value),month=Number(monthSelect.value);
+  if(!year||!month){daySelect.disabled=true;return;}
+  const daysInMonth=new Date(Date.UTC(year,month,0)).getUTCDate();
+  for(let day=1;day<=daysInMonth;day++){
+   const value=String(day).padStart(2,"0");
+   addOption(daySelect,value,value);
+  }
+  daySelect.disabled=false;
+  if(previousDay&&Number(previousDay)<=daysInMonth)daySelect.value=previousDay;
+ };
+ monthSelect.disabled=true;
+ daySelect.disabled=true;
+ yearSelect.addEventListener("change",()=>{
+  monthSelect.disabled=!yearSelect.value;
+  refreshDays();
+ });
+ monthSelect.addEventListener("change",refreshDays);
  const submit=document.createElement("button");
  submit.id="timeskipDateSubmit";
  submit.type="submit";
@@ -9676,7 +9731,7 @@ function openTimeskipDatePrompt(output){
  status.setAttribute("role","status");
  status.setAttribute("aria-live","polite");
  status.textContent="AWAITING DATE SELECTION.";
- form.append(heading,copy,label,dateInput,submit,status);
+ form.append(heading,copy,fields,submit,status);
  form.addEventListener("submit",event=>{
   event.preventDefault();
   if(!testKeyAnswersMatch()){
@@ -9685,24 +9740,43 @@ function openTimeskipDatePrompt(output){
    status.classList.remove("success");
    return;
   }
-  if(dateInput.value!==getMeetingDateIso()){
+  if(!yearSelect.value||!monthSelect.value||!daySelect.value){
+   window.IllusionedSFX?.play("enk");
+   status.textContent="DATE INCOMPLETE // SELECT YEAR, MONTH, AND DAY.";
+   status.classList.remove("success");
+   return;
+  }
+  const selectedIso=[yearSelect.value,monthSelect.value,daySelect.value].join("-");
+  if(selectedIso!==getMeetingDateIso()){
    window.IllusionedSFX?.play("enk");
    status.textContent="DATE REJECTED // SYNCHRONIZATION FAILED.";
    status.classList.remove("success");
    return;
   }
+  timeskipPuzzleThreeTimerWasPaused=sessionTimerPaused;
+  timeskipPuzzleThreeActive=true;
+  pauseSessionTimer();
   meetingDatePuzzleUnlocked=true;
-   window.IllusionedSFX?.play("ting");
-  dateInput.disabled=true;
+  window.IllusionedSFX?.play("ting");
+  yearSelect.disabled=true;
+  monthSelect.disabled=true;
+  daySelect.disabled=true;
   submit.disabled=true;
-  status.textContent="DATE ACCEPTED // ACCESS RESTORED."
+  status.textContent="DATE ACCEPTED // PUZZLE 03 PANEL OPENED.";
   status.classList.add("success");
   updateSecurePuzzleBoardStatus();
-  if(typeof recordLoopedLog==="function")recordLoopedLog("TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 UNLOCKED","EVENT");
+  openSecureBoardWindow();
+  const puzzleThreeInput=$("secureBoardAnswer3");
+  if(puzzleThreeInput){
+   puzzleThreeInput.disabled=false;
+   puzzleThreeInput.focus({preventScroll:true});
+   puzzleThreeInput.scrollIntoView({block:"center",behavior:"smooth"});
+  }
+  if(typeof recordLoopedLog==="function")recordLoopedLog("TIMESKIP ACCEPTED // ROLLING TEST-KEY DATE MATCHED // PUZZLE 03 INITIALIZED // FIVE-MINUTE SESSION TIMER PAUSED","EVENT");
  });
  output.appendChild(form);
  output.scrollTop=output.scrollHeight;
- dateInput.focus();
+ yearSelect.focus();
  return true;
 }
 $("puppetTerminalForm").addEventListener("submit",event=>{
@@ -9730,6 +9804,8 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
     }else if(meetingDatePuzzleUnlocked){
       result.textContent="TIMESKIP ACCEPTED // SECURE BOARD PUZZLE 03 IS ALREADY UNLOCKED.";
       output.appendChild(result);
+      openSecureBoardWindow();
+      $("secureBoardAnswer3").focus();
     }else{
       window.IllusionedSFX?.play("terminalAccept");
       result.textContent="TIMESKIP READY // DATE FIELD OPEN."
@@ -10067,6 +10143,13 @@ $("secureBoardConfirm").addEventListener("click", () => {
   securePuzzleSolved[1] = valid1;
   securePuzzleSolved[2] = valid2;
   securePuzzleSolved[3] = valid3;
+  if(valid3&&timeskipPuzzleThreeActive){
+    timeskipPuzzleThreeActive=false;
+    const resumeTimer=!timeskipPuzzleThreeTimerWasPaused;
+    timeskipPuzzleThreeTimerWasPaused=true;
+    if(resumeTimer)resumeSessionTimer();
+    if(typeof recordLoopedLog==="function")recordLoopedLog("PUZZLE 03 ACCEPTED // TIMESKIP SESSION COMPLETE","EVENT");
+  }
   updateSecurePuzzleBoardStatus();
   $("secureBoardStatus").textContent =
     (valid1 ? "PUZZLE 01 VERIFIED" : "PUZZLE 01: INCORRECT") +
