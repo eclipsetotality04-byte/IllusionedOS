@@ -685,6 +685,8 @@
       const accepted = window.confirm("RESET ONLY THE STAGE 03 LOCAL PROTOTYPE DATA?");
       if (!accepted) return;
       Object.assign(state, { pageLoads: 1, launchCount: 0, residualReads: 0, firstReadAt: 0, revisionReleased: false, resyncAccepted: false, rebootCount: 0, ambientCount: 0, history: [] });
+      if (typeof myDocumentFiles !== "undefined") delete myDocumentFiles.stage3Report;
+      document.querySelector('#documentsWindow [data-document="stage3Report"]')?.remove();
       saveState();
       installStage3Documents();
       terminalLines = [];
