@@ -672,7 +672,7 @@
       return;
     }
     if (command === "verify") {
-      const reportMatch = argument.match(/^REPORT\\s+(RPT-[0-9A-F]{8})$/);
+      const reportMatch = argument.match(/^REPORT\s+(RPT-[0-9A-F]{8})$/);
       if (!state.resyncAccepted) {
         writeTerminal("REPORT VERIFICATION UNAVAILABLE // COMPLETE ARCHIVE RESYNC FIRST.", "WARNING");
         return;
