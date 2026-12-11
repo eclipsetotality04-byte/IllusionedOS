@@ -4972,6 +4972,12 @@ function syncHimOnlyTestOptions(){
     button.disabled=!allowed;
     button.setAttribute("aria-hidden",String(!allowed));
   });
+  const memorySkip=$("loopedMemoryAdminSkip");
+  if(memorySkip){
+    memorySkip.hidden=!allowed;
+    memorySkip.disabled=!allowed;
+    memorySkip.setAttribute("aria-hidden",String(!allowed));
+  }
   return allowed;
 }
 const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
@@ -7713,9 +7719,10 @@ function runLoopedMemoryCubeChallenge() {
   const successAudio = $("loopedMemorySuccessAudio");
   const failureAudio = $("loopedMemoryFailureAudio");
   const adminSkip = $("loopedMemoryAdminSkip");
-  adminSkip.hidden = !loopedAdminEntry;
-  adminSkip.textContent = himAdminEntry ? "HIM ADMIN OVERRIDE // SKIP MEMORY CUBE" : "ADMIN OVERRIDE // SKIP MEMORY CHECK";
-  $("loopedMemoryRequirement").textContent = loopedAdminEntry ? (himAdminEntry ? "PUZZLE ACCESS: OPTIONAL // HIM ADMIN" : "MEMORY SYNC: OPTIONAL // ADMIN") : "MEMORY SYNC: REQUIRED";
+  adminSkip.hidden = !himAdminEntry;
+  adminSkip.disabled = !himAdminEntry;
+  adminSkip.textContent = "HIM ADMIN OVERRIDE // SKIP MEMORY CUBE";
+  $("loopedMemoryRequirement").textContent = himAdminEntry ? "PUZZLE ACCESS: OPTIONAL // HIM ADMIN" : "MEMORY SYNC: REQUIRED";
   const playResultSound = (audioToPlay, otherAudio, label) => {
     stopAudio(otherAudio);
     safePlay(audioToPlay, label);
@@ -7769,7 +7776,7 @@ function runLoopedMemoryCubeChallenge() {
     };
 
     const skipChallenge = () => {
-      if (!loopedAdminEntry || finished) return;
+      if (!himAdminEntry || finished) return;
       finished = true;
       awaitingAnswer = false;
       if (revealTimer !== null) window.clearTimeout(revealTimer);
