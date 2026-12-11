@@ -1029,6 +1029,8 @@
   function startPixelationPresentation(){
     stopPixelationPresentation();
     const stage=byId("seedPixelationStage");if(!stage)return;
+    const game=byId("seedGame");
+    if(game&&stage.parentElement!==game){game.insertBefore(stage,game.firstChild);stage.classList.remove("is-floating");}
     stage.hidden=!goofySeedMode;
     if(!goofySeedMode)return;
     pixelationPhraseIndex=Math.floor(Math.random()*PIXELATION_SUBTEXTS.length);
@@ -1552,7 +1554,10 @@
   function beginSeedIllusionChallenge(){
     if(finished||!overlay)return;
     stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearInterference();currentStage="illusions";
-    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedProgramWindow").hidden=true;
+    byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
+    const pixelationStage=byId("seedPixelationStage");
+    if(goofySeedMode&&pixelationStage){overlay.appendChild(pixelationStage);pixelationStage.classList.add("is-floating");pixelationStage.hidden=false;}
+    byId("seedProgramWindow").hidden=true;
     const challenge=byId("seedIllusionChallenge"),field=byId("seedIllusionIconField");
     if(!challenge||!field){byId("seedProgramWindow").hidden=false;beginFileSort();return;}
     challenge.hidden=false;overlay.setAttribute("aria-labelledby","seedIllusionHeading");
@@ -1764,7 +1769,10 @@
       seedTraceAppliedBonusSeconds+=seedTracePendingBonusSeconds;
       seedTracePendingBonusSeconds=0;
     }
-    stopSeedIllusionChallenge();stopSeedSortPanelDrift();byId("seedProgramWindow").hidden=false;
+    stopSeedIllusionChallenge();stopSeedSortPanelDrift();
+    const pixelationStage=byId("seedPixelationStage"),game=byId("seedGame");
+    if(pixelationStage&&game&&pixelationStage.parentElement!==game){game.insertBefore(pixelationStage,game.firstChild);pixelationStage.classList.remove("is-floating");}
+    byId("seedProgramWindow").hidden=false;
 
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
     byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. ARCHIVE // AVATAR DATA":"LAYER 2 // ARCHIVE RECONSTRUCTION";
