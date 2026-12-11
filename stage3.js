@@ -52,6 +52,7 @@
   let selectedFile = "trace";
   let activePane = "archive";
   let stage3Focused = false;
+  let stage3Minimized = false;
   let ambientTimer = null;
   let revisionClockInterval = null;
   let bootTimer = null;
@@ -287,6 +288,7 @@
       ".stage3-launcher-label{max-width:100%;color:#fff;font:9px/1.35 'Roboto Mono',monospace;text-align:center;overflow-wrap:anywhere;text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,255,.75)}",
       "#stage3Overlay{position:fixed;inset:0 0 48px;z-index:198;display:none;align-items:center;justify-content:center;padding:10px;background:rgba(0,0,0,.22);pointer-events:none}",
       "#stage3Overlay.active{display:flex}",
+      "#stage3Overlay.minimized{display:none!important}",
       "#stage3Window{position:relative;display:flex;flex-direction:column;pointer-events:auto;width:min(930px,calc(100vw - 22px));height:min(650px,calc(100vh - 78px));height:min(650px,calc(100dvh - 78px));min-height:300px;overflow:hidden;border:2px solid #5555ff;background:#03030b;color:#d7d7ff;box-shadow:8px 9px 0 rgba(0,0,0,.72),0 0 34px rgba(0,0,255,.28);font:11px/1.55 'Roboto Mono',monospace}",
       "#stage3Titlebar{display:flex;flex:0 0 42px;min-height:42px;align-items:center;justify-content:space-between;gap:10px;padding:4px 7px 4px 12px;background:linear-gradient(90deg,#11115c,#29298c);color:#fff;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}",
       ".stage3-title-stack{display:flex;min-width:0;flex-direction:column;gap:1px}.stage3-title-main{font-weight:700;font-size:11px;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stage3-title-sub{color:#aaaaff;font-size:8px;letter-spacing:.08em}",
@@ -363,7 +365,7 @@
         '<section id="stage3Window" role="dialog" aria-modal="false" aria-labelledby="stage3Title">',
           '<header id="stage3Titlebar">',
             '<div class="stage3-title-stack"><span class="stage3-title-main" id="stage3Title">ILLUSIONEDOS // RESIDUAL ARCHIVE</span><span class="stage3-title-sub">STAGE 03 // EXPERIMENTAL ENVIRONMENT</span></div>',
-            '<div class="stage3-window-controls"><button class="stage3-control" id="stage3Reboot" type="button">REBOOT SUBSYSTEM</button><button class="stage3-control" id="stage3Close" type="button" aria-label="Close Residual Archive">×</button></div>',
+            '<div class="stage3-window-controls"><button class="stage3-control" id="stage3Reboot" type="button">REBOOT SUBSYSTEM</button><button class="stage3-control" id="stage3Minimize" type="button" aria-label="Minimize Residual Archive" title="Minimize">_</button><button class="stage3-control" id="stage3Close" type="button" aria-label="Close Residual Archive">×</button></div>',
           '</header>',
           '<div class="stage3-meta"><span>PROCESS : <strong>ARCHIVE.SYS</strong></span><span id="stage3MetaState">STATE : READY</span><span id="stage3MetaRevision">INDEX : 00</span></div>',
           '<div class="stage3-body">',
@@ -512,8 +514,12 @@
 
   function focusStage3() {
     stage3Focused = true;
+    stage3Minimized = false;
     const overlay = $("stage3Overlay");
     if (!overlay) return;
+    overlay.classList.remove("minimized");
+    overlay.classList.add("active");
+    overlay.setAttribute("aria-hidden", "false");
     overlay.style.zIndex = "198";
     if (typeof window.setIllusionedProcessTitle === "function") {
       window.setIllusionedProcessTitle("RESIDUAL ARCHIVE // STAGE 03", "DESKTOP 1");
@@ -795,9 +801,27 @@
     recordEvent("RESIDUAL ARCHIVE OPENED // LAUNCH " + state.launchCount, "APP");
   }
 
+  function minimizeStage3() {
+    const overlay = $("stage3Overlay");
+    if (!overlay || !overlay.classList.contains("active")) return;
+    stage3Minimized = true;
+    stage3Focused = false;
+    overlay.classList.add("minimized");
+    if (ambientTimer !== null) {
+      window.clearTimeout(ambientTimer);
+      ambientTimer = null;
+    }
+    if (typeof window.setIllusionedProcessTitle === "function") {
+      window.setIllusionedProcessTitle("PRIMARY ENVIRONMENT", "DESKTOP 1");
+    }
+    if (typeof window.renderTaskbarWindowButtons === "function") window.renderTaskbarWindowButtons();
+  }
+
   function closeStage3() {
     const overlay = $("stage3Overlay");
     if (!overlay) return;
+    stage3Minimized = false;
+    overlay.classList.remove("minimized");
     overlay.classList.remove("active");
     overlay.setAttribute("aria-hidden", "true");
     $("stage3Launcher")?.setAttribute("aria-expanded", "false");
@@ -848,6 +872,7 @@
 
   function installEventHandlers() {
     $("stage3Launcher")?.addEventListener("click", openStage3);
+    $("stage3Minimize")?.addEventListener("click", minimizeStage3);
     $("stage3Close")?.addEventListener("click", closeStage3);
     $("stage3Reboot")?.addEventListener("click", rebootSubsystem);
     $("stage3OpenDocuments")?.addEventListener("click", openDocumentsForTesting);
