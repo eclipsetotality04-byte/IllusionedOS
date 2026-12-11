@@ -9769,6 +9769,9 @@ function openTimeskipDatePrompt(output){
   puppetTerminalOverlay.hidden=true;
   puppetTerminalOverlay.setAttribute("aria-hidden","true");
   $("puppetMazeRestore").hidden=true;
+  $("testKeyOverlay").classList.remove("active");
+  $("testKeyOverlay").setAttribute("aria-hidden","true");
+  $("testKeyWindow").classList.add("is-minimized");
   openSecureBoardWindow();
   const puzzleThreeInput=$("secureBoardAnswer3");
   if(puzzleThreeInput){
@@ -9811,6 +9814,9 @@ $("puppetTerminalForm").addEventListener("submit",event=>{
       $("puppetTerminalOverlay").hidden=true;
       $("puppetTerminalOverlay").setAttribute("aria-hidden","true");
       $("puppetMazeRestore").hidden=true;
+      $("testKeyOverlay").classList.remove("active");
+      $("testKeyOverlay").setAttribute("aria-hidden","true");
+      $("testKeyWindow").classList.add("is-minimized");
       openSecureBoardWindow();
       $("secureBoardAnswer3").focus();
     }else{
