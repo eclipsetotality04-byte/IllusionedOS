@@ -2498,6 +2498,20 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
   expect(errors).toEqual([]);
 });
 
+test("HIM desktop has a one-click Pixelation shortcut that opens the warning", async ({ page }) => {
+  const errors=watchPageErrors(page);
+  await enterHim(page);
+  const shortcut=page.locator("#loopedPixelationLauncher");
+  await expect(shortcut).toBeVisible();
+  await expect(shortcut).toContainText("PIXELATION.EXE");
+  await shortcut.click();
+  await expect(page.locator("#seedPreflight")).toBeVisible();
+  await expect(page.locator("#seedWarningHeading")).toHaveText("PIXELATION MODE IS READY");
+  await expect(page.locator(".seed-photosensitivity-warning")).toContainText("PHOTOSENSITIVITY WARNING");
+  await expect(page.locator("#seedPreflight")).toContainText("CENSORED!! AUDIO");
+  expect(errors).toEqual([]);
+});
+
 test("HIM-only pixelation.exe command forces the CENSORED!! soundtrack and Pixelation presentation", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
