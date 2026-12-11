@@ -2095,6 +2095,8 @@
     if(finished||!overlay)return;
     stopSeedIllusionChallenge();
     currentStage="illusions";
+    const frequencyPanel=byId("seedFrequencyPanel");
+    if(frequencyPanel)frequencyPanel.hidden=true;
     seedIllusionActive=true;
     seedIllusionSpawned=0;
     seedIllusionCaptured=0;
