@@ -1499,6 +1499,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   97% { transform:translate(0,0) rotate(0); }
 }
 @media (prefers-reduced-motion: reduce) { #spectrogramGateRiddle, #spectrogramGateRiddle .riddle-char { animation:none; } }
+#spectrogramCipherTrace{margin-top:12px;padding:9px 10px;border:1px solid #20206e;background:rgba(0,0,20,.78);min-width:0;overflow:hidden}#spectrogramCipherLabel{display:block;margin-bottom:5px;color:#7777ff;font-size:8px;letter-spacing:.14em}#spectrogramCipherText{display:block;max-height:100px;overflow-wrap:anywhere;word-break:break-all;color:#0000FF;font:9px/1.65 "Roboto Mono",monospace;text-shadow:0 0 7px rgba(0,0,255,.55);animation:spectrogramCipherFlicker 1.6s steps(2,end) infinite}@keyframes spectrogramCipherFlicker{0%,84%,100%{opacity:1;filter:none}86%{opacity:.35;filter:blur(.5px)}88%{opacity:1;transform:translateX(1px)}90%{opacity:.55}92%{opacity:1;transform:translateX(-1px)}}@media(prefers-reduced-motion:reduce){#spectrogramCipherText{animation:none}}
 #spectrogramGateForm { display:flex; gap:8px; margin-top:18px; }
 #spectrogramGateInput { min-width:0; flex:1; padding:10px; border:1px solid #5555bb; background:#000; color:#fff; font:12px "Roboto Mono",monospace; }
 #spectrogramGateForm button { padding:9px 12px; border:1px solid #7777dd; background:#17175a; color:#fff; font:10px "Roboto Mono",monospace; cursor:pointer; }
@@ -4054,8 +4055,10 @@ body.spread-phase-three #testKeyWindow {
       <div id="spectrogramGateRiddle">IT'S TIME TO WAKE UP?
 
 The clock stopped, but its marks did not.
-Four traces remain.
+Four traces remain: 3 — 6 — 9 — 12.
+Find the post where the hours stand in order.
 The silence between them is not empty.</div>
+      <div id="spectrogramCipherTrace" aria-live="off"><span id="spectrogramCipherLabel">TRACE // ATBASH</span><code id="spectrogramCipherText"></code></div>
       <form id="spectrogramGateForm">
         <input id="spectrogramGateInput" type="text" autocomplete="off" spellcheck="false" placeholder="ENTER ACCESS SEQUENCE" aria-label="Spectrogram access code">
         <button type="submit">UNLOCK</button>
@@ -6741,16 +6744,33 @@ if (spectrogramRiddle && !spectrogramRiddle.dataset.charWrapped) {
   spectrogramRiddle.dataset.charWrapped = "true";
 }
 
+let spectrogramCipherTimer=null,spectrogramCipherIndex=0;
+const spectrogramTargetURL="https://www.instagram.com/ill.usion._ry.1/";
+function spectrogramAtbash(value){return value.replace(/[A-Z]/gi,ch=>{const base=ch===ch.toUpperCase()?65:97;return String.fromCharCode(base+25-(ch.charCodeAt(0)-base));});}
+function spectrogramRot13(value){return value.replace(/[A-Z]/gi,ch=>String.fromCharCode(ch.charCodeAt(0)+(ch.toUpperCase()<="M"?13:-13)));}
+function spectrogramHex(value){return Array.from(value).map(ch=>ch.charCodeAt(0).toString(16).padStart(2,"0")).join(" ");}
+function spectrogramCipherForms(){return [
+{label:"TRACE // ATBASH",value:spectrogramAtbash(spectrogramTargetURL)},
+{label:"TRACE // ROT13",value:spectrogramRot13(spectrogramTargetURL)},
+{label:"TRACE // BASE64",value:btoa(spectrogramTargetURL)},
+{label:"TRACE // HEXADECIMAL",value:spectrogramHex(spectrogramTargetURL)},
+{label:"TRACE // REVERSED",value:Array.from(spectrogramTargetURL).reverse().join("")}
+];}
+function rotateSpectrogramCipher(){const forms=spectrogramCipherForms(),form=forms[spectrogramCipherIndex%forms.length];$("spectrogramCipherLabel").textContent=form.label;$("spectrogramCipherText").textContent=form.value;spectrogramCipherIndex++;}
+function startSpectrogramCipher(){if(spectrogramCipherTimer!==null)clearInterval(spectrogramCipherTimer);spectrogramCipherIndex=0;rotateSpectrogramCipher();spectrogramCipherTimer=setInterval(rotateSpectrogramCipher,1450);}
+function stopSpectrogramCipher(){if(spectrogramCipherTimer!==null)clearInterval(spectrogramCipherTimer);spectrogramCipherTimer=null;}
 let spectrogramAccessGranted = false;
 function openSpectrogramGate() {
   setIllusionedProcessTitle("SPECTROGRAM // ACCESS GATE");
   $("spectrogramGate").classList.add("active");
   $("spectrogramGate").setAttribute("aria-hidden","false");
+  startSpectrogramCipher();
   $("spectrogramGateInput").value="";
   $("spectrogramGateStatus").textContent="ACCESS DENIED // A SEQUENCE IS REQUIRED.";
   setTimeout(()=>$("spectrogramGateInput").focus(),0);
 }
 function closeSpectrogramGate() {
+  stopSpectrogramCipher();
   $("spectrogramGate").classList.remove("active");
   $("spectrogramGate").setAttribute("aria-hidden","true");
 }
