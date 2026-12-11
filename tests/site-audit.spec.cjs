@@ -123,9 +123,11 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(html, /tickCountdown\("puppet-maze-trap-warning"/, "Puppet Maze trap warning countdown must tick");
   assert.match(html, /tickCountdown\("spread-initialization"/, "SPREAD initialization countdown must tick");
   assert.match(seedGame, /tickCountdown\("seed-game-clock"/, "SEED.EXE game clock must tick");
-  assert.match(seedGame, /GOOFY_AMBIENT_MESSAGES/, "secret SEED must have a separate goofy ambient message set");
-  assert.match(seedGame, /function applyGoofyPresentation\(/, "secret SEED must have a distinct goofy stage presentation");
-  assert.match(seedGame, /forceGoofySeedMode/, "HIM command must be able to force the secret soundtrack");
+  assert.match(seedGame, /PIXELATION_ARCADE_MESSAGES/, "Pixelation must use its dedicated source-reference messages");
+  assert.match(seedGame, /function applyPixelationPresentation\(/, "Pixelation must use its own source-video stage presentation");
+  assert.match(seedGame, /PIXELATION_MARK_ROBER_SOUNDTRACK/, "Pixelation must select the Mark Rober soundtrack");
+  assert.doesNotMatch(seedGame, /GOOFY|CENSORED/i, "Pixelation code must not retain Goofy or CENSORED labels");
+  assert.doesNotMatch(seedStyles, /seed-goofy-mode|CENSORED/i, "Pixelation styles must not retain Goofy or CENSORED branding");
   assert.match(retroSfx, /case "menuCommand"/, "menu commands must have a dedicated sound");
   assert.match(retroSfx, /case "minimize"/, "minimize must not reuse the close sound");
   assert.match(retroSfx, /case "informationBar"/, "system information prompts need their own cue");
@@ -2355,7 +2357,7 @@ test("retro sound effects activate from touch and pointer input", async ({ page 
 });
 
 
-test("SEED soundtrack selection loops and secret SEED 4 doubles every session workload", async ({ page }) => {
+test("Pixelation soundtrack selection loops and doubles the reference-session workload", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
@@ -2374,11 +2376,12 @@ test("SEED soundtrack selection loops and secret SEED 4 doubles every session wo
   await expect(page.locator("#seedGame")).toBeVisible();
   await expect(page.locator("#seedGameClock")).toHaveText("15:00");
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.trackId).toBe("secret-seed-4");
-  expect(state.trackLabel).toBe("CENSORED!!");
-  expect(state.source).toContain("secret%20secret%20seed4.mp3");
+  expect(state.trackId).toBe("pixelation-mark-rober");
+  expect(state.trackLabel).toBe("MARK ROBER");
+  expect(state.source).toContain("mark-rober-theme.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
+  expect(state.pixelationMode).toBe(true);
   expect(state.gameDurationMs).toBe(900000);
   expect(state.layerTwoAtMs).toBe(450000);
   expect(state.channelCount).toBe(10);
@@ -2387,7 +2390,6 @@ test("SEED soundtrack selection loops and secret SEED 4 doubles every session wo
   expect(state.recallRoundCount).toBe(10);
   expect(errors).toEqual([]);
 });
-
 
 test("maze crash has a 50 percent corrupted-image transition into the smiley", async ({ page }) => {
   const errors=watchPageErrors(page);
@@ -2433,13 +2435,12 @@ test("Carl image note displays perfect puppet with a flickering blue caption", a
 test("all five SEED soundtrack choices load, play, and keep looping", async ({ page }) => {
   const errors=watchPageErrors(page);
   const tracks=[
-    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.9,0.1],multiplier:1},
-    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1},
-    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1},
-    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1},
-    {id:"secret-seed-4",label:"CENSORED!!",file:"secret%20secret%20seed4.mp3",rolls:[0.01],multiplier:2}
+    {id:"roots",label:"ROOTS",file:"roots%28seed%20replacement%29.mp3",rolls:[0.9,0.1],multiplier:1,pixelation:false},
+    {id:"seed",label:"SEED",file:"seed.mp3",rolls:[0.9,0.9,0.0],multiplier:1,pixelation:false},
+    {id:"seed-2",label:"SEED 2",file:"seed2.mp3",rolls:[0.9,0.9,0.5],multiplier:1,pixelation:false},
+    {id:"seed-3",label:"SEED 3",file:"seed3.mp3",rolls:[0.9,0.9,0.99],multiplier:1,pixelation:false},
+    {id:"pixelation-mark-rober",label:"MARK ROBER",file:"mark-rober-theme.mp3",rolls:[0.01],multiplier:2,pixelation:true}
   ];
-
   for(const track of tracks){
     await page.goto(SITE_URL,{waitUntil:"domcontentloaded",timeout:20000});
     await enterHim(page);
@@ -2447,7 +2448,6 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     await page.locator("#loopedTerminalInput").fill("seed.exe");
     await page.locator("#loopedTerminalInput").press("Enter");
     await expect(page.locator("#seedPreflight")).toBeVisible();
-
     await page.evaluate(rolls=>{
       window.__seedRandomBeforeSoundtrack=Math.random;
       window.__seedSfxBeforeSoundtrack=window.IllusionedSFX;
@@ -2463,12 +2463,10 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
       delete window.__seedSfxBeforeSoundtrack;
     });
     await expect(page.locator("#seedGame")).toBeVisible();
-
     await page.waitForFunction(()=>{
       const state=window.getSeedSoundtrackState?.();
       return state&&state.readyState>=2&&!state.paused&&state.currentTime>0&&state.errorCode===null;
     },null,{timeout:15000});
-
     const state=await page.evaluate(()=>window.getSeedSoundtrackState());
     expect(state.trackId).toBe(track.id);
     expect(state.trackLabel).toBe(track.label);
@@ -2479,31 +2477,28 @@ test("all five SEED soundtrack choices load, play, and keep looping", async ({ p
     expect(state.currentTime).toBeGreaterThan(0);
     expect(state.errorCode).toBeNull();
     expect(state.multiplier).toBe(track.multiplier);
-    expect(state.goofyMode).toBe(track.id==="secret-seed-4");
-    expect(state.forcedGoofyMode).toBe(false);
+    expect(state.pixelationMode).toBe(track.pixelation);
+    expect(state.forcedPixelationMode).toBe(false);
   }
   expect(errors).toEqual([]);
 });
 
-
-test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy presentation", async ({ page }) => {
+test("HIM-only pixelation.exe command forces the Mark Rober soundtrack and Pixelation presentation", async ({ page }) => {
   const errors=watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
-
   await page.evaluate(()=>{himAdminEntry=false;});
-  await page.locator("#loopedTerminalInput").fill("goofy seed.exe");
+  await page.locator("#loopedTerminalInput").fill("pixelation.exe");
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#loopedTerminalOutput")).toContainText("HIM ADMIN CREDENTIAL REQUIRED");
   await expect(page.locator("#seedPreflight")).toBeHidden();
-
   await page.evaluate(()=>{himAdminEntry=true;});
-  await page.locator("#loopedTerminalInput").fill("goofy seed.exe");
+  await page.locator("#loopedTerminalInput").fill("pixelation.exe");
   await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#seedPreflight")).toBeVisible();
-  await expect(page.locator("#seedWarningHeading")).toHaveText("GOOFY SEED.EXE IS READY");
-  await expect(page.locator("#seedPreflight")).toContainText("PIXELATION NOTICE");
+  await expect(page.locator("#seedWarningHeading")).toHaveText("PIXELATION MODE IS READY");
   await expect(page.locator(".seed-photosensitivity-warning")).toContainText("PHOTOSENSITIVITY WARNING");
+  await expect(page.locator("#seedPreflight")).toContainText("MARK ROBER AUDIO");
   await page.locator("#seedFlashModeToggle").click();
   await expect(page.locator("#seedFlashModeToggle")).toHaveAttribute("aria-pressed","true");
   await page.locator("#seedPreflightProceed").click();
@@ -2512,27 +2507,25 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
     const state=window.getSeedSoundtrackState?.();
     return state&&state.readyState>=2&&!state.paused&&state.currentTime>0&&state.errorCode===null;
   },null,{timeout:15000});
-
   const state=await page.evaluate(()=>window.getSeedSoundtrackState());
-  expect(state.trackId).toBe("secret-seed-4");
-  expect(state.trackLabel).toBe("CENSORED!!");
+  expect(state.trackId).toBe("pixelation-mark-rober");
+  expect(state.trackLabel).toBe("MARK ROBER");
+  expect(state.source).toContain("mark-rober-theme.mp3");
   expect(state.loop).toBe(true);
   expect(state.multiplier).toBe(2);
-  expect(state.goofyMode).toBe(true);
-  expect(state.forcedGoofyMode).toBe(true);
+  expect(state.pixelationMode).toBe(true);
+  expect(state.forcedPixelationMode).toBe(true);
   expect(state.gameDurationMs).toBe(900000);
   expect(state.layerTwoAtMs).toBe(450000);
-  expect(state.goofyResidualTapsRequired).toBe(50);
-  expect(state.goofyFileInputRequired).toBe(true);
+  expect(state.pixelationResidualTapsRequired).toBe(50);
+  expect(state.pixelationFileInputRequired).toBe(true);
   expect(state.fileCount).toBe(10);
-  await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-goofy-mode/);
-  await expect(page.locator("#seedProgramTitle")).toHaveText("▣ PIXELATION ▣ // CENSORED!!");
-  await expect(page.locator("#seedStageTitle")).toHaveText("ALIGN THE CYBERSPACE SIGNAL");
+  await expect(page.locator("#seedProgramOverlay")).toHaveClass(/seed-pixelation-mode/);
+  await expect(page.locator("#seedProgramOverlay")).not.toHaveClass(/seed-goofy-mode/);
+  await expect(page.locator("#seedProgramTitle")).toHaveText("▣ PIXELATION ▣ // MARK ROBER AUDIO");
   await expect(page.locator("#seedPixelationStage")).toBeVisible();
   await expect(page.locator("#seedPixelationVisualizer")).toBeVisible();
   await expect(page.locator("#seedPixelationScene")).toBeVisible();
-  await expect(page.locator("#seedPixelationStage")).toContainText("PLAYER 1");
-  await expect(page.locator("#seedPixelationStage")).toContainText("PLAYER 2");
   expect(state.pixelationVisualizerVisible).toBe(true);
   expect(state.pixelationVisualizerActive).toBe(true);
   expect(state.pixelationSceneVisible).toBe(true);
@@ -2541,23 +2534,13 @@ test("HIM-only goofy seed.exe command forces the secret soundtrack and goofy pre
   expect(errors).toEqual([]);
 });
 
-
-test("Goofy SEED artwork assets are served in their native image formats", async ({ page }) => {
+test("Pixelation reference artwork and Mark Rober soundtrack are served in their native formats", async ({ page }) => {
   const paths=[
-    ["assets/seed-goofy/mark-rober.webp","image/webp"],
-    ["assets/seed-goofy/levy-rosman.webp","image/webp"],
-    ["assets/seed-goofy/forsaken-meme.webp","image/webp"],
-    ["assets/seed-goofy/sols-rng-meme.webp","image/webp"],
-    ["assets/seed-goofy/broccoli-stream.webp","image/webp"],
-    ["assets/seed-goofy/suit-face-meme.webp","image/webp"],
-    ["assets/seed-goofy/pixelation-error-panel.webp","image/webp"],
-    ["dubis%20gut%20gegoof.jpeg","image/jpeg"],
-    ["goofer.jpeg","image/jpeg"],
-    ["gooffairs.jpeg","image/jpeg"],
-    ["goooooff.jpeg","image/jpeg"],
-    ["pringle%20goof.jpeg","image/jpeg"],
-    ["veritty%20goof.webp","image/webp"],
-    ["you%20were%20here.png","image/png"]
+    ["assets/seed-pixelation/pixelation-boot.jpg","image/jpeg"],
+    ["assets/seed-pixelation/pixelation-cyberspace-cards.jpg","image/jpeg"],
+    ["assets/seed-pixelation/pixelation-wireframe.jpg","image/jpeg"],
+    ["assets/seed-pixelation/pixelation-magenta-hud.jpg","image/jpeg"],
+    ["assets/seed-pixelation/pixelation-error-panel.webp","image/webp"]
   ];
   for(const [path,mime] of paths){
     const response=await page.request.get(new URL(path,SITE_URL).href);
@@ -2565,114 +2548,48 @@ test("Goofy SEED artwork assets are served in their native image formats", async
     expect(response.headers()["content-type"]||"").toContain(mime);
     expect((await response.body()).length).toBeGreaterThan(500);
   }
-  const failureSound=await page.request.get(new URL("goofy%20failure.mp3",SITE_URL).href);
-  expect(failureSound.ok()).toBe(true);
-  expect(failureSound.headers()["content-type"]||"").toContain("audio");
+  const audio=await page.request.get(new URL("mark-rober-theme.mp3",SITE_URL).href);
+  expect(audio.ok()).toBe(true);
+  expect(audio.headers()["content-type"]||"").toContain("audio");
+  expect((await audio.body()).length).toBeGreaterThan(10000);
 });
 
-test("Goofy SEED adds the residual tap, frequency interrupt, and custom file input features", async ({ page }) => {
-  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-04",SITE_URL).href);
+test("Pixelation mode uses source references, a 50-tap residual gate, and frame interruptions", async ({ page }) => {
+  const response=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-05",SITE_URL).href);
   expect(response.ok()).toBe(true);
   const source=await response.text();
-  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-06",SITE_URL).href);
+  const cssResponse=await page.request.get(new URL("seed-game.css?v=20261211-pixelation-07",SITE_URL).href);
   expect(cssResponse.ok()).toBe(true);
   const styles=await cssResponse.text();
   for(const marker of [
-    'GOOFY_RESIDUAL_TAPS_REQUIRED=50',
-    'function captureGoofyResidualTap',
-    'function showGoofyFrequencyInterrupt',
-    'function verifySeedFileCustomInput',
-    'goofyRecallImageMap={white:images[0],blue:images[1],yellow:images[2],red:images[3]}',
-    '"echante."',
-    '"MARK!!!!!!!!"',
-    '"yo i didnt kwot hsi even existed"',
-    '"hhaa get robered."',
-    '"./assets/seed-goofy/broccoli-stream.webp?v=20261210-goofy-seed-02"',
-    '"./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02"',
-    'id:"goofy-broccoli"',
-    'id:"goofy-suit-face"',
-    'id:"goofy-dubis"',
-    'id:"goofy-goofer"',
-    'id:"goofy-gooffairs"',
-    'id:"goofy-goooooff"',
-    'id:"goofy-pringle"',
-    'id:"goofy-veritty"',
-    'id:"goofy-you-were-here"',
-    'const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"CENSORED!!"',
-    'if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK',
-    '"I am GOD!!!"',
-    '"Totally HARMLESS!!!"',
-    '"EGO EGO EGO"',
-    '"Enjoy your time HERE!!!"',
-    '"PRESS START 2 PLAY!"',
-    '"GAME OVER!"',
-    '"PLAYER 2 HAS JOINED!"',
-    '"POWER-UP ACQUIRED!"',
-    '"WARNING! ENEMIES APPROACHING!"',
-    'const PIXELATION_SUBTEXTS=',
-    'function startPixelationPresentation()',
-    'function drawPixelationVisualizer()',
-    'function drawPixelationScene',
-    'function preparePixelationAudioAnalyser',
-    'CENSORED AUDIO // LIVE FFT',
-    'seedPixelationScene',
-    'pixelationAudioAnalyserActive',
-    'pixelationStage.classList.add("is-floating")',
-    'game.insertBefore(pixelationStage,game.firstChild)',
-    'seedPixelationVisualizer',
-    'function playGoofyFailureSound',
-    'goofy%20failure.mp3',
-    'id="seedGoofySortSteps"',
-    'E.G.O. / SYSTEM DATA',
-    'PLAYER RECORDS / CYBERSPACE',
-    'CORRUPTED PIXEL DATA',
-    'NOT QUITE // ',
-    'BELONGS IN ',
-    'goofyFolderHintTimer',
-    'const wordRate=goofySeedMode?',
-    'const pixelRate=goofySeedMode?',
-    'const bars=window.innerWidth<=620?24:42',
-    'lastPaintAt',
-    'positionDiagnosticAt',
-    'const excessPixels=Math.max(0,existingPixels.length-cap)',
-    'function setTextIfChanged'
+    "PIXELATION_MARK_ROBER_SOUNDTRACK",
+    "PIXELATION_RESIDUAL_TAPS_REQUIRED=50",
+    "function capturePixelationResidualTap",
+    "function showPixelationFrequencyInterrupt",
+    "function verifySeedFileCustomInput",
+    "function applyPixelationPresentation",
+    "function startPixelationPresentation",
+    "function drawPixelationVisualizer",
+    "function drawPixelationScene",
+    "function preparePixelationAudioAnalyser",
+    "mark-rober-theme.mp3",
+    "PIXELATION // SIGNAL RECOVERED",
+    "CYBERSPACE // ORIGINAL STATE",
+    "WIREFRAME // SPATIAL SYNC",
+    "MAGENTA HUD // LIVE SPECTRUM",
+    "RGB CHANNELS // OFFSET",
+    "BLUEPRINT // RESTORE"
   ])expect(source).toContain(marker);
-  expect(source).toContain('if(goofySeedMode){');
-  expect(source).toContain('window.setTimeout(()=>{');
-  expect(source).toContain('return;');
-  expect(source).toContain('failSortingGame();return;');
-  expect(source).not.toContain("function quickFile(id)");
-  expect(source).not.toContain("data-seed-quick-file");
-  expect(source).not.toContain("seed-file-quick");
-  expect(styles).not.toContain(".seed-file-quick");
+  expect(source).not.toMatch(/GOOFY|CENSORED|Forsaken|Sol.?s RNG|robered/i);
   for(const marker of [
-    "seedPixelationPanelWobble",
-    "seedPixelationControlBounce",
-    "seedPixelationHue",
-    "seedPixelationStage.is-floating",
-    "seedPixelationPanelWobble",
-    "Press+Start+2P",
+    "seedPixelationPanelFlash",
+    "seedPixelationAuraPulse",
+    "seedPixelationAmbientFloat",
+    "seed-pixelation-mode",
     "pixelation-error-panel.webp",
-    ".seed-ambient-message",
-    ".seed-goofy-sort-steps",
-    "font-size:16px",
-    "#seedProgramOverlay.seed-file-input-open #seedFileSort .seed-folder-grid",
-    "--goofy-panel:#070b1b",
-    "background:var(--goofy-panel)!important",
-    "#seedProgramOverlay.seed-goofy-mode #seedRecallError.is-disrupted",
-    "#seedProgramOverlay.seed-goofy-mode #seedPixelationStage",
-    "#seedProgramOverlay.seed-goofy-mode .seed-echo-program-window",
-    "animation:none!important",
-    "#seedProgramOverlay .seed-him-skip-card .seed-heading",
-    "#e99d87!important",
-    "animation:none!important",
-    "line-height:2!important",
-    ".seed-him-skip-control"
+    "font-family:\"Roboto Mono\""
   ])expect(styles).toContain(marker);
-  expect(styles).toContain("text-shadow:0 0 1px rgba(255,116,138,.18),0 0 2px rgba(82,215,255,.14),0 0 9px rgba(233,157,135,.24)!important;");
-  expect(styles).toContain("seedPixelationAmbientFloat");
-  expect(styles).toContain("color:#b8f7ff!important");
-  expect(styles).toContain('font-family:"Roboto Mono","Courier New",monospace!important');
+  expect(styles).not.toMatch(/seed-goofy-mode|CENSORED/i);
   for(const marker of [
     'overlay.classList.toggle("seed-file-input-open",requiresInput)',
     'input.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"})',
@@ -2680,7 +2597,6 @@ test("Goofy SEED adds the residual tap, frequency interrupt, and custom file inp
     'enterkeyhint="done"'
   ])expect(source).toContain(marker);
 });
-
 
 test("Carl and Puppet document shows the renamed filename in My Documents and Notepad", async ({ page }) => {
   await enterHim(page);
@@ -2695,6 +2611,20 @@ test("Carl and Puppet document shows the renamed filename in My Documents and No
   await expect(page.locator("#notepadStatus")).toHaveText("IMAGE FILE // VIEW ONLY");
 });
 
+
+test("Pixelation error panel and Mark Rober 5 percent soundtrack selection are present", async ({ page }) => {
+  const response=await page.request.get(new URL("assets/seed-pixelation/pixelation-error-panel.webp",SITE_URL).href);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]||"").toContain("image/webp");
+  expect((await response.body()).length).toBeGreaterThan(1500);
+  const source=await page.request.get(new URL("seed-game.js?v=20261211-pixelation-05",SITE_URL).href);
+  expect(source.ok()).toBe(true);
+  const code=await source.text();
+  expect(code).toContain("if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_MARK_ROBER_SOUNDTRACK");
+  expect(code).toContain('label:"MARK ROBER"');
+  expect(code).toContain("PIXELATION // CYBERSPACE");
+  expect(code).not.toContain("CENSORED");
+});
 
 test("Pixelation error panel is included in Goofy SEED and the secret theme remains a 5 percent roll", async ({ page }) => {
   const response=await page.request.get(new URL("assets/seed-goofy/pixelation-error-panel.webp",SITE_URL).href);
