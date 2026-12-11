@@ -13,7 +13,7 @@
     Object.freeze({id:"seed-2",label:"SEED 2",src:"./seed2.mp3?v=20261210-seed-soundtracks-01"}),
     Object.freeze({id:"seed-3",label:"SEED 3",src:"./seed3.mp3?v=20261210-seed-soundtracks-01"})
   ]);
-  const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"CENSORED!!",src:"https://sol-rng.fandom.com/wiki/Special:FilePath/Censored.mp3",secret:true});
+  const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"CENSORED!!",src:"./secret%20secret%20seed4.mp3?v=20261211-censored-local-01",secret:true});
   let selectedSeedSoundtrack = null;
   let seedChallengeMultiplier = 1;
   let goofySeedMode = false;
@@ -145,29 +145,17 @@
     "DANGER! EVADE!",
     "BOSS INCOMING!",
     "FUEL LOW! RESUPPLY NEEDED!",
-    "ENTER YOUR NAME FOR HIGH SCORE!"
+    "ENTER YOUR NAME FOR HIGH SCORE!",
+    "echante."
   ];
   const GOOFY_AMBIENT_MESSAGES=PIXELATION_ARCADE_MESSAGES;
   const GOOFY_CORRUPTION_WORDS=PIXELATION_ARCADE_MESSAGES;
   const PIXELATION_SUBTEXTS=[
-    "⇄ ◁ ▐▐ ▷ ⇄",
-    "CONGRATULATIONS! NEW HIGH SCORE!",
-    "POWER-UP ACQUIRED!",
-    "PLAYER 1! READY!",
-    "PRESS START 2 PLAY!",
-    "INSERT COIN!",
-    "DANGER! EVADE!",
-    "INSERT COIN TO CONTINUE!",
-    "FUEL LOW! RESUPPLY NEEDED!",
-    "BOSS INCOMING!",
-    "WARNING! ENEMIES APPROACHING!",
-    "PLAYER 2 HAS JOINED!",
-    "GAME OVER!",
-    "ENTER YOUR NAME FOR HIGH SCORE!",
-    "I am GOD!!!",
-    "Totally HARMLESS!!!",
-    "EGO EGO EGO",
-    "Enjoy your time HERE!!!"
+    "PIXELATION // SIGNAL DETECTED","COPY THE USER'S EGO","EGO CORE // ORIGINAL STATE",
+    "HAVE A PLEASANT EXPERIENCE","CENSORED AUDIO // BEAT LOCKED","PLAYER 2 HAS JOINED!",
+    "ECHANTE.","PRESS START 2 PLAY!","1,073,741,824","CYBERSPACE // SIGNAL RESTORED",
+    "POWER-UP ACQUIRED!","INSERT COIN TO CONTINUE!","BOSS INCOMING!","EGO EGO EGO",
+    "Totally HARMLESS!!!","Enjoy your time HERE!!!","GAME OVER!"
   ];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
   const AMBIENT_MESSAGE_HOLD_MIN_MS=1900;
@@ -175,8 +163,8 @@
   const AMBIENT_MESSAGE_GAP_MIN_MS=650;
   const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
   let overlay=null,audio=null,goofyFailureAudio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
-  let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null;
-  let pixelationPhraseTimer=null,pixelationPhraseIndex=0,pixelationVisualizerLastFrame=0;
+  let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null,pixelationSceneCanvasContext=null;
+  let pixelationPhraseTimer=null,pixelationPhraseIndex=0,pixelationVisualizerLastFrame=0,pixelationSceneIndex=-1,pixelationReducedFlash=false;
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
@@ -772,7 +760,11 @@
             <p class="seed-kicker">EXECUTION PERMISSION // PRE-FLIGHT CHECK</p>
             <h2 id="seedWarningHeading" class="seed-heading">SEED.EXE IS READY</h2>
             <p class="seed-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p>
-            <p class="seed-warning-line">VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.</p>
+            <section class="seed-photosensitivity-warning" role="note" aria-labelledby="seedPhotosensitivityTitle">
+              <strong id="seedPhotosensitivityTitle">PHOTOSENSITIVITY WARNING // PIXELATION</strong>
+              <p>PIXELATION contains bright color pulses, RGB distortion, moving geometric patterns, and fast scene transitions. Stop immediately if you feel discomfort. The REDUCE FLASHES control disables the strongest pulses.</p>
+              <button id="seedFlashModeToggle" class="seed-button secondary" type="button" aria-pressed="false">REDUCE FLASHES: OFF</button>
+            </section>
             <p class="seed-warning-line">SYSTEM NOTICE: CLOCKDRIFT HAS BEEN ENABLED. YOU ARE NOW IN THE PAST, WHILE YOUR SOUL DRIFTS TO THE FUTURE.</p>
             <p class="seed-copy">You may cancel before execution. The sequence does not modify device files or settings.</p>
             <div class="seed-actions">
@@ -787,11 +779,16 @@
                 <span id="seedPixelationPhrase" aria-live="off">⇄ ◁ ▐▐ ▷ ⇄</span>
               </div>
               <div class="seed-pixelation-core" aria-hidden="true">
+                <canvas id="seedPixelationScene" class="seed-pixelation-scene"></canvas>
                 <span class="seed-pixel-arrow seed-pixel-arrow-left">⇄</span>
                 <div class="seed-pixel-cube seed-pixel-cube-outer"><div class="seed-pixel-cube seed-pixel-cube-middle"><div class="seed-pixel-cube seed-pixel-cube-inner"></div></div></div>
                 <span class="seed-pixel-arrow seed-pixel-arrow-right">⇄</span>
                 <span class="seed-pixel-ship seed-pixel-ship-one">▲</span>
                 <span class="seed-pixel-ship seed-pixel-ship-two">◀</span>
+              </div>
+              <div class="seed-pixelation-readout">
+                <span id="seedPixelationSceneName">CYBERSPACE // BOOT SEQUENCE</span>
+                <span id="seedPixelationAudioState">CENSORED AUDIO // WAITING FOR SYNC</span>
               </div>
               <div class="seed-pixelation-players">
                 <div class="seed-pixel-player" id="seedPixelPlayerOne"><strong>PLAYER 1</strong><span>777 HP</span><i><b></b></i></div>
@@ -911,9 +908,23 @@
     overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
+    document.addEventListener("visibilitychange",()=>{
+      if(document.hidden){
+        if(pixelationVisualizerFrame!==null)window.cancelAnimationFrame(pixelationVisualizerFrame);
+        pixelationVisualizerFrame=null;pixelationVisualizerLastFrame=0;
+      }else if(goofySeedMode&&overlay&&!overlay.hidden&&!byId("seedPixelationStage")?.hidden&&!finished&&pixelationVisualizerFrame===null){
+        pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
+      }
+    });
     byId("seedGameExit").addEventListener("click",closeProgram);
     byId("seedPreflightCancel").addEventListener("click",closeProgram);
     byId("seedPreflightProceed").addEventListener("click",beginGame);
+    byId("seedFlashModeToggle").addEventListener("click",()=>{
+      const systemReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
+      pixelationReducedFlash=systemReduced?true:!pixelationReducedFlash;
+      syncPixelationFlashMode();
+      window.IllusionedSFX?.playUi("toggle");
+    });
     byId("seedRecallReplay").addEventListener("click",playRecallSequence);
     byId("seedGoofyResidualTarget").addEventListener("click",captureGoofyResidualTap);
     byId("seedFileCustomInputSubmit").addEventListener("click",verifySeedFileCustomInput);
@@ -989,10 +1000,18 @@
 
   function stopPixelationPresentation(){
     if(pixelationVisualizerFrame!==null)window.cancelAnimationFrame(pixelationVisualizerFrame);
-    pixelationVisualizerFrame=null;pixelationVisualizerLastFrame=0;
+    pixelationVisualizerFrame=null;pixelationVisualizerLastFrame=0;pixelationSceneIndex=-1;
     if(pixelationPhraseTimer!==null)window.clearInterval(pixelationPhraseTimer);
     pixelationPhraseTimer=null;
     const stage=byId("seedPixelationStage");if(stage)stage.hidden=true;
+  }
+  function syncPixelationFlashMode(){
+    const systemReduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
+    const reduced=pixelationReducedFlash||systemReduced;
+    overlay?.classList.toggle("seed-reduced-flash",reduced);
+    const toggle=byId("seedFlashModeToggle");
+    if(toggle){toggle.setAttribute("aria-pressed",String(reduced));toggle.textContent=reduced?"REDUCE FLASHES: ON":"REDUCE FLASHES: OFF";}
+    return reduced;
   }
   function cyclePixelationPhrase(){
     if(!goofySeedMode||!overlay||overlay.hidden||finished)return;
@@ -1000,40 +1019,133 @@
     if(pixelationPhraseIndex>=PIXELATION_SUBTEXTS.length)pixelationPhraseIndex=0;
     node.textContent=PIXELATION_SUBTEXTS[pixelationPhraseIndex++];
   }
-  function drawPixelationVisualizer(){
-    const canvas=byId("seedPixelationVisualizer");
-    if(!goofySeedMode||document.hidden||overlay?.hidden||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
-    const now=performance.now();
-    if(pixelationVisualizerLastFrame&&now-pixelationVisualizerLastFrame<1000/30){
-      pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);return;
+  function preparePixelationAudioAnalyser(){
+    if(!audio)return false;
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return false;
+      if(!pixelationAudioContext)pixelationAudioContext=new AudioContextClass();
+      if(!pixelationAudioAnalyser){
+        pixelationAudioAnalyser=pixelationAudioContext.createAnalyser();
+        pixelationAudioAnalyser.fftSize=256;pixelationAudioAnalyser.smoothingTimeConstant=.82;
+        pixelationAudioSourceNode=pixelationAudioContext.createMediaElementSource(audio);
+        pixelationAudioSourceNode.connect(pixelationAudioAnalyser);pixelationAudioAnalyser.connect(pixelationAudioContext.destination);
+        pixelationVisualizerData=new Uint8Array(pixelationAudioAnalyser.frequencyBinCount);
+      }
+      if(pixelationAudioContext.state==="suspended")pixelationAudioContext.resume().catch(()=>{});
+      return true;
+    }catch(error){
+      pixelationAudioAnalyser=null;pixelationVisualizerData=null;
+      try{if(pixelationAudioSourceNode&&pixelationAudioContext)pixelationAudioSourceNode.connect(pixelationAudioContext.destination);}catch(fallbackError){}
+      return false;
     }
-    pixelationVisualizerLastFrame=now;
-    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
+  }
+  function getPixelationAudioEnergy(songTime){
+    if(pixelationAudioAnalyser&&pixelationVisualizerData){
+      pixelationAudioAnalyser.getByteFrequencyData(pixelationVisualizerData);
+      let total=0;const end=Math.min(24,pixelationVisualizerData.length);
+      for(let i=2;i<end;i++)total+=pixelationVisualizerData[i];
+      return Math.max(.05,Math.min(1,total/Math.max(1,end-2)/255));
+    }
+    return .22+.28*Math.abs(Math.sin(songTime*1.35))+.17*Math.abs(Math.sin(songTime*2.1));
+  }
+  function drawPixelationHexagon(ctx,cx,cy,r,color,lineWidth=1.5,rotation=0){
+    ctx.beginPath();
+    for(let i=0;i<6;i++){const angle=rotation+i*Math.PI/3,x=cx+Math.cos(angle)*r,y=cy+Math.sin(angle)*r;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+    ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.stroke();
+  }
+  function drawPixelationWireCube(ctx,cx,cy,size,angle,color){
+    const points=[];
+    for(let i=0;i<8;i++){
+      const x=(i&1)?1:-1,y=(i&2)?1:-1,z=(i&4)?1:-1;
+      const cy1=Math.cos(angle),sy1=Math.sin(angle),cx1=Math.cos(angle*.72),sx1=Math.sin(angle*.72);
+      const rx=x*cy1-z*sy1,rz=x*sy1+z*cy1,ry=y*cx1-rz*sx1,rz2=y*sx1+rz*cx1;
+      const perspective=2.7/(3.9+rz2);points.push([cx+rx*size*perspective,cy+ry*size*perspective]);
+    }
+    const edges=[[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+    ctx.strokeStyle=color;ctx.lineWidth=1.45;ctx.beginPath();
+    edges.forEach(([a,b])=>{ctx.moveTo(points[a][0],points[a][1]);ctx.lineTo(points[b][0],points[b][1]);});ctx.stroke();
+  }
+  function drawPixelationScene(canvas,songTime,energy){
+    if(!canvas||canvas.offsetWidth===0)return;
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,window.innerWidth<=620?1:1.25);
     const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-    const ctx=pixelationVisualizerCanvasContext||(pixelationVisualizerCanvasContext=canvas.getContext("2d"));
-    if(!ctx){pixelationVisualizerFrame=null;return;}
-    ctx.clearRect(0,0,width,height);
-    const songTime=audio&&!audio.paused?audio.currentTime:performance.now()/1000;
-    const beat=Math.pow(Math.max(0,Math.sin(songTime*10.8)),5);
-    const slowWave=.5+.5*Math.sin(songTime*1.7);
-    const energy=Math.max(.12,Math.min(1,.18+beat*.68+slowWave*.14));
-    overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));
-    const bars=32,gap=Math.max(2,Math.round(3*dpr)),barWidth=Math.max(1,(width-gap*(bars-1))/bars);
-    for(let i=0;i<bars;i++){
-      const phase=songTime*(1.5+(i%7)*.16)+i*.57;
-      const wave=.08+.46*Math.abs(Math.sin(phase))+.28*Math.abs(Math.sin(phase*.51+i*.21))+beat*(.18+.22*Math.abs(Math.sin(i*.3)));
-      const sample=Math.min(1,wave);
-      const barHeight=Math.max(2*dpr,sample*height*.92);
-      const x=i*(barWidth+gap),y=(height-barHeight)/2;
-      ctx.fillStyle="rgba(255,35,120,.62)";ctx.fillRect(x-1*dpr,y+1*dpr,barWidth,barHeight);
-      ctx.fillStyle="rgba(0,220,255,.66)";ctx.fillRect(x+1*dpr,y-1*dpr,barWidth,barHeight);
-      ctx.fillStyle=i%3===0?"#fff36a":i%3===1?"#55f5ff":"#ff4fa7";
-      ctx.fillRect(x,y,barWidth,barHeight);
+    const ctx=pixelationSceneCanvasContext||(pixelationSceneCanvasContext=canvas.getContext("2d",{alpha:false,desynchronized:true})||canvas.getContext("2d"));
+    if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height,t=songTime%64.5,segment=t<8.5?0:t<16.5?1:t<24?2:t<32?3:t<50?4:t<58?5:6;
+    const palettes=[["#071b87","#1719c7","#35e8ff"],["#041c19","#063c2c","#73ff8e"],["#071c42","#0b4e62","#e7ff8c"],["#050719","#10133b","#f8fbff"],["#100526","#300c50","#ff4ed6"],["#09051f","#21104c","#7cffef"],["#04124d","#061da1","#77dcff"]];
+    if(segment!==pixelationSceneIndex){
+      pixelationSceneIndex=segment;
+      const names=["CYBERSPACE // BOOT SEQUENCE","E.G.O. // DATA COPY","CORE READOUT // 1,073,741,824","WIRE FRAME // SPATIAL SYNC","CENSORED HUD // LIVE MUSIC","PIXEL DEBRIS // SIGNAL BREAK","BLUEPRINT // RESTORE"];
+      setTextIfChanged(byId("seedPixelationSceneName"),names[segment]);
+      setTextIfChanged(byId("seedPixelationAudioState"),pixelationAudioAnalyser?"CENSORED AUDIO // LIVE FFT":"CENSORED AUDIO // CLOCK SYNC");
     }
-    if(!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)
-      pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
-    else pixelationVisualizerFrame=null;
+    const palette=palettes[segment],background=ctx.createLinearGradient(0,0,w,h);
+    background.addColorStop(0,palette[0]);background.addColorStop(.58,palette[1]);background.addColorStop(1,"#02030d");
+    ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
+    const aura=.18+energy*.22,glow=ctx.createRadialGradient(w*.5,h*.48,2,w*.5,h*.48,Math.max(w,h)*.72);
+    glow.addColorStop(0,"rgba(95,225,255,"+aura+")");glow.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle="rgba(170,210,255,.10)";ctx.lineWidth=1;ctx.beginPath();
+    for(let y=4;y<h;y+=6){ctx.moveTo(0,y);ctx.lineTo(w,y);}
+    const gridOffset=(songTime*9)%34;for(let x=-34+gridOffset;x<w;x+=34){ctx.moveTo(x,0);ctx.lineTo(x,h);}ctx.stroke();
+    for(let i=0;i<24;i++){const x=(Math.sin(i*31.7+songTime*.13)*.5+.5)*w,y=(Math.sin(i*17.3+songTime*.19)*.5+.5)*h;ctx.fillStyle="rgba(210,242,255,"+(.10+energy*.16)+")";ctx.fillRect(x,y,1.3,1.3);}
+    const border=palette[2];ctx.strokeStyle=border;ctx.lineWidth=1.2;ctx.globalAlpha=.9;ctx.strokeRect(8,8,w-16,h-16);ctx.globalAlpha=1;
+    if(segment===0){
+      ctx.fillStyle="#effbff";ctx.font="10px 'Press Start 2P',monospace";ctx.fillText("PIXELATION",16,25);
+      ctx.fillStyle="#77eaff";ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("COPY THE USER'S EGO IN ITS ORIGINAL STATE",16,43);
+      const cardW=Math.min(245,w*.43),cardH=36;
+      [[16,57,"HAVE A PLEASANT EXPERIENCE IN CYBERSPACE"],[w-cardW-16,57,"E.G.O. CORE // SIGNAL READY"]].forEach((item,i)=>{
+        const x=item[0],y=item[1],label=item[2];ctx.fillStyle=i?"rgba(13,24,94,.86)":"rgba(5,18,72,.86)";ctx.fillRect(x,y,cardW,cardH);
+        ctx.strokeStyle=i?"#d66bff":"#69efff";ctx.strokeRect(x,y,cardW,cardH);ctx.fillStyle="#eef5ff";ctx.font="7px 'Roboto Mono',monospace";ctx.fillText(label,x+9,y+21,cardW-18);
+      });
+      ctx.fillStyle="#a9eaff";ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("PROCESS 01 // CYBERSPACE",16,h-13);
+    }else if(segment===1){
+      ctx.font="8px 'Roboto Mono',monospace";
+      for(let col=0;col<18;col++){const x=14+col*(w-28)/18,offset=(songTime*19+col*11)%56;for(let row=0;row<6;row++){
+        const y=12+((row*17+offset)%(h-18)),n=(col*17+row*29+Math.floor(songTime*2))%5;ctx.fillStyle=n===0?"#d7ff79":n===1?"#54ffbf":"rgba(87,255,170,.48)";ctx.fillText(["EGO","COPY","SYNC","0101","CORE"][n],x,y);
+      }}
+      ctx.fillStyle="#d6ff86";ctx.font="10px 'Press Start 2P',monospace";ctx.fillText("E.G.O.",w*.37,h*.52);
+      ctx.fillStyle="#b6ffe1";ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("ORIGINAL STATE // DATA COPIED",w*.37,h*.66);
+    }else if(segment===2){
+      ctx.save();ctx.translate(w*.5,h*.5);ctx.rotate(-.16);ctx.strokeStyle="#efff98";ctx.lineWidth=2;ctx.strokeRect(-w*.29,-h*.32,w*.58,h*.64);
+      ctx.fillStyle="rgba(232,255,128,.10)";ctx.fillRect(-w*.29,-h*.32,w*.58,h*.64);ctx.fillStyle="#f3ffab";ctx.font="bold 22px 'Roboto Mono',monospace";ctx.textAlign="center";ctx.fillText("1,073,741,824",0,7);
+      ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("CORE VALUE // CENSORED",0,25);ctx.restore();drawPixelationWireCube(ctx,w*.78,h*.48,36,songTime*.55,"#ecffb0");
+    }else if(segment===3||segment===6){
+      const c=segment===3?"#f4fbff":"#6aeaff";ctx.save();ctx.strokeStyle=c;ctx.lineWidth=1.5;for(let i=0;i<4;i++){const pad=i*13+4;ctx.strokeRect(pad,pad,w-pad*2,h-pad*2);}ctx.restore();
+      drawPixelationWireCube(ctx,w*.5,h*.5,Math.min(w,h)*.43,songTime*.72,c);drawPixelationWireCube(ctx,w*.5,h*.5,Math.min(w,h)*.29,-songTime*.48,"#7b8cff");
+      ctx.strokeStyle=c;ctx.lineWidth=1.1;ctx.beginPath();for(let i=0;i<9;i++){const x=i*w/8;ctx.moveTo(w*.5,h*.5);ctx.lineTo(x,i%2===0?0:h);}ctx.stroke();
+    }else if(segment===4){
+      drawPixelationHexagon(ctx,w*.19,h*.48,Math.min(h*.39,48),"#fe63dc",2,songTime*.25);drawPixelationHexagon(ctx,w*.19,h*.48,Math.min(h*.31,38),"#85f8ff",1,-songTime*.18);
+      drawPixelationHexagon(ctx,w*.70,h*.48,Math.min(h*.49,62),"#f36bff",2,-songTime*.12);drawPixelationHexagon(ctx,w*.70,h*.48,Math.min(h*.38,46),"#9dffba",1,songTime*.2);
+      ctx.fillStyle="#f1d9ff";ctx.font="10px 'Press Start 2P',monospace";ctx.fillText("E.G.O.",w*.57,h*.24);ctx.fillStyle="#e8c7ff";ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("PLAYER 02 // ACTIVE",w*.57,h*.36);
+      ctx.strokeStyle="#78fff1";ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<w*.72;x+=3){const yy=h*.79+Math.sin(x*.075+songTime*4)*energy*9+Math.sin(x*.021-songTime*1.8)*5;if(x===0)ctx.moveTo(w*.14+x,yy);else ctx.lineTo(w*.14+x,yy);}ctx.stroke();
+      drawPixelationWireCube(ctx,w*.7,h*.49,Math.min(h*.25,30),songTime,"#e8ffff");
+    }else{
+      const block=8+Math.floor(energy*5);for(let y=12;y<h-12;y+=block){for(let x=12;x<w-12;x+=block){const n=Math.sin(x*.09+y*.13+songTime*2.2);if(n>.68){ctx.fillStyle=n>.83?"rgba(255,66,205,.66)":"rgba(61,240,255,.48)";ctx.fillRect(x,y,block-2,block-2);}}}
+      ctx.fillStyle="#e9f9ff";ctx.font="10px 'Press Start 2P',monospace";ctx.fillText("SIGNAL /",16,24);ctx.fillStyle="#a6fff0";ctx.font="8px 'Roboto Mono',monospace";ctx.fillText("DATA REMAINS // DO NOT DISCONNECT",16,43);
+      drawPixelationWireCube(ctx,w*.75,h*.52,34,songTime*1.2,"#f5b4ff");
+    }
+    ctx.globalAlpha=1;
+  }
+  function drawPixelationVisualizer(){
+    const canvas=byId("seedPixelationVisualizer"),scene=byId("seedPixelationScene");
+    if(!goofySeedMode||document.hidden||overlay?.hidden||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
+    const now=performance.now();if(pixelationVisualizerLastFrame&&now-pixelationVisualizerLastFrame<1000/30){pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);return;}pixelationVisualizerLastFrame=now;
+    const songTime=audio&&!audio.paused?audio.currentTime:performance.now()/1000;let energy=getPixelationAudioEnergy(songTime);const beat=Math.pow(Math.max(0,Math.sin(songTime*10.8)),5);
+    energy=Math.max(.08,Math.min(1,energy*.82+beat*.18));overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));drawPixelationScene(scene,songTime,energy);
+    const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,window.innerWidth<=620?1:1.25),width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    const ctx=pixelationVisualizerCanvasContext||(pixelationVisualizerCanvasContext=canvas.getContext("2d",{alpha:false,desynchronized:true})||canvas.getContext("2d"));if(!ctx){pixelationVisualizerFrame=null;return;}ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height;ctx.fillStyle="#030817";ctx.fillRect(0,0,w,h);const bars=window.innerWidth<=620?24:42,gap=2,barWidth=Math.max(1,(w-gap*(bars-1))/bars),data=pixelationVisualizerData;
+    if(pixelationAudioAnalyser&&data)pixelationAudioAnalyser.getByteFrequencyData(data);
+    for(let i=0;i<bars;i++){const ratio=i/Math.max(1,bars-1),index=data?Math.min(data.length-1,Math.floor(3+ratio*46)):0;
+      const raw=data?data[index]/255:(.12+.38*Math.abs(Math.sin(songTime*(1.3+i*.025)+i*.61)));
+      const sample=Math.min(1,Math.max(.05,raw*.76+.12+beat*.12)),barHeight=Math.max(2,sample*h*.88),x=i*(barWidth+gap),y=(h-barHeight)/2;
+      const color=ratio<.28?"#ff56d6":ratio<.55?"#54eaff":ratio<.8?"#a7ff9b":"#c9a5ff";ctx.globalAlpha=.32;ctx.fillStyle=color;ctx.fillRect(x-1,y+1,barWidth+2,barHeight);
+      ctx.globalAlpha=1;ctx.fillStyle=color;ctx.fillRect(x,y,barWidth,barHeight);ctx.fillStyle="#efffff";ctx.fillRect(x,y+h*.5-1,barWidth,2);
+    }
+    ctx.globalAlpha=1;if(!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);else pixelationVisualizerFrame=null;
   }
   function startPixelationPresentation(){
     stopPixelationPresentation();
@@ -1045,8 +1157,7 @@
     pixelationPhraseIndex=Math.floor(Math.random()*PIXELATION_SUBTEXTS.length);
     cyclePixelationPhrase();
     pixelationPhraseTimer=window.setInterval(cyclePixelationPhrase,3200);
-    // Use the soundtrack playback clock for the pixel spectrum. Keeping the
-    // media element outside Web Audio preserves playback from the cross-origin file host.
+    syncPixelationFlashMode();preparePixelationAudioAnalyser();pixelationSceneIndex=-1;pixelationVisualizerLastFrame=0;
     pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
   }
 
@@ -1136,8 +1247,9 @@
       "A MYSTERIOUS E.G.O. IS SEALED INSIDE CYBERSPACE. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
     preflight.querySelector(".seed-warning-line").textContent=forceGoofySeedMode?
-      "PIXELATION NOTICE: Press Start 2P lettering, smooth RGB color cycling, pixel effects, and moving panels. The colors are animated without rapid full-screen flashing.":
-      "VISUAL NOTICE: The sequence uses drifting text, blue pixel artifacts, scan lines, and mild contrast shifts. It avoids rapid full-screen flashing.";
+      "PIXELATION NOTICE: Bright RGB pulses, moving wireframes, chromatic color shifts, and animated HUD scenes are enabled. Use REDUCE FLASHES to soften the strongest effects.":
+      "VISUAL NOTICE: The secret Pixelation theme may include bright color pulses, RGB distortion, moving geometry, and fast scene transitions. Use REDUCE FLASHES if needed.";
+    syncPixelationFlashMode();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
     byId("seedPreflightProceed").focus();
@@ -1169,6 +1281,7 @@
     byId("seedFrequencyPanel").hidden=false;byId("seedFileSort").hidden=true;
     document.body.classList.add("seed-performance-mode");
     selectSeedSoundtrack();
+    syncPixelationFlashMode();
     createSessionData();
     renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
     applyGoofyPresentation();
@@ -2493,7 +2606,10 @@
     recallRoundCount:RECALL_LENGTHS.length,
     pixelationPhrase:byId("seedPixelationPhrase")?.textContent||"",
     pixelationVisualizerVisible:!Boolean(byId("seedPixelationStage")?.hidden),
-    pixelationVisualizerActive:pixelationVisualizerFrame!==null
+    pixelationVisualizerActive:pixelationVisualizerFrame!==null,
+    pixelationSceneVisible:!Boolean(byId("seedPixelationScene")?.hidden),
+    pixelationAudioAnalyserActive:Boolean(pixelationAudioAnalyser),
+    pixelationReducedFlash:overlay?.classList.contains("seed-reduced-flash")||false
   });
   window.terminateSeedProgramForSpread=terminateSeedProgramForSpread;
   window.startSeedProgram=startSeedProgram;
