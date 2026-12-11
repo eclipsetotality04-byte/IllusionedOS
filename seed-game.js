@@ -13,31 +13,24 @@
     Object.freeze({id:"seed-2",label:"SEED 2",src:"./seed2.mp3?v=20261210-seed-soundtracks-01"}),
     Object.freeze({id:"seed-3",label:"SEED 3",src:"./seed3.mp3?v=20261210-seed-soundtracks-01"})
   ]);
-  const SECRET_SEED_SOUNDTRACK = Object.freeze({id:"secret-seed-4",label:"CENSORED!!",src:"./secret%20secret%20seed4.mp3?v=20261211-censored-local-01",secret:true});
+  const PIXELATION_MARK_ROBER_SOUNDTRACK = Object.freeze({id:"pixelation-mark-rober",label:"MARK ROBER",src:"./mark-rober-theme.mp3?v=20261211-mark-rober-01",pixelation:true});
   let selectedSeedSoundtrack = null;
   let seedChallengeMultiplier = 1;
-  let goofySeedMode = false;
-  let forceGoofySeedMode = false;
-  const GOOFY_RESIDUAL_TAPS_REQUIRED=50;
-  const GOOFY_RESIDUAL_IMAGE="./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01";
-  const GOOFY_FREQUENCY_IMAGE="./assets/seed-goofy/levy-rosman.webp?v=20261210-goofy-seed-01";
-  const GOOFY_RECALL_IMAGES=[
-    "./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01",
-    "./assets/seed-goofy/levy-rosman.webp?v=20261210-goofy-seed-01",
-    "./assets/seed-goofy/forsaken-meme.webp?v=20261210-goofy-seed-01",
-    "./assets/seed-goofy/sols-rng-meme.webp?v=20261210-goofy-seed-01",
-    "./assets/seed-goofy/broccoli-stream.webp?v=20261210-goofy-seed-02",
-    "./assets/seed-goofy/suit-face-meme.webp?v=20261210-goofy-seed-02",
-    "./dubis%20gut%20gegoof.jpeg?v=20261210-goofy-seed-03",
-    "./goofer.jpeg?v=20261210-goofy-seed-03",
-    "./gooffairs.jpeg?v=20261210-goofy-seed-03",
-    "./goooooff.jpeg?v=20261210-goofy-seed-03",
-    "./pringle%20goof.jpeg?v=20261210-goofy-seed-03",
-    "./veritty%20goof.webp?v=20261210-goofy-seed-03",
-    "./you%20were%20here.png?v=20261210-goofy-seed-03"
-  ];
-  let goofyResidualTaps=0,goofyTraceSuccessTimer=null,goofyFrequencyInterruptTimer=null;
-  let selectedFileInputAccepted=true,goofyRecallImageMap={};
+  let pixelationMode = false;
+  let forcePixelationMode = false;
+  const PIXELATION_RESIDUAL_TAPS_REQUIRED=50;
+  const PIXELATION_REFERENCE_IMAGES=Object.freeze([
+    "./assets/seed-pixelation/pixelation-boot.jpg?v=20261211-reference-01",
+    "./assets/seed-pixelation/pixelation-cyberspace-cards.jpg?v=20261211-reference-01",
+    "./assets/seed-pixelation/pixelation-wireframe.jpg?v=20261211-reference-01",
+    "./assets/seed-pixelation/pixelation-magenta-hud.jpg?v=20261211-reference-01",
+    "./assets/seed-pixelation/pixelation-error-panel.webp?v=20261211-reference-01"
+  ]);
+  const PIXELATION_RESIDUAL_IMAGE=PIXELATION_REFERENCE_IMAGES[0];
+  const PIXELATION_FREQUENCY_IMAGE=PIXELATION_REFERENCE_IMAGES[2];
+  const PIXELATION_RECALL_IMAGES=PIXELATION_REFERENCE_IMAGES.slice(0,4);
+  let pixelationResidualTaps=0,pixelationTraceSuccessTimer=null,pixelationFrequencyInterruptTimer=null;
+  let selectedFileInputAccepted=true,pixelationRecallImageMap={};
   const SEED_ILLUSION_ICON_COUNT = 6;
   const SEED_RESIDUAL_ICONS = [
     "./assets/seed-residual/speakericon.png?v=20261209-residual-icons-01",
@@ -85,33 +78,24 @@
       {id:"ghost-process",name:"ghost_process.tmp",hints:["A RUNNING TRACE WITH NO REGISTERED NAME","AN INSTANCE THAT DOES NOT APPEAR IN THE LEDGER"]}
     ]
   };
-  const GOOFY_FILE_POOLS = {
+  const PIXELATION_FILE_POOLS = {
     system:[
-      {id:"goofy-mark-rober",name:"MARK_ROBER_LAB_NOTE.dat",hints:["A VERY SCIENTIFIC NOTE ABOUT CRUNCHING","THE LAB HAS REQUESTED ONE (1) EXPERIMENT"],customInput:"MARK ROBER",accepts:["MARKROBER","MARK","CRUNCHLABS"],inputHint:"Who is the lab's extremely enthusiastic science guy?",inputMessage:"MARK ROBER // EXPERIMENT APPROVED.",image:"./assets/seed-goofy/mark-rober.webp"},
-      {id:"goofy-crunchlabs",name:"CRUNCHLABS_BLUEPRINT.sys",hints:["THE BLUEPRINT IS 100% REAL, PROBABLY","CHECK THE LAB LABEL BEFORE FILING"],customInput:"CRUNCHLABS",accepts:["CRUNCH LABS","CRUNCH"],inputHint:"Enter the name printed on the lab.",inputMessage:"CRUNCHLABS // BLUEPRINT RECOVERED.",image:"./assets/seed-goofy/mark-rober.webp"},
-      {id:"goofy-levy",name:"LEVY_ROSMAN_STREAM.rec",hints:["A STREAM CLIP THAT ESCAPED ITS TAB","THE KNIGHT HAS ENTERED THE CHAT"],customInput:"LEVY ROSMAN",accepts:["LEVYROSMAN","LEVY ROZMAN","LEVY"],inputHint:"Name the chess streamer in the picture.",inputMessage:"LEVY ROSMAN // CHAT HAS BEEN NOTIFIED.",image:"./assets/seed-goofy/levy-rosman.webp"},
-      {id:"goofy-gotham",name:"GOTHAM_CHESS_BLUNDER.log",hints:["A KNIGHT MOVED. THE CHAT DID NOT RECOVER.","THE POSITION IS DEFINITELY NOT A BLUNDER"],customInput:"KNIGHT",accepts:["CHESS","HORSE","HORSEY"],inputHint:"Enter the chess piece that looks like a horse.",inputMessage:"KNIGHT // LEGAL MOVE (ALLEGEDLY).",image:"./assets/seed-goofy/levy-rosman.webp"}
+      {id:"pixelation-boot",name:"PIXELATION_BOOT_SEQUENCE.frm",hints:["THE FIRST BLUE FRAME IDENTIFIES THE SIGNAL","THE OPENING CARD NAMES THE VISUAL PROGRAM"],customInput:"PIXELATION",accepts:["PIXELATION BOOT","BOOT"],inputHint:"Enter the name displayed by the opening frame.",inputMessage:"PIXELATION // BOOT REFERENCE ACCEPTED.",image:PIXELATION_REFERENCE_IMAGES[0]},
+      {id:"pixelation-ego-copy",name:"EGO_COPY_INSTRUCTION.txt",hints:["THE CYBERSPACE CARD ASKS FOR AN ORIGINAL COPY","THE PROMPT SAYS TO STORE THE USER'S EGO"],customInput:"EGO",accepts:["USER EGO","COPY THE USERS EGO"],inputHint:"What is being copied in the cyberspace instruction?",inputMessage:"E.G.O. // REFERENCE TEXT VERIFIED.",image:PIXELATION_REFERENCE_IMAGES[1]},
+      {id:"pixelation-core-value",name:"CORE_VALUE_1073741824.dat",hints:["THE LARGE READOUT SHOWS A TEN-DIGIT VALUE","THE CORE VALUE IS REPEATED IN THE NUMBER PANEL"],customInput:"1073741824",accepts:["1,073,741,824"],inputHint:"Type the number shown in the large core readout, without commas.",inputMessage:"1,073,741,824 // CORE VALUE VERIFIED.",image:PIXELATION_REFERENCE_IMAGES[1]},
+      {id:"pixelation-cyberspace",name:"CYBERSPACE_PROMPT_CARDS.img",hints:["TWO BLUE-OUTLINED PROMPTS APPEAR ON THE PURPLE FIELD","THE CARD INVITES A PLEASANT EXPERIENCE IN CYBERSPACE"],customInput:"CYBERSPACE",accepts:["CYBER SPACE"],inputHint:"Which environment is named in the blue prompt card?",inputMessage:"CYBERSPACE // PROMPT CARD INDEXED.",image:PIXELATION_REFERENCE_IMAGES[1]}
     ],
     archive:[
-      {id:"goofy-forsaken",name:"ROBLOX_FORSAKEN_SESSION.log",hints:["ONE SERVER. MANY QUESTIONABLE DECISIONS.","THE LOBBY IS STILL LOADING"],customInput:"FORSAKEN",accepts:["ROBLOX FORSAKEN","ROBLOX"],inputHint:"Name the Roblox game referenced by this record.",inputMessage:"FORSAKEN // SERVER RECORD RESTORED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
-      {id:"goofy-survivor",name:"LAST_SURVIVOR_CLIP.mp4",hints:["THE LAST PLAYER LEFT THE LOBBY","SOMEONE SAID THIS WAS A FREE WIN"],customInput:"LAST SURVIVOR",accepts:["LASTSURVIVOR","SURVIVOR"],inputHint:"What role is still standing?",inputMessage:"LAST SURVIVOR // CLIP FILED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
-      {id:"goofy-sols-rng",name:"SOLS_RNG_AURA_CACHE.dat",hints:["THE AURA IS 0.000000 SOMETHING PROBABLY","ROLL AGAIN. THE CACHE INSISTS."],customInput:"AURA",accepts:["SOLS RNG","SOL'S RNG","RNG"],inputHint:"What are you rolling to obtain?",inputMessage:"AURA // LUCK HAS BEEN REPORTED TO THE SERVER.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
-      {id:"goofy-radiant",name:"RADIANT_DROP_LEDGER.rec",hints:["THE ROLL WAS DEFINITELY WORTH IT","A RARE COLORFUL THING WAS SEEN"],customInput:"RADIANT",accepts:["RADIANT AURA","RADIANTDROP"],inputHint:"Enter the rare aura name hinted in this file.",inputMessage:"RADIANT // RNG APPROVED THE DROP.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
-      {id:"goofy-broccoli",name:"BROCCOLI_STREAM_CLIP.mp4",hints:["THE STREAMER HAS PRESENTED THE GREEN SIDE QUEST","THE PLATE CONTAINS A VERY UNEXPECTED PATCH NOTE"],customInput:"BROCCOLI",accepts:["BROCCOLI PLATE","GREEN"],inputHint:"What vegetable is on the plate? Type its name.",inputMessage:"BROCCOLI // CHAT HAS VERIFIED THE CRUNCH.",image:"./assets/seed-goofy/broccoli-stream.webp"}
+      {id:"pixelation-wireframe",name:"WHITE_WIREFRAME_SEQUENCE.frm",hints:["A WHITE GEOMETRIC OBJECT FLOATS OVER RADIATING LINES","THE FRAME USES A WIREFRAME FORM"],customInput:"WIREFRAME",accepts:["WIRE FRAME","GEOMETRY"],inputHint:"Name the visual structure used in the black-and-purple sequence.",inputMessage:"WIREFRAME // GEOMETRY REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[2]},
+      {id:"pixelation-spectrum",name:"MAGENTA_HUD_SPECTRUM.wav",hints:["THE MAGENTA HUD CONTAINS A FREQUENCY STRIP","A ROW OF BARS MOVES LIKE AN EQUALIZER"],customInput:"EQUALIZER",accepts:["SPECTRUM","AUDIO SPECTRUM"],inputHint:"What kind of moving bar display appears in the magenta HUD?",inputMessage:"EQUALIZER // AUDIO VISUAL REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[3]},
+      {id:"pixelation-player-two",name:"PLAYER_TWO_SIGNAL.log",hints:["GREEN TERMINAL TEXT IDENTIFIES A SECOND PLAYER","THE WORDS PLAYER 2 APPEAR IN THE GREEN SECTION"],customInput:"PLAYER 2",accepts:["PLAYER TWO","P2"],inputHint:"Which player label appears in the green terminal frames?",inputMessage:"PLAYER 2 // LABEL RECOGNIZED.",image:PIXELATION_REFERENCE_IMAGES[1]},
+      {id:"pixelation-hex-hud",name:"MULTI_PANEL_HUD.frm",hints:["THE SCREEN SPLITS INTO MAGENTA AND GREEN PANELS","HEXAGONAL FRAMES SURROUND THE VISUAL DATA"],customInput:"HEXAGON",accepts:["HEX"],inputHint:"Name the six-sided frame shape used in the HUD.",inputMessage:"HEXAGON // HUD REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[3]}
     ],
     quarantine:[
-      {id:"goofy-echante",name:"ECHANTE_VOICE_NOTE.wav",hints:["A GREETING FROM A VERY CONFIDENT FILE","THE PRONUNCIATION HAS BEEN QUARANTINED"],customInput:"ECHANTE",accepts:["ECHANTE."],inputHint:"Repeat the ambient word exactly, without the punctuation.",inputMessage:"ECHANTE // BONJOUR, LITTLE FILE.",image:"./assets/seed-goofy/levy-rosman.webp"},
-      {id:"goofy-robered",name:"GET_ROBERED.tmp",hints:["THE EXPERIMENT HAS GONE OFF SCRIPT","A SCIENTIFICLY QUESTIONABLE SURPRISE"],customInput:"GET ROBERED",accepts:["GETROBERED","HAA GET ROBERED"],inputHint:"Complete the phrase: hhaa get ______.",inputMessage:"GET ROBERED // YOU HAVE BEEN SCIENCE'D.",image:"./assets/seed-goofy/mark-rober.webp"},
-      {id:"goofy-beans",name:"BEANS_IN_A_TRENCHCOAT.bin",hints:["THREE BEANS CLAIM TO BE ONE PROCESS","THE SYSTEM REQUESTS A SNACK"],customInput:"BEANS",accepts:["BEAN"],inputHint:"What is the kernel's favorite snack?",inputMessage:"BEANS // THE COUNCIL IS PLEASED.",image:"./assets/seed-goofy/sols-rng-meme.webp"},
-      {id:"goofy-honk",name:"HONK_PROTOCOL.txt",hints:["THE ONLY KNOWN UNIVERSAL LANGUAGE","A GOOSE HAS ADMIN PRIVILEGES"],customInput:"HONK",accepts:["HONK!","GOOSE"],inputHint:"Type the sound made by the system goose.",inputMessage:"HONK // PROTOCOL ACCEPTED.",image:"./assets/seed-goofy/forsaken-meme.webp"},
-      {id:"goofy-suit-face",name:"SUIT_FACE_MEME.jpg",hints:["A FORMAL MEMO WITH AN UNFORMAL EXPRESSION","THE PORTRAIT DOES NOT MATCH ITS FILE SIGNATURE"],customInput:"SUIT FACE",accepts:["SUIT","FORMAL FACE","PRESIDENTIAL MEME"],inputHint:"Describe the portrait in two words: suit + what?",inputMessage:"SUIT FACE // THE QUARANTINE CLERK HAS QUESTIONS.",image:"./assets/seed-goofy/suit-face-meme.webp"},
-      {id:"goofy-dubis",name:"DUBIS_GUT_GEGOOF.jpeg",hints:["THE FILE NAME HAS ALREADY CONFESSED","A GOOF WAS FOUND IN THE ROOT DIRECTORY"],customInput:"GOOF",accepts:["GOOFY","DUBIS"],inputHint:"What is the obvious state of this file?",inputMessage:"GOOF // CASE CLOSED.",image:"./dubis%20gut%20gegoof.jpeg"},
-      {id:"goofy-goofer",name:"GOOFER_REPORT.jpeg",hints:["THE SUBJECT HAS BEEN IDENTIFIED AS A PROFESSIONAL GOOFER","NO SERIOUSNESS DETECTED"],customInput:"GOOFER",accepts:["GOOF","GOOFY"],inputHint:"What do you call someone who goofs?",inputMessage:"GOOFER // REPORT FILED.",image:"./goofer.jpeg"},
-      {id:"goofy-gooffairs",name:"GOOFFAIRS_CASE.jpeg",hints:["THE AFFAIRS OF THE GOOF ARE NOT FOR SYSTEM EYES","A VERY SILLY CASE FILE"],customInput:"GOOFFAIRS",accepts:["GOOF AFFAIRS","GOOF"],inputHint:"Read the unusual file name and enter its key word.",inputMessage:"GOOFFAIRS // CASE ARCHIVED.",image:"./gooffairs.jpeg"},
-      {id:"goofy-goooooff",name:"GOOOOFF_SIGNAL.jpeg",hints:["THE SIGNAL IS MOSTLY OOOOO","THE FREQUENCY HAS BECOME SILLY"],customInput:"GOOOOFF",accepts:["GOOOOFFF","GOOF"],inputHint:"Type the long goof word shown in the filename.",inputMessage:"GOOOOFF // SIGNAL ACCEPTED.",image:"./goooooff.jpeg"},
-      {id:"goofy-pringle",name:"PRINGLE_GOOF.jpeg",hints:["A CRUNCHY INCIDENT WAS REPORTED","THE SNACK ARCHIVE IS NOT RESPONSIBLE"],customInput:"PRINGLE",accepts:["PRINGLES","CHIPS"],inputHint:"Name the snack brand in the file name.",inputMessage:"PRINGLE // CRUNCH VERIFIED.",image:"./pringle%20goof.jpeg"},
-      {id:"goofy-veritty",name:"VERITTY_GOOF.webp",hints:["A VERITTY HAS BEEN MISPLACED","THE SPELLING IS PART OF THE MYSTERY"],customInput:"VERITTY",accepts:["VERITY","VERITTY GOOF"],inputHint:"Type the unusual name shown in the filename.",inputMessage:"VERITTY // RECORD RESTORED.",image:"./veritty%20goof.webp"},
-      {id:"goofy-you-were-here",name:"YOU_WERE_HERE.png",hints:["A NOTE LEFT BY A VERY SILLY VISITOR","THE FILE REMEMBERS WHO STOPPED BY"],customInput:"YOU WERE HERE",accepts:["YOUWEREHERE","WERE HERE"],inputHint:"What does the note say?",inputMessage:"YOU WERE HERE // VISITOR LOG UPDATED.",image:"./you%20were%20here.png"}
+      {id:"pixelation-rgb-fragment",name:"RGB_SIGNAL_FRAGMENT.bin",hints:["THE LETTERING BREAKS INTO OFFSET COLOR CHANNELS","THE FRAME HAS RED GREEN AND BLUE MISALIGNMENT"],customInput:"RGB",accepts:["RED GREEN BLUE","COLOR CHANNELS"],inputHint:"Enter the initials for red, green, and blue.",inputMessage:"RGB // FRAGMENT REFERENCE RECOGNIZED.",image:PIXELATION_REFERENCE_IMAGES[3]},
+      {id:"pixelation-green-code",name:"GREEN_TERMINAL_STREAM.dat",hints:["GREEN CODE SCROLLS ACROSS THE SCREEN","THE TERMINAL FRAME USES GREEN MONOSPACED TEXT"],customInput:"GREEN",accepts:["GREEN CODE","TERMINAL"],inputHint:"What color dominates the scrolling terminal frame?",inputMessage:"GREEN // TERMINAL REFERENCE RESTORED.",image:PIXELATION_REFERENCE_IMAGES[0]},
+      {id:"pixelation-blueprint",name:"BLUE_GEOMETRY_OUTRO.frm",hints:["THE CLOSING FRAMES RETURN TO BLUE GEOMETRY","A BLUE WIREFRAME STRUCTURE FILLS THE OUTRO"],customInput:"BLUEPRINT",accepts:["BLUE PRINT","BLUE WIREFRAME"],inputHint:"What name fits the blue geometric ending sequence?",inputMessage:"BLUEPRINT // OUTRO REFERENCE FILED.",image:PIXELATION_REFERENCE_IMAGES[2]},
+      {id:"pixelation-orb",name:"BLACK_FIELD_SIGNAL_ORB.tmp",hints:["A SMALL BRIGHT ORB APPEARS ON A BLACK FIELD","THE SIGNAL COLLAPSES TO A SINGLE GLOWING POINT"],customInput:"ORB",accepts:["SPHERE","GLOWING ORB"],inputHint:"What simple shape remains in the minimal black-frame sequence?",inputMessage:"ORB // FINAL SIGNAL FRAGMENT IDENTIFIED.",image:PIXELATION_REFERENCE_IMAGES[4]}
     ]
   };
   const FOLDER_CLUES = {
@@ -129,51 +113,50 @@
   const CORRUPTION_WORDS=["SEED.","SPREAD.","RESTORE.","BALANCE.","YOU."];
   const AMBIENT_MESSAGES=["they abandoned me, and now i will abandon you.","who am i","i don't know if i was born","i know your name, and i am you.","will you love me?","loves you","i welcome you to be destroyed."];
   const PIXELATION_ARCADE_MESSAGES=[
-    "I am GOD!!!",
-    "Totally HARMLESS!!!",
-    "EGO EGO EGO",
-    "Enjoy your time HERE!!!",
+    "PIXELATION // SIGNAL RECOVERED",
+    "HAVE A PLEASANT EXPERIENCE IN CYBERSPACE.",
+    "COPY THE USER'S EGO IN ITS ORIGINAL STATE.",
+    "STORE THE ORIGINAL STATE.",
+    "E.G.O. // DATA COPY",
+    "PLAYER 2",
+    "1,073,741,824",
+    "WIREFRAME // SPATIAL SYNC",
+    "MAGENTA HUD // LIVE SPECTRUM",
+    "GREEN TERMINAL // DATA STREAM",
+    "RGB CHANNELS // OFFSET",
+    "PIXEL DEBRIS // SIGNAL BREAK",
+    "BLUEPRINT // RESTORE",
     "PRESS START 2 PLAY!",
-    "GAME OVER!",
-    "PLAYER 2 HAS JOINED!",
-    "POWER-UP ACQUIRED!",
-    "WARNING! ENEMIES APPROACHING!",
-    "PLAYER 1! READY!",
-    "INSERT COIN!",
-    "INSERT COIN TO CONTINUE!",
-    "CONGRATULATIONS! NEW HIGH SCORE!",
-    "DANGER! EVADE!",
-    "BOSS INCOMING!",
-    "FUEL LOW! RESUPPLY NEEDED!",
-    "ENTER YOUR NAME FOR HIGH SCORE!",
-    "echante.",
-    "MARK!!!!!!!!",
-    "yo i didnt kwot hsi even existed",
-    "hhaa get robered."
+    "GAME OVER!"
   ];
-  const GOOFY_AMBIENT_MESSAGES=PIXELATION_ARCADE_MESSAGES;
-  const GOOFY_CORRUPTION_WORDS=PIXELATION_ARCADE_MESSAGES;
+  const PIXELATION_AMBIENT_MESSAGES=PIXELATION_ARCADE_MESSAGES;
+  const PIXELATION_CORRUPTION_WORDS=PIXELATION_ARCADE_MESSAGES;
   const PIXELATION_SUBTEXTS=[
-    "PIXELATION // SIGNAL DETECTED","COPY THE USER'S EGO","EGO CORE // ORIGINAL STATE",
-    "HAVE A PLEASANT EXPERIENCE","CENSORED AUDIO // BEAT LOCKED","PLAYER 2 HAS JOINED!",
-    "ECHANTE.","PRESS START 2 PLAY!","1,073,741,824","CYBERSPACE // SIGNAL RESTORED",
-    "POWER-UP ACQUIRED!","INSERT COIN TO CONTINUE!","BOSS INCOMING!","EGO EGO EGO",
-    "Totally HARMLESS!!!","Enjoy your time HERE!!!","GAME OVER!"
+    "PIXELATION // SIGNAL DETECTED",
+    "CYBERSPACE // ORIGINAL STATE",
+    "E.G.O. // COPY IN PROGRESS",
+    "1,073,741,824",
+    "GREEN TERMINAL // DATA STREAM",
+    "WIREFRAME // SPATIAL SYNC",
+    "MAGENTA HUD // EQUALIZER ACTIVE",
+    "RGB CHANNELS // OFFSET",
+    "PIXEL DEBRIS // SIGNAL BREAK",
+    "BLUEPRINT // RESTORE"
   ];
   const AMBIENT_MESSAGE_INITIAL_DELAY_MS=900;
   const AMBIENT_MESSAGE_HOLD_MIN_MS=1900;
   const AMBIENT_MESSAGE_HOLD_VARIANCE_MS=900;
   const AMBIENT_MESSAGE_GAP_MIN_MS=650;
   const AMBIENT_MESSAGE_GAP_VARIANCE_MS=1000;
-  let overlay=null,audio=null,goofyFailureAudio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
+  let overlay=null,audio=null,startedAt=0,ticker=null,wordTimer=null,pixelTimer=null;
   let pixelationAudioContext=null,pixelationAudioAnalyser=null,pixelationAudioSourceNode=null,pixelationVisualizerFrame=null,pixelationVisualizerData=null,pixelationVisualizerCanvasContext=null,pixelationSceneCanvasContext=null;
-  let pixelationPhraseTimer=null,pixelationPhraseIndex=0,pixelationVisualizerLastFrame=0,pixelationSceneIndex=-1,pixelationReducedFlash=false;
+  let pixelationPhraseTimer=null,pixelationPhraseIndex=0,pixelationVisualizerLastFrame=0,pixelationSceneIndex=-1,pixelationReducedFlash=false,pixelationReferenceImageCache=[];
   let seedAudioFadeTimer=null,balanceMusicFadeTimer=null,balanceRestoredAudio=null,recoveryCodeGenerated=false,balanceAudioTakeoverActive=false;
   const SEED_AUDIO_VOLUME=.62,BALANCE_MUSIC_VOLUME=.46;
   let elapsedMs=0,currentStage="channels",currentChannelIndex=0,currentMatchIndex=0,currentFinalIndex=0,currentRecallStage=0;
   let seedTracePendingBonusSeconds=0,seedTraceAppliedBonusSeconds=0;
   let selectedFile=null,sortedFiles=new Set(),finished=false,audioFailed=false,currentEffectLayer=0,previousFocus=null;
-  let goofyFolderHintTimer=null;
+  let pixelationFolderHintTimer=null;
   let channels=[],finalTargets=[],files=[],dataEstablished=false,lastFileOrderSignature="";
   let nextInterferenceAt=INTERFERENCE_INTERVAL_MS,interferenceTimer=null,panelMoveTimeout=null,panelMoveIndex=0,echoSolvePending=false,pngCorruptionTimer=null;
   const seedWindowMotionStates=new Map();
@@ -189,8 +172,8 @@
 
   function setSeedChallengeMultiplier(multiplier){
     seedChallengeMultiplier=multiplier===2?2:1;
-    GAME_DURATION_MS=goofySeedMode?900000:BASE_GAME_DURATION_MS*seedChallengeMultiplier;
-    LAYER_TWO_AT_MS=goofySeedMode?450000:BASE_LAYER_TWO_AT_MS*seedChallengeMultiplier;
+    GAME_DURATION_MS=pixelationMode?900000:BASE_GAME_DURATION_MS*seedChallengeMultiplier;
+    LAYER_TWO_AT_MS=pixelationMode?450000:BASE_LAYER_TWO_AT_MS*seedChallengeMultiplier;
     EARLY_ILLUSION_MIN_REMAINING_MS=BASE_EARLY_ILLUSION_MIN_REMAINING_MS*seedChallengeMultiplier;
     INTERFERENCE_INTERVAL_MS=BASE_INTERFERENCE_INTERVAL_MS*seedChallengeMultiplier;
     INTERFERENCE_HOLD_MS=BASE_INTERFERENCE_HOLD_MS*seedChallengeMultiplier;
@@ -202,20 +185,20 @@
   }
 
   function selectSeedSoundtrack(){
-    if(forceGoofySeedMode){
-      selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK;
+    if(forcePixelationMode){
+      selectedSeedSoundtrack=PIXELATION_MARK_ROBER_SOUNDTRACK;
     }else{
       const secretRoll=Math.random();
-      if(secretRoll<0.05)selectedSeedSoundtrack=SECRET_SEED_SOUNDTRACK;
+      if(secretRoll<0.05)selectedSeedSoundtrack=PIXELATION_MARK_ROBER_SOUNDTRACK;
       else if(Math.random()<0.65)selectedSeedSoundtrack=ROOTS_SOUNDTRACK;
       else selectedSeedSoundtrack=SEED_SOUNDTRACKS[Math.floor(Math.random()*SEED_SOUNDTRACKS.length)];
     }
-    goofySeedMode=Boolean(selectedSeedSoundtrack.secret);
-    overlay?.classList.toggle("seed-goofy-mode",goofySeedMode);
-    setSeedChallengeMultiplier(selectedSeedSoundtrack.secret?2:1);
+    pixelationMode=Boolean(selectedSeedSoundtrack.pixelation);
+    overlay?.classList.toggle("seed-pixelation-mode",pixelationMode);
+    setSeedChallengeMultiplier(selectedSeedSoundtrack.pixelation?2:1);
     logAdmin("SEED.EXE // SOUNDTRACK SELECTED // "+selectedSeedSoundtrack.label+
       (seedChallengeMultiplier===2?" // DUPLICATE SESSION PROFILE ACTIVE":"")+
-      (goofySeedMode?" // GOOFY PRESENTATION ENABLED":""));
+      (pixelationMode?" // PIXELATION PRESENTATION ENABLED":""));
     return selectedSeedSoundtrack;
   }
 
@@ -332,9 +315,9 @@
 
   function shuffle(items){const shuffled=items.slice();for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}return shuffled;}
   function buildSessionFiles(count=5){return shuffle(Object.entries(FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})))).slice(0,count).map(file=>({...file,clue:file.hints[Math.floor(Math.random()*file.hints.length)]}));}
-  function buildGoofySessionFiles(count=10){
-    const all=Object.entries(GOOFY_FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})));
-    const guaranteedIds=["goofy-mark-rober","goofy-levy","goofy-forsaken","goofy-sols-rng"];
+  function buildPixelationSessionFiles(count=10){
+    const all=Object.entries(PIXELATION_FILE_POOLS).flatMap(([category,pool])=>pool.map(file=>({...file,destination:category})));
+    const guaranteedIds=["pixelation-boot","pixelation-ego-copy","pixelation-wireframe","pixelation-spectrum"];
     const guaranteed=guaranteedIds.map(id=>all.find(file=>file.id===id)).filter(Boolean);
     const remaining=all.filter(file=>!guaranteedIds.includes(file.id));
     return shuffle([...guaranteed,...shuffle(remaining).slice(0,Math.max(0,count-guaranteed.length))])
@@ -345,7 +328,7 @@
       BASE_CHANNELS.map((channel,index)=>({...channel,id:copyIndex*BASE_CHANNELS.length+index+1,targets:channel.targets.slice()}))
     ).flat();
     finalTargets=Array.from({length:seedChallengeMultiplier},()=>BASE_FINAL_TARGETS).flat();
-    files=goofySeedMode?buildGoofySessionFiles(5*seedChallengeMultiplier):buildSessionFiles(5*seedChallengeMultiplier);
+    files=pixelationMode?buildPixelationSessionFiles(5*seedChallengeMultiplier):buildSessionFiles(5*seedChallengeMultiplier);
     let signature=files.map(file=>file.id).join("|");
     if(signature===lastFileOrderSignature){files.push(files.shift());signature=files.map(file=>file.id).join("|");}
     lastFileOrderSignature=signature;dataEstablished=false;
@@ -726,23 +709,23 @@
   }
 
 
-  function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(goofyFrequencyInterruptTimer!==null)window.clearTimeout(goofyFrequencyInterruptTimer);goofyFrequencyInterruptTimer=null;byId("seedGoofyFrequencyInterrupt")?.remove();if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
-  function showGoofyFrequencyInterrupt(){
-    if(!goofySeedMode||!overlay||overlay.hidden)return;
-    let panel=byId("seedGoofyFrequencyInterrupt");
+  function clearInterference(){if(interferenceTimer!==null)window.clearTimeout(interferenceTimer);interferenceTimer=null;if(pixelationFrequencyInterruptTimer!==null)window.clearTimeout(pixelationFrequencyInterruptTimer);pixelationFrequencyInterruptTimer=null;byId("seedPixelationFrequencyInterrupt")?.remove();if(!overlay)return;if(currentStage==="channels"||currentStage==="final"){const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button");if(range)range.disabled=false;if(scan)scan.disabled=false;panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");}if(currentStage==="files")overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder").forEach(button=>button.disabled=false);}
+  function showPixelationFrequencyInterrupt(){
+    if(!pixelationMode||!overlay||overlay.hidden)return;
+    let panel=byId("seedPixelationFrequencyInterrupt");
     if(!panel){
-      panel=document.createElement("div");panel.id="seedGoofyFrequencyInterrupt";panel.className="seed-frequency-interrupt";
-      const image=document.createElement("img");image.src=GOOFY_FREQUENCY_IMAGE;image.alt="Goofy frequency interruption portrait";image.loading="eager";
-      const caption=document.createElement("strong");caption.textContent="LEVY HAS ENTERED THE FREQUENCY CHAT";
+      panel=document.createElement("div");panel.id="seedPixelationFrequencyInterrupt";panel.className="seed-frequency-interrupt";
+      const image=document.createElement("img");image.src=PIXELATION_REFERENCE_IMAGES[(Math.floor(performance.now()/1000)%PIXELATION_REFERENCE_IMAGES.length)];image.alt="Pixelation source-video reference frame";image.loading="eager";
+      const caption=document.createElement("strong");caption.textContent="PIXELATION REFERENCE // SIGNAL SHIFT";
       panel.append(image,caption);overlay.appendChild(panel);
     }
     panel.classList.remove("is-visible");void panel.offsetWidth;panel.classList.add("is-visible");
-    if(goofyFrequencyInterruptTimer!==null)window.clearTimeout(goofyFrequencyInterruptTimer);
-    goofyFrequencyInterruptTimer=window.setTimeout(()=>{panel.remove();goofyFrequencyInterruptTimer=null;},1900);
+    if(pixelationFrequencyInterruptTimer!==null)window.clearTimeout(pixelationFrequencyInterruptTimer);
+    pixelationFrequencyInterruptTimer=window.setTimeout(()=>{panel.remove();pixelationFrequencyInterruptTimer=null;},1900);
     window.IllusionedSFX?.playUi("glitchTick");
   }
   function shiftActiveFrequency(){window.IllusionedSFX?.play("interference");let targets=null,index=-1;if(currentStage==="channels"&&channels[currentChannelIndex]){targets=channels[currentChannelIndex].targets;index=currentMatchIndex;}else if(currentStage==="final"){targets=finalTargets;index=currentFinalIndex;}if(!targets||index<0||index>=targets.length)return false;const panel=activeFrequencyPanel(),range=panel?.querySelector('input[type="range"]'),readout=panel?.querySelector(".seed-readout"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range)return false;const direction=Math.random()<.5?-1:1,distance=currentStage==="final"?9+Math.floor(Math.random()*7):6+Math.floor(Math.random()*5),current=targets[index];let moved=clampValue(current+direction*distance,24,96);if(moved===current)moved=clampValue(current-direction*distance,24,96);targets[index]=moved;range.value=String(clampValue(Number(range.value)-direction*(4+Math.floor(Math.random()*7)),20,100));if(readout)readout.textContent=range.value+" HZ";if(status)status.textContent="SPREAD INTERFERENCE // REFERENCE MOVED. RE-ALIGN THE SIGNAL.";updateFrequencyWave(panel);wave?.classList.add("is-interference");window.setTimeout(()=>panel?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference"),900);return true;}
-  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){if(goofySeedMode)showGoofyFrequencyInterrupt();const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600*seedChallengeMultiplier:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
+  function triggerProgressInterference(){if(finished||(dataEstablished&&currentStage!=="final")||currentStage==="waiting")return;if(currentStage==="channels"||currentStage==="final"){if(pixelationMode)showPixelationFrequencyInterrupt();const panel=activeFrequencyPanel(),jam=Math.random()<(currentStage==="final"?.68:.48);if(!jam&&shiftActiveFrequency())return;const range=panel?.querySelector('input[type="range"]'),scan=panel?.querySelector(".seed-scan-button"),status=panel?.querySelector(".seed-channel-status"),wave=panel?.querySelector(".seed-frequency-wave");if(!range||!scan)return;range.disabled=true;scan.disabled=true;if(status)status.textContent="SPREAD INTERFERENCE // TUNER HALTED. HOLD POSITION.";wave?.classList.add("is-interference");interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||(dataEstablished&&currentStage!=="final")||!(currentStage==="channels"||currentStage==="final"))return;const active=activeFrequencyPanel();const activeRange=active?.querySelector('input[type="range"]'),activeScan=active?.querySelector(".seed-scan-button");if(activeRange)activeRange.disabled=false;if(activeScan)activeScan.disabled=false;active?.querySelector(".seed-frequency-wave")?.classList.remove("is-interference");const activeStatus=active?.querySelector(".seed-channel-status");if(activeStatus)activeStatus.textContent="SIGNAL RESTORED // CONTINUE ALIGNMENT.";},currentStage==="final"?2600*seedChallengeMultiplier:INTERFERENCE_HOLD_MS);return;}if(currentStage==="files"){const controls=Array.from(overlay.querySelectorAll(".seed-file:not(.is-sorted),.seed-folder")).filter(button=>!button.disabled);controls.forEach(button=>button.disabled=true);byId("seedFileStatus").textContent="SPREAD INTERFERENCE // ARCHIVE INDEX TEMPORARILY FROZEN.";interferenceTimer=window.setTimeout(()=>{interferenceTimer=null;if(finished||overlay.hidden||dataEstablished||currentStage!=="files")return;controls.forEach(button=>{if(button.isConnected)button.disabled=button.classList.contains("is-sorted");});byId("seedFileStatus").textContent="ARCHIVE INDEX RESTORED // CONTINUE SORTING.";},INTERFERENCE_HOLD_MS);}}
   function restoreNormalAfterData(){dataEstablished=true;clearInterference();nextInterferenceAt=GAME_DURATION_MS+INTERFERENCE_INTERVAL_MS;byId("seedLayerDescription").textContent="DATA ESTABLISHED // FINAL SYNCHRONIZATION STILL REQUIRED.";byId("seedLayerLabel").textContent="SYSTEM STATUS // DATA ESTABLISHED";logAdmin("SEED.EXE // DATA ESTABLISHED // SPREAD REMAINS ACTIVE UNTIL PROCESS COMPLETION");}
   
 
@@ -791,7 +774,7 @@
               </div>
               <div class="seed-pixelation-readout">
                 <span id="seedPixelationSceneName">CYBERSPACE // BOOT SEQUENCE</span>
-                <span id="seedPixelationAudioState">CENSORED AUDIO // WAITING FOR SYNC</span>
+                <span id="seedPixelationAudioState">MARK ROBER AUDIO // WAITING FOR SYNC</span>
               </div>
               <div class="seed-pixelation-players">
                 <div class="seed-pixel-player" id="seedPixelPlayerOne"><strong>PLAYER 1</strong><span>777 HP</span><i><b></b></i></div>
@@ -837,15 +820,15 @@
               <p class="seed-kicker">LAYER 2 // ARCHIVE RECONSTRUCTION</p>
               <h3 id="seedFileSortTitle" class="seed-heading">SORT THE FILES</h3>
               <p class="seed-copy">Select one file, then place it in the folder that matches its origin. All five records must be filed correctly.</p>
-              <ol id="seedGoofySortSteps" class="seed-goofy-sort-steps" hidden>
-                <li><strong>SELECT A FILE.</strong> Choose one meme card from the file grid.</li>
+              <ol id="seedPixelationSortSteps" class="seed-pixelation-sort-steps" hidden>
+                <li><strong>SELECT A FILE.</strong> Choose one reference card from the file grid.</li>
                 <li><strong>ANSWER ITS PROMPT.</strong> Type the requested answer and press <em>VERIFY INPUT</em>. A green confirmation means the file is unlocked.</li>
                 <li><strong>CHOOSE ITS FOLDER.</strong> Use the folder guide below. Only file it after the answer is accepted.</li>
                 <li><strong>REPEAT.</strong> Sort every card. A wrong folder choice triggers the archive failure.</li>
               </ol>
               <div id="seedFileGrid" class="seed-file-grid"></div>
               <div id="seedFileCustomInputPanel" class="seed-file-custom-input" hidden>
-                <label for="seedFileCustomInput">CUSTOM MEME INPUT // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
+                <label for="seedFileCustomInput">PIXELATION REFERENCE INPUT // <span id="seedFileCustomInputLabel">SELECT A FILE</span></label>
                 <small id="seedFileCustomInputHint">A file may require a custom answer before it can be sorted.</small>
                 <div class="seed-file-custom-input-row">
                   <input id="seedFileCustomInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="done" inputmode="text" spellcheck="false" placeholder="TYPE THE ANSWER">
@@ -907,7 +890,7 @@
     overlay.appendChild(skipPrompt);
     const illusionChallenge=document.createElement("section");illusionChallenge.id="seedIllusionChallenge";illusionChallenge.className="seed-illusion-challenge";illusionChallenge.hidden=true;
     illusionChallenge.setAttribute("aria-label","SEED illusionary icon recovery");
-    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedGoofyResidualTapPanel" class="seed-goofy-residual-panel" hidden><button id="seedGoofyResidualTarget" class="seed-goofy-residual-target" type="button" aria-label="Tap the Mark Rober residual image 50 times"><img src="./assets/seed-goofy/mark-rober.webp?v=20261210-goofy-seed-01" alt="Residual Trace meme image" loading="eager" draggable="false"></button><p>TAP THE RESIDUAL TRACE 50 TIMES TO CONTINUE.</p><strong id="seedGoofyResidualCount" aria-live="polite">00 / 50</strong></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
+    illusionChallenge.innerHTML='<div class="seed-illusion-status"><p class="seed-illusion-kicker">LAYER 1 // RESIDUAL TRACE</p><h2 id="seedIllusionHeading">IT CONTINUES TO SPREAD.</h2><p class="seed-illusion-copy">THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.</p><div class="seed-illusion-readouts"><span id="seedIllusionProgress" aria-live="polite">MARKS CAPTURED: 00</span><span>NO INPUT <strong id="seedIllusionCountdown">10S</strong></span><span id="seedIllusionGameClock">03:30</span></div></div><div id="seedPixelationResidualTapPanel" class="seed-pixelation-residual-panel" hidden><button id="seedPixelationResidualTarget" class="seed-pixelation-residual-target" type="button" aria-label="Capture Pixelation reference fragments 50 times"><img src="./assets/seed-pixelation/mark-rober.webp?v=20261210-pixelation-seed-01" alt="Residual Trace meme image" loading="eager" draggable="false"></button><p>CAPTURE 50 PIXEL FRAGMENTS TO CONTINUE.</p><strong id="seedPixelationResidualCount" aria-live="polite">00 / 50</strong></div><div id="seedIllusionIconField" aria-label="Moving illusionary marks"></div>';
     overlay.appendChild(illusionChallenge);
     const ambientLayer=document.createElement("div");ambientLayer.id="seedAmbientTextLayer";ambientLayer.setAttribute("aria-hidden","true");overlay.insertBefore(ambientLayer,overlay.firstElementChild);
     document.body.appendChild(overlay);
@@ -915,7 +898,7 @@
       if(document.hidden){
         if(pixelationVisualizerFrame!==null)window.cancelAnimationFrame(pixelationVisualizerFrame);
         pixelationVisualizerFrame=null;pixelationVisualizerLastFrame=0;
-      }else if(goofySeedMode&&overlay&&!overlay.hidden&&!byId("seedPixelationStage")?.hidden&&!finished&&pixelationVisualizerFrame===null){
+      }else if(pixelationMode&&overlay&&!overlay.hidden&&!byId("seedPixelationStage")?.hidden&&!finished&&pixelationVisualizerFrame===null){
         pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
       }
     });
@@ -929,7 +912,7 @@
       window.IllusionedSFX?.playUi("toggle");
     });
     byId("seedRecallReplay").addEventListener("click",playRecallSequence);
-    byId("seedGoofyResidualTarget").addEventListener("click",captureGoofyResidualTap);
+    byId("seedPixelationResidualTarget").addEventListener("click",capturePixelationResidualTap);
     byId("seedFileCustomInputSubmit").addEventListener("click",verifySeedFileCustomInput);
     byId("seedFileCustomInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();verifySeedFileCustomInput();}});
     byId("seedFrequencyCheck").addEventListener("click",checkActiveFrequency);
@@ -956,8 +939,8 @@
     ambientMessageTimeout=ambientTypingTimer=null;
     ambientMessageNode?.remove();ambientMessageNode=null;
   }
-  function applyGoofyPresentation(){
-    if(!goofySeedMode||!overlay)return;
+  function applyPixelationPresentation(){
+    if(!pixelationMode||!overlay)return;
     const stageCopy={
       channels:{
         kicker:"CYBERSPACE // E.G.O. CORE // SIGNAL ALIGNMENT",
@@ -967,7 +950,7 @@
       },
       files:{
         kicker:"E.G.O. ARCHIVE // AVATAR DATA RECONSTRUCTION",
-        title:"RESTORE THE PIXEL RECORDS",
+        title:"RESTORE THE PIXEL FRAMES",
         copy:"Select a file, inspect its image and clue, enter its answer, then verify it before choosing SYSTEM, ARCHIVE, or QUARANTINE.",
         label:"PIXELATION // LAYER 2 // DATA RECOVERY"
       },
@@ -992,12 +975,12 @@
     };
     const copy=stageCopy[currentStage]||stageCopy.channels;
     const titlebar=byId("seedProgramTitle");
-    setTextIfChanged(titlebar,"▣ PIXELATION ▣ // CENSORED!!");
+    setTextIfChanged(titlebar,"▣ PIXELATION ▣ // MARK ROBER AUDIO");
     setTextIfChanged(byId("seedStageKicker"),copy.kicker);
     setTextIfChanged(byId("seedStageTitle"),copy.title);
     setTextIfChanged(byId("seedStageCopy"),copy.copy);
     setTextIfChanged(byId("seedLayerLabel"),copy.label);
-    setTextIfChanged(byId("seedLayerDescription"),"CYBERSPACE // E.G.O. CORE ACTIVE // PLAYER 1 + PLAYER 2 ONLINE");
+    setTextIfChanged(byId("seedLayerDescription"),"PIXELATION // SOURCE-VIDEO REFERENCES ACTIVE // MARK ROBER AUDIO");
   }
 
 
@@ -1017,7 +1000,7 @@
     return reduced;
   }
   function cyclePixelationPhrase(){
-    if(!goofySeedMode||!overlay||overlay.hidden||finished)return;
+    if(!pixelationMode||!overlay||overlay.hidden||finished)return;
     const node=byId("seedPixelationPhrase");if(!node)return;
     if(pixelationPhraseIndex>=PIXELATION_SUBTEXTS.length)pixelationPhraseIndex=0;
     node.textContent=PIXELATION_SUBTEXTS[pixelationPhraseIndex++];
@@ -1042,6 +1025,12 @@
       try{if(pixelationAudioSourceNode&&pixelationAudioContext)pixelationAudioSourceNode.connect(pixelationAudioContext.destination);}catch(fallbackError){}
       return false;
     }
+  }
+  function loadPixelationReferenceImages(){
+    if(pixelationReferenceImageCache.length)return;
+    pixelationReferenceImageCache=PIXELATION_REFERENCE_IMAGES.map(src=>{
+      const image=new Image();image.decoding="async";image.loading="eager";image.src=src;return image;
+    });
   }
   function getPixelationAudioEnergy(songTime){
     if(pixelationAudioAnalyser&&pixelationVisualizerData){
@@ -1080,13 +1069,19 @@
     const palettes=[["#071b87","#1719c7","#35e8ff"],["#041c19","#063c2c","#73ff8e"],["#071c42","#0b4e62","#e7ff8c"],["#050719","#10133b","#f8fbff"],["#100526","#300c50","#ff4ed6"],["#09051f","#21104c","#7cffef"],["#04124d","#061da1","#77dcff"]];
     if(segment!==pixelationSceneIndex){
       pixelationSceneIndex=segment;
-      const names=["CYBERSPACE // BOOT SEQUENCE","E.G.O. // DATA COPY","CORE READOUT // 1,073,741,824","WIRE FRAME // SPATIAL SYNC","CENSORED HUD // LIVE MUSIC","PIXEL DEBRIS // SIGNAL BREAK","BLUEPRINT // RESTORE"];
+      const names=["CYBERSPACE // BOOT SEQUENCE","E.G.O. // DATA COPY","CORE READOUT // 1,073,741,824","WIRE FRAME // SPATIAL SYNC","MAGENTA HUD // LIVE SPECTRUM","PIXEL DEBRIS // SIGNAL BREAK","BLUEPRINT // RESTORE"];
       setTextIfChanged(byId("seedPixelationSceneName"),names[segment]);
-      setTextIfChanged(byId("seedPixelationAudioState"),pixelationAudioAnalyser?"CENSORED AUDIO // LIVE FFT":"CENSORED AUDIO // CLOCK SYNC");
+      setTextIfChanged(byId("seedPixelationAudioState"),pixelationAudioAnalyser?"MARK ROBER AUDIO // LIVE FFT":"MARK ROBER AUDIO // CLOCK SYNC");
     }
     const palette=palettes[segment],background=ctx.createLinearGradient(0,0,w,h);
     background.addColorStop(0,palette[0]);background.addColorStop(.58,palette[1]);background.addColorStop(1,"#02030d");
     ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
+    const referenceIndex=[0,1,1,2,3,3,2][segment];
+    const reference=pixelationReferenceImageCache[referenceIndex];
+    if(reference?.complete&&reference.naturalWidth){
+      ctx.globalAlpha=.91;ctx.drawImage(reference,0,0,w,h);ctx.globalAlpha=1;
+      ctx.fillStyle="rgba(2,5,22,.18)";ctx.fillRect(0,0,w,h);
+    }
     const aura=.18+energy*.22,glow=ctx.createRadialGradient(w*.5,h*.48,2,w*.5,h*.48,Math.max(w,h)*.72);
     glow.addColorStop(0,"rgba(95,225,255,"+aura+")");glow.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
     ctx.strokeStyle="rgba(170,210,255,.10)";ctx.lineWidth=1;ctx.beginPath();
@@ -1113,7 +1108,7 @@
     }else if(segment===2){
       ctx.save();ctx.translate(w*.5,h*.5);ctx.rotate(-.16);ctx.strokeStyle="#efff98";ctx.lineWidth=2;ctx.strokeRect(-w*.29,-h*.32,w*.58,h*.64);
       ctx.fillStyle="rgba(232,255,128,.10)";ctx.fillRect(-w*.29,-h*.32,w*.58,h*.64);ctx.fillStyle="#f3ffab";ctx.font="bold 22px 'Roboto Mono',monospace";ctx.textAlign="center";ctx.fillText("1,073,741,824",0,7);
-      ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("CORE VALUE // CENSORED",0,25);ctx.restore();drawPixelationWireCube(ctx,w*.78,h*.48,36,songTime*.55,"#ecffb0");
+      ctx.font="7px 'Roboto Mono',monospace";ctx.fillText("CORE VALUE // MARK ROBER",0,25);ctx.restore();drawPixelationWireCube(ctx,w*.78,h*.48,36,songTime*.55,"#ecffb0");
     }else if(segment===3||segment===6){
       const c=segment===3?"#f4fbff":"#6aeaff";ctx.save();ctx.strokeStyle=c;ctx.lineWidth=1.5;for(let i=0;i<4;i++){const pad=i*13+4;ctx.strokeRect(pad,pad,w-pad*2,h-pad*2);}ctx.restore();
       drawPixelationWireCube(ctx,w*.5,h*.5,Math.min(w,h)*.43,songTime*.72,c);drawPixelationWireCube(ctx,w*.5,h*.5,Math.min(w,h)*.29,-songTime*.48,"#7b8cff");
@@ -1133,7 +1128,7 @@
   }
   function drawPixelationVisualizer(){
     const canvas=byId("seedPixelationVisualizer"),scene=byId("seedPixelationScene");
-    if(!goofySeedMode||document.hidden||overlay?.hidden||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
+    if(!pixelationMode||document.hidden||overlay?.hidden||!canvas||canvas.offsetWidth===0){pixelationVisualizerFrame=null;return;}
     const now=performance.now();if(pixelationVisualizerLastFrame&&now-pixelationVisualizerLastFrame<1000/30){pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);return;}pixelationVisualizerLastFrame=now;
     const songTime=audio&&!audio.paused?audio.currentTime:performance.now()/1000;let energy=getPixelationAudioEnergy(songTime);const beat=Math.pow(Math.max(0,Math.sin(songTime*10.8)),5);
     energy=Math.max(.08,Math.min(1,energy*.82+beat*.18));overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));drawPixelationScene(scene,songTime,energy);
@@ -1151,13 +1146,13 @@
     ctx.globalAlpha=1;if(!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches)pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);else pixelationVisualizerFrame=null;
   }
   function startPixelationPresentation(){
-    stopPixelationPresentation();
+    stopPixelationPresentation();loadPixelationReferenceImages();
     const stage=byId("seedPixelationStage");if(!stage)return;
     const game=byId("seedGame");
     if(game&&stage.parentElement!==game){game.insertBefore(stage,game.firstChild);stage.classList.remove("is-floating");}
-    stage.hidden=!goofySeedMode;
-    if(!goofySeedMode)return;
-    pixelationPhraseIndex=Math.floor(Math.random()*PIXELATION_SUBTEXTS.length);
+    stage.hidden=!pixelationMode;
+    if(!pixelationMode)return;
+    loadPixelationReferenceImages();pixelationPhraseIndex=Math.floor(Math.random()*PIXELATION_SUBTEXTS.length);
     cyclePixelationPhrase();
     pixelationPhraseTimer=window.setInterval(cyclePixelationPhrase,3200);
     syncPixelationFlashMode();preparePixelationAudioAnalyser();pixelationSceneIndex=-1;pixelationVisualizerLastFrame=0;
@@ -1167,7 +1162,7 @@
   function spawnAmbientMessage(){
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedAmbientTextLayer");if(!host)return;
-    const messages=goofySeedMode?GOOFY_AMBIENT_MESSAGES:AMBIENT_MESSAGES;
+    const messages=pixelationMode?PIXELATION_AMBIENT_MESSAGES:AMBIENT_MESSAGES;
     let index=Math.floor(Math.random()*messages.length);
     if(index===lastAmbientMessageIndex)index=(index+1+Math.floor(Math.random()*(messages.length-1)))%messages.length;
     lastAmbientMessageIndex=index;
@@ -1231,12 +1226,12 @@
   function startSeedProgram(source="him",options={}){
     if(typeof spreadCorruptionStarted!=="undefined"&&spreadCorruptionStarted)return false;
     if(source!=="record"&&!hasHimAccess())return false;
-    const requestedGoofyMode=options?.goofy===true;
-    if(requestedGoofyMode&&!hasHimAccess())return false;
+    const requestedPixelationMode=options?.pixelation===true;
+    if(requestedPixelationMode&&!hasHimAccess())return false;
     ensureOverlay();if(!overlay.hidden&&!byId("seedPreflight").hidden)return false;
-    forceGoofySeedMode=requestedGoofyMode;
-    goofySeedMode=requestedGoofyMode;
-    overlay.classList.remove("seed-goofy-mode");
+    forcePixelationMode=requestedPixelationMode;
+    pixelationMode=requestedPixelationMode;
+    overlay.classList.remove("seed-pixelation-mode");
     previousFocus=document.activeElement;
     if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("SEED.EXE // PRE-FLIGHT");
     if(typeof pauseSessionTimer==="function")pauseSessionTimer();
@@ -1244,14 +1239,14 @@
     pauseSeedBackgroundAudio();
     resetGameState();syncHimSkipControls();
     const preflight=byId("seedPreflight");
-    preflight.querySelector(".seed-kicker").textContent=forceGoofySeedMode?"HIM OVERRIDE // GOOFY PRE-FLIGHT CHECK":"EXECUTION PERMISSION // PRE-FLIGHT CHECK";
-    byId("seedWarningHeading").textContent=forceGoofySeedMode?"GOOFY SEED.EXE IS READY":"SEED.EXE IS READY";
-    preflight.querySelector(".seed-copy").textContent=forceGoofySeedMode?
-      "A MYSTERIOUS E.G.O. IS SEALED INSIDE CYBERSPACE. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":
+    preflight.querySelector(".seed-kicker").textContent=forcePixelationMode?"HIM OVERRIDE // PIXELATION PRE-FLIGHT CHECK":"EXECUTION PERMISSION // PRE-FLIGHT CHECK";
+    byId("seedWarningHeading").textContent=forcePixelationMode?"PIXELATION SEED.EXE IS READY":"SEED.EXE IS READY";
+    preflight.querySelector(".seed-copy").textContent=forcePixelationMode?
+      "THE PIXELATION SOURCE FRAMES AND MARK ROBER AUDIO WILL LOAD AFTER YOU PROCEED.":
       "THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
-    byId("seedPhotosensitivityCopy").textContent=forceGoofySeedMode?
-      "PIXELATION NOTICE: Bright RGB pulses, moving wireframes, chromatic color shifts, and animated HUD scenes are enabled. Use REDUCE FLASHES to soften the strongest effects.":
-      "VISUAL NOTICE: The secret Pixelation theme may include bright color pulses, RGB distortion, moving geometry, and fast scene transitions. Use REDUCE FLASHES if needed.";
+    byId("seedPhotosensitivityCopy").textContent=forcePixelationMode?
+      "PIXELATION NOTICE: The source video contains bright RGB transitions, animated wireframes, color shifts, and fast scene changes. Use REDUCE FLASHES to soften the strongest effects.":
+      "VISUAL NOTICE: The standard SEED selection can roll into the Pixelation reference sequence with bright color transitions and fast scene changes. Use REDUCE FLASHES if needed.";
     syncPixelationFlashMode();
     byId("seedPreflight").hidden=false;byId("seedGame").hidden=true;
     byId("seedPreflightProceed").disabled=false;byId("seedPreflightCancel").disabled=false;overlay.hidden=false;
@@ -1268,10 +1263,10 @@
     panelMoveTimeout=null;panelMoveIndex=0;clearDuplicateFrequencyPanel();stopSeedPngCorruption();resetSeedPanelPosition();
     if(audio){audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
     selectedSeedSoundtrack=null;setSeedChallengeMultiplier(1);
-    goofySeedMode=forceGoofySeedMode;
-    if(overlay)overlay.classList.remove("seed-goofy-mode");
+    pixelationMode=forcePixelationMode;
+    if(overlay)overlay.classList.remove("seed-pixelation-mode");
     elapsedMs=0;startedAt=0;seedTracePendingBonusSeconds=0;seedTraceAppliedBonusSeconds=0;currentStage="channels";currentChannelIndex=0;currentMatchIndex=0;currentFinalIndex=0;currentRecallStage=0;clearRecallTimers();stopRecallDisruption();recallSeenSequences.clear();
-    selectedFile=null;selectedFileInputAccepted=true;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;goofyResidualTaps=0;goofyRecallImageMap={};
+    selectedFile=null;selectedFileInputAccepted=true;sortedFiles=new Set();finished=false;audioFailed=false;currentEffectLayer=0;pixelationResidualTaps=0;pixelationRecallImageMap={};
     nextInterferenceAt=INTERFERENCE_INTERVAL_MS;window.seedSortFailurePending=false;window.seedIllusionFailurePending=false;himSkippedStages=[];closeHimSkipPrompt(false);createSessionData();
   }
 
@@ -1287,7 +1282,7 @@
     syncPixelationFlashMode();
     createSessionData();
     renderFiles();renderActiveFrequency();syncHimSkipControls();updateLayer(0);
-    applyGoofyPresentation();
+    applyPixelationPresentation();
     const seedSoundtrackUrl=new URL(selectedSeedSoundtrack.src,document.baseURI).href;
     if(!audio){audio=new Audio();audio.preload="auto";audio.loop=true;audio.volume=.62;}
     audio.pause();
@@ -1295,7 +1290,7 @@
     audio.currentTime=0;audio.playbackRate=1;audioFailed=false;
     try{audio.preservesPitch=true;}catch(error){}
     const playPromise=audio.play();
-    if(goofySeedMode)startPixelationPresentation();
+    if(pixelationMode)startPixelationPresentation();
     else stopPixelationPresentation();
     if(playPromise&&typeof playPromise.catch==="function")playPromise.catch(()=>{
       audioFailed=true;const description=byId("seedLayerDescription");
@@ -1313,9 +1308,9 @@
     if(currentStage==="channels"){
       const channel=channels[currentChannelIndex];
       if(!channel){allChannelsMatched();return;}
-      byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. CORE // PLAYER 1 READY":"FREQUENCY MATCHING // SITE BALANCE RECOVERY";
-      byId("seedStageTitle").textContent=goofySeedMode?"ALIGN THE CYBERSPACE SIGNAL":"ALIGN THE SIGNAL";
-      byId("seedStageCopy").textContent=goofySeedMode?"PLAYER 1! READY! MATCH THE CORE FREQUENCY. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":"ONE SIGNAL. "+channels.length+" REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
+      byId("seedStageKicker").textContent=pixelationMode?"CYBERSPACE // E.G.O. CORE // PLAYER 1 READY":"FREQUENCY MATCHING // SITE BALANCE RECOVERY";
+      byId("seedStageTitle").textContent=pixelationMode?"ALIGN THE CYBERSPACE SIGNAL":"ALIGN THE SIGNAL";
+      byId("seedStageCopy").textContent=pixelationMode?"PLAYER 1! READY! MATCH THE CORE FREQUENCY. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":"ONE SIGNAL. "+channels.length+" REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
       byId("seedActiveFrequencyTitle").textContent="FREQUENCY "+String(channel.id).padStart(2,"0");
       byId("seedActiveFrequencyCount").textContent=(currentChannelIndex+1)+" / "+channels.length;
       byId("seedFrequencyHelp").textContent=channel.targets.length+(channel.targets.length===1?" MATCH REQUIRED.":" MATCHES REQUIRED.");
@@ -1327,9 +1322,9 @@
       panel.hidden=false;byId("seedFileSort").hidden=true;updateFrequencyWave();return;
     }
     if(currentStage==="final"){
-      byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. CORE // FINAL SYNC":"FINAL LAYER // BALANCE SYNCHRONIZATION";
-      byId("seedStageTitle").textContent=goofySeedMode?"STABILIZE THE E.G.O. CORE":"STABILIZE THE SIGNAL";
-      byId("seedStageCopy").textContent=goofySeedMode?"PLAYER 1 + PLAYER 2 // "+finalTargets.length+" CORE SIGNALS REMAIN.":"FINAL LAYER // "+finalTargets.length+" REFERENCES REMAIN.";
+      byId("seedStageKicker").textContent=pixelationMode?"CYBERSPACE // E.G.O. CORE // FINAL SYNC":"FINAL LAYER // BALANCE SYNCHRONIZATION";
+      byId("seedStageTitle").textContent=pixelationMode?"STABILIZE THE E.G.O. CORE":"STABILIZE THE SIGNAL";
+      byId("seedStageCopy").textContent=pixelationMode?"PLAYER 1 + PLAYER 2 // "+finalTargets.length+" CORE SIGNALS REMAIN.":"FINAL LAYER // "+finalTargets.length+" REFERENCES REMAIN.";
       byId("seedActiveFrequencyTitle").textContent="FINAL FREQUENCY "+String(currentFinalIndex+1).padStart(2,"0");
       byId("seedActiveFrequencyCount").textContent=(currentFinalIndex+1)+" / "+finalTargets.length;
       byId("seedFrequencyHelp").textContent="FINAL SYNCHRONIZATION // ONE MATCH REQUIRED.";
@@ -1666,14 +1661,14 @@
   function allChannelsMatched(){
     // Read the live clock at the transition, not only the last 500ms ticker snapshot.
     if(startedAt)elapsedMs=Math.max(elapsedMs,Math.min(GAME_DURATION_MS,performance.now()-startedAt));
-    if(goofySeedMode){beginSeedIllusionChallenge();return;}
+    if(pixelationMode){beginSeedIllusionChallenge();return;}
     if(GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
-      byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE BUFFER // PLAYER 2 JOINING":"FREQUENCIES 01–"+String(channels.length).padStart(2,"0")+" // ACCEPTED";
-      byId("seedStageTitle").textContent=goofySeedMode?"PLAYER 2 HAS JOINED!":"SIGNALS HELD";
-      byId("seedStageCopy").textContent=goofySeedMode?"PLAYER 1 + PLAYER 2 // 777 HP // E.G.O. CORE LOADING.":"FREQUENCIES HELD // ARCHIVE SEALED.";
-      byId("seedLayerDescription").textContent=goofySeedMode?"CYBERSPACE // PLAYER 2 ONLINE // 777 HP.":"ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
+      byId("seedStageKicker").textContent=pixelationMode?"CYBERSPACE BUFFER // PLAYER 2 JOINING":"FREQUENCIES 01–"+String(channels.length).padStart(2,"0")+" // ACCEPTED";
+      byId("seedStageTitle").textContent=pixelationMode?"PLAYER 2 HAS JOINED!":"SIGNALS HELD";
+      byId("seedStageCopy").textContent=pixelationMode?"PLAYER 1 + PLAYER 2 // 777 HP // E.G.O. CORE LOADING.":"FREQUENCIES HELD // ARCHIVE SEALED.";
+      byId("seedLayerDescription").textContent=pixelationMode?"CYBERSPACE // PLAYER 2 ONLINE // 777 HP.":"ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
     }else beginFileSort();
   }
   function beginSeedIllusionChallenge(){
@@ -1681,7 +1676,7 @@
     stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearInterference();currentStage="illusions";
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
     const pixelationStage=byId("seedPixelationStage");
-    if(goofySeedMode&&pixelationStage){overlay.appendChild(pixelationStage);pixelationStage.classList.add("is-floating");pixelationStage.hidden=false;}
+    if(pixelationMode&&pixelationStage){overlay.appendChild(pixelationStage);pixelationStage.classList.add("is-floating");pixelationStage.hidden=false;}
     byId("seedProgramWindow").hidden=true;
     const challenge=byId("seedIllusionChallenge"),field=byId("seedIllusionIconField");
     if(!challenge||!field){byId("seedProgramWindow").hidden=false;beginFileSort();return;}
@@ -1691,26 +1686,26 @@
     byId("seedIllusionProgress").textContent="MARKS CAPTURED: 00";
     byId("seedIllusionCountdown").textContent="10S";window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     byId("seedLayerDescription").textContent="THE SEEDS HAVE SPREAD. PREVENT THEM FROM SPREADING FURTHER.";
-    if(goofySeedMode){
-      goofyResidualTaps=0;
-      const panel=byId("seedGoofyResidualTapPanel"),target=byId("seedGoofyResidualTarget");
+    if(pixelationMode){
+      pixelationResidualTaps=0;
+      const panel=byId("seedPixelationResidualTapPanel"),target=byId("seedPixelationResidualTarget");
       if(panel)panel.hidden=false;
       if(field)field.hidden=true;
       if(target)target.disabled=false;
-      byId("seedIllusionHeading").textContent="PIXEL TRACE // 50 TAPS REQUIRED.";
-      challenge.querySelector(".seed-illusion-copy").textContent="CYBERSPACE RESIDUAL DATA IS JAMMED. TAP THE PIXEL TRACE 50 TIMES TO RESTORE THE AVATAR RECORD.";
+      byId("seedIllusionHeading").textContent="PIXEL TRACE // 50 FRAGMENTS REQUIRED.";
+      challenge.querySelector(".seed-illusion-copy").textContent="PIXELATION RESIDUAL DATA IS JAMMED. CAPTURE 50 FRAGMENTS TO RESTORE THE SOURCE FRAME ARCHIVE.";
       const inputLabel=challenge.querySelector(".seed-illusion-readouts span:nth-child(2)");
       if(inputLabel)inputLabel.firstChild.textContent="TIME LEFT ";
-      byId("seedGoofyResidualCount").textContent="00 / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
-      byId("seedIllusionProgress").textContent="RESIDUAL TAPS: 00 / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
+      byId("seedPixelationResidualCount").textContent="00 / "+PIXELATION_RESIDUAL_TAPS_REQUIRED;
+      byId("seedIllusionProgress").textContent="RESIDUAL TAPS: 00 / "+PIXELATION_RESIDUAL_TAPS_REQUIRED;
       seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
       byId("seedIllusionCountdown").textContent="15:00";
       byId("seedLayerDescription").textContent="CYBERSPACE // PIXEL TRACE // 50 TAPS REQUIRED // SESSION 15:00.";
       updateSeedIllusionChallenge(performance.now());
-      logAdmin("GOOFY SEED.EXE // MARK ROBER RESIDUAL TRACE // 50 TAPS REQUIRED");
+      logAdmin("PIXELATION SEED.EXE // PIXELATION RESIDUAL TRACE // 50 TAPS REQUIRED");
       return;
     }
-    const goofyPanel=byId("seedGoofyResidualTapPanel");if(goofyPanel)goofyPanel.hidden=true;
+    const pixelationPanel=byId("seedPixelationResidualTapPanel");if(pixelationPanel)pixelationPanel.hidden=true;
     if(field)field.hidden=false;
     spawnNextSeedIllusionIcon();
     seedIllusionSpawnTimer=window.setInterval(spawnNextSeedIllusionIcon,SEED_ILLUSION_SPAWN_INTERVAL_MS);
@@ -1757,34 +1752,34 @@
     });
     seedIllusionFrame=window.requestAnimationFrame(animateSeedIllusionIcons);
   }
-  function captureGoofyResidualTap(){
-    if(!goofySeedMode||!seedIllusionActive||currentStage!=="illusions"||finished||goofyTraceSuccessTimer!==null)return;
-    goofyResidualTaps=Math.min(GOOFY_RESIDUAL_TAPS_REQUIRED,goofyResidualTaps+1);
-    const count=String(goofyResidualTaps).padStart(2,"0")+" / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
-    byId("seedGoofyResidualCount").textContent=count;
+  function capturePixelationResidualTap(){
+    if(!pixelationMode||!seedIllusionActive||currentStage!=="illusions"||finished||pixelationTraceSuccessTimer!==null)return;
+    pixelationResidualTaps=Math.min(PIXELATION_RESIDUAL_TAPS_REQUIRED,pixelationResidualTaps+1);
+    const count=String(pixelationResidualTaps).padStart(2,"0")+" / "+PIXELATION_RESIDUAL_TAPS_REQUIRED;
+    byId("seedPixelationResidualCount").textContent=count;
     byId("seedIllusionProgress").textContent="RESIDUAL TAPS: "+count;
-    window.IllusionedSFX?.play(goofyResidualTaps===GOOFY_RESIDUAL_TAPS_REQUIRED?"recallComplete":"seedTraceCapture",{intensity:.72});
-    const target=byId("seedGoofyResidualTarget");
+    window.IllusionedSFX?.play(pixelationResidualTaps===PIXELATION_RESIDUAL_TAPS_REQUIRED?"recallComplete":"seedTraceCapture",{intensity:.72});
+    const target=byId("seedPixelationResidualTarget");
     if(target){target.classList.remove("is-tapped");void target.offsetWidth;target.classList.add("is-tapped");}
-    if(goofyResidualTaps>=GOOFY_RESIDUAL_TAPS_REQUIRED){
+    if(pixelationResidualTaps>=PIXELATION_RESIDUAL_TAPS_REQUIRED){
       if(target)target.disabled=true;
       byId("seedIllusionHeading").textContent="50 TAPS // RESIDUAL CERTIFIED.";
-      byId("seedLayerDescription").textContent="MARK RESIDUAL COMPLETE // UNLOCKING MEME ARCHIVE.";
+      byId("seedLayerDescription").textContent="MARK RESIDUAL COMPLETE // UNLOCKING REFERENCE ARCHIVE.";
       challengeTapStatus();
-      logAdmin("GOOFY SEED.EXE // RESIDUAL TRACE ACCEPTED // 50/50 TAPS");
-      goofyTraceSuccessTimer=window.setTimeout(()=>{
-        goofyTraceSuccessTimer=null;
+      logAdmin("PIXELATION SEED.EXE // RESIDUAL TRACE ACCEPTED // 50/50 TAPS");
+      pixelationTraceSuccessTimer=window.setTimeout(()=>{
+        pixelationTraceSuccessTimer=null;
         if(finished||currentStage!=="illusions")return;
         stopSeedIllusionChallenge();
         byId("seedProgramWindow").hidden=false;
         beginFileSort();
-        applyGoofyPresentation();
+        applyPixelationPresentation();
       },650);
     }
   }
   function challengeTapStatus(){
     const copy=byId("seedIllusionChallenge")?.querySelector(".seed-illusion-copy");
-    if(copy)copy.textContent="50/50 TAPS COMPLETE. THE LITTLE GUY HAS BEEN SUCCESSFULLY PRESSED.";
+    if(copy)copy.textContent="50/50 TAPS COMPLETE. THE SOURCE FRAMES HAVE BEEN RESTORED.";
   }
   function updateSeedIllusionChallenge(now){
     if(!seedIllusionActive||currentStage!=="illusions")return;
@@ -1792,7 +1787,7 @@
     const countdown=byId("seedIllusionCountdown");if(countdown)countdown.textContent=String(seconds).padStart(2,"0")+"S";
     const gameLeft=Math.max(0,Math.ceil((GAME_DURATION_MS-elapsedMs)/1000)),clock=byId("seedIllusionGameClock");
     if(clock)clock.textContent=String(Math.floor(gameLeft/60)).padStart(2,"0")+":"+String(gameLeft%60).padStart(2,"0");
-    if(goofySeedMode){
+    if(pixelationMode){
       if(countdown)countdown.textContent=String(Math.floor(gameLeft/60)).padStart(2,"0")+":"+String(gameLeft%60).padStart(2,"0");
       window.IllusionedSFX?.tickCountdown("seed-game-clock",gameLeft,{intensity:.58});
       if(gameLeft<=0)failSeedIllusionChallenge();
@@ -1867,12 +1862,12 @@
   }
   function stopSeedIllusionChallenge(){
     seedIllusionActive=false;
-    if(goofyTraceSuccessTimer!==null)window.clearTimeout(goofyTraceSuccessTimer);goofyTraceSuccessTimer=null;
+    if(pixelationTraceSuccessTimer!==null)window.clearTimeout(pixelationTraceSuccessTimer);pixelationTraceSuccessTimer=null;
     if(seedIllusionSpawnTimer!==null)window.clearInterval(seedIllusionSpawnTimer);seedIllusionSpawnTimer=null;
     if(seedIllusionFrame!==null)window.cancelAnimationFrame(seedIllusionFrame);seedIllusionFrame=null;
     seedIllusionIcons.forEach(state=>state.element.remove());seedIllusionIcons.clear();
     const field=byId("seedIllusionIconField");if(field){field.replaceChildren();field.hidden=false;}
-    const goofyPanel=byId("seedGoofyResidualTapPanel");if(goofyPanel)goofyPanel.hidden=true;
+    const pixelationPanel=byId("seedPixelationResidualTapPanel");if(pixelationPanel)pixelationPanel.hidden=true;
     const challenge=byId("seedIllusionChallenge");if(challenge)challenge.hidden=true;
     seedIllusionDeadlineAt=0;window.IllusionedSFX?.resetCountdown("seed-illusion-idle");
     if(overlay)overlay.setAttribute("aria-labelledby","seedProgramTitle");
@@ -1880,7 +1875,7 @@
   function failSeedIllusionChallenge(){
     if(!seedIllusionActive||finished)return;
     stopPixelationPresentation();
-    playGoofyFailureSound();
+    
     stopSeedIllusionChallenge();finished=true;stopSeedPngCorruption();stopAmbientMessages();
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
@@ -1900,19 +1895,19 @@
     byId("seedProgramWindow").hidden=false;
 
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
-    byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. ARCHIVE // AVATAR DATA":"LAYER 2 // ARCHIVE RECONSTRUCTION";
-    byId("seedStageTitle").textContent=goofySeedMode?"RESTORE THE PIXEL RECORDS":"RESTORE THE FILE INDEX";
-    byId("seedStageCopy").textContent=goofySeedMode?"PIXEL DATA // "+files.length+" RECORDS NEED RESTORATION.":files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
-    byId("seedFileStatus").textContent=(goofySeedMode?"E.G.O. ARCHIVE":"ARCHIVE")+" // "+files.length+" UNFILED RECORDS.";
+    byId("seedStageKicker").textContent=pixelationMode?"CYBERSPACE // E.G.O. ARCHIVE // AVATAR DATA":"LAYER 2 // ARCHIVE RECONSTRUCTION";
+    byId("seedStageTitle").textContent=pixelationMode?"RESTORE THE PIXEL FRAMES":"RESTORE THE FILE INDEX";
+    byId("seedStageCopy").textContent=pixelationMode?"PIXEL DATA // "+files.length+" RECORDS NEED RESTORATION.":files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
+    byId("seedFileStatus").textContent=(pixelationMode?"E.G.O. ARCHIVE":"ARCHIVE")+" // "+files.length+" UNFILED RECORDS.";
     const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
-    if(fileInstruction)fileInstruction.textContent=goofySeedMode
+    if(fileInstruction)fileInstruction.textContent=pixelationMode
       ?"PIXEL DATA RECOVERY // "+files.length+" RECORDS. Select a file, inspect its preview and clue, enter the answer, press VERIFY INPUT, then choose SYSTEM, ARCHIVE, or QUARANTINE. A wrong folder corrupts the record."
       :"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
-    const goofySteps=byId("seedGoofySortSteps");if(goofySteps)goofySteps.hidden=!goofySeedMode;
+    const pixelationSteps=byId("seedPixelationSortSteps");if(pixelationSteps)pixelationSteps.hidden=!pixelationMode;
     const folderDescriptions={
-      system:goofySeedMode?"E.G.O. / SYSTEM DATA":"CORE / VERIFIED",
-      archive:goofySeedMode?"PLAYER RECORDS / CYBERSPACE":"RETAINED RECORDS",
-      quarantine:goofySeedMode?"CORRUPTED PIXEL DATA":"DAMAGED / UNKNOWN"
+      system:pixelationMode?"E.G.O. / SYSTEM DATA":"CORE / VERIFIED",
+      archive:pixelationMode?"CYBERSPACE / PROMPT FRAMES":"RETAINED RECORDS",
+      quarantine:pixelationMode?"QUARANTINED / RGB FRAGMENTS":"DAMAGED / UNKNOWN"
     };
     byId("seedFolderSystemDescription").textContent=folderDescriptions.system;
     byId("seedFolderArchiveDescription").textContent=folderDescriptions.archive;
@@ -1923,14 +1918,14 @@
   }
 
   function renderFiles(){
-    if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);goofyFolderHintTimer=null;
+    if(pixelationFolderHintTimer!==null)window.clearTimeout(pixelationFolderHintTimer);pixelationFolderHintTimer=null;
     overlay?.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
     const grid=byId("seedFileGrid");grid.replaceChildren();
     files.forEach(file=>{
       const button=document.createElement("button");button.type="button";button.className="seed-file";
       button.dataset.seedFile=file.id;button.id="seedFile-"+file.id;button.setAttribute("aria-pressed","false");
-      if(goofySeedMode&&file.image){
-        const image=document.createElement("img");image.className="seed-file-meme-thumb";image.src=file.image+"?v=20261210-goofy-seed-03";image.alt="";image.loading="lazy";image.decoding="async";
+      if(pixelationMode&&file.image){
+        const image=document.createElement("img");image.className="seed-file-meme-thumb";image.src=file.image;image.alt="Pixelation source-video reference";image.loading="lazy";image.decoding="async";image.className="seed-file-reference-thumb";
         button.appendChild(image);
       }
       const name=document.createElement("strong");name.textContent=file.name;
@@ -1941,16 +1936,16 @@
     selectedFileInputAccepted=true;
   }
 
-  function normalizeGoofyFileInput(value){
+  function normalizePixelationFileInput(value){
     return String(value||"").trim().toUpperCase().replace(/[^A-Z0-9 ]/g,"").replace(/\s+/g," ");
   }
   function verifySeedFileCustomInput(){
-    if(!goofySeedMode||finished||currentStage!=="files"||!selectedFile)return;
+    if(!pixelationMode||finished||currentStage!=="files"||!selectedFile)return;
     const file=files.find(item=>item.id===selectedFile),input=byId("seedFileCustomInput");
     const status=byId("seedFileCustomInputStatus");
     if(!file||!file.customInput||!input||!status)return;
-    const accepted=[file.customInput,...(file.accepts||[])].map(normalizeGoofyFileInput);
-    if(accepted.includes(normalizeGoofyFileInput(input.value))){
+    const accepted=[file.customInput,...(file.accepts||[])].map(normalizePixelationFileInput);
+    if(accepted.includes(normalizePixelationFileInput(input.value))){
       selectedFileInputAccepted=true;
       status.textContent=file.inputMessage||"INPUT ACCEPTED // FILE UNLOCKED.";
       input.blur();
@@ -1964,15 +1959,15 @@
   }
   function selectFile(id){
     if(finished||currentStage!=="files"||sortedFiles.has(id))return;
-    if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);goofyFolderHintTimer=null;
+    if(pixelationFolderHintTimer!==null)window.clearTimeout(pixelationFolderHintTimer);pixelationFolderHintTimer=null;
     overlay.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
-    selectedFile=id;selectedFileInputAccepted=!goofySeedMode;
+    selectedFile=id;selectedFileInputAccepted=!pixelationMode;
     overlay.querySelectorAll("[data-seed-file]").forEach(button=>button.setAttribute("aria-pressed",button.dataset.seedFile===id?"true":"false"));
     const file=files.find(item=>item.id===id);
     if(file)byId("seedFileStatus").textContent="SELECTED // "+file.name+".";
     const inputPanel=byId("seedFileCustomInputPanel");
     if(inputPanel){
-      const requiresInput=goofySeedMode&&Boolean(file?.customInput);
+      const requiresInput=pixelationMode&&Boolean(file?.customInput);
       inputPanel.hidden=!requiresInput;
       overlay.classList.toggle("seed-file-input-open",requiresInput);
       if(requiresInput){
@@ -1995,7 +1990,7 @@
 
   function failSortingGame(){stopPixelationPresentation();stopSeedIllusionChallenge();stopSeedPngCorruption();
     if(finished)return;
-    playGoofyFailureSound();
+    
     finished=true;
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();stopAudio();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
@@ -2033,23 +2028,23 @@
   function placeSelectedFile(folder){
     if(!selectedFile||finished||currentStage!=="files"){byId("seedFileStatus").textContent="NO RECORD SELECTED.";window.IllusionedSFX?.play("enk");return;}
     const file=files.find(item=>item.id===selectedFile);if(!file)return;
-    if(goofySeedMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";window.IllusionedSFX?.play("enk");return;}
+    if(pixelationMode&&file.customInput&&!selectedFileInputAccepted){byId("seedFileCustomInputStatus").textContent="INPUT REQUIRED // VERIFY THE CUSTOM ANSWER FIRST.";window.IllusionedSFX?.play("enk");return;}
     if(file.destination!==folder){
       window.IllusionedSFX?.play("fileReject");
-      if(goofySeedMode){
+      if(pixelationMode){
         const correctFolder=overlay.querySelector('[data-seed-folder="'+file.destination+'"]');
         overlay.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
         correctFolder?.classList.add("is-hint-target");
         byId("seedFileStatus").textContent="NOT QUITE // "+file.name+" BELONGS IN "+file.destination.toUpperCase()+". TRY AGAIN.";
-        if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);
-        goofyFolderHintTimer=window.setTimeout(()=>{
-          correctFolder?.classList.remove("is-hint-target");goofyFolderHintTimer=null;
+        if(pixelationFolderHintTimer!==null)window.clearTimeout(pixelationFolderHintTimer);
+        pixelationFolderHintTimer=window.setTimeout(()=>{
+          correctFolder?.classList.remove("is-hint-target");pixelationFolderHintTimer=null;
         },2400);
         return;
       }
       failSortingGame();return;
     }
-    if(goofyFolderHintTimer!==null)window.clearTimeout(goofyFolderHintTimer);goofyFolderHintTimer=null;
+    if(pixelationFolderHintTimer!==null)window.clearTimeout(pixelationFolderHintTimer);pixelationFolderHintTimer=null;
     overlay.querySelectorAll(".seed-folder.is-hint-target").forEach(button=>button.classList.remove("is-hint-target"));
     window.IllusionedSFX?.play("fileSuccess");
     sortedFiles.add(file.id);
@@ -2064,9 +2059,9 @@
     window.IllusionedSFX?.play("sync");
     restoreNormalAfterData();
     currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500*seedChallengeMultiplier;byId("seedFileSort").hidden=true;
-    byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // PLAYER 1 + PLAYER 2 // CORE SYNC":"FINAL LAYER // BALANCE SYNCHRONIZATION";
-    byId("seedStageTitle").textContent=goofySeedMode?"STABILIZE THE E.G.O. CORE":"RESTORE THE "+finalTargets.length+" SIGNALS";
-    byId("seedStageCopy").textContent=goofySeedMode?"THE PIXEL RECORDS ARE SEALED. RESTORE THE FINAL CORE SIGNAL.":"THE RECORDS ARE SEALED. THE FINAL SIGNAL REMAINS.";
+    byId("seedStageKicker").textContent=pixelationMode?"CYBERSPACE // PLAYER 1 + PLAYER 2 // CORE SYNC":"FINAL LAYER // BALANCE SYNCHRONIZATION";
+    byId("seedStageTitle").textContent=pixelationMode?"STABILIZE THE E.G.O. CORE":"RESTORE THE "+finalTargets.length+" SIGNALS";
+    byId("seedStageCopy").textContent=pixelationMode?"THE PIXEL RECORDS ARE SEALED. RESTORE THE FINAL CORE SIGNAL.":"THE RECORDS ARE SEALED. THE FINAL SIGNAL REMAINS.";
     renderActiveFrequency();queueSeedPanelMove();
     logAdmin("SEED.EXE // ARCHIVE SORT COMPLETE // NORMAL VISUAL STATE RESTORED // FINAL SYNC STARTED");
   }
@@ -2077,11 +2072,11 @@
     if(layer===currentEffectLayer)return;
     currentEffectLayer=layer;overlay.dataset.spreadLayer=String(layer);
     if(layer===1){
-      byId("seedLayerLabel").textContent=goofySeedMode?"CYBERSPACE // PIXELATION":"LAYER 1 // SEED SIGNAL";
-      byId("seedLayerDescription").textContent=goofySeedMode?"I am GOD!!! // E.G.O. CORE ACTIVE // PLAYER 1 READY.":"INITIAL CORRUPTION // FREQUENCY RECOVERY IN PROGRESS.";
+      byId("seedLayerLabel").textContent=pixelationMode?"CYBERSPACE // PIXELATION":"LAYER 1 // SEED SIGNAL";
+      byId("seedLayerDescription").textContent=pixelationMode?"I am GOD!!! // E.G.O. CORE ACTIVE // PLAYER 1 READY.":"INITIAL CORRUPTION // FREQUENCY RECOVERY IN PROGRESS.";
     }else{
-      byId("seedLayerLabel").textContent=goofySeedMode?"E.G.O. ARCHIVE // PIXEL DATA":"LAYER 2 // SPREAD PATTERN";
-      byId("seedLayerDescription").textContent=goofySeedMode?"PLAYER 2 HAS JOINED! // RESTORE THE PIXEL RECORDS.":"SECONDARY CORRUPTION // ARCHIVE AND FINAL SIGNAL ACTIVE.";
+      byId("seedLayerLabel").textContent=pixelationMode?"E.G.O. ARCHIVE // PIXEL DATA":"LAYER 2 // SPREAD PATTERN";
+      byId("seedLayerDescription").textContent=pixelationMode?"PLAYER 2 HAS JOINED! // RESTORE THE PIXEL FRAMES.":"SECONDARY CORRUPTION // ARCHIVE AND FINAL SIGNAL ACTIVE.";
       if(currentStage==="waiting"||currentStage==="illusions")beginFileSort();
     }
     startEffects(layer);
@@ -2090,8 +2085,8 @@
 
   function startEffects(layer){
     stopEffects();
-    const wordRate=goofySeedMode?(layer===1?3400:1850):(layer===1?2600:1050);
-    const pixelRate=goofySeedMode?(layer===1?2800:2200):(layer===1?1800:1450);
+    const wordRate=pixelationMode?(layer===1?3400:1850):(layer===1?2600:1050);
+    const pixelRate=pixelationMode?(layer===1?2800:2200):(layer===1?1800:1450);
     spawnCorruptionWord(layer);spawnCorruptionPixels(layer);
     wordTimer=window.setInterval(()=>spawnCorruptionWord(layer),wordRate);
     pixelTimer=window.setInterval(()=>spawnCorruptionPixels(layer),pixelRate);
@@ -2108,13 +2103,13 @@
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedCorruptionLayer");if(!host)return;
     const word=document.createElement("span");word.className="seed-corruption-word";
-    const words=goofySeedMode?GOOFY_CORRUPTION_WORDS:CORRUPTION_WORDS;
+    const words=pixelationMode?PIXELATION_CORRUPTION_WORDS:CORRUPTION_WORDS;
     word.textContent=words[Math.floor(Math.random()*words.length)];
     word.style.left=(4+Math.random()*76).toFixed(1)+"%";
     word.style.top=(12+Math.random()*72).toFixed(1)+"%";
     word.style.setProperty("--seed-word-life",(layer===1?4200:2600)+Math.floor(Math.random()*900)+"ms");
     host.appendChild(word);
-    const cap=goofySeedMode?(layer===1?3:4):(layer===1?3:5);
+    const cap=pixelationMode?(layer===1?3:4):(layer===1?3:5);
     const existingWords=host.querySelectorAll(".seed-corruption-word");
     if(existingWords.length>=cap)existingWords[0]?.remove();
     word.addEventListener("animationend",()=>word.remove(),{once:true});
@@ -2123,7 +2118,7 @@
   function spawnCorruptionPixels(layer){
     if(document.hidden||!overlay||overlay.hidden||finished)return;
     const host=byId("seedCorruptionLayer");if(!host)return;
-    const count=goofySeedMode?(layer===1?1:2):(layer===1?2:4);
+    const count=pixelationMode?(layer===1?1:2):(layer===1?2:4);
     for(let i=0;i<count;i++){
       const pixel=document.createElement("i");pixel.className="seed-corruption-pixel";
       pixel.style.left=(Math.random()*96).toFixed(1)+"%";pixel.style.top=(Math.random()*96).toFixed(1)+"%";
@@ -2132,7 +2127,7 @@
       pixel.style.setProperty("--seed-pixel-life",(layer===1?850:950)+"ms");
       host.appendChild(pixel);pixel.addEventListener("animationend",()=>pixel.remove(),{once:true});
     }
-    const cap=goofySeedMode?(layer===1?5:9):(layer===1?8:16);
+    const cap=pixelationMode?(layer===1?5:9):(layer===1?8:16);
     const existingPixels=host.querySelectorAll(".seed-corruption-pixel");
     const excessPixels=Math.max(0,existingPixels.length-cap);
     for(let index=0;index<excessPixels;index++)existingPixels[index]?.remove();
@@ -2146,7 +2141,7 @@
     window.IllusionedSFX?.tickCountdown("seed-game-clock",remaining,{intensity:0.62});
     byId("seedProgressFill").style.width=Math.min(100,elapsedMs/GAME_DURATION_MS*100)+"%";
     updateLayer(elapsedMs);
-    applyGoofyPresentation();
+    applyPixelationPresentation();
     updateSeedBackgroundSpread(elapsedMs);
     if(seedIllusionActive)updateSeedIllusionChallenge(performance.now());
     if(elapsedMs>=nextInterferenceAt){nextInterferenceAt=elapsedMs+(currentStage==="final"?8500*seedChallengeMultiplier:INTERFERENCE_INTERVAL_MS);triggerProgressInterference();}
@@ -2154,21 +2149,7 @@
   }
 
   function stopTicker(){if(ticker!==null)window.clearInterval(ticker);ticker=null;}
-  function playGoofyFailureSound(){
-    if(!goofySeedMode)return;
-    try{
-      if(!goofyFailureAudio){
-        goofyFailureAudio=new Audio("./goofy%20failure.mp3?v=20261210-goofy-failure-01");
-        goofyFailureAudio.preload="auto";
-        goofyFailureAudio.volume=.82;
-      }
-      goofyFailureAudio.pause();
-      goofyFailureAudio.currentTime=0;
-      const playback=goofyFailureAudio.play();
-      if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
-    }catch(error){}
-  }
-  function stopAudio(){if(!audio)return;cancelSeedAudioFade();audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
+    function stopAudio(){if(!audio)return;cancelSeedAudioFade();audio.pause();audio.currentTime=0;audio.volume=SEED_AUDIO_VOLUME;}
 
   function cancelSeedAudioFade(){
     if(seedAudioFadeTimer!==null)window.clearInterval(seedAudioFadeTimer);
@@ -2278,11 +2259,11 @@
       const visible=mappedRecallColor(logical);
       button.dataset.recallColor=visible;
       button.classList.remove("recall-white","recall-blue","recall-yellow","recall-red","recall-image");
-      if(goofySeedMode){
+      if(pixelationMode){
         button.classList.add("recall-image");
         button.setAttribute("aria-label","Meme image choice "+(index+1));
         button.replaceChildren();
-        const src=goofyRecallImageMap[visible];
+        const src=pixelationRecallImageMap[visible];
         if(src){
           const image=document.createElement("img");image.src=src;image.alt="";image.draggable=false;image.loading="eager";
           button.appendChild(image);
@@ -2306,7 +2287,7 @@
     window.IllusionedSFX?.playUi("glitchTick");
   }
   function scheduleRecallColorSwap(){
-    if(currentStage!=="recall"||finished||goofySeedMode)return;
+    if(currentStage!=="recall"||finished||pixelationMode)return;
     const delay=1800+Math.floor(Math.random()*1000);
     recallColorSwapTimer=window.setTimeout(()=>{
       recallColorSwapTimer=null;
@@ -2391,12 +2372,12 @@
     ensureRecallRuntime();
     syncHimSkipControls();
     clearRecallTimers();recallInput=[];
-    if(goofySeedMode){
-      const images=shuffle(GOOFY_RECALL_IMAGES);
-      goofyRecallImageMap={white:images[0],blue:images[1],yellow:images[2],red:images[3]};
+    if(pixelationMode){
+      const images=shuffle(PIXELATION_RECALL_IMAGES);
+      pixelationRecallImageMap={white:images[0],blue:images[1],yellow:images[2],red:images[3]};
       recallRoundColorMap={white:"white",blue:"blue",yellow:"yellow",red:"red"};
     }else{
-      goofyRecallImageMap={};
+      pixelationRecallImageMap={};
       recallRoundColorMap={...recallColorMap};
     }
     renderRecallColorMapping();
@@ -2408,12 +2389,12 @@
     recallSeenSequences.add(candidateSequence);
     recallSequence=candidateSequence.split("|");
     byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / "+String(RECALL_LENGTHS.length).padStart(2,"0");
-    byId("seedRecallCode").textContent=goofySeedMode?"PIXEL ARRAY "+String(currentRecallStage+1).padStart(2,"0")+" // CYBERSPACE":"RECALL ERROR "+String(currentRecallStage+1).padStart(2,"0")+" // PATTERN MEMORY";
-    byId("seedRecallTitle").textContent=goofySeedMode?"REPEAT THE PIXEL SEQUENCE":"TRACE "+String(currentRecallStage+1).padStart(2,"0")+".";
-    byId("seedRecallCopy").textContent=goofySeedMode?
+    byId("seedRecallCode").textContent=pixelationMode?"PIXEL ARRAY "+String(currentRecallStage+1).padStart(2,"0")+" // CYBERSPACE":"RECALL ERROR "+String(currentRecallStage+1).padStart(2,"0")+" // PATTERN MEMORY";
+    byId("seedRecallTitle").textContent=pixelationMode?"REPEAT THE PIXEL SEQUENCE":"TRACE "+String(currentRecallStage+1).padStart(2,"0")+".";
+    byId("seedRecallCopy").textContent=pixelationMode?
       PIXELATION_ARCADE_MESSAGES[(currentRecallStage+4)%PIXELATION_ARCADE_MESSAGES.length]:
       ["A fragment returns.","The record shifts.","Nothing remains in its first position.","The signal does not repeat itself.","One trace remains."][currentRecallStage%5];
-    byId("seedRecallStatus").textContent=goofySeedMode?"PLAYER 1 // OBSERVE // PLAYER 2 // REMEMBER // LENGTH "+length:"SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
+    byId("seedRecallStatus").textContent=pixelationMode?"PLAYER 1 // OBSERVE // PLAYER 2 // REMEMBER // LENGTH "+length:"SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
     byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
     byId("seedRecallCue").className="seed-recall-cue";
     byId("seedRecallCue").replaceChildren();byId("seedRecallCue").textContent="READY";
@@ -2435,10 +2416,10 @@
         // swaps may change the button layout, but never rewrite this round.
         const visibleColor=mappedRecallColor(color);
         recallDisplaySequence[index]=visibleColor;
-        cue.className=goofySeedMode?"seed-recall-cue is-goofy-image":"seed-recall-cue is-"+visibleColor;
+        cue.className=pixelationMode?"seed-recall-cue is-pixelation-image":"seed-recall-cue is-"+visibleColor;
         cue.replaceChildren();
-        if(goofySeedMode){
-          const image=document.createElement("img");image.src=goofyRecallImageMap[visibleColor];image.alt="Memorize the meme image";image.draggable=false;
+        if(pixelationMode){
+          const image=document.createElement("img");image.src=pixelationRecallImageMap[visibleColor];image.alt="Memorize the Pixelation reference frame";image.draggable=false;
           cue.appendChild(image);
         }else cue.textContent=RECALL_COLORS.find(item=>item.id===visibleColor).label;
         window.IllusionedSFX?.play("recall"+visibleColor.charAt(0).toUpperCase()+visibleColor.slice(1));
@@ -2508,7 +2489,7 @@
     logAdmin("SEED.EXE // BALANCE RESTORED // RECOVERY CODE GENERATED");
   }
 
-  function failGame(){stopPixelationPresentation();playGoofyFailureSound();stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function failGame(){stopPixelationPresentation();stopSeedIllusionChallenge();stopSeedSortPanelDrift();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     if(finished)return;
     finished=true;
     window.IllusionedSFX?.play("glitchBurst");
@@ -2576,8 +2557,8 @@
     stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();
     if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);
     panelMoveTimeout=null;stopAudio();resetSeedPanelPosition();
-    forceGoofySeedMode=false;goofySeedMode=false;
-    if(overlay){overlay.classList.remove("seed-goofy-mode");overlay.hidden=true;}
+    forcePixelationMode=false;pixelationMode=false;
+    if(overlay){overlay.classList.remove("seed-pixelation-mode");overlay.hidden=true;}
     if(typeof window.setIllusionedProcessTitle==="function")window.setIllusionedProcessTitle("DESKTOP RESUMED");
     if(typeof resumePuppetMazeBackgroundMusic==="function")resumePuppetMazeBackgroundMusic();
     resumeSeedBackgroundAudio();
@@ -2596,12 +2577,12 @@
     networkState:audio?.networkState||0,
     errorCode:audio?.error?.code??null,
     multiplier:seedChallengeMultiplier,
-    goofyMode:goofySeedMode,
-    forcedGoofyMode:forceGoofySeedMode,
+    pixelationMode:pixelationMode,
+    forcedPixelationMode:forcePixelationMode,
     gameDurationMs:GAME_DURATION_MS,
-    goofyResidualTaps,
-    goofyResidualTapsRequired:GOOFY_RESIDUAL_TAPS_REQUIRED,
-    goofyFileInputRequired:Boolean(goofySeedMode&&files.some(file=>file.customInput)),
+    pixelationResidualTaps,
+    pixelationResidualTapsRequired:PIXELATION_RESIDUAL_TAPS_REQUIRED,
+    pixelationFileInputRequired:Boolean(pixelationMode&&files.some(file=>file.customInput)),
     layerTwoAtMs:LAYER_TWO_AT_MS,
     currentStage,
     currentChannelIndex,

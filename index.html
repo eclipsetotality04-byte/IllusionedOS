@@ -3943,7 +3943,7 @@ body.spread-phase-three #testKeyWindow {
 /* Hidden maze controls must stay hidden despite their explicit button display style. */
 #puppetTerminalMinimize[hidden]{display:none!important}
 </style>
-  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-06">
+  <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-pixelation-07">
 </head>
 <body>
 <main class="screen" id="gateScreen">
@@ -9712,19 +9712,19 @@ loopedTerminalForm.addEventListener("submit", async event => {
     showSpreadInspectionWarning("COMMAND TERMINAL // SPREAD.EXE");
     response.textContent = "SPREAD.EXE // EXECUTION WARNING REQUESTED";
   }
-  else if (normalized === "goofy seed.exe" || normalized === "run goofy seed.exe") {
+  else if (normalized === "pixelation.exe" || normalized === "run pixelation.exe") {
     if (!himAdminEntry) {
-      response.textContent = "GOOFY SEED.EXE ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
+      response.textContent = "PIXELATION.EXE ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
     } else if (typeof window.startSeedProgram === "function") {
-      const started = window.startSeedProgram("him", { goofy: true });
+      const started = window.startSeedProgram("him", { pixelation: true });
       if (started) {
-        response.textContent = "HIM ADMIN // GOOFY SEED.EXE PRE-FLIGHT OPENED // BEANS: CONTAINMENT FAILED.";
-        recordLoopedLog("HIM ADMIN // GOOFY SEED.EXE LAUNCH REQUESTED // SECRET TRACK FORCED", "ADMIN");
+        response.textContent = "HIM ADMIN // PIXELATION.EXE PRE-FLIGHT OPENED // MARK ROBER AUDIO SELECTED.";
+        recordLoopedLog("HIM ADMIN // PIXELATION.EXE LAUNCH REQUESTED // MARK ROBER AUDIO FORCED", "ADMIN");
       } else {
-        response.textContent = "GOOFY SEED.EXE COULD NOT START // ANOTHER PROCESS MAY BE ACTIVE.";
+        response.textContent = "PIXELATION.EXE COULD NOT START // ANOTHER PROCESS MAY BE ACTIVE.";
       }
     } else {
-      response.textContent = "GOOFY SEED.EXE UNAVAILABLE // PROGRAM MODULE NOT LOADED.";
+      response.textContent = "PIXELATION.EXE UNAVAILABLE // PROGRAM MODULE NOT LOADED.";
     }
   }
   else if (normalized === "seed.exe" || normalized === "run seed.exe" || normalized === "seed") {
@@ -9791,7 +9791,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN), GOOFY SEED.EXE (HIM ADMIN)" : "");
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN), PIXELATION SEED.EXE (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
@@ -11080,6 +11080,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261211-pixelation-04"></script>
+<script src="./seed-game.js?v=20261211-pixelation-05"></script>
 </body>
 </html>
