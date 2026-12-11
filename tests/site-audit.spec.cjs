@@ -2453,7 +2453,12 @@ test("SEED illusion inactivity resets on capture and maze retry restarts SEED", 
   expect(flags).toEqual({sort:false,trace:false});expect(errors).toEqual([]);
 });
 
-test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling meeting date", async ({ page }) => {
+function formatDateForTest(iso) {
+  const [year,month,day]=iso.split("-").map(Number);
+  return new Date(Date.UTC(year,month-1,day)).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).toUpperCase();
+}
+
+test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens paused Puzzle 03", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.evaluate(() => {
@@ -2473,7 +2478,6 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
     puppetMazeHexAnswerValue = String.fromCharCode(...[116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
     const keyOne = document.querySelector("#puppetPathYesAnswer1");
     const keyTwo = document.querySelector("#puppetPathYesAnswer2");
-    // A random non-empty first key is not proof of Puzzle 01 completion.
     keyOne.value = "FIRST KEY VALUE";
     keyOne.defaultValue = String.fromCharCode(...[55,51,54,53,54,53,54,52,50,101,54,53,55,56,54,53,50,100,51,48,51,53]);
     keyOne.setAttribute("value", keyOne.defaultValue);
@@ -2498,39 +2502,69 @@ test("Puppet Terminal TIMESKIP unlocks Secure Board Puzzle 03 with the rolling m
   await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
   await page.locator("#puppetTerminalInput").press("Enter");
   await expect(page.locator("#timeskipDatePrompt")).toBeVisible();
+  await expect(page.locator("#timeskipYearSelect")).toBeVisible();
+  await expect(page.locator("#timeskipMonthSelect")).toBeVisible();
+  await expect(page.locator("#timeskipDaySelect")).toBeDisabled();
 
   const meetingDates = await page.evaluate(() => {
-    const meeting = getMeetingDateForNow();
-    const iso = getMeetingDateIso();
-    const previous = new Date(Date.UTC(meeting.getUTCFullYear(), meeting.getUTCMonth(), meeting.getUTCDate() - 1));
-    const previousIso = [
-      previous.getUTCFullYear(),
-      String(previous.getUTCMonth() + 1).padStart(2, "0"),
-      String(previous.getUTCDate()).padStart(2, "0")
-    ].join("-");
-    return { iso, previousIso };
+    const parts=getMeetingDateParts();
+    const iso=getMeetingDateIso();
+    const previous = new Date(Date.UTC(parts.year, parts.month-1, parts.day-1));
+    const previousParts={
+      year:String(previous.getUTCFullYear()),
+      month:String(previous.getUTCMonth()+1).padStart(2,"0"),
+      day:String(previous.getUTCDate()).padStart(2,"0")
+    };
+    return {
+      iso,
+      year:String(parts.year),
+      month:String(parts.month).padStart(2,"0"),
+      day:String(parts.day).padStart(2,"0"),
+      previous:previousParts,
+      noteDate:document.querySelector(".meeting-note-date").getAttribute("datetime"),
+      keyNotice:getTestKeyResultsAnnouncement()
+    };
   });
-  await page.locator("#timeskipDateInput").fill(meetingDates.previousIso);
+  expect(meetingDates.noteDate).toBe(meetingDates.iso);
+  expect(meetingDates.keyNotice).toContain(formatDateForTest(meetingDates.iso));
+
+  await page.locator("#timeskipYearSelect").selectOption(meetingDates.previous.year);
+  await page.locator("#timeskipMonthSelect").selectOption(meetingDates.previous.month);
+  await page.locator("#timeskipDaySelect").selectOption(meetingDates.previous.day);
   await page.locator("#timeskipDateSubmit").click();
   await expect(page.locator("#timeskipDateStatus")).toContainText("DATE REJECTED");
   await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
+  expect(await page.evaluate(()=>timeskipPuzzleThreeActive)).toBe(false);
 
-  await page.locator("#timeskipDateInput").fill(meetingDates.iso);
+  await page.locator("#timeskipYearSelect").selectOption(meetingDates.year);
+  await page.locator("#timeskipMonthSelect").selectOption(meetingDates.month);
+  await page.locator("#timeskipDaySelect").selectOption(meetingDates.day);
+  const acceptedTimerState=await page.evaluate(()=>({remaining:sessionTimeRemaining,wasPaused:sessionTimerPaused}));
   await page.locator("#timeskipDateSubmit").click();
-  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // ACCESS RESTORED.");
-  await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
-
-  await page.evaluate(() => {
-    $("puppetTerminalOverlay").hidden = true;
-    nodeCredentialsAccepted = true;
-    messageRetrievalAccepted = true;
-    openSecureBoardWindow();
-  });
+  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
   await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
-  await expect(page.locator("#secureBoardBody")).not.toContainText(testPuzzleThreeCode());
+  await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
+  await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
+  await expect(page.locator("#secureBoardPrompt")).toHaveText("DATE SYNCHRONIZED // PUZZLE 03 ACTIVE");
+  const pausedState=await page.evaluate(()=>({
+    puzzleActive:timeskipPuzzleThreeActive,
+    sessionPaused:sessionTimerPaused,
+    terminationTimerCleared:terminationTimer===null,
+    remaining:sessionTimeRemaining
+  }));
+  expect(pausedState).toEqual({
+    puzzleActive:true,
+    sessionPaused:true,
+    terminationTimerCleared:true,
+    remaining:acceptedTimerState.remaining
+  });
+  await page.waitForTimeout(1100);
+  expect(await page.evaluate(()=>sessionTimeRemaining)).toBe(pausedState.remaining);
+
   await page.locator("#secureBoardAnswer3").fill(testPuzzleThreeCode());
   await page.locator("#secureBoardConfirm").click();
   await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
+  expect(await page.evaluate(()=>timeskipPuzzleThreeActive)).toBe(false);
   expect(errors).toEqual([]);
 });
 
