@@ -1889,7 +1889,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #25364a;
   font: 700 12px/1.8 "Roboto Mono", monospace;
 }
-.clock-one-trace{min-height:66px;padding:12px 10px;border:1px solid #0000ff;background:rgba(0,0,0,.94);color:#fff;box-shadow:0 0 12px rgba(0,0,255,.16);font-family:"Roboto Mono",monospace}.clock-one-trace-label,.clock-one-trace-footer{display:block;font:8px/1.8 "Roboto Mono",monospace;letter-spacing:.12em}.clock-one-trace-label{color:#fff}.clock-one-trace-footer{margin-top:5px;color:#7777ff;font-size:7px}
+.clock-one-trace{min-height:82px;padding:12px 10px;border:1px solid #0000ff;background:rgba(0,0,0,.94);color:#fff;box-shadow:0 0 12px rgba(0,0,255,.16);font-family:"Roboto Mono",monospace}.clock-one-trace-label{display:block;font:8px/1.8 "Roboto Mono",monospace;letter-spacing:.12em;color:#fff}.clock-one-trace-cipher{display:block;min-height:34px;margin-top:7px;color:#7777ff;font:7px/1.7 "Roboto Mono",monospace;letter-spacing:.035em;overflow-wrap:anywhere;word-break:break-all;user-select:text}
 
 
 /* Keep all desktop notes together as one upper-right bundle. */
@@ -4054,7 +4054,7 @@ body.spread-phase-three #testKeyWindow {
         <button class="note-remove-button" type="button" aria-label="Remove clock note" title="Remove note">×</button>
       </div>
       <span class="clock-one-trace-label">CLOCK_01</span>
-      <span class="clock-one-trace-footer">[ SIGNAL ARCHIVE ]</span>
+      <span id="clockOneTraceCipher" class="clock-one-trace-cipher" aria-label="Encoded account address"></span>
     </aside>
   </div>
 
@@ -11477,6 +11477,37 @@ function checkSpreadDevtoolsViewport() {
 }
 window.addEventListener("resize", checkSpreadDevtoolsViewport, {passive:true});
 window.setInterval(checkSpreadDevtoolsViewport, 900);
+
+// CLOCK_01 // encoded account trace. The note intentionally provides no cipher labels.
+(function installClockOneTraceCipher(){
+  const target = document.getElementById("clockOneTraceCipher");
+  if (!target) return;
+  const address = "https://www.instagram.com/ill.usion._ry.1/";
+  const atbash = value => value.replace(/[A-Za-z]/g, char => {
+    const base = char <= "Z" ? 65 : 97;
+    return String.fromCharCode(base + 25 - (char.charCodeAt(0) - base));
+  });
+  const rot13 = value => value.replace(/[A-Za-z]/g, char => {
+    const base = char <= "Z" ? 65 : 97;
+    return String.fromCharCode(base + (char.charCodeAt(0) - base + 13) % 26);
+  });
+  const base64 = btoa(unescape(encodeURIComponent(address)));
+  const hexadecimal = Array.from(new TextEncoder().encode(address), byte => byte.toString(16).padStart(2, "0")).join("");
+  const variants = [
+    atbash(address),
+    rot13(address),
+    base64,
+    hexadecimal,
+    Array.from(address).reverse().join("")
+  ];
+  let index = 0;
+  const render = () => {
+    target.textContent = variants[index];
+    index = (index + 1) % variants.length;
+  };
+  render();
+  window.setInterval(render, 1350);
+})();
 
 // Request all audio/effect files on initial page load; no audio-enable overlay is used.
 preloadAllAudioAssets();
