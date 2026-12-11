@@ -7868,8 +7868,14 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   loopedBootInProgress = true;
   loopedReturnShortcutAvailable = true;
   pausePrimaryCodeStreams();
-  stopAudio($("backgroundAudio"));
-  stopLoopedTheme();
+  const primaryMusic=$("backgroundAudio");
+  if(primaryMusic)primaryMusic.muted=true;
+  const secondaryMusic=$("loopedThemeAudio");
+  if(secondaryMusic){
+    secondaryMusic.loop=true;
+    secondaryMusic.muted=true;
+    primeDesktopAudioElementFromGesture(secondaryMusic);
+  }
   closeLoopedAccessGate();
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
