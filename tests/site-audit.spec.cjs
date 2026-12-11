@@ -276,7 +276,7 @@ test("static source, IDs, buttons, and local assets are consistent", async () =>
   assert.match(retroSfx, /control\.matches\("#recyclingBinLauncher,#loopedRecyclingBinLauncher"\)\)return "recycleBin1"/, "both Recycling Bin launchers must use the distinct open cue");
   assert.match(retroSfx, /case "recycleBin1":[\s\S]*?playWhoosh/, "Recycle Bin open cue must differ from empty/restore");
   assert.match(retroSfx, /return "modernMenuCommand"/, "start menu actions must use the modern menu-command feedback");
-  assert.match(retroSfx, /return "minimize"/, "minimize actions must have separate feedback");
+  assert.match(retroSfx, /return "modernWindowMinimize"/, "minimize actions must have distinct modern feedback");
   assert.match(retroSfx, /return "unlock"/, "unlock controls must use the unlock sound");
   assert.ok(retroSfx.indexOf('if(type==="checkbox"||type==="radio")') < retroSfx.indexOf('if(tag==="input"||tag==="textarea")'), "toggle controls must be classified before generic text inputs");
 
