@@ -2727,17 +2727,21 @@ test("Pixelation Residual Trace is rhythm-only and chart-synced from 00:03 using
   expect(launchState.pixelationRhythmBpm).toBe(195);
   expect(launchState.pixelationRhythmAudioStartSeconds).toBe(3);
 
-  await page.evaluate(()=>{window.__rhythmAudioTime=1.6;});
+  await page.evaluate(()=>{window.__rhythmAudioTime=2.95;});
+  await page.waitForTimeout(100);
+  expect((await page.evaluate(()=>window.getSeedSoundtrackState())).pixelationRhythmPendingNotes).toHaveLength(0);
+  await page.evaluate(()=>{window.__rhythmAudioTime=3.05;});
   const noteHandle=await page.waitForFunction(()=>window.getSeedSoundtrackState?.().pixelationRhythmPendingNotes?.find(note=>note.chartIndex===0)||false,null,{timeout:3000});
   const firstNote=await noteHandle.jsonValue();
   expect(firstNote.direction).toBe("left");
-  expect(firstNote.hitSongTime).toBe(3);
+  expect(firstNote.hitSongTime).toBe(3+1450/1000);
 
+  const firstHit=3+1450/1000,beat=60000/195000;
   const inputs=[
-    {time:3,key:"a",chartIndex:0},
-    {time:3+60000/195000,key:"s",chartIndex:1},
-    {time:3+2*60000/195000,key:";",chartIndex:2},
-    {time:3+3*60000/195000,key:"'",chartIndex:3}
+    {time:firstHit,key:"a",chartIndex:0},
+    {time:firstHit+beat,key:"s",chartIndex:1},
+    {time:firstHit+2*beat,key:";",chartIndex:2},
+    {time:firstHit+3*beat,key:"'",chartIndex:3}
   ];
   for(let index=0;index<inputs.length;index++){
     const input=inputs[index];
