@@ -2604,7 +2604,7 @@ test("Pixelation mode uses source references, a 50-note rhythm gate, and frame i
   ])expect(source).toContain(marker);
   expect(source).not.toMatch(/GOOFY|Forsaken|Sol.?s RNG|robered/i);
   for(const marker of [
-    "linear-gradient(90deg,#ff3e58 0 33.333%,#45f27b 33.333% 66.666%,#438cff 66.666% 100%)",
+    "background:linear-gradient(90deg,#ed63a8 0 25%,#dce7f2 25% 50%,#66d9e8 50% 75%,#a18bff 75% 100%)",
     "clip-path:inset(0)!important",
     "drawPixelationRgbWireCube",
     "drawPixelationRgbHexagon",
@@ -2666,6 +2666,7 @@ test("Pixelation Residual Trace follows CENSORED!! audio and accepts A, S, semic
     const analyser={
       fftSize:1024,smoothingTimeConstant:.58,
       get frequencyBinCount(){return this.fftSize/2;},
+      connect(){return this;},
       getByteFrequencyData(buffer){
         buffer.fill(0);
         for(let i=1;i<10&&i<buffer.length;i++)buffer[i]=window.__rhythmAudioLevel;
@@ -2691,6 +2692,8 @@ test("Pixelation Residual Trace follows CENSORED!! audio and accepts A, S, semic
     Object.defineProperty(performance,"now",{configurable:true,value:()=>native()+window.__seedTestOffset});
     window.__rhythmAudioTime=2.95;
   });
+  await finishSeedFrequencies(page);
+  // Pixelation doubles the five-channel reference set, so finish the second copy too.
   await finishSeedFrequencies(page);
   await expect(page.locator("#seedIllusionChallenge")).toBeVisible();
   await expect(page.locator("#seedPixelationRhythmPanel")).toBeVisible();
@@ -2733,6 +2736,7 @@ test("CENSORED!! bass onsets trigger brief Pixelation flashes and REDUCE FLASHES
     const analyser={
       fftSize:1024,smoothingTimeConstant:.58,
       get frequencyBinCount(){return this.fftSize/2;},
+      connect(){return this;},
       getByteFrequencyData(buffer){
         buffer.fill(0);
         for(let i=1;i<10&&i<buffer.length;i++)buffer[i]=window.__pixelBeatLevel;
