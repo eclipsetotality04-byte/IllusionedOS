@@ -2018,7 +2018,8 @@
     }
     const cap=goofySeedMode?(layer===1?5:9):(layer===1?8:16);
     const existingPixels=host.querySelectorAll(".seed-corruption-pixel");
-    while(existingPixels.length>cap)existingPixels[0]?.remove();
+    const excessPixels=Math.max(0,existingPixels.length-cap);
+    for(let index=0;index<excessPixels;index++)existingPixels[index]?.remove();
   }
 
   function tick(){
