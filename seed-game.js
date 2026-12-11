@@ -1005,17 +1005,20 @@
     const ctx=pixelationVisualizerCanvasContext||(pixelationVisualizerCanvasContext=canvas.getContext("2d"));
     if(!ctx){pixelationVisualizerFrame=null;return;}
     ctx.clearRect(0,0,width,height);
-    const data=pixelationVisualizerData;
-    if(pixelationAudioAnalyser&&data)pixelationAudioAnalyser.getByteFrequencyData(data);
+    const songTime=audio&&!audio.paused?audio.currentTime:performance.now()/1000;
+    const beat=Math.pow(Math.max(0,Math.sin(songTime*10.8)),5);
+    const slowWave=.5+.5*Math.sin(songTime*1.7);
+    const energy=Math.max(.12,Math.min(1,.18+beat*.68+slowWave*.14));
+    overlay?.style.setProperty("--seed-pixel-energy",energy.toFixed(3));
     const bars=48,gap=Math.max(2,Math.round(3*dpr)),barWidth=Math.max(1,(width-gap*(bars-1))/bars);
-    const now=performance.now();
     for(let i=0;i<bars;i++){
-      const sample=data?data[Math.min(data.length-1,Math.floor(i/bars*data.length))]/255:
-        (.16+.2*Math.abs(Math.sin(now*.0016+i*.57)));
-      const barHeight=Math.max(2*dpr,(.12+sample*.82)*height*.86);
+      const phase=songTime*(1.5+(i%7)*.16)+i*.57;
+      const wave=.08+.46*Math.abs(Math.sin(phase))+.28*Math.abs(Math.sin(phase*.51+i*.21))+beat*(.18+.22*Math.abs(Math.sin(i*.3)));
+      const sample=Math.min(1,wave);
+      const barHeight=Math.max(2*dpr,sample*height*.92);
       const x=i*(barWidth+gap),y=(height-barHeight)/2;
-      ctx.fillStyle="rgba(255,35,120,.72)";ctx.fillRect(x-1*dpr,y+1*dpr,barWidth,barHeight);
-      ctx.fillStyle="rgba(0,220,255,.72)";ctx.fillRect(x+1*dpr,y-1*dpr,barWidth,barHeight);
+      ctx.fillStyle="rgba(255,35,120,.62)";ctx.fillRect(x-1*dpr,y+1*dpr,barWidth,barHeight);
+      ctx.fillStyle="rgba(0,220,255,.66)";ctx.fillRect(x+1*dpr,y-1*dpr,barWidth,barHeight);
       ctx.fillStyle=i%3===0?"#fff36a":i%3===1?"#55f5ff":"#ff4fa7";
       ctx.fillRect(x,y,barWidth,barHeight);
     }
@@ -1031,24 +1034,8 @@
     pixelationPhraseIndex=Math.floor(Math.random()*PIXELATION_SUBTEXTS.length);
     cyclePixelationPhrase();
     pixelationPhraseTimer=window.setInterval(cyclePixelationPhrase,3200);
-    try{
-      const AudioContextType=window.AudioContext||window.webkitAudioContext;
-      if(AudioContextType&&audio){
-        if(!pixelationAudioContext){
-          pixelationAudioContext=new AudioContextType();
-          pixelationAudioAnalyser=pixelationAudioContext.createAnalyser();
-          pixelationAudioAnalyser.fftSize=128;
-          pixelationAudioAnalyser.smoothingTimeConstant=.82;
-          pixelationAudioSourceNode=pixelationAudioContext.createMediaElementSource(audio);
-          pixelationAudioSourceNode.connect(pixelationAudioAnalyser);
-          pixelationAudioAnalyser.connect(pixelationAudioContext.destination);
-          pixelationVisualizerData=new Uint8Array(pixelationAudioAnalyser.frequencyBinCount);
-        }
-        if(pixelationAudioContext.state==="suspended")pixelationAudioContext.resume().catch(()=>{});
-      }
-    }catch(error){
-      logAdmin("PIXELATION // AUDIO VISUALIZER FALLBACK // "+String(error?.message||error));
-    }
+    // Use the soundtrack playback clock for the pixel spectrum. Keeping the
+    // media element outside Web Audio preserves playback from the cross-origin file host.
     pixelationVisualizerFrame=window.requestAnimationFrame(drawPixelationVisualizer);
   }
 
@@ -1199,9 +1186,9 @@
     if(currentStage==="channels"){
       const channel=channels[currentChannelIndex];
       if(!channel){allChannelsMatched();return;}
-      byId("seedStageKicker").textContent="FREQUENCY MATCHING // SITE BALANCE RECOVERY";
-      byId("seedStageTitle").textContent="ALIGN THE SIGNAL";
-      byId("seedStageCopy").textContent="ONE SIGNAL. "+channels.length+" REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
+      byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. CORE // PLAYER 1 READY":"FREQUENCY MATCHING // SITE BALANCE RECOVERY";
+      byId("seedStageTitle").textContent=goofySeedMode?"ALIGN THE CYBERSPACE SIGNAL":"ALIGN THE SIGNAL";
+      byId("seedStageCopy").textContent=goofySeedMode?"PLAYER 1! READY! MATCH THE CORE FREQUENCY. THE SYSTEM CLAIMS IT IS TOTALLY HARMLESS.":"ONE SIGNAL. "+channels.length+" REFERENCES. NOTHING HOLDS ITS SHAPE FOR LONG.";
       byId("seedActiveFrequencyTitle").textContent="FREQUENCY "+String(channel.id).padStart(2,"0");
       byId("seedActiveFrequencyCount").textContent=(currentChannelIndex+1)+" / "+channels.length;
       byId("seedFrequencyHelp").textContent=channel.targets.length+(channel.targets.length===1?" MATCH REQUIRED.":" MATCHES REQUIRED.");
@@ -1213,9 +1200,9 @@
       panel.hidden=false;byId("seedFileSort").hidden=true;updateFrequencyWave();return;
     }
     if(currentStage==="final"){
-      byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
-      byId("seedStageTitle").textContent="STABILIZE THE SIGNAL";
-      byId("seedStageCopy").textContent="FINAL LAYER // "+finalTargets.length+" REFERENCES REMAIN.";
+      byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. CORE // FINAL SYNC":"FINAL LAYER // BALANCE SYNCHRONIZATION";
+      byId("seedStageTitle").textContent=goofySeedMode?"STABILIZE THE E.G.O. CORE":"STABILIZE THE SIGNAL";
+      byId("seedStageCopy").textContent=goofySeedMode?"PLAYER 1 + PLAYER 2 // "+finalTargets.length+" CORE SIGNALS REMAIN.":"FINAL LAYER // "+finalTargets.length+" REFERENCES REMAIN.";
       byId("seedActiveFrequencyTitle").textContent="FINAL FREQUENCY "+String(currentFinalIndex+1).padStart(2,"0");
       byId("seedActiveFrequencyCount").textContent=(currentFinalIndex+1)+" / "+finalTargets.length;
       byId("seedFrequencyHelp").textContent="FINAL SYNCHRONIZATION // ONE MATCH REQUIRED.";
@@ -1556,10 +1543,10 @@
     if(GAME_DURATION_MS-elapsedMs>EARLY_ILLUSION_MIN_REMAINING_MS){beginSeedIllusionChallenge();return;}
     if(elapsedMs<LAYER_TWO_AT_MS){
       currentStage="waiting";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;
-      byId("seedStageKicker").textContent="FREQUENCIES 01–"+String(channels.length).padStart(2,"0")+" // ACCEPTED";
-      byId("seedStageTitle").textContent="SIGNALS HELD";
-      byId("seedStageCopy").textContent="FREQUENCIES HELD // ARCHIVE SEALED.";
-      byId("seedLayerDescription").textContent="ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
+      byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE BUFFER // PLAYER 2 JOINING":"FREQUENCIES 01–"+String(channels.length).padStart(2,"0")+" // ACCEPTED";
+      byId("seedStageTitle").textContent=goofySeedMode?"PLAYER 2 HAS JOINED!":"SIGNALS HELD";
+      byId("seedStageCopy").textContent=goofySeedMode?"PLAYER 1 + PLAYER 2 // 777 HP // E.G.O. CORE LOADING.":"FREQUENCIES HELD // ARCHIVE SEALED.";
+      byId("seedLayerDescription").textContent=goofySeedMode?"CYBERSPACE // PLAYER 2 ONLINE // 777 HP.":"ALL "+channels.length+" FREQUENCIES HELD.";syncHimSkipControls();
     }else beginFileSort();
   }
   function beginSeedIllusionChallenge(){
@@ -1580,15 +1567,15 @@
       if(panel)panel.hidden=false;
       if(field)field.hidden=true;
       if(target)target.disabled=false;
-      byId("seedIllusionHeading").textContent="MARK NEEDS EXACTLY 50 TAPS.";
-      challenge.querySelector(".seed-illusion-copy").textContent="THE MARK-ROBER RESIDUAL IS STUCK. TAP THE IMAGE 50 TIMES TO RELEASE THE FILES.";
+      byId("seedIllusionHeading").textContent="PIXEL TRACE // 50 TAPS REQUIRED.";
+      challenge.querySelector(".seed-illusion-copy").textContent="CYBERSPACE RESIDUAL DATA IS JAMMED. TAP THE PIXEL TRACE 50 TIMES TO RESTORE THE AVATAR RECORD.";
       const inputLabel=challenge.querySelector(".seed-illusion-readouts span:nth-child(2)");
       if(inputLabel)inputLabel.firstChild.textContent="TIME LEFT ";
       byId("seedGoofyResidualCount").textContent="00 / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
       byId("seedIllusionProgress").textContent="RESIDUAL TAPS: 00 / "+GOOFY_RESIDUAL_TAPS_REQUIRED;
       seedIllusionDeadlineAt=startedAt+GAME_DURATION_MS;
       byId("seedIllusionCountdown").textContent="15:00";
-      byId("seedLayerDescription").textContent="GOOFY RESIDUAL TRACE // 50 IMAGE TAPS REQUIRED // FIFTEEN MINUTES TOTAL.";
+      byId("seedLayerDescription").textContent="CYBERSPACE // PIXEL TRACE // 50 TAPS REQUIRED // SESSION 15:00.";
       updateSeedIllusionChallenge(performance.now());
       logAdmin("GOOFY SEED.EXE // MARK ROBER RESIDUAL TRACE // 50 TAPS REQUIRED");
       return;
@@ -1780,19 +1767,19 @@
     stopSeedIllusionChallenge();stopSeedSortPanelDrift();byId("seedProgramWindow").hidden=false;
 
     currentStage="files";byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=false;
-    byId("seedStageKicker").textContent="LAYER 2 // ARCHIVE RECONSTRUCTION";
-    byId("seedStageTitle").textContent="RESTORE THE FILE INDEX";
-    byId("seedStageCopy").textContent=files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
-    byId("seedFileStatus").textContent="ARCHIVE // "+files.length+" UNFILED RECORDS.";
+    byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // E.G.O. ARCHIVE // AVATAR DATA":"LAYER 2 // ARCHIVE RECONSTRUCTION";
+    byId("seedStageTitle").textContent=goofySeedMode?"RESTORE THE PIXEL RECORDS":"RESTORE THE FILE INDEX";
+    byId("seedStageCopy").textContent=goofySeedMode?"PIXEL DATA // "+files.length+" RECORDS NEED RESTORATION.":files.length+" RECORDS REMAIN // THEIR ORIGINS ARE OBSCURED.";
+    byId("seedFileStatus").textContent=(goofySeedMode?"E.G.O. ARCHIVE":"ARCHIVE")+" // "+files.length+" UNFILED RECORDS.";
     const fileInstruction=byId("seedFileSort").querySelector(".seed-copy");
     if(fileInstruction)fileInstruction.textContent=goofySeedMode
-      ?"GOOFY SORT // "+files.length+" FILES. Select a card, answer its custom prompt, press VERIFY INPUT, then choose one folder. A wrong folder fails the archive."
+      ?"PIXEL DATA RECOVERY // "+files.length+" RECORDS. Select a file, inspect its preview and clue, enter the answer, press VERIFY INPUT, then choose SYSTEM, ARCHIVE, or QUARANTINE. A wrong folder corrupts the record."
       :"Select one file, then place it in the folder that matches its origin. All "+files.length+" records must be filed correctly.";
     const goofySteps=byId("seedGoofySortSteps");if(goofySteps)goofySteps.hidden=!goofySeedMode;
     const folderDescriptions={
-      system:goofySeedMode?"CREATORS / CHESS / LAB NOTES":"CORE / VERIFIED",
-      archive:goofySeedMode?"GAME CLIPS / RNG / SAVED RECORDS":"RETAINED RECORDS",
-      quarantine:goofySeedMode?"ODD / CURSED / UNKNOWN FILES":"DAMAGED / UNKNOWN"
+      system:goofySeedMode?"E.G.O. / SYSTEM DATA":"CORE / VERIFIED",
+      archive:goofySeedMode?"PLAYER RECORDS / CYBERSPACE":"RETAINED RECORDS",
+      quarantine:goofySeedMode?"CORRUPTED PIXEL DATA":"DAMAGED / UNKNOWN"
     };
     byId("seedFolderSystemDescription").textContent=folderDescriptions.system;
     byId("seedFolderArchiveDescription").textContent=folderDescriptions.archive;
@@ -1924,9 +1911,9 @@
     window.IllusionedSFX?.play("sync");
     restoreNormalAfterData();
     currentStage="final";currentFinalIndex=0;nextInterferenceAt=elapsedMs+8500*seedChallengeMultiplier;byId("seedFileSort").hidden=true;
-    byId("seedStageKicker").textContent="FINAL LAYER // BALANCE SYNCHRONIZATION";
-    byId("seedStageTitle").textContent="RESTORE THE "+finalTargets.length+" SIGNALS";
-    byId("seedStageCopy").textContent="THE RECORDS ARE SEALED. THE FINAL SIGNAL REMAINS.";
+    byId("seedStageKicker").textContent=goofySeedMode?"CYBERSPACE // PLAYER 1 + PLAYER 2 // CORE SYNC":"FINAL LAYER // BALANCE SYNCHRONIZATION";
+    byId("seedStageTitle").textContent=goofySeedMode?"STABILIZE THE E.G.O. CORE":"RESTORE THE "+finalTargets.length+" SIGNALS";
+    byId("seedStageCopy").textContent=goofySeedMode?"THE PIXEL RECORDS ARE SEALED. RESTORE THE FINAL CORE SIGNAL.":"THE RECORDS ARE SEALED. THE FINAL SIGNAL REMAINS.";
     renderActiveFrequency();queueSeedPanelMove();
     logAdmin("SEED.EXE // ARCHIVE SORT COMPLETE // NORMAL VISUAL STATE RESTORED // FINAL SYNC STARTED");
   }
@@ -2264,16 +2251,12 @@
     recallSeenSequences.add(candidateSequence);
     recallSequence=candidateSequence.split("|");
     byId("seedRecallCount").textContent=String(currentRecallStage+1).padStart(2,"0")+" / "+String(RECALL_LENGTHS.length).padStart(2,"0");
-    byId("seedRecallCode").textContent="RECALL ERROR "+String(currentRecallStage+1).padStart(2,"0")+" // PATTERN MEMORY";
-    byId("seedRecallTitle").textContent="TRACE "+String(currentRecallStage+1).padStart(2,"0")+".";
-    byId("seedRecallCopy").textContent=[
-      "A fragment returns.",
-      "The record shifts.",
-      "Nothing remains in its first position.",
-      "The signal does not repeat itself.",
-      "One trace remains."
-    ][currentRecallStage%5];
-    byId("seedRecallStatus").textContent="SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
+    byId("seedRecallCode").textContent=goofySeedMode?"PIXEL ARRAY "+String(currentRecallStage+1).padStart(2,"0")+" // CYBERSPACE":"RECALL ERROR "+String(currentRecallStage+1).padStart(2,"0")+" // PATTERN MEMORY";
+    byId("seedRecallTitle").textContent=goofySeedMode?"REPEAT THE PIXEL SEQUENCE":"TRACE "+String(currentRecallStage+1).padStart(2,"0")+".";
+    byId("seedRecallCopy").textContent=goofySeedMode?
+      PIXELATION_ARCADE_MESSAGES[(currentRecallStage+4)%PIXELATION_ARCADE_MESSAGES.length]:
+      ["A fragment returns.","The record shifts.","Nothing remains in its first position.","The signal does not repeat itself.","One trace remains."][currentRecallStage%5];
+    byId("seedRecallStatus").textContent=goofySeedMode?"PLAYER 1 // OBSERVE // PLAYER 2 // REMEMBER // LENGTH "+length:"SEQUENCE LENGTH // "+length+" // PREPARING PLAYBACK";
     byId("seedRecallProgress").textContent="INPUT // 00 / "+String(length).padStart(2,"0");
     byId("seedRecallCue").className="seed-recall-cue";
     byId("seedRecallCue").replaceChildren();byId("seedRecallCue").textContent="READY";
@@ -2350,7 +2333,7 @@
     }
   }
 
-  function completeGame(){stopRecallDisruption();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
+  function completeGame(){stopPixelationPresentation();stopRecallDisruption();clearDuplicateFrequencyPanel();stopSeedPngCorruption();stopAmbientMessages();
     window.IllusionedSFX?.play("successFanfare");
     finished=true;stopTicker();stopEffects();stopSeedBackgroundSpread();clearInterference();cancelSeedAudioFade();if(panelMoveTimeout!==null)window.clearTimeout(panelMoveTimeout);panelMoveTimeout=null;resetSeedPanelPosition();
     byId("seedFrequencyPanel").hidden=true;byId("seedFileSort").hidden=true;byId("seedRecallError").hidden=true;byId("seedResult").hidden=false;
