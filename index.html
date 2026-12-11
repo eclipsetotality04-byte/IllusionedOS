@@ -2429,7 +2429,26 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
 .looped-desktop-icon{display:flex;min-height:108px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:8px 4px;border:1px solid transparent;background:rgba(0,0,0,.13);color:#ddd;font:9px var(--mono);text-align:center;cursor:pointer}
 .looped-desktop-icon:hover,.looped-desktop-icon:focus-visible{outline:1px solid #7777ff;background:rgba(40,40,120,.2)}
 .looped-desktop-icon img{width:60px;height:60px;object-fit:contain}
-#loopedLemniscateLauncher[hidden]{display:none!important}
+#loopedLemniscateLauncher[hidden],#loopedPixelationLauncher[hidden]{display:none!important}
+.looped-pixelation-glyph{
+  position:relative;overflow:hidden;
+  border-color:#5252ff;
+  background:
+    linear-gradient(135deg,rgba(255,45,80,.22),transparent 42%),
+    linear-gradient(225deg,rgba(48,255,150,.2),transparent 48%),
+    linear-gradient(315deg,rgba(65,120,255,.26),transparent 54%),
+    #050515;
+  color:#f2f2ff;
+  font:700 30px/1 "Press Start 2P","Roboto Mono",monospace;
+  text-shadow:-2px 0 rgba(255,45,80,.8),2px 0 rgba(0,220,255,.85),0 0 12px rgba(100,100,255,.8);
+}
+.looped-pixelation-glyph span{
+  position:absolute;right:5px;bottom:5px;
+  color:#63ffb1;font:700 11px/1 "Roboto Mono",monospace;
+  text-shadow:0 0 8px rgba(65,255,170,.9);
+}
+#loopedPixelationLauncher:not([hidden]){border-color:rgba(85,85,255,.38);background:rgba(28,28,120,.16)}
+#loopedPixelationLauncher:hover,#loopedPixelationLauncher:focus-visible{outline:1px solid #6b6bff;background:rgba(60,60,180,.24)}
 #loopedRecyclingBinLauncher{
   position:absolute;top:auto;right:8px;bottom:50px;left:auto;z-index:3;
   width:104px;min-height:108px;display:none;
@@ -4533,6 +4552,10 @@ The silence between them is not empty.</div>
       <button class="looped-desktop-icon" id="loopedEventViewerLauncher" type="button" aria-label="Open Event Viewer">
         <img src="./notepad.png" alt="">
         <span>EVENT VIEWER</span>
+      </button>
+      <button class="looped-desktop-icon looped-pixelation-shortcut" id="loopedPixelationLauncher" type="button" aria-label="Launch Pixelation rhythm game" title="HIM ADMIN // PIXELATION.EXE" hidden>
+        <span class="looped-icon-glyph looped-pixelation-glyph" aria-hidden="true">P<span>×</span></span>
+        <span>PIXELATION.EXE</span>
       </button>
       <button class="looped-desktop-icon" id="loopedLemniscateLauncher" type="button" aria-label="Open Lemniscate Panel" hidden>
         <img src="./My%20Computer.png" alt="">
@@ -7810,6 +7833,7 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
+  $("loopedPixelationLauncher").hidden = !himAdminEntry;
   ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(id => {
     $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(id).style.zIndex = "";
@@ -8258,6 +8282,16 @@ $("loopedDesktopFullscreen").addEventListener("click", event => {
 });
 document.addEventListener("fullscreenchange", updateLoopedDesktopFullscreenButton);
 $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("terminal"));
+$("loopedPixelationLauncher").addEventListener("click", () => {
+  if(!himAdminEntry)return;
+  const started=typeof window.startSeedProgram==="function"&&window.startSeedProgram("him",{pixelation:true});
+  if(started){
+    $("loopedDesktopStatusLine").textContent="HIM ADMIN // PIXELATION PRE-FLIGHT OPEN";
+    recordLoopedLog("HIM DESKTOP SHORTCUT // PIXELATION.EXE LAUNCH REQUESTED","ADMIN");
+  }else{
+    $("loopedDesktopStatusLine").textContent="PIXELATION BUSY // CLOSE THE ACTIVE PROCESS FIRST";
+  }
+});
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 $("loopedEventViewerLauncher").addEventListener("click", () => openLoopedApp("events"));
@@ -9712,7 +9746,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
     showSpreadInspectionWarning("COMMAND TERMINAL // SPREAD.EXE");
     response.textContent = "SPREAD.EXE // EXECUTION WARNING REQUESTED";
   }
-  else if (normalized === "pixelation.exe" || normalized === "run pixelation.exe") {
+  else if (["pixelation.exe","run pixelation.exe","pixelated","pixelated seed.exe","run pixelated seed.exe","censored!!"].includes(normalized)) {
     if (!himAdminEntry) {
       response.textContent = "PIXELATION.EXE ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
     } else if (typeof window.startSeedProgram === "function") {
@@ -9791,7 +9825,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN), PIXELATION SEED.EXE (HIM ADMIN)" : "");
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN), PIXELATION.EXE / PIXELATED / CENSORED!! (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
