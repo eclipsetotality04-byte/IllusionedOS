@@ -9394,10 +9394,16 @@ function resetTestKeyProceedFlow(){
 }
 
 function testKeyAnswersMatch(){
-  const keyOne=$("puppetPathYesAnswer1").value.trim();
-  const keyTwo=$("puppetPathYesAnswer2").value.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
-  const mazeAnswer=puppetMazeHexAnswerValue.trim().toLowerCase().replace(/[^a-z0-9]/g,"");
-  return Boolean(keyOne&&keyTwo&&mazeAnswer&&keyTwo===mazeAnswer);
+  const keyOneInput=$("puppetPathYesAnswer1");
+  const keyTwoInput=$("puppetPathYesAnswer2");
+  const normalize=value=>String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+  // KEY #1 is issued by a completed SEED.EXE recovery. Its defaultValue is
+  // populated by syncSeedRecoveryCodeToTestKey; arbitrary text must not pass.
+  const keyOne=normalize(keyOneInput.value);
+  const issuedKeyOne=normalize(keyOneInput.defaultValue||keyOneInput.getAttribute("value"));
+  const keyTwo=normalize(keyTwoInput.value);
+  const mazeAnswer=normalize(puppetMazeHexAnswerValue);
+  return Boolean(issuedKeyOne&&keyOne&&keyOne===issuedKeyOne&&keyTwo&&mazeAnswer&&keyTwo===mazeAnswer);
 }
 
 function updateTestKeyProceedCountdown(){
