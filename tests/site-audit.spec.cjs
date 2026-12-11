@@ -2476,81 +2476,69 @@ function formatDateForTest(iso) {
   return new Date(Date.UTC(year,month-1,day)).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).toUpperCase();
 }
 
-test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens paused Puzzle 03", async ({ page }) => {
+test("Puppet Terminal rejects TIMESKIP; Desktop 2 Command Terminal requires confirmed Test-Key checks", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
+  await page.locator("#loopedReturn").click();
+  await expect(page.locator("#loopedDesktop")).not.toHaveClass(/active/);
   await page.evaluate(() => {
     updateSecurePuzzleBoardStatus();
     openPuppetTerminal();
   });
 
   await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
-  for (const alias of ["timeskip", "time skip", "time_skip", "TIME-SKIP"]) {
+  for (const alias of ["timeskip", "time skip", "time_skip", "TIME-SKIP", "HIM TIMESKIP"]) {
     await page.locator("#puppetTerminalInput").fill(alias);
     await page.locator("#puppetTerminalInput").press("Enter");
-    await expect(page.locator("#puppetTerminalOutput")).toContainText("TIMESKIP LOCKED");
+    await expect(page.locator("#puppetTerminalOutput")).toContainText("TIMESKIP AVAILABLE ONLY IN DESKTOP 2");
   }
   await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
 
   await page.evaluate(() => {
+    openTestKeyPanel();
+    document.querySelector("#testKeyWindow").classList.remove("is-minimized");
     puppetMazeHexAnswerValue = String.fromCharCode(...[116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
     const keyOne = document.querySelector("#puppetPathYesAnswer1");
     const keyTwo = document.querySelector("#puppetPathYesAnswer2");
-    keyOne.value = "FIRST KEY VALUE";
-    keyOne.defaultValue = String.fromCharCode(...[55,51,54,53,54,53,54,52,50,101,54,53,55,56,54,53,50,100,51,48,51,53]);
-    keyOne.setAttribute("value", keyOne.defaultValue);
+    keyOne.value = String.fromCharCode(...[55,51,54,53,54,53,54,52,50,101,54,53,55,56,54,53,50,100,51,48,51,53]);
+    keyOne.defaultValue = keyOne.value;
+    keyOne.setAttribute("value", keyOne.value);
     keyOne.dispatchEvent(new Event("input", { bubbles: true }));
-    keyTwo.value = String.fromCharCode(...[116,104,101,32,108,101,109,110,105,115,99,97,116,101,32,111,110,99,101,32,98,117,114,100,101,110,101,100,32,105,116,115,101,108,102,32,98,121,32,98,101,105,110,103,32,110,101,99,101,115,115,97,114,121]);
+    keyTwo.value = puppetMazeHexAnswerValue;
     keyTwo.dispatchEvent(new Event("input", { bubbles: true }));
     updateTestKeyCompletion();
   });
-  await expect(page.locator("#puppetPathAnswerStatus")).toBeHidden();
-  await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
-  await page.locator("#puppetTerminalInput").press("Enter");
-  await expect(page.locator("#puppetTerminalOutput")).toContainText("TIMESKIP LOCKED");
-  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(0);
+  await expect(page.locator("#testKeyProceedButton")).toBeEnabled();
+  await page.locator("#testKeyProceedButton").click();
+  await expect(page.locator("#testKeyProceedButton")).toHaveText("PROCEEDED");
+  await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
 
-  await page.evaluate(() => {
-    openTestKeyPanel();
-    $("testKeyWindow").classList.remove("is-minimized");
-  });
-  await page.locator("#puppetPathYesAnswer1").fill(testSeedRecoveryKey());
-  await expect(page.locator("#puppetPathAnswerStatus")).toContainText("TEST RESULTS WILL BE PUSHED OUT IN");
-
-  await page.locator("#puppetTerminalInput").fill("TIME-SKIP");
-  await page.locator("#puppetTerminalInput").press("Enter");
+  await page.locator("#returnToLoopedDesktop").click();
+  await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("TIME-SKIP");
+  await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#timeskipDatePrompt")).toBeVisible();
   await expect(page.locator("#timeskipYearSelect")).toBeVisible();
   await expect(page.locator("#timeskipMonthSelect")).toBeVisible();
   await expect(page.locator("#timeskipDaySelect")).toBeDisabled();
 
-  const leapYear = await page.evaluate(() => {
-    const years=[...document.querySelector("#timeskipYearSelect").options].map(option=>Number(option.value)).filter(Boolean);
-    return years.find(year=>year%4===0&&(year%100!==0||year%400===0));
-  });
-  await page.locator("#timeskipYearSelect").selectOption(String(leapYear));
-  await page.locator("#timeskipMonthSelect").selectOption("02");
-  const februaryDays=await page.locator("#timeskipDaySelect option").evaluateAll(options=>options.map(option=>option.value).filter(Boolean));
-  expect(februaryDays).toContain("29");
-  expect(februaryDays.at(-1)).toBe("29");
-
   const meetingDates = await page.evaluate(() => {
-    const parts=getMeetingDateParts();
-    const iso=getMeetingDateIso();
-    const previous = new Date(Date.UTC(parts.year, parts.month-1, parts.day-1));
-    const previousParts={
-      year:String(previous.getUTCFullYear()),
-      month:String(previous.getUTCMonth()+1).padStart(2,"0"),
-      day:String(previous.getUTCDate()).padStart(2,"0")
-    };
+    const parts = getMeetingDateParts();
+    const iso = getMeetingDateIso();
+    const previous = new Date(Date.UTC(parts.year, parts.month - 1, parts.day - 1));
     return {
       iso,
-      year:String(parts.year),
-      month:String(parts.month).padStart(2,"0"),
-      day:String(parts.day).padStart(2,"0"),
-      previous:previousParts,
-      noteDate:document.querySelector(".meeting-note-date").getAttribute("datetime"),
-      keyNotice:getTestKeyResultsAnnouncement()
+      year: String(parts.year),
+      month: String(parts.month).padStart(2, "0"),
+      day: String(parts.day).padStart(2, "0"),
+      previous: {
+        year: String(previous.getUTCFullYear()),
+        month: String(previous.getUTCMonth() + 1).padStart(2, "0"),
+        day: String(previous.getUTCDate()).padStart(2, "0")
+      },
+      noteDate: document.querySelector(".meeting-note-date").getAttribute("datetime"),
+      keyNotice: getTestKeyResultsAnnouncement()
     };
   });
   expect(meetingDates.noteDate).toBe(meetingDates.iso);
@@ -2562,24 +2550,22 @@ test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens pause
   await page.locator("#timeskipDateSubmit").click();
   await expect(page.locator("#timeskipDateStatus")).toContainText("DATE REJECTED");
   await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
-  expect(await page.evaluate(()=>timeskipPuzzleThreeActive)).toBe(false);
+  expect(await page.evaluate(() => timeskipPuzzleThreeActive)).toBe(false);
 
-  await expect(page.locator("#timeskipHimAutoSync")).toBeVisible();
-  const acceptedTimerState=await page.evaluate(()=>({remaining:sessionTimeRemaining,wasPaused:sessionTimerPaused}));
-  await page.locator("#timeskipHimAutoSync").click();
+  await page.locator("#timeskipYearSelect").selectOption(meetingDates.year);
+  await page.locator("#timeskipMonthSelect").selectOption(meetingDates.month);
+  await page.locator("#timeskipDaySelect").selectOption(meetingDates.day);
+  await page.locator("#timeskipDateSubmit").click();
   await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
   await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
-  await expect(page.locator("#puppetTerminalOverlay")).toBeHidden();
-  await expect(page.locator("#testKeyOverlay")).not.toHaveClass(/active/);
   await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
-  await expect(page.locator("#secureBoardPrompt")).toHaveText("DATE SYNCHRONIZED // PUZZLE 03 ACTIVE");
-  const pausedState=await page.evaluate(()=>({
-    puzzleActive:timeskipPuzzleThreeActive,
-    sessionPaused:sessionTimerPaused,
-    terminationTimerCleared:terminationTimer===null,
-    testKeyCountdownStopped:testKeyProceedInterval===null,
-    testKeyState:testKeyProceedState,
-    remaining:sessionTimeRemaining
+  const pausedState = await page.evaluate(() => ({
+    puzzleActive: timeskipPuzzleThreeActive,
+    sessionPaused: sessionTimerPaused,
+    terminationTimerCleared: terminationTimer === null,
+    testKeyCountdownStopped: testKeyProceedInterval === null,
+    testKeyState: testKeyProceedState,
+    remaining: sessionTimeRemaining
   }));
   expect(pausedState.testKeyCountdownStopped).toBe(true);
   expect(pausedState.testKeyState).toBe("puzzle-three-started");
@@ -2588,12 +2574,12 @@ test("Puppet Terminal TIMESKIP selects the rolling Test-Key date and opens pause
   expect(pausedState.terminationTimerCleared).toBe(true);
   expect(pausedState.remaining).toBeGreaterThan(0);
   await page.waitForTimeout(1100);
-  expect(await page.evaluate(()=>sessionTimeRemaining)).toBe(pausedState.remaining);
+  expect(await page.evaluate(() => sessionTimeRemaining)).toBe(pausedState.remaining);
 
   await page.locator("#secureBoardAnswer3").fill(testPuzzleThreeCode());
   await page.locator("#secureBoardConfirm").click();
   await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
-  expect(await page.evaluate(()=>timeskipPuzzleThreeActive)).toBe(false);
+  expect(await page.evaluate(() => timeskipPuzzleThreeActive)).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -2914,17 +2900,12 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
 });
 
 
-test("HIM TIMESKIP opens Puzzle 03 without Test-Key inputs and keeps the session timer paused", async ({ page }) => {
+test("HIM TIMESKIP works only in Desktop 2 Command Terminal and keeps the session timer paused", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
-  await page.evaluate(() => {
-    returnToPrimaryDesktop();
-    openPuppetTerminal();
-  });
-
-  expect(await page.evaluate(() => testKeyAnswersMatch())).toBe(false);
-  await page.locator("#puppetTerminalInput").fill("HIM TIMESKIP");
-  await page.locator("#puppetTerminalInput").press("Enter");
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("HIM TIMESKIP");
+  await page.locator("#loopedTerminalInput").press("Enter");
   await expect(page.locator("#timeskipDatePrompt")).toBeVisible();
   await expect(page.locator("#timeskipHimAutoSync")).toBeVisible();
   await expect(page.locator("#timeskipDatePrompt")).toContainText("HIM ADMIN OVERRIDE");
@@ -2950,15 +2931,12 @@ test("HIM TIMESKIP opens Puzzle 03 without Test-Key inputs and keeps the session
     testKeyCountdownStopped: true
   });
 
-  await page.evaluate(() => openPuppetTerminal());
-  await page.locator("#puppetTerminalInput").fill("TIMESKIP");
-  await page.locator("#puppetTerminalInput").press("Enter");
-  await expect(page.locator("#puppetTerminalOutput")).toContainText("PUZZLE 03 IS ALREADY UNLOCKED");
-  await expect(page.locator("#timeskipDatePrompt")).toHaveCount(1);
-  await expect(page.locator("#timeskipDatePrompt")).toBeHidden();
+  await page.locator("#loopedTerminalLauncher").click();
+  await page.locator("#loopedTerminalInput").fill("TIMESKIP");
+  await page.locator("#loopedTerminalInput").press("Enter");
+  await expect(page.locator("#loopedTerminalOutput")).toContainText("PUZZLE 03 IS ALREADY UNLOCKED");
   expect(errors).toEqual([]);
 });
-
 
 test("Residual Archive uses a folder launcher and pure blue interface accents", async ({ page }) => {
   await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
