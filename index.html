@@ -4554,10 +4554,6 @@ The silence between them is not empty.</div>
         <img src="./notepad.png" alt="">
         <span>EVENT VIEWER</span>
       </button>
-      <button class="looped-desktop-icon looped-pixelation-shortcut" id="loopedPixelationLauncher" type="button" aria-label="Launch Pixelation rhythm game" title="HIM ADMIN // PIXELATION.EXE" hidden>
-        <span class="looped-icon-glyph looped-pixelation-glyph" aria-hidden="true">P<span>×</span></span>
-        <span>PIXELATION.EXE</span>
-      </button>
       <button class="looped-desktop-icon" id="loopedLemniscateLauncher" type="button" aria-label="Open Lemniscate Panel" hidden>
         <img src="./My%20Computer.png" alt="">
         <span>LEMNISCATE PANEL</span>
@@ -7933,7 +7929,6 @@ async function enterLoopedIllusion(statusLine = "RE-ENTRY CHECK COMPLETE", launc
   $("payloadScreen").classList.add("looped-illusion-active");
   $("loopedDesktop").classList.add("active");
   $("loopedDesktop").setAttribute("aria-hidden", "false");
-  $("loopedPixelationLauncher").hidden = !himAdminEntry;
   ["loopedTerminalWindow", "loopedArchiveWindow", "loopedLogsWindow", "loopedEventViewerWindow", "loopedHelpWindow", "loopedLemniscatePanelWindow", "loopedRecyclingBinWindow"].forEach(id => {
     $(id).classList.remove("active", "is-minimized", "is-maximized", "is-front");
     $(id).style.zIndex = "";
@@ -8390,16 +8385,6 @@ $("loopedDesktopFullscreen").addEventListener("click", event => {
 });
 document.addEventListener("fullscreenchange", updateLoopedDesktopFullscreenButton);
 $("loopedTerminalLauncher").addEventListener("click", () => openLoopedApp("terminal"));
-$("loopedPixelationLauncher").addEventListener("click", () => {
-  if(!himAdminEntry)return;
-  const started=typeof window.startSeedProgram==="function"&&window.startSeedProgram("him",{pixelation:true});
-  if(started){
-    $("loopedDesktopStatusLine").textContent="HIM ADMIN // PIXELATION PRE-FLIGHT OPEN";
-    recordLoopedLog("HIM DESKTOP SHORTCUT // PIXELATION.EXE LAUNCH REQUESTED","ADMIN");
-  }else{
-    $("loopedDesktopStatusLine").textContent="PIXELATION BUSY // CLOSE THE ACTIVE PROCESS FIRST";
-  }
-});
 $("loopedArchiveLauncher").addEventListener("click", () => openLoopedApp("archive"));
 $("loopedLogsLauncher").addEventListener("click", () => openLoopedApp("logs"));
 $("loopedEventViewerLauncher").addEventListener("click", () => openLoopedApp("events"));
@@ -9860,21 +9845,6 @@ loopedTerminalForm.addEventListener("submit", async event => {
     showSpreadInspectionWarning("COMMAND TERMINAL // SPREAD.EXE");
     response.textContent = "SPREAD.EXE // EXECUTION WARNING REQUESTED";
   }
-  else if (["pixelation.exe","run pixelation.exe","pixelated","pixelated seed.exe","run pixelated seed.exe","censored!!"].includes(normalized)) {
-    if (!himAdminEntry) {
-      response.textContent = "PIXELATION.EXE ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
-    } else if (typeof window.startSeedProgram === "function") {
-      const started = window.startSeedProgram("him", { pixelation: true });
-      if (started) {
-        response.textContent = "HIM ADMIN // PIXELATION.EXE PRE-FLIGHT OPENED // CENSORED!! AUDIO SELECTED.";
-        recordLoopedLog("HIM ADMIN // PIXELATION.EXE LAUNCH REQUESTED // CENSORED!! AUDIO FORCED", "ADMIN");
-      } else {
-        response.textContent = "PIXELATION.EXE COULD NOT START // ANOTHER PROCESS MAY BE ACTIVE.";
-      }
-    } else {
-      response.textContent = "PIXELATION.EXE UNAVAILABLE // PROGRAM MODULE NOT LOADED.";
-    }
-  }
   else if (normalized === "seed.exe" || normalized === "run seed.exe" || normalized === "seed") {
     if (!himAdminEntry) {
       response.textContent = "SEED.EXE ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
@@ -9939,7 +9909,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
       recordLoopedLog("WORTHINESS VERIFICATION REQUESTED", "CMD");
     }
   }
-  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN), PIXELATION.EXE / PIXELATED / CENSORED!! (HIM ADMIN)" : "");
+  else if (normalized === "help") response.textContent = "AVAILABLE: HELP, HELP MOBILE, MEMORY LOG, SYSINFO, DEVICEINFO, CLOCKDRIFT, TIMESKIP (TIME SKIP / TIME_SKIP / TIME-SKIP), CLEAR, STATUS, DIR, ARCHIVE, LOGS, EVENTS, EXIT, READ filename, VERIFY WORTHINESS" + (himAdminEntry ? ", SEED.EXE (HIM ADMIN)" : "");
   else if (normalized === "clear") { output.textContent = ""; input.value = ""; return; }
   else if (normalized === "deviceinfo" || normalized === "illusioned_report") { openIllusionedReport(); response.textContent = "ILLUSIONED_REPORT OPENED // BROWSER-EXPOSED DEVICE SUMMARY"; }
   else if (normalized === "sysinfo") {
