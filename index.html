@@ -10228,8 +10228,34 @@ function primeAudioPlaybackFromGesture() {
     if (context && context.state === "suspended") context.resume().catch(() => {});
     if (!bootStarted) startAuthorizationHeartbeat();
   }
-  // Prime both desktop music elements during a real gesture, silently. The
-  // active desktop unmutes its own soundtrack after its asynchronous boot.
+
+  // Never prime a paused desktop track while another process owns audio.
+  // This listener runs after target-level key handlers too, so without this
+  // guard it could silently restart a theme immediately after SEED/Maze paused it.
+  const foregroundActive=hasForegroundDesktopAudio();
+  const seedOverlay=$("seedProgramOverlay");
+  const seedPreflight=$("seedPreflight");
+  const seedGame=$("seedGame");
+  const seedResult=$("seedResult");
+  const seedRunning=Boolean(seedOverlay&&!seedOverlay.hidden&&
+    ((seedPreflight&&!seedPreflight.hidden)||
+     (seedGame&&!seedGame.hidden&&(!seedResult||seedResult.hidden))));
+  if(desktopThemeResumePending||foregroundActive||seedRunning||
+     spreadAudioLockActive||spreadCorruptionStarted||spreadCorruptionFinished||
+     isSeedBalanceAudioActive())return;
+
+  const payload=$("payloadScreen");
+  if(payload&&payload.style.display==="block"){
+    if($("loopedDesktop")?.classList.contains("active")){
+      primeDesktopAudioElementFromGesture($("loopedThemeAudio"));
+    }else{
+      primeDesktopAudioElementFromGesture($("backgroundAudio"));
+    }
+    return;
+  }
+
+  // Before the desktop is visible, the credentials can still route boot to
+  // either desktop, so silently prime both possible tracks.
   primeDesktopAudioElementFromGesture($("backgroundAudio"));
   primeDesktopAudioElementFromGesture($("loopedThemeAudio"));
 }
@@ -11275,6 +11301,6 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
-<script src="./seed-game.js?v=20261211-pixelation-retired-01"></script>
+<script src="./seed-game.js?v=20261211-desktop-audio-handoff-01"></script>
 </body>
 </html>
