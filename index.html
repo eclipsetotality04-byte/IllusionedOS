@@ -621,6 +621,18 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .secure-puzzle-image-placeholder{display:none;width:100%;height:auto;max-height:min(62vh,620px);margin:0 auto 16px;object-fit:contain;background:#010101}
 .secure-puzzle-image-placeholder.active{display:block}
 #securePuzzleDocumentStatus{min-height:20px;margin-top:9px;color:#aaa;font-size:11px;overflow-wrap:anywhere}
+#timeskipPlaceholderOverlay{position:absolute;inset:0 0 48px;z-index:410;display:none;align-items:center;justify-content:center;padding:0;background:transparent;pointer-events:none}
+#timeskipPlaceholderOverlay.active{display:flex}
+#timeskipPlaceholderWindow{position:relative;display:flex;flex-direction:column;pointer-events:auto;width:min(1120px,calc(100vw - 24px));height:min(850px,calc(100dvh - 72px));max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#ededed;box-shadow:8px 9px 30px rgba(0,0,0,.9);font:13px/1.5 "Roboto Mono",monospace}
+#timeskipPlaceholderTitlebar{display:flex;flex:0 0 29px;min-height:29px;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 7px;background:#000080;color:#fff}
+#timeskipPlaceholderTitle{min-width:0;overflow:hidden;white-space:nowrap;font:700 14px/1 "Roboto Mono",monospace}
+#timeskipPlaceholderBody{flex:1 1 auto;min-height:0;overflow:auto;padding:24px;background:#000;color:#eee;text-align:center}
+#timeskipPlaceholderBody p{margin:0 0 8px;color:#aaa;font-size:12px;letter-spacing:.12em}
+#timeskipPlaceholderBody h2{margin:0 0 24px;color:#bdbdbd;font-size:18px;font-weight:500;letter-spacing:.12em}
+.timeskip-placeholder-frame{width:min(780px,100%);height:min(390px,48vh);margin:0 auto 18px;border:1px solid #333;background:#000}
+.timeskip-placeholder-status{color:#666;font-size:10px;letter-spacing:.12em}
+#timeskipPlaceholderWindow.is-minimized{display:none}
+@media(max-width:600px){#timeskipPlaceholderOverlay{padding:0}#timeskipPlaceholderWindow{width:100%;height:100%;border-width:2px}#timeskipPlaceholderTitle{font-size:12px}#timeskipPlaceholderBody{padding:15px 10px 18px}#timeskipPlaceholderBody h2{font-size:15px}.timeskip-placeholder-frame{height:42vh}}
 @media(max-width:600px){
   #secureFolderOverlay{padding:6px}
   #secureFolderWindow{width:100%;height:min(560px,calc(100dvh - 60px));border-width:2px}
@@ -4411,6 +4423,22 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
+  <div id="timeskipPlaceholderOverlay" aria-hidden="true">
+    <section id="timeskipPlaceholderWindow" role="dialog" aria-modal="false" aria-labelledby="timeskipPlaceholderTitle">
+      <header id="timeskipPlaceholderTitlebar">
+        <strong id="timeskipPlaceholderTitle">SECURE BOARD // DESKTOP 2</strong>
+        <div class="secure-board-controls">
+          <button id="timeskipPlaceholderMinimize" type="button" aria-label="Minimize placeholder panel" title="Minimize">_</button>
+        </div>
+      </header>
+      <div id="timeskipPlaceholderBody">
+        <p>ACCESS SYNCHRONIZED</p>
+        <h2>PUZZLE 03 // PLACEHOLDER</h2>
+        <div class="timeskip-placeholder-frame" aria-hidden="true"></div>
+        <div class="timeskip-placeholder-status">CONTENT NOT CONFIGURED</div>
+      </div>
+    </section>
+  </div>
   <div id="secureFolderOverlay" data-sfx="windowClose" aria-hidden="true">
     <section id="secureFolderWindow" role="dialog" aria-modal="false" aria-labelledby="secureFolderTitle">
       <header id="secureFolderTitlebar">
@@ -7617,6 +7645,7 @@ $("securePuzzleDocumentOverlay").addEventListener("click", event => {
   if (event.target === $("securePuzzleDocumentOverlay")) closeSecurePuzzleDocument();
 });
 
+$("timeskipPlaceholderMinimize").addEventListener("click", minimizeTimeskipPlaceholderPanel);
 $("secureBoardMinimize").addEventListener("click", () => {
   closeSecurePuzzleDocument();
   $("secureBoardWindow").classList.add("is-minimized");
@@ -9736,6 +9765,30 @@ function getTimeskipHelpLabel(){
  if(meetingDatePuzzleUnlocked)return "TIMESKIP [PUZZLE 03 UNLOCKED]";
  return isTestKeyFlowComplete()?"TIMESKIP":"TIMESKIP [LOCKED]";
 }
+function openTimeskipPlaceholderPanel(){
+ const overlay=$("timeskipPlaceholderOverlay");
+ const panel=$("timeskipPlaceholderWindow");
+ if(!overlay||!panel)return false;
+ overlay.classList.add("active");
+ overlay.setAttribute("aria-hidden","false");
+ panel.classList.remove("is-minimized");
+ activeTaskbarWindow="timeskipPlaceholder";
+ renderTaskbarWindowButtons();
+ return true;
+}
+function minimizeTimeskipPlaceholderPanel(){
+ const overlay=$("timeskipPlaceholderOverlay");
+ const panel=$("timeskipPlaceholderWindow");
+ if(!overlay||!panel)return;
+ panel.classList.add("is-minimized");
+ overlay.classList.remove("active");
+ overlay.setAttribute("aria-hidden","true");
+ activeTaskbarWindow=null;
+ renderTaskbarWindowButtons();
+ const resumeTimer=!timeskipPuzzleThreeTimerWasPaused;
+ timeskipPuzzleThreeTimerWasPaused=true;
+ if(resumeTimer)resumeSessionTimer();
+}
 function openTimeskipDatePrompt(output, options = {}){
  const himAdminOverride=options.himAdminOverride===true&&himAdminEntry===true;
  const hasAuthorization=()=>isTestKeyFlowComplete()||(himAdminOverride&&himAdminEntry===true);
@@ -9752,7 +9805,7 @@ function openTimeskipDatePrompt(output, options = {}){
  const copy=document.createElement("div");
  copy.className="timeskip-date-copy";
  copy.textContent=himAdminOverride
-  ?"HIM ADMIN OVERRIDE // SYNCHRONIZE THE CURRENT ROLLING TEST-KEY DATE TO OPEN PUZZLE 03."
+  ?"HIM ADMIN OVERRIDE // SYNCHRONIZE THE CURRENT DATE TO OPEN THE DESKTOP 2 PLACEHOLDER PANEL."
   :"SELECT THE YEAR, MONTH, AND DAY RECORDED ON THE TEST-KEY PANEL.";
  const fields=document.createElement("div");
  fields.id="timeskipDateFields";
@@ -9813,7 +9866,7 @@ function openTimeskipDatePrompt(output, options = {}){
  himAutoSync.type="button";
  himAutoSync.className="looped-him-override-button";
  himAutoSync.textContent=himAdminOverride
-  ?"HIM ADMIN OVERRIDE // AUTO-SYNC AND OPEN PUZZLE 03"
+  ?"HIM ADMIN OVERRIDE // AUTO-SYNC AND OPEN PLACEHOLDER PANEL"
   :"HIM ADMIN OVERRIDE // AUTO-SYNC MEETING DATE";
  himAutoSync.hidden=!himAdminEntry;
  himAutoSync.addEventListener("click",()=>{
@@ -9853,37 +9906,28 @@ const status=document.createElement("div");
    status.classList.remove("success");
    return;
   }
+  // Desktop 2 Timeskip is a separate placeholder flow. It must never unlock
+  // or open Desktop 1's real Secure Board Puzzle 03.
   timeskipPuzzleThreeTimerWasPaused=sessionTimerPaused||sessionTimerStartedAt===null||clockDriftEnabled;
-  timeskipPuzzleThreeActive=true;
   pauseSessionTimer();
-  // HIM can enter Desktop 2 without starting the primary five-minute timer.
-  // Preserve an explicit paused state for Puzzle 03 in that route as well.
   if(sessionTimerStartedAt===null)sessionTimerPaused=true;
-  meetingDatePuzzleUnlocked=true;
   window.IllusionedSFX?.play("ting");
   yearSelect.disabled=true;
   monthSelect.disabled=true;
   daySelect.disabled=true;
   submit.disabled=true;
-  status.textContent="DATE ACCEPTED // PUZZLE 03 PANEL OPENED.";
+  status.textContent="DATE ACCEPTED // DESKTOP 2 PLACEHOLDER PANEL OPENED.";
   status.classList.add("success");
-  updateSecurePuzzleBoardStatus();
   const puppetTerminalOverlay=$("puppetTerminalOverlay");
   puppetTerminalOverlay.hidden=true;
   puppetTerminalOverlay.setAttribute("aria-hidden","true");
   $("puppetMazeRestore").hidden=true;
-  shutdownTestKeyPanel("puzzle-three-started");
-  openSecureBoardWindow();
-  const puzzleThreeInput=$("secureBoardAnswer3");
-  if(puzzleThreeInput){
-   puzzleThreeInput.disabled=false;
-   puzzleThreeInput.focus({preventScroll:true});
-   puzzleThreeInput.scrollIntoView({block:"center",behavior:"smooth"});
-  }
+  shutdownTestKeyPanel("desktop2-timeskip-placeholder");
+  openTimeskipPlaceholderPanel();
   if(typeof recordLoopedLog==="function")recordLoopedLog(
    himAdminOverride
-    ?"HIM ADMIN OVERRIDE // TIMESKIP DATE SYNCHRONIZED // PUZZLE 03 INITIALIZED"
-    :"TIMESKIP ACCEPTED // ROLLING TEST-KEY DATE MATCHED // PUZZLE 03 INITIALIZED // FIVE-MINUTE SESSION TIMER PAUSED",
+    ?"HIM ADMIN OVERRIDE // DATE SYNCHRONIZED // DESKTOP 2 PLACEHOLDER PANEL OPENED"
+    :"TIMESKIP ACCEPTED // ROLLING TEST-KEY DATE MATCHED // DESKTOP 2 PLACEHOLDER PANEL OPENED",
    himAdminOverride?"ADMIN":"EVENT"
   );
  });
@@ -10171,11 +10215,9 @@ loopedTerminalForm.addEventListener("submit", async event => {
     if (!$("loopedDesktop").classList.contains("active") || loopedSessionStartedAt === null) {
       response.textContent = "TIMESKIP DENIED // DESKTOP 2 ACCESS REQUIRED";
     } else if (meetingDatePuzzleUnlocked) {
-      response.textContent = "TIMESKIP ACCEPTED // PUZZLE 03 IS ALREADY UNLOCKED.";
+      response.textContent = "TIMESKIP ACCEPTED // DESKTOP 2 PLACEHOLDER PANEL IS ALREADY AVAILABLE.";
       output.appendChild(response);
-      openSecureBoardWindow();
-      const puzzleThreeInput=$("secureBoardAnswer3");
-      if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
+      openTimeskipPlaceholderPanel();
       input.value="";
       return;
     } else if (!isTestKeyFlowComplete()) {
@@ -10196,11 +10238,9 @@ loopedTerminalForm.addEventListener("submit", async event => {
       window.IllusionedSFX?.play("terminalReject");
       response.textContent = "ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
     } else if (meetingDatePuzzleUnlocked) {
-      response.textContent = "HIM ADMIN OVERRIDE // PUZZLE 03 IS ALREADY UNLOCKED.";
+      response.textContent = "HIM ADMIN OVERRIDE // DESKTOP 2 PLACEHOLDER PANEL IS ALREADY AVAILABLE.";
       output.appendChild(response);
-      openSecureBoardWindow();
-      const puzzleThreeInput=$("secureBoardAnswer3");
-      if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
+      openTimeskipPlaceholderPanel();
       input.value="";
       return;
     } else {
@@ -11539,6 +11579,6 @@ preloadAllAudioAssets();
 </script>
 <script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
 <script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
-<script src="./desktop2-recovery.js?v=20261212-recovery-answer-193b"></script>
+<script src="./desktop2-recovery.js?v=20261212-recovery-answer-193c"></script>
 </body>
 </html>
