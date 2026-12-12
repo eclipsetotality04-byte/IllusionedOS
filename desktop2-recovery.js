@@ -12,36 +12,9 @@ const poems=[
 ];
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function acceptsIdea(index,value){
- const n=norm(value),has=(...terms)=>terms.some(term=>n.includes(norm(term)));
- // Accept the intended short recovery answer as well as the complete decoded passage.
- const recoveryAnswers=["MYSELF","PAWN","TRUTH WITHIN"];
- if(n===norm(recoveryAnswers[index]))return true;
- // Always accept the full authored answer, ignoring case, spaces, and punctuation.
- if(poems[index]&&n===norm(poems[index].plain))return true;
- if(index===0)return [
-  has("not a mistake","no mistake","not mistaken"),
-  has("not a failure","nor a failure","no failure"),
-  has("not perfect","imperfect"),
-  has("not accepted","not always accepted","unaccepted"),
-  has("human","person"),
-  has("allowed to heal","deserve to heal","can heal","able to heal"),
-  has("identity is not based on their labels","identity is not based on labels","labels do not define my identity","labels don't define my identity","not defined by labels","not defined by their labels"),
-  has("myself","my own self","my true self")
- ].every(Boolean);
- if(index===1){
-  const pieces=["queen","bishop","horse","knight","rook"].filter(word=>n.includes(word)).length;
-  return has("pawn")&&pieces>=2&&has("rather than","instead of","rather than being","choose")&&has("influence","power","control")&&has("prawn")&&has("small","little","tiny");
- }
- return [
-  has("free","freedom"),
-  has("misconception","misunderstanding","false belief","misbelief"),
-  has("deception","deceiving myself","self deception","self-deception"),
-  has("wind","breeze"),
-  has("whispers","whispered","speaks","says","tells me"),
-  has("destined","meant","made"),
-  has("truth","what is true"),
-  has("within","inside me","inside")
- ].every(Boolean);
+ // Case-insensitive; punctuation and spacing are ignored.
+ const recoveryCodes=["IAM","SOCIETY","REVISION"];
+ return norm(value)===recoveryCodes[index];
 }
 const atbash=s=>s.replace(/[A-Z]/g,c=>String.fromCharCode(90-(c.charCodeAt(0)-65)));
 function vig(s,key){let i=0;return s.replace(/[A-Z]/g,c=>String.fromCharCode(65+((c.charCodeAt(0)-65+key.charCodeAt(i++%key.length)-65)%26)));}
