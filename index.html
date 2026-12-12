@@ -3983,7 +3983,7 @@ body.spread-phase-three #testKeyWindow {
       <div class="access-error" id="accessError" aria-live="polite"></div>
     </form>
   </section>
-  <div class="access-version" aria-label="IllusionedOS version 1.92">ILLUSIONEDOS // VERSION 1.92</div>
+  <div class="access-version" aria-label="IllusionedOS version 1.93">ILLUSIONEDOS // VERSION 1.93</div>
 </main>
 
 <main class="screen" id="bootScreen" style="display:none">
@@ -5704,7 +5704,7 @@ async function runBootSequence() {
   };
 
   // Firmware lines arrive more slowly, spaced across the full boot sound.
-  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.92 // REINITIALIZATION BUILD"; });
+  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.93 // RECOVERY FRAGMENT UPDATE"; });
   await at(1500, () => { renderCopyrightLine(); });
   await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
 
@@ -7765,7 +7765,7 @@ async function runLoopedPrimaryBootSequence() {
   const target = $("loopedPrimaryBootText");
   target.textContent = "";
   const lines = [
-    [250, "illusionedOS Firmware Revision 1.92 // REINITIALIZATION BUILD"],
+    [250, "illusionedOS Firmware Revision 1.93 // RECOVERY FRAGMENT UPDATE"],
     [1050, "Copyright (C) ████-████, Lemniscate Directive"],
     [400, ""],
     [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"]
@@ -11538,7 +11538,7 @@ preloadAllAudioAssets();
 
 </script>
 <script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
-<script src="./stage3.js?v=20261211-idle-clock-cleanup-02"></script>
-<script src="./desktop2-recovery.js?v=20261211-visibility-observer-01"></script>
+<script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
+<script src="./desktop2-recovery.js?v=20261212-recovery-answer-193"></script>
 </body>
 </html>

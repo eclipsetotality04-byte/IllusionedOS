@@ -13,6 +13,9 @@ const poems=[
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 function acceptsIdea(index,value){
  const n=norm(value),has=(...terms)=>terms.some(term=>n.includes(norm(term)));
+ // Accept the intended short recovery answer as well as the complete decoded passage.
+ const recoveryAnswers=["MYSELF","PAWN","TRUTH WITHIN"];
+ if(n===norm(recoveryAnswers[index]))return true;
  // Always accept the full authored answer, ignoring case, spaces, and punctuation.
  if(poems[index]&&n===norm(poems[index].plain))return true;
  if(index===0)return [
