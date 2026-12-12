@@ -1,0 +1,60 @@
+/*
+ * illusionedOS v1.94 // Illusionary-inspired visual layer
+ * Selective signal typography; original IllusionedOS styling.
+ * Palette: black, white, pure blue #0000FF.
+ */
+:root { --io-white:#fff; --io-blue:#0000FF; }
+@keyframes ioWhiteSignalFlicker {
+  0%,16%,18%,51%,53%,86%,88%,100% { opacity:1; filter:none; text-shadow:0 0 4px rgba(255,255,255,.24),0 0 13px rgba(255,255,255,.12); transform:translateX(0); }
+  17% { opacity:.76; filter:brightness(.86); text-shadow:0 0 2px rgba(255,255,255,.18); transform:translateX(-.3px); }
+  52% { opacity:.88; filter:brightness(1.08); text-shadow:0 0 7px rgba(255,255,255,.34),1px 0 0 rgba(0,0,255,.45); transform:translateX(.3px); }
+  87% { opacity:.68; filter:brightness(.76); text-shadow:0 0 2px rgba(255,255,255,.14); transform:translateX(-.2px); }
+}
+@keyframes ioWhiteSignalTear {
+  0%,90%,100% { clip-path:inset(0 0 0 0); transform:translateX(0); text-shadow:0 0 5px rgba(255,255,255,.22),0 0 14px rgba(255,255,255,.1); }
+  91% { clip-path:inset(42% 0 40% 0); transform:translateX(-1px); text-shadow:-1px 0 0 #0000FF,1px 0 0 rgba(255,255,255,.5); }
+  92% { clip-path:inset(8% 0 76% 0); transform:translateX(1px); text-shadow:1px 0 0 #0000FF,-1px 0 0 rgba(255,255,255,.45); }
+  93% { clip-path:inset(0 0 0 0); transform:translateX(0); }
+}
+/* Only the access identity flickers. Supporting text remains stable. */
+#gateScreen .access-title {
+  color:var(--io-white); font-family:"Roboto Mono",monospace;
+  font-size:clamp(23px,5vw,37px); font-weight:300; letter-spacing:.18em;
+  text-shadow:0 0 5px rgba(255,255,255,.32),0 0 18px rgba(255,255,255,.12);
+  animation:ioWhiteSignalFlicker 8.2s steps(1,end) infinite;
+}
+#gateScreen .access-subtitle { color:#fff; font-family:"Roboto Mono",monospace; font-size:10px; font-weight:300; letter-spacing:.16em; line-height:1.8; }
+#gateScreen .access-label { letter-spacing:.12em; }
+/* BIOS text is light and stable; only the firmware identity line flickers. */
+.boot { color:#fff; font-family:"Roboto Mono",monospace; font-size:clamp(9px,.92vw,12px); font-weight:300; line-height:1.62; letter-spacing:.025em; text-shadow:0 0 6px rgba(255,255,255,.13); }
+.boot .boot-line { color:#fff; line-height:1.62; }
+.boot .boot-head { font-weight:400; letter-spacing:.06em; }
+#firmware { color:#fff; text-shadow:0 0 5px rgba(255,255,255,.32),0 0 14px rgba(255,255,255,.16); animation:ioWhiteSignalFlicker 7.4s steps(1,end) infinite; }
+#loopedBootText { color:#fff; font-family:"Roboto Mono",monospace; font-size:clamp(9px,.92vw,12px); font-weight:300; line-height:1.68; letter-spacing:.025em; text-shadow:0 0 6px rgba(255,255,255,.13); animation:none; }
+/* Keep pixel typography in taskbar/start menu; refine desktop labels only. */
+.desktop-icon-label,#loopedDesktop .looped-desktop-icon { color:#fff; font-family:"Roboto Mono",monospace; font-weight:300; letter-spacing:.025em; line-height:1.5; }
+#imageLauncher span { color:#fff; font-weight:300; letter-spacing:.04em; line-height:1.5; }
+#loopedDesktopHeader { color:#fff; font-family:"Roboto Mono",monospace; font-size:9px; font-weight:400; letter-spacing:.09em; line-height:1.5; text-shadow:0 0 7px rgba(255,255,255,.12); }
+#loopedDesktopHeader #loopedDesktopProcessLabel { color:#fff; font-family:"Roboto Mono",monospace; font-weight:400; letter-spacing:.09em; }
+/* Window titles gain hierarchy; body copy and controls remain untouched. */
+.documents-title,.notepad-title,#spectrogramTitlebar strong,#loopedDesktop .looped-app-bar { font-family:"Roboto Mono",monospace; font-weight:400; letter-spacing:.055em; text-shadow:0 0 5px rgba(255,255,255,.12); }
+#loopedDesktop .looped-app-bar { color:#fff; line-height:1.5; }
+/* Residual Archive keeps blue accents; only its main title receives a signal tear. */
+#stage3Window .stage3-title-main { color:#fff; font-family:"Roboto Mono",monospace; font-size:11px; font-weight:400; letter-spacing:.1em; text-shadow:0 0 5px rgba(255,255,255,.28),0 0 13px rgba(255,255,255,.1); animation:ioWhiteSignalTear 9.4s steps(1,end) infinite; }
+#stage3Window .stage3-title-sub { color:var(--io-blue); font-family:"Roboto Mono",monospace; font-weight:300; letter-spacing:.1em; }
+#stage3Window .stage3-section-heading { color:#fff; font-family:"Roboto Mono",monospace; font-weight:400; letter-spacing:.1em; }
+#stage3Window .stage3-meta strong,#stage3Window .stage3-file-name { color:#fff; font-weight:400; letter-spacing:.025em; }
+#stage3Window .stage3-viewer,#stage3Window .stage3-terminal { line-height:1.78; letter-spacing:.01em; }
+#stage3Window .stage3-state-value { color:#fff; font-weight:300; letter-spacing:.02em; }
+/* Square separators, no rounded cards or extra palette colors. */
+#stage3Titlebar,#spectrogramTitlebar,.documents-titlebar,.notepad-titlebar { box-shadow:inset 0 -1px 0 rgba(0,0,255,.7); }
+@media (max-width:600px) {
+  #gateScreen .access-title { letter-spacing:.11em; }
+  #gateScreen .access-subtitle { font-size:9px; letter-spacing:.1em; }
+  .boot,#loopedBootText { font-size:9px; line-height:1.58; }
+  #loopedDesktopHeader { font-size:8px; letter-spacing:.06em; }
+  #stage3Window .stage3-title-main { letter-spacing:.05em; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #gateScreen .access-title,#firmware,#stage3Window .stage3-title-main { animation:none!important; opacity:1; transform:none; clip-path:none; filter:none; }
+}
