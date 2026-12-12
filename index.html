@@ -9772,8 +9772,6 @@ function openTimeskipPlaceholderPanel(){
  overlay.classList.add("active");
  overlay.setAttribute("aria-hidden","false");
  panel.classList.remove("is-minimized");
- activeTaskbarWindow="timeskipPlaceholder";
- renderTaskbarWindowButtons();
  return true;
 }
 function minimizeTimeskipPlaceholderPanel(){
@@ -9783,8 +9781,6 @@ function minimizeTimeskipPlaceholderPanel(){
  panel.classList.add("is-minimized");
  overlay.classList.remove("active");
  overlay.setAttribute("aria-hidden","true");
- activeTaskbarWindow=null;
- renderTaskbarWindowButtons();
  const resumeTimer=!timeskipPuzzleThreeTimerWasPaused;
  timeskipPuzzleThreeTimerWasPaused=true;
  if(resumeTimer)resumeSessionTimer();
