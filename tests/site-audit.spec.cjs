@@ -2518,6 +2518,12 @@ test("Puppet Terminal rejects TIMESKIP; Desktop 2 Command Terminal requires conf
   await expect(page.locator("#testKeyProceedButton")).toHaveText("PROCEEDED");
   await expect(page.locator("#testKeyWindow")).toHaveClass(/is-minimized/);
   await page.locator("#puppetTerminalMinimize").click();
+  const restoreBounds = await page.evaluate(() => {
+    const restore = document.querySelector("#puppetMazeRestore").getBoundingClientRect();
+    const taskbar = document.querySelector("#taskbar").getBoundingClientRect();
+    return { restoreBottom: restore.bottom, taskbarTop: taskbar.top };
+  });
+  expect(restoreBounds.restoreBottom).toBeLessThanOrEqual(restoreBounds.taskbarTop);
 
   await page.locator("#returnToLoopedDesktop").click();
   await expect(page.locator("#loopedDesktop")).toHaveClass(/active/);
@@ -2629,7 +2635,8 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /^data:image/);
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-novice-02/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-toggle-sfx-fix-01/);
-  await expect(page.locator('script[src*="stage3.js"]')).toHaveAttribute("src", /20261211-idle-clock-cleanup-02/);
+  await expect(page.locator('script[src*="stage3.js"]')).toHaveAttribute("src", /20261212-recovery-fragment-193/);
+  await expect(page.locator("#illusionaryTypeStyles")).toHaveAttribute("href", /20261212-mobile-overlay-194b/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2908,7 +2915,7 @@ test("HIM Stage 03 override is hidden from players and completes archive recover
 });
 
 
-test("Recovery Fragments accepts the complete restored text and stops identity effects on close", async ({ page }) => {
+test("Recovery Fragments accepts recovered heading keywords and stops identity effects on close", async ({ page }) => {
   const errors = watchPageErrors(page);
   await page.addInitScript(() => {
     localStorage.setItem("illusionedOS.stage3.prototype.v1", JSON.stringify({resyncAccepted:true}));
@@ -2920,13 +2927,10 @@ test("Recovery Fragments accepts the complete restored text and stops identity e
   await launcher.click();
   const panel = page.locator("#d2RecoveryWindow");
   await expect(panel).toHaveClass(/active/);
-  const answers = [
-    "I AM NOT A MISTAKE, NOR A FAILURE. I AM NOT PERFECT, NOT ACCEPTED. I AM JUST A HUMAN, A PERSON WHO'S ALLOWED TO HEAL. MY TRUE IDENTITY IS NOT BASED ON THEIR LABELS. I AM… MYSELF.",
-    "THIS IS WHY I CHOOSE TO BE A PAWN, RATHER THAN A QUEEN, BISHOP, HORSE, OR ROOK. BECAUSE HAVING MORE INFLUENCE MAKES YOU A SMALL LITTLE PRAWN.",
-    "I WAS FREE IN THE SIGHTS OF MISCONCEPTION, AND I AM FREE FROM MY OWN DECEPTION. THE WIND WHISPERS INTO MY EAR AND SPEAKS: YOU CAN BE DESTINED FOR TRUTH WITHIN."
-  ];
+  const answers = ["IAM", "SOCIETY", "REVISION"];
   for (let index = 0; index < answers.length; index++) {
     const card = page.locator("#d2CipherCards .d2-cipher-card").nth(index);
+    await expect(card.locator("input")).toHaveAttribute("placeholder", "ENTER RECOVERED HEADING");
     await card.locator("input").fill(answers[index]);
     await card.locator("button[type='submit']").click();
     await expect(page.locator("#d2CipherCards .d2-cipher-card").nth(index)).toHaveClass(/solved/);
@@ -2940,7 +2944,7 @@ test("Recovery Fragments accepts the complete restored text and stops identity e
   expect(errors).toEqual([]);
 });
 
-test("HIM TIMESKIP works only in Desktop 2 Command Terminal and keeps the session timer paused", async ({ page }) => {
+test("HIM TIMESKIP opens the Desktop 2 placeholder without activating Puzzle 03", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedTerminalLauncher").click();
@@ -2951,32 +2955,92 @@ test("HIM TIMESKIP works only in Desktop 2 Command Terminal and keeps the sessio
   await expect(page.locator("#timeskipDatePrompt")).toContainText("HIM ADMIN OVERRIDE");
 
   await page.locator("#timeskipHimAutoSync").click();
-  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
-  await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
-  await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
+  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // DESKTOP 2 PLACEHOLDER PANEL OPENED.");
+  await expect(page.locator("#timeskipPlaceholderOverlay")).toHaveClass(/active/);
+  await expect(page.locator("#timeskipPlaceholderWindow")).toBeVisible();
+  await expect(page.locator("#secureBoardOverlay")).not.toHaveClass(/active/);
+  await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
+
   const state = await page.evaluate(() => ({
     him: himAdminEntry,
     testKeysMatch: testKeyAnswersMatch(),
     puzzleThreeActive: timeskipPuzzleThreeActive,
+    meetingDatePuzzleUnlocked,
     sessionPaused: sessionTimerPaused,
     terminationTimerCleared: terminationTimer === null,
-    testKeyCountdownStopped: testKeyProceedInterval === null
+    testKeyCountdownStopped: testKeyProceedInterval === null,
+    placeholderActive: document.querySelector("#timeskipPlaceholderOverlay").classList.contains("active"),
+    secureBoardActive: document.querySelector("#secureBoardOverlay").classList.contains("active")
   }));
   expect(state).toEqual({
     him: true,
     testKeysMatch: false,
-    puzzleThreeActive: true,
+    puzzleThreeActive: false,
+    meetingDatePuzzleUnlocked: false,
     sessionPaused: true,
     terminationTimerCleared: true,
-    testKeyCountdownStopped: true
+    testKeyCountdownStopped: true,
+    placeholderActive: true,
+    secureBoardActive: false
   });
 
-  await page.evaluate(() => closeSecureBoardWindow());
-  await page.locator("#loopedTerminalLauncher").click();
-  await page.locator("#loopedTerminalInput").fill("TIMESKIP");
-  await page.locator("#loopedTerminalInput").press("Enter");
-  await expect(page.locator("#loopedTerminalOutput")).toContainText("PUZZLE 03 IS ALREADY UNLOCKED");
+  await page.locator("#timeskipPlaceholderMinimize").click();
+  await expect(page.locator("#timeskipPlaceholderOverlay")).not.toHaveClass(/active/);
   expect(errors).toEqual([]);
+});
+
+test("mobile overlays fit above the taskbar on narrow and short screens", async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
+    await page.evaluate(() => { document.querySelector("#payloadScreen").style.display = "block"; });
+
+    await page.evaluate(() => window.IllusionedStage3.open());
+    await expect(page.locator("#stage3Overlay")).toHaveClass(/active/);
+    const archiveBounds = await page.locator("#stage3Window").boundingBox();
+    expect(archiveBounds).not.toBeNull();
+    expect(archiveBounds.x).toBeGreaterThanOrEqual(0);
+    expect(archiveBounds.y).toBeGreaterThanOrEqual(0);
+    expect(archiveBounds.x + archiveBounds.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(archiveBounds.y + archiveBounds.height).toBeLessThanOrEqual(viewport.height - 45);
+    const archiveClose = await page.locator("#stage3Close").boundingBox();
+    expect(archiveClose.height).toBeGreaterThanOrEqual(38);
+    await page.locator("#stage3Close").click();
+
+    await page.evaluate(() => openTestKeyPanel());
+    await expect(page.locator("#testKeyOverlay")).toHaveClass(/active/);
+    const testKeyBounds = await page.locator("#testKeyWindow").boundingBox();
+    expect(testKeyBounds).not.toBeNull();
+    expect(testKeyBounds.x).toBeGreaterThanOrEqual(0);
+    expect(testKeyBounds.y).toBeGreaterThanOrEqual(0);
+    expect(testKeyBounds.x + testKeyBounds.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(testKeyBounds.y + testKeyBounds.height).toBeLessThanOrEqual(viewport.height - 45);
+
+    await page.evaluate(() => {
+      shutdownTestKeyPanel("mobile-regression");
+      openTimeskipPlaceholderPanel();
+    });
+    await expect(page.locator("#timeskipPlaceholderOverlay")).toHaveClass(/active/);
+    const placeholderBounds = await page.locator("#timeskipPlaceholderWindow").boundingBox();
+    expect(placeholderBounds).not.toBeNull();
+    expect(placeholderBounds.x).toBeGreaterThanOrEqual(0);
+    expect(placeholderBounds.y).toBeGreaterThanOrEqual(0);
+    expect(placeholderBounds.x + placeholderBounds.width).toBeLessThanOrEqual(viewport.width + 1);
+    expect(placeholderBounds.y + placeholderBounds.height).toBeLessThanOrEqual(viewport.height - 45);
+    const placeholderMinimize = await page.locator("#timeskipPlaceholderMinimize").boundingBox();
+    expect(placeholderMinimize.height).toBeGreaterThanOrEqual(38);
+
+    await page.evaluate(() => {
+      minimizeTimeskipPlaceholderPanel();
+      openPuppetTerminal();
+      minimizePuppetMaze();
+    });
+    await expect(page.locator("#puppetMazeRestore")).toBeVisible();
+    const restoreBounds = await page.locator("#puppetMazeRestore").boundingBox();
+    expect(restoreBounds).not.toBeNull();
+    expect(restoreBounds.y + restoreBounds.height).toBeLessThanOrEqual(viewport.height - 45);
+    await page.evaluate(() => restorePuppetMaze());
+  }
 });
 
 test("Residual Archive uses a folder launcher and pure blue interface accents", async ({ page }) => {
