@@ -68,6 +68,22 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0,0,0,.75) 4px);
 }
 /* ACCESS GATE */
+/* ACCESS TERMINAL VERSION MARKER — gate screen only */
+.access-version {
+  position: absolute;
+  left: 18px;
+  bottom: 14px;
+  z-index: 41;
+  color: rgba(0, 0, 255, .72);
+  font: 300 9px/1.4 "Roboto Mono", monospace;
+  letter-spacing: .12em;
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 480px) {
+  .access-version { left: 12px; bottom: 10px; font-size: 8px; }
+}
+
 .access-panel {
   z-index: 1;
   width: min(520px, 100%);
@@ -3967,6 +3983,7 @@ body.spread-phase-three #testKeyWindow {
       <div class="access-error" id="accessError" aria-live="polite"></div>
     </form>
   </section>
+  <div class="access-version" aria-label="IllusionedOS version 1.92">ILLUSIONEDOS // VERSION 1.92</div>
 </main>
 
 <main class="screen" id="bootScreen" style="display:none">
