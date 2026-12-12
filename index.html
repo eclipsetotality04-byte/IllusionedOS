@@ -3950,6 +3950,93 @@ body.spread-phase-three #testKeyWindow {
 #puppetTerminalMinimize[hidden]{display:none!important}
 </style>
   <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">
+
+<style id="spread-revision-02">
+/* Visual-only Spread refresh: cipher payloads, wording, white pixel boxes,
+   audio files, audio timing, and phase logic are intentionally untouched. */
+#spreadCipherLayer { isolation:isolate; perspective:1100px; }
+.spread-cipher-block {
+  border:0; border-left:2px solid #0000FF; border-top:1px solid rgba(0,0,255,.7);
+  background:linear-gradient(90deg,rgba(0,0,255,.13),transparent 24%,rgba(0,0,255,.045) 72%,transparent),
+    repeating-linear-gradient(0deg,rgba(0,0,255,.055) 0 1px,transparent 1px 5px),rgba(0,0,8,.82);
+  box-shadow:inset 13px 0 24px rgba(0,0,255,.09),0 10px 34px rgba(0,0,0,.58);
+  text-shadow:0 0 5px rgba(0,0,255,.9); transform-origin:17% 50%;
+  animation:spreadCipherRevisionTwo .9s steps(3,end) infinite;
+}
+.spread-cipher-block::before {
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+  background:linear-gradient(90deg,transparent 0 8%,rgba(0,0,255,.55) 8.1% 8.25%,transparent 8.4% 100%),
+    repeating-linear-gradient(90deg,transparent 0 31px,rgba(0,0,255,.16) 32px,transparent 33px 57px);
+  mix-blend-mode:screen;
+}
+.spread-cipher-block::after {
+  content:""; position:absolute; left:0; right:0; top:0; height:2px; pointer-events:none;
+  background:linear-gradient(90deg,#0000FF 0 13%,transparent 13% 68%,rgba(0,0,255,.75) 68% 82%,transparent 82%); opacity:.85;
+}
+.spread-cipher-block.phase-four {
+  border-left-width:4px; border-top-color:#0000FF;
+  background:repeating-linear-gradient(0deg,rgba(0,0,255,.10) 0 1px,transparent 1px 4px),
+    linear-gradient(105deg,rgba(0,0,255,.2),rgba(0,0,12,.94) 38%,rgba(0,0,80,.35));
+  box-shadow:inset 18px 0 38px rgba(0,0,255,.17),0 0 34px rgba(0,0,255,.24);
+  animation:spreadCipherRevisionFour .19s steps(2,end) infinite;
+}
+@keyframes spreadCipherRevisionTwo {
+  0%,100%{opacity:.76;transform:translate3d(0,0,0) skewX(0);filter:brightness(.9)}
+  23%{opacity:.96;transform:translate3d(2px,-2px,0) skewX(-.35deg);filter:brightness(1.18)}
+  25%{opacity:.68;transform:translate3d(-3px,1px,0) skewX(.5deg)}
+  71%{transform:translate3d(1px,0,0)} 73%{transform:translate3d(-2px,2px,0)}
+}
+@keyframes spreadCipherRevisionFour {
+  0%,100%{opacity:.88;transform:translate3d(0,0,0) skewX(0);filter:contrast(1.15) brightness(.92)}
+  9%{opacity:1;transform:translate3d(7px,-2px,0) skewX(-1.5deg);filter:contrast(1.7) brightness(1.2)}
+  11%{transform:translate3d(-8px,2px,0) skewX(1.8deg);filter:contrast(1.35) brightness(.82)}
+  48%{transform:translate3d(2px,0,0)} 50%{transform:translate3d(-4px,-1px,0)}
+}
+.spread-brainfuck-block {
+  border:0; border-left:3px solid #0000FF; border-bottom:1px solid rgba(0,0,255,.72);
+  background:repeating-linear-gradient(0deg,rgba(0,0,255,.07) 0 1px,transparent 1px 5px),
+    linear-gradient(100deg,rgba(0,0,255,.19),rgba(0,0,15,.94) 34%,rgba(0,0,70,.42) 100%);
+  box-shadow:inset 15px 0 30px rgba(0,0,255,.13),0 12px 38px rgba(0,0,0,.62);
+  opacity:.91; clip-path:polygon(0 0,100% 0,100% 91%,98% 91%,98% 100%,0 100%);
+  animation:spreadBlockRevisionTwo .52s steps(3,end) infinite;
+}
+.spread-brainfuck-block::before,.spread-brainfuck-block::after {
+  left:0; right:auto; width:34%; height:1px; background:#0000FF; opacity:.8;
+}
+.spread-brainfuck-block::before{top:0} .spread-brainfuck-block::after{bottom:0}
+.spread-brainfuck-heading{color:#b8b8ff;text-shadow:0 0 8px rgba(0,0,255,.9)}
+.spread-brainfuck-block.phase-three {
+  border-left-width:5px;
+  background:repeating-linear-gradient(0deg,rgba(0,0,255,.12) 0 1px,transparent 1px 4px),
+    linear-gradient(100deg,rgba(0,0,255,.28),rgba(0,0,8,.96) 42%,rgba(0,0,95,.48));
+  box-shadow:inset 22px 0 42px rgba(0,0,255,.2),0 0 38px rgba(0,0,255,.3);
+  animation:spreadBlockRevisionThree .16s steps(2,end) infinite;
+}
+@keyframes spreadBlockRevisionTwo {
+  0%,100%{transform:translate3d(0,0,0) skewX(0);filter:contrast(1.08)}
+  19%{transform:translate3d(3px,-2px,0) skewX(-.6deg)}
+  21%{transform:translate3d(-4px,1px,0) skewX(.8deg);filter:contrast(1.55) brightness(1.12)}
+  64%{transform:translate3d(1px,0,0)} 66%{transform:translate3d(-5px,2px,0)}
+}
+@keyframes spreadBlockRevisionThree {
+  0%,100%{transform:translate3d(0,0,0) skewX(0) scale(1);filter:contrast(1.18) brightness(.96)}
+  10%{transform:translate3d(9px,-3px,0) skewX(-2deg) scale(1.008);filter:contrast(1.8) brightness(1.22)}
+  12%{transform:translate3d(-10px,2px,0) skewX(2deg) scale(.995);filter:contrast(1.45) brightness(.84)}
+  53%{transform:translate3d(3px,1px,0)} 55%{transform:translate3d(-6px,-1px,0)}
+}
+@media(max-width:600px){
+  .spread-cipher-block{border-left-width:2px}
+  .spread-cipher-block.phase-four{border-left-width:3px}
+  .spread-brainfuck-block{border-left-width:2px}
+  .spread-brainfuck-block.phase-three{border-left-width:3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .spread-cipher-block,.spread-cipher-block.phase-four,.spread-brainfuck-block,.spread-brainfuck-block.phase-three{
+    animation-duration:1.2s!important;animation-iteration-count:1!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <main class="screen" id="gateScreen">
