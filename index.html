@@ -5687,7 +5687,7 @@ async function runBootSequence() {
   };
 
   // Firmware lines arrive more slowly, spaced across the full boot sound.
-  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.91M"; });
+  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.92 // REINITIALIZATION BUILD"; });
   await at(1500, () => { renderCopyrightLine(); });
   await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
 
@@ -7748,7 +7748,7 @@ async function runLoopedPrimaryBootSequence() {
   const target = $("loopedPrimaryBootText");
   target.textContent = "";
   const lines = [
-    [250, "illusionedOS Firmware Revision 1.91M"],
+    [250, "illusionedOS Firmware Revision 1.92 // REINITIALIZATION BUILD"],
     [1050, "Copyright (C) ████-████, Lemniscate Directive"],
     [400, ""],
     [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"]
