@@ -16,7 +16,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #lemniscateAvPrep{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;color:#d8e0ff;font:10px/1.55 "Roboto Mono",monospace}
+    #lemniscateAvPrep{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;color:#d8e0ff;font:10px/1.55 "Roboto Mono",monospace}\n    #lemniscateAvPrep:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(120,145,255,.055) 4px);mix-blend-mode:screen;opacity:.55}\n    .lem-av-visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;opacity:0;animation:lemAvFlash .85s steps(2,end) forwards}\n    .lem-av-word{position:absolute;font:900 clamp(48px,15vw,190px)/.8 Impact,"Arial Narrow",sans-serif;letter-spacing:-.07em;color:rgba(0,0,255,.28);text-shadow:3px 0 #fff,-3px 0 #000;white-space:nowrap;transform:rotate(-8deg) scaleX(1.15)}\n    .lem-av-spiral{position:absolute;font:clamp(130px,30vw,360px)/1 Georgia,serif;color:rgba(60,80,255,.22);animation:lemAvSpin 1.1s linear}\n    .lem-av-eye{position:absolute;font:clamp(70px,17vw,180px)/1 Georgia,serif;color:rgba(220,230,255,.42);text-shadow:0 0 18px #0000ff}\n    .lem-av-string{position:absolute;width:1px;height:120vh;background:linear-gradient(transparent,rgba(120,145,255,.8),transparent);transform-origin:top;box-shadow:0 0 5px #0000ff}\n    .lem-av-chess{position:absolute;inset:0;opacity:.16;background-color:#000;background-image:linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);background-position:0 0,18px 18px;background-size:36px 36px;mask-image:linear-gradient(90deg,transparent,black 30%,black 70%,transparent)}\n    .lem-av-mirror{position:absolute;left:50%;top:0;height:100%;width:1px;background:rgba(220,230,255,.5);box-shadow:0 0 14px #0000ff}\n    #lemniscateAvPrep.lem-av-burst{animation:lemAvBurst .16s steps(2,end) 4}\n    #lemniscateAvPrep.lem-av-burst .lem-av-panel{filter:invert(1) hue-rotate(190deg);transform:translateX(4px) skewX(-5deg)}
     .lem-av-panel{position:absolute;width:min(280px,calc(100vw - 24px));padding:0;border:1px solid rgba(110,135,255,.72);background:rgba(3,5,18,.94);box-shadow:0 0 18px rgba(0,0,255,.18);animation:lemAvAppear .42s steps(5,end) both}
     .lem-av-bar{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#10163b;color:#dce3ff;border-bottom:1px solid #4655a0;font-weight:600;letter-spacing:.07em}
     .lem-av-body{padding:9px 10px}.lem-av-body strong{display:block;color:#aebaff;font-size:9px;letter-spacing:.08em}
@@ -30,7 +30,7 @@
     @keyframes lemAvAppear{from{opacity:0;transform:translateY(-7px) skewX(-2deg)}to{opacity:1;transform:none}}
     @keyframes lemAvBinary{0%{opacity:0;transform:translateX(-8px)}18%{opacity:.8}72%{opacity:.5}100%{opacity:0;transform:translateX(14px)}}
     @keyframes lemAvScreen{0%{transform:translate(0)}25%{transform:translate(1px,0)}50%{transform:translate(-1px,1px)}75%{transform:translate(0,-1px)}100%{transform:none}}
-    @keyframes lemAvControl{0%,100%{transform:none;filter:none}35%{transform:translateX(2px) skewX(3deg);filter:brightness(1.8)}70%{transform:translateX(-2px);filter:hue-rotate(35deg)}}
+    @keyframes lemAvControl{0%,100%{transform:none;filter:none}35%{transform:translateX(2px) skewX(3deg);filter:brightness(1.8)}70%{transform:translateX(-2px);filter:hue-rotate(35deg)}}\n    @keyframes lemAvFlash{0%{opacity:0;clip-path:inset(48% 0 48% 0)}12%{opacity:1;clip-path:inset(0)}78%{opacity:.8}100%{opacity:0;clip-path:inset(0 0 100% 0)}}\n    @keyframes lemAvSpin{to{transform:rotate(360deg) scale(1.12)}}\n    @keyframes lemAvBurst{0%{transform:translate(0)}25%{transform:translate(3px,-1px)}50%{transform:translate(-4px,2px)}75%{transform:translate(2px,1px)}100%{transform:none}}
     `;
   document.head.appendChild(style);
 
@@ -47,6 +47,34 @@
     const meter=panel.querySelector(".lem-av-meter i");
     requestAnimationFrame(()=>meter.style.setProperty("--av-progress",(12+Math.random()*80)+"%"));
     while(root.querySelectorAll(".lem-av-panel").length>5) root.querySelector(".lem-av-panel").remove();
+  }
+  function addResearchVisual() {
+    const root=document.getElementById("lemniscateAvPrep");
+    if(!root || !active) return;
+    const visual=document.createElement("div");
+    visual.className="lem-av-visual";
+    const choices=[
+      '<div class="lem-av-chess"></div><div class="lem-av-word">DECISION / CONSEQUENCE</div>',
+      '<div class="lem-av-spiral">◉</div><div class="lem-av-word">PERCEPTION LOOP</div>',
+      '<div class="lem-av-eye">◉</div><div class="lem-av-word">YOU ARE OBSERVED</div>',
+      '<div class="lem-av-mirror"></div><div class="lem-av-word">WHO IS REFLECTING?</div>',
+      '<div class="lem-av-word">PUPPETLINK // STATUS FAILURE</div><i class="lem-av-string" style="left:24%;transform:rotate(8deg)"></i><i class="lem-av-string" style="left:50%;transform:rotate(-4deg)"></i><i class="lem-av-string" style="left:76%;transform:rotate(7deg)"></i>',
+      '<div class="lem-av-word">THE WORLD IS NOT WHAT IT SEEMS</div><div class="lem-av-mirror"></div>'
+    ];
+    visual.innerHTML=choices[Math.floor(Math.random()*choices.length)];
+    root.appendChild(visual);
+    window.setTimeout(()=>visual.remove(),950);
+  }
+  function triggerGlitchBurst() {
+    const root=document.getElementById("lemniscateAvPrep");
+    if(!root || !active) return;
+    root.classList.remove("lem-av-burst");
+    void root.offsetWidth;
+    root.classList.add("lem-av-burst");
+    document.body.classList.add("lem-av-corrupt");
+    addResearchVisual();
+    addBinary();
+    window.setTimeout(()=>{root.classList.remove("lem-av-burst");document.body.classList.remove("lem-av-corrupt");},720);
   }
   function addBinary() {
     const root=document.getElementById("lemniscateAvPrep");
@@ -88,8 +116,8 @@
     const status=document.createElement("div");status.id="lemAvStatus";
     document.body.append(root,status);
     addPanel();addBinary();
-    panelTimer=setInterval(()=>{addPanel();addBinary();},12000);
-    glitchTimer=setInterval(()=>{addBinary();if(Math.random()<.34)document.body.classList.add("lem-av-corrupt");},3800);
+    panelTimer=setInterval(()=>{addPanel();addBinary();addResearchVisual();},10000);
+    glitchTimer=setInterval(()=>{if(Math.random()<.20)triggerGlitchBurst();},10000);
     tick=setInterval(update,200);
     update();
   };
