@@ -373,3 +373,8 @@
   #puppetTerminalBody { gap: 7px; padding: 8px; }
   #puppetMazeCanvas { max-height: 28dvh; }
 }
+
+/* DESKTOP TASKBAR CLEARANCE // keep the maze restore control above the fixed taskbar. */
+#puppetMazeRestore {
+  bottom:calc(48px + env(safe-area-inset-bottom, 0px) + 10px);
+}

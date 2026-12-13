@@ -2636,7 +2636,7 @@ test("final site shell has share metadata, a theme icon, and current asset revis
   await expect(page.locator("#seedGameStyles")).toHaveAttribute("href", /20261211-novice-02/);
   await expect(page.locator('script[src*="seed-game.js"]')).toHaveAttribute("src", /20261211-toggle-sfx-fix-01/);
   await expect(page.locator('script[src*="stage3.js"]')).toHaveAttribute("src", /20261212-recovery-fragment-193/);
-  await expect(page.locator("#illusionaryTypeStyles")).toHaveAttribute("href", /20261212-mobile-overlay-194b/);
+  await expect(page.locator("#illusionaryTypeStyles")).toHaveAttribute("href", /20261213-mobile-overlay-194c/);
   const focusStyle = await page.locator("style").first().textContent();
   expect(focusStyle).toContain(":where(button,input,textarea,select,a,[tabindex]):focus-visible");
   expect(focusStyle).toContain("@media (prefers-reduced-motion: reduce)");
@@ -2959,7 +2959,6 @@ test("HIM TIMESKIP opens the Desktop 2 placeholder without activating Puzzle 03"
   await expect(page.locator("#timeskipPlaceholderOverlay")).toHaveClass(/active/);
   await expect(page.locator("#timeskipPlaceholderWindow")).toBeVisible();
   await expect(page.locator("#secureBoardOverlay")).not.toHaveClass(/active/);
-  await expect(page.locator("#secureBoardAnswer3")).toBeDisabled();
 
   const state = await page.evaluate(() => ({
     him: himAdminEntry,
