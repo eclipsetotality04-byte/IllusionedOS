@@ -113,21 +113,48 @@
     "#d2RecoveryLauncher img",
     "#stage3Launcher img"
   ];
+  function isSpreadVisualActive() {
+    return active ||
+      document.body.classList.contains("spread-phase-one") ||
+      document.body.classList.contains("spread-phase-two") ||
+      document.body.classList.contains("spread-phase-three") ||
+      document.body.classList.contains("spread-phase-four");
+  }
   function infectSpreadLaunchers() {
+    if (!isSpreadVisualActive()) return;
+    let infectedAny = false;
     SPREAD_LAUNCHER_SELECTORS.forEach(selector => {
       document.querySelectorAll(selector).forEach(image => {
         if (!image.dataset.spreadOriginalSrc) image.dataset.spreadOriginalSrc = image.getAttribute("src") || "";
         image.dataset.spreadConverted = "true";
-        image.src = "./illusionaryicon.png";
+        if (image.getAttribute("src") !== "./illusionaryicon.png") image.setAttribute("src","./illusionaryicon.png");
         image.classList.add("spread-icon-infected","lem-spread-launcher-infected");
         image.closest("button")?.classList.add("lem-spread-launcher-target");
+        infectedAny = true;
       });
     });
-    document.body.classList.add("lem-spread-launchers-corrupt");
+    if (infectedAny) document.body.classList.add("lem-spread-launchers-corrupt");
+  }
+  function restoreSpreadLaunchers() {
+    SPREAD_LAUNCHER_SELECTORS.forEach(selector => {
+      document.querySelectorAll(selector).forEach(image => {
+        if (image.dataset.spreadOriginalSrc !== undefined) {
+          image.setAttribute("src",image.dataset.spreadOriginalSrc);
+          delete image.dataset.spreadOriginalSrc;
+        }
+        delete image.dataset.spreadConverted;
+        image.classList.remove("spread-icon-infected","lem-spread-launcher-infected");
+        image.closest("button")?.classList.remove("lem-spread-launcher-target");
+      });
+    });
+    document.body.classList.remove("lem-spread-launchers-corrupt");
   }
   function syncSpreadLauncherInfection() {
-    infectSpreadLaunchers();
+    if (isSpreadVisualActive()) infectSpreadLaunchers();
   }
+  // Never apply SPREAD artwork at idle. Clear any stale presentation left by
+  // older builds, then observe newly-created launchers only during prep/SPREAD.
+  restoreSpreadLaunchers();
   const launcherObserver = new MutationObserver(syncSpreadLauncherInfection);
   launcherObserver.observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener("pagehide",()=>launcherObserver.disconnect(),{once:true});
@@ -186,16 +213,21 @@
   }
   if(typeof originalStart==="function"){
     window.startSpreadCorruption=function(reason){
-      infectSpreadLaunchers();
       originalStart.call(window,reason);
-      if(window.spreadCorruptionStarted) startSpreadCarryover();
+      // The core start routine sets the phase class; infect after that state
+      // exists because top-level let state is not exposed as window properties.
+      if(isSpreadVisualActive()) infectSpreadLaunchers();
+      if(document.body.classList.contains("spread-phase-one") ||
+         document.body.classList.contains("spread-phase-two") ||
+         document.body.classList.contains("spread-phase-three") ||
+         document.body.classList.contains("spread-phase-four")) startSpreadCarryover();
     };
   }
   const originalFinalScreen=window.showSpreadFinalScreen;
   if(typeof originalFinalScreen==="function"){
     window.showSpreadFinalScreen=function(){
       stopSpreadCarryover();
-      document.body.classList.remove("lem-spread-launchers-corrupt");
+      restoreSpreadLaunchers();
       return originalFinalScreen.apply(window,arguments);
     };
   }
