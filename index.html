@@ -5484,10 +5484,10 @@ function beginSpreadPrepMusicCorruption(duration=120000) {
   endSpreadPrepMusicCorruption();
   const primary=$("backgroundAudio");
   const secondary=$("loopedThemeAudio");
-  const primaryActive=Boolean(primary&&!primary.paused&&!primary.ended);
-  const secondaryActive=Boolean(secondary&&!secondary.paused&&!secondary.ended);
-  if(primaryActive)preparePrimarySpreadAudioGraph();
-  if(secondaryActive)prepareLoopedThemeAudio();
+  // Prepare both desktop music paths so switching desktops mid-countdown
+  // carries the same corruption progression into the newly active soundtrack.
+  if(primary)preparePrimarySpreadAudioGraph();
+  if(secondary)prepareLoopedThemeAudio();
   if(spreadPrimaryAudioContext&&spreadPrimaryAudioContext.state==="suspended")spreadPrimaryAudioContext.resume().catch(()=>{});
   if(loopedThemeAudioContext&&loopedThemeAudioContext.state==="suspended")loopedThemeAudioContext.resume().catch(()=>{});
   spreadPrepMusicStartedAt=Date.now();
