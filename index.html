@@ -5427,6 +5427,7 @@ let loopedThemeAudioContext = null;
 let loopedThemeAudioSource = null;
 let loopedThemeAudioGraphReady = false;
 let loopedThemeLowPass = null;
+let loopedThemeSaturator = null;
 let spreadPrimaryAudioContext = null;
 let spreadPrimaryAudioSource = null;
 let spreadPrimaryLowPass = null;
@@ -5505,11 +5506,7 @@ function beginSpreadPrepMusicCorruption(duration=120000) {
     if(loopedThemeLowPass&&nowSecondary!==undefined){
       loopedThemeLowPass.frequency.setTargetAtTime(Math.max(420,cutoff),nowSecondary,.22);
       loopedThemeLowPass.Q.setTargetAtTime(resonance,nowSecondary,.22);
-      if(loopedThemeAudioSource) {
-        const saturator=loopedThemeAudioSource;
-        // The existing Desktop 2 filter supplies the same progressive muffling;
-        // its source remains connected through the established audio graph.
-      }
+      if(loopedThemeSaturator)loopedThemeSaturator.curve=makeSpreadCorruptionCurve(eased);
     }
     if(progress>=1){endSpreadPrepMusicCorruption();return;}
   };
@@ -5528,6 +5525,7 @@ function endSpreadPrepMusicCorruption() {
   if(loopedThemeLowPass&&loopedThemeAudioContext){
     loopedThemeLowPass.frequency.setTargetAtTime(14200,loopedThemeAudioContext.currentTime,.18);
     loopedThemeLowPass.Q.setTargetAtTime(.72,loopedThemeAudioContext.currentTime,.18);
+    if(loopedThemeSaturator)loopedThemeSaturator.curve=makeSpreadCorruptionCurve(0);
   }
 }
 window.beginSpreadPrepMusicCorruption=beginSpreadPrepMusicCorruption;
@@ -5558,6 +5556,7 @@ function prepareLoopedThemeAudio() {
         curve[index] = Math.tanh(sample * drive) / normalizer;
       }
       saturator.curve = curve;
+      loopedThemeSaturator = saturator;
       saturator.oversample = "2x";
 
       const lowPass = loopedThemeAudioContext.createBiquadFilter();
