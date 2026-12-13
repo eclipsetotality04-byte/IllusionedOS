@@ -65,6 +65,13 @@
     root.appendChild(visual);
     window.setTimeout(()=>visual.remove(),950);
   }
+  function glitchChance(elapsed) {
+    if (elapsed < 0.25) return 0.20;
+    if (elapsed < 0.50) return 0.35;
+    if (elapsed < 0.75) return 0.50;
+    if (elapsed < (110/120)) return 0.75;
+    return 1.00;
+  }
   function triggerGlitchBurst() {
     const root=document.getElementById("lemniscateAvPrep");
     if(!root || !active) return;
@@ -106,6 +113,50 @@
       originalWarning.call(window, window.__lemSpreadReason || "INSPECTION EVENT");
     }
   }
+  function startSpreadCarryover() {
+    if(document.getElementById("lemSpreadCarryover")) return;
+    const layer=document.createElement("div");
+    layer.id="lemSpreadCarryover";
+    layer.setAttribute("aria-hidden","true");
+    layer.innerHTML='<div class="lem-av-chess"></div><div class="lem-av-mirror"></div><div class="lem-av-spiral">◉</div><div class="lem-av-word">SPREAD // PERCEPTION FAILURE</div><i class="lem-av-string" style="left:18%;transform:rotate(8deg)"></i><i class="lem-av-string" style="left:50%;transform:rotate(-4deg)"></i><i class="lem-av-string" style="left:82%;transform:rotate(7deg)"></i>';
+    layer.style.cssText="position:fixed;inset:0;z-index:2147483644;overflow:hidden;pointer-events:none;opacity:.55";
+    document.body.appendChild(layer);
+    const burst=setInterval(()=>{
+      if(!document.getElementById("lemSpreadCarryover")){clearInterval(burst);return;}
+      layer.classList.toggle("lem-av-burst");
+      addCarryoverFragment(layer);
+    },10000);
+    layer.dataset.burstTimer=String(burst);
+  }
+  function addCarryoverFragment(layer) {
+    const fragment=document.createElement("span");
+    fragment.className="lem-av-binary";
+    fragment.textContent=Array.from({length:28},()=>Math.random()<.5?"0":"1").join("");
+    fragment.style.left=(Math.random()*85)+"vw";
+    fragment.style.top=(Math.random()*85)+"vh";
+    layer.appendChild(fragment);
+    window.setTimeout(()=>fragment.remove(),2600);
+  }
+  function stopSpreadCarryover() {
+    const layer=document.getElementById("lemSpreadCarryover");
+    if(!layer) return;
+    const timer=Number(layer.dataset.burstTimer);
+    if(timer) clearInterval(timer);
+    layer.remove();
+  }
+  if(typeof originalStart==="function"){
+    window.startSpreadCorruption=function(reason){
+      originalStart.call(window,reason);
+      if(window.spreadCorruptionStarted) startSpreadCarryover();
+    };
+  }
+  const originalFinish=window.finishSpreadCorruption;
+  if(typeof originalFinish==="function"){
+    window.finishSpreadCorruption=function(){
+      stopSpreadCarryover();
+      return originalFinish.apply(window,arguments);
+    };
+  }
   window.showSpreadInspectionWarning = function(reason) {
     if(active || window.__lemSpreadPreparationComplete) return;
     if(document.getElementById("spreadInspectionWarning")) return;
@@ -117,7 +168,7 @@
     document.body.append(root,status);
     addPanel();addBinary();
     panelTimer=setInterval(()=>{addPanel();addBinary();addResearchVisual();},10000);
-    glitchTimer=setInterval(()=>{if(Math.random()<.20)triggerGlitchBurst();},10000);
+    glitchTimer=setInterval(()=>{const elapsed=Math.min(1,(Date.now()-startedAt)/PREP_MS);if(Math.random()<glitchChance(elapsed))triggerGlitchBurst();},10000);
     tick=setInterval(update,200);
     update();
   };
