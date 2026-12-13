@@ -110,6 +110,7 @@
   }
   function stop() {
     active=false;
+    if(typeof window.endSpreadPrepMusicCorruption==="function")window.endSpreadPrepMusicCorruption();
     if(tick!==null)clearInterval(tick);
     if(panelTimer!==null)clearInterval(panelTimer);
     if(glitchTimer!==null)clearInterval(glitchTimer);
@@ -179,6 +180,7 @@
     window.__lemSpreadReason=reason || "INSPECTION EVENT";
     window.__lemSpreadPreparationComplete=false;
     active=true;startedAt=Date.now();
+    if(typeof window.beginSpreadPrepMusicCorruption==="function")window.beginSpreadPrepMusicCorruption(PREP_MS);
     const root=document.createElement("div");root.id="lemniscateAvPrep";root.setAttribute("aria-hidden","true");
     const status=document.createElement("div");status.id="lemAvStatus";
     document.body.append(root,status);
