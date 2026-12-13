@@ -3304,6 +3304,68 @@ body.spread-phase-four #testKeyWindow {
   .spread-cipher-block { animation-duration:.5s !important; animation-iteration-count:1 !important; }
 }
 
+
+/* LEMNISCATE LAUNCHER INFECTION // PREPARATION -> SPREAD CONTINUITY */
+@keyframes lemLauncherPrepGlitch {
+  0%,100% { opacity:1; filter:brightness(1) contrast(1) saturate(1); transform:none; }
+  18% { opacity:.48; filter:brightness(2.2) contrast(2.4) saturate(.2); transform:translateX(2px); }
+  22% { opacity:1; filter:brightness(.7) contrast(2.8) hue-rotate(190deg); transform:translateX(-2px); }
+  48% { clip-path:inset(0 0 0 0); }
+  50% { clip-path:inset(18% 0 42% 0); }
+  53% { clip-path:inset(0 0 0 0); }
+  76% { filter:brightness(1.8) contrast(2.6); transform:translateY(1px); }
+}
+@keyframes lemLauncherSpreadGlitch {
+  0%,100% { opacity:1; filter:brightness(1.1) contrast(1.4) saturate(.8); transform:none; }
+  12% { opacity:.2; filter:brightness(2.8) contrast(3); transform:translate(-3px,1px); }
+  15% { opacity:1; filter:brightness(.55) contrast(2.6) hue-rotate(210deg); transform:translate(3px,-1px); }
+  34% { clip-path:inset(0 0 0 0); }
+  36% { clip-path:inset(35% 0 28% 0); }
+  39% { clip-path:inset(0 0 0 0); }
+  61% { opacity:.35; filter:brightness(2.5) contrast(3.2); }
+  64% { opacity:1; filter:brightness(.75) contrast(2); }
+  82% { transform:translateX(-2px) skewX(-2deg); }
+}
+#d2RecoveryLauncher.lem-spread-launcher-target,
+#stage3Launcher.lem-spread-launcher-target {
+  position:relative;
+  isolation:isolate;
+}
+#d2RecoveryLauncher.lem-spread-launcher-target::after,
+#stage3Launcher.lem-spread-launcher-target::after {
+  content:"";position:absolute;inset:-5px;pointer-events:none;z-index:5;
+  border:1px solid rgba(0,0,255,.8);
+  background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,255,.22) 6px,transparent 8px);
+  opacity:.0;mix-blend-mode:screen;
+}
+.lem-spread-launcher-infected {
+  animation:lemLauncherPrepGlitch 1.35s steps(2,end) infinite;
+  image-rendering:pixelated!important;
+  filter:drop-shadow(0 0 7px #0000ff) contrast(1.5)!important;
+}
+body.spread-phase-one .lem-spread-launcher-infected,
+body.spread-phase-two .lem-spread-launcher-infected,
+body.spread-phase-three .lem-spread-launcher-infected,
+body.spread-phase-four .lem-spread-launcher-infected {
+  animation:lemLauncherSpreadGlitch var(--lem-launcher-glitch-rate,.72s) steps(2,end) infinite;
+}
+body.spread-phase-two .lem-spread-launcher-infected { --lem-launcher-glitch-rate:.56s; }
+body.spread-phase-three .lem-spread-launcher-infected { --lem-launcher-glitch-rate:.38s; }
+body.spread-phase-four .lem-spread-launcher-infected { --lem-launcher-glitch-rate:.22s; }
+body.lem-spread-launchers-corrupt #d2RecoveryLauncher.lem-spread-launcher-target::after,
+body.lem-spread-launchers-corrupt #stage3Launcher.lem-spread-launcher-target::after {
+  opacity:.8;animation:lemLauncherPrepGlitch .9s steps(2,end) infinite;
+}
+body.spread-phase-four #d2RecoveryLauncher.lem-spread-launcher-target::after,
+body.spread-phase-four #stage3Launcher.lem-spread-launcher-target::after {
+  animation:lemLauncherSpreadGlitch .24s steps(2,end) infinite;opacity:1;
+}
+@media(prefers-reduced-motion:reduce) {
+  .lem-spread-launcher-infected { animation:none!important; }
+  #d2RecoveryLauncher.lem-spread-launcher-target::after,
+  #stage3Launcher.lem-spread-launcher-target::after { animation:none!important; }
+}
+
 /* DEVTOOLS DETECTION // SPREAD CORRUPTION */
 #spreadCorruptionOverlay {
   position: fixed;
@@ -11594,6 +11656,7 @@ function setSpreadPhase(phase) {
     spreadImageInterval = window.setInterval(() => {
       convertSpreadIcon("#payloadScreen .desktop-icon img");
       convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
+      convertSpreadIcon("#d2RecoveryLauncher img, #stage3Launcher img");
     },5100);
     spreadAppDamageInterval = window.setInterval(() => {
       if (document.querySelectorAll(".spread-app-disabled").length < 5) {
@@ -11925,6 +11988,6 @@ preloadAllAudioAssets();
 })();
 </script>
 
-<script src="./spread-preparation.js?v=20261213-spread-prep-01"></script>
+<script src="./spread-preparation.js?v=20261213-spread-prep-02"></script>
 </body>
 </html>
