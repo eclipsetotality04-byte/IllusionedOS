@@ -3255,6 +3255,30 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
   57% { transform:translate3d(-5px,0,0) skewX(-1deg); clip-path:inset(0); filter:contrast(1.8) brightness(.9); }
   81% { transform:translate3d(15px,-3px,0) skewX(4deg); clip-path:inset(64% 0 8% 0); }
 }
+/* Strong arrival shock: SPREAD visibly takes over immediately, then phases escalate. */
+body.spread-phase-one #gateScreen,
+body.spread-phase-one #payloadScreen,
+body.spread-phase-one #loopedDesktop,
+body.spread-phase-one #testKeyWindow {
+  animation:spreadArrivalGlitch .42s steps(2,end) infinite;
+}
+body.spread-phase-two #gateScreen,
+body.spread-phase-two #payloadScreen,
+body.spread-phase-two #loopedDesktop,
+body.spread-phase-two #testKeyWindow {
+  animation:spreadArrivalGlitch .28s steps(2,end) infinite;
+}
+@keyframes spreadArrivalGlitch {
+  0%,100% { filter:contrast(1.18) brightness(.94) saturate(.85); transform:translate(0); }
+  8% { filter:contrast(2.1) brightness(1.35) saturate(1.7); transform:translate(3px,-1px) skewX(.35deg); }
+  10% { filter:contrast(.72) brightness(.76) saturate(.45); transform:translate(-4px,2px); }
+  24% { filter:contrast(1.85) brightness(1.2) hue-rotate(18deg); transform:translate(2px,1px); }
+  27% { filter:contrast(.9) brightness(1.04); transform:translate(-1px,0); }
+  49% { filter:invert(.08) contrast(1.65) brightness(.82); transform:translate(0,2px) skewX(-.25deg); }
+  52% { filter:contrast(1.2) brightness(1.08); transform:translate(2px,-1px); }
+  76% { filter:contrast(2.25) brightness(1.22) saturate(1.8); transform:translate(-3px,0); }
+  79% { filter:contrast(.8) brightness(.88); transform:translate(1px,1px); }
+}
 body.spread-phase-four #gateScreen,
 body.spread-phase-four #payloadScreen,
 body.spread-phase-four #loopedDesktop,
@@ -11496,7 +11520,7 @@ function setSpreadPhase(phase) {
   const cipherLayer = $("spreadCipherLayer");
   if (cipherLayer) cipherLayer.replaceChildren();
 
-  const pixelRates = {1:1120,2:780,3:450,4:240};
+  const pixelRates = {1:360,2:520,3:320,4:150};
   spawnSpreadGlobalPixelBits(phase);
   spreadPixelBitInterval = window.setInterval(
     () => spawnSpreadGlobalPixelBits(phase),
@@ -11504,10 +11528,13 @@ function setSpreadPhase(phase) {
   );
 
   if (phase === 1) {
-    spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(1),2050);
+    // SPREAD's arrival should feel immediate: dense blue/white fragments,
+    // frequent word bursts, and rapid desktop-wide signal tearing from frame one.
+    spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(1),820);
+    spawnSpreadWord(1);
     spawnSpreadWord(1);
     spawnSpreadStickyNoteBits(1);
-    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(1),1800);
+    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(1),760);
     spreadLog("SPREAD SEQUENCE // LAYER 01 // 00:00-00:20");
     return;
   }
