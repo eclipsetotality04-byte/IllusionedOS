@@ -3676,6 +3676,51 @@ body.spread-phase-three #testKeyWindow {
   filter: grayscale(1) contrast(1.2) !important;
   cursor: not-allowed !important;
 }
+/* SPREAD coverage: detached application windows and desktop chrome are not
+   always descendants of the desktop canvas, so infect those surfaces too. */
+body.spread-phase-one :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
+  animation: spreadDetachedPhaseOne 3.8s steps(2,end) infinite;
+}
+body.spread-phase-two :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
+  animation: spreadDetachedPhaseTwo 1.65s steps(2,end) infinite;
+}
+body.spread-phase-three :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
+  animation: spreadDetachedPhaseThree .42s steps(2,end) infinite;
+}
+body.spread-phase-four :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
+  animation: spreadDetachedPhaseFour .18s steps(2,end) infinite;
+}
+body.spread-phase-one :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar),
+body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar) {
+  filter: contrast(1.12) saturate(.72);
+}
+body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar) {
+  filter: contrast(1.32) saturate(.48) brightness(.9);
+}
+body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar) {
+  filter: contrast(1.55) saturate(.25) brightness(.78);
+}
+@keyframes spreadDetachedPhaseOne {
+  0%,91%,100% { filter:none; }
+  92% { filter:contrast(1.07) brightness(.98); }
+  94% { filter:contrast(.96) brightness(1.02); }
+}
+@keyframes spreadDetachedPhaseTwo {
+  0%,80%,100% { filter:contrast(1.02) brightness(.98); }
+  82% { filter:contrast(1.22) brightness(.91); }
+  84% { filter:contrast(.88) brightness(1.04); }
+}
+@keyframes spreadDetachedPhaseThree {
+  0%,64%,100% { filter:contrast(1.08) brightness(.94) saturate(.8); }
+  66% { filter:contrast(1.45) brightness(.78) saturate(1.2); }
+  69% { filter:contrast(.82) brightness(1.08) saturate(.45); }
+}
+@keyframes spreadDetachedPhaseFour {
+  0%,52%,100% { filter:contrast(1.2) brightness(.84) saturate(.45); }
+  54% { filter:contrast(1.8) brightness(.65) saturate(.1); }
+  58% { filter:invert(.12) contrast(1.35) brightness(1.12); }
+}
+
 #spreadCorruptionOverlay.spread-lockdown {
   pointer-events: auto;
   cursor: progress;
