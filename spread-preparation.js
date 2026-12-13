@@ -16,13 +16,13 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #lemniscateAvPrep{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;color:#d8e0ff;font:10px/1.55 "Roboto Mono",monospace}\n    #lemniscateAvPrep:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(120,145,255,.055) 4px);mix-blend-mode:screen;opacity:.55}\n    .lem-av-visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;opacity:0;animation:lemAvFlash .85s steps(2,end) forwards}\n    .lem-av-word{position:absolute;font:900 clamp(48px,15vw,190px)/.8 Impact,"Arial Narrow",sans-serif;letter-spacing:-.07em;color:rgba(0,0,255,.28);text-shadow:3px 0 #fff,-3px 0 #000;white-space:nowrap;transform:rotate(-8deg) scaleX(1.15)}\n    .lem-av-spiral{position:absolute;font:clamp(130px,30vw,360px)/1 Georgia,serif;color:rgba(60,80,255,.22);animation:lemAvSpin 1.1s linear}\n    .lem-av-eye{position:absolute;font:clamp(70px,17vw,180px)/1 Georgia,serif;color:rgba(220,230,255,.42);text-shadow:0 0 18px #0000ff}\n    .lem-av-string{position:absolute;width:1px;height:120vh;background:linear-gradient(transparent,rgba(120,145,255,.8),transparent);transform-origin:top;box-shadow:0 0 5px #0000ff}\n    .lem-av-chess{position:absolute;inset:0;opacity:.16;background-color:#000;background-image:linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);background-position:0 0,18px 18px;background-size:36px 36px;mask-image:linear-gradient(90deg,transparent,black 30%,black 70%,transparent)}\n    .lem-av-mirror{position:absolute;left:50%;top:0;height:100%;width:1px;background:rgba(220,230,255,.5);box-shadow:0 0 14px #0000ff}\n    #lemniscateAvPrep.lem-av-burst{animation:lemAvBurst .16s steps(2,end) 4}\n    #lemniscateAvPrep.lem-av-burst .lem-av-panel{filter:invert(1) hue-rotate(190deg);transform:translateX(4px) skewX(-5deg)}
-    .lem-av-panel{position:absolute;width:min(280px,calc(100vw - 24px));padding:0;border:1px solid rgba(110,135,255,.72);background:rgba(3,5,18,.94);box-shadow:0 0 18px rgba(0,0,255,.18);animation:lemAvAppear .42s steps(5,end) both}
-    .lem-av-bar{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;background:#10163b;color:#dce3ff;border-bottom:1px solid #4655a0;font-weight:600;letter-spacing:.07em}
-    .lem-av-body{padding:9px 10px}.lem-av-body strong{display:block;color:#aebaff;font-size:9px;letter-spacing:.08em}
-    .lem-av-body p{margin:5px 0 0;color:#9ba4c9;font-size:9px}
-    .lem-av-meter{height:3px;margin-top:9px;background:#151a35}.lem-av-meter i{display:block;height:100%;width:var(--av-progress,12%);background:#687aff;transition:width 2s linear}
-    #lemAvStatus{position:fixed;right:12px;bottom:58px;z-index:2147483001;padding:7px 10px;border:1px solid rgba(90,110,255,.6);background:rgba(0,0,8,.9);color:#b6c0ff;font:9px/1.5 "Roboto Mono",monospace;letter-spacing:.06em}
+    #lemniscateAvPrep{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden;color:#0000FF;font:10px/1.55 "Roboto Mono",monospace}\n    #lemniscateAvPrep:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(120,145,255,.055) 4px);mix-blend-mode:screen;opacity:.55}\n    .lem-av-visual{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;opacity:0;animation:lemAvFlash .85s steps(2,end) forwards}\n    \n    .lem-av-spiral{position:absolute;font:clamp(130px,30vw,360px)/1 Georgia,serif;color:rgba(60,80,255,.22);animation:lemAvSpin 1.1s linear}\n    .lem-av-eye{position:absolute;font:clamp(70px,17vw,180px)/1 Georgia,serif;color:rgba(0,0,255,.42);text-shadow:0 0 18px #0000ff}\n    .lem-av-string{position:absolute;width:1px;height:120vh;background:linear-gradient(transparent,rgba(120,145,255,.8),transparent);transform-origin:top;box-shadow:0 0 5px #0000ff}\n    .lem-av-chess{position:absolute;inset:0;opacity:.16;background-color:#000;background-image:linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%),linear-gradient(45deg,#fff 25%,transparent 25%,transparent 75%,#fff 75%);background-position:0 0,18px 18px;background-size:36px 36px;mask-image:linear-gradient(90deg,transparent,black 30%,black 70%,transparent)}\n    .lem-av-mirror{position:absolute;left:50%;top:0;height:100%;width:1px;background:rgba(0,0,255,.5);box-shadow:0 0 14px #0000ff}\n    #lemniscateAvPrep.lem-av-burst{animation:lemAvBurst .16s steps(2,end) 4}\n    #lemniscateAvPrep.lem-av-burst .lem-av-panel{filter:invert(1) hue-rotate(190deg);transform:translateX(4px) skewX(-5deg)}
+    .lem-av-panel{position:absolute;width:min(280px,calc(100vw - 24px));padding:0;border:1px solid #0000FF;background:#000;box-shadow:0 0 18px rgba(0,0,255,.18);animation:lemAvAppear .42s steps(5,end) both}
+    .lem-av-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;background:#000;color:#0000FF;border-bottom:1px solid #0000FF;font-weight:600;letter-spacing:.07em}\n    .lem-av-close{flex:0 0 22px;width:22px;height:20px;padding:0;border:1px solid #0000FF;background:#000;color:#0000FF;font:12px/1 "Roboto Mono",monospace;cursor:pointer;pointer-events:auto}\n    .lem-av-close:hover,.lem-av-close:focus-visible{background:#0000FF;color:#000;outline:1px solid #0000FF;outline-offset:2px}
+    .lem-av-body{padding:9px 10px;background:#000}.lem-av-body strong{display:block;color:#0000FF;font-size:9px;letter-spacing:.08em}
+    .lem-av-body p{margin:5px 0 0;color:#0000FF;font-size:9px}
+    .lem-av-meter{height:3px;margin-top:9px;background:#000022}.lem-av-meter i{display:block;height:100%;width:var(--av-progress,12%);background:#0000FF;transition:width 2s linear}
+    #lemAvStatus{position:fixed;right:12px;bottom:58px;z-index:2147483001;padding:7px 10px;border:1px solid #0000FF;background:#000;color:#0000FF;font:9px/1.5 "Roboto Mono",monospace;letter-spacing:.06em}
     .lem-av-binary{position:absolute;color:rgba(105,125,255,.55);font:9px "Roboto Mono",monospace;white-space:pre;animation:lemAvBinary 2.4s steps(2,end) forwards}
     body.lem-av-corrupt{animation:lemAvScreen .22s steps(2,end) infinite}
     body.lem-av-corrupt .screen,body.lem-av-corrupt #payloadScreen{filter:contrast(1.06) saturate(.82)}
@@ -55,12 +55,12 @@
     const visual=document.createElement("div");
     visual.className="lem-av-visual";
     const choices=[
-      '<div class="lem-av-chess"></div><div class="lem-av-word">DECISION / CONSEQUENCE</div>',
-      '<div class="lem-av-spiral">◉</div><div class="lem-av-word">PERCEPTION LOOP</div>',
-      '<div class="lem-av-eye">◉</div><div class="lem-av-word">YOU ARE OBSERVED</div>',
-      '<div class="lem-av-mirror"></div><div class="lem-av-word">WHO IS REFLECTING?</div>',
-      '<div class="lem-av-word">PUPPETLINK // STATUS FAILURE</div><i class="lem-av-string" style="left:24%;transform:rotate(8deg)"></i><i class="lem-av-string" style="left:50%;transform:rotate(-4deg)"></i><i class="lem-av-string" style="left:76%;transform:rotate(7deg)"></i>',
-      '<div class="lem-av-word">THE WORLD IS NOT WHAT IT SEEMS</div><div class="lem-av-mirror"></div>'
+      '<div class="lem-av-chess"></div>',
+      '<div class="lem-av-spiral">◉</div>',
+      '<div class="lem-av-eye">◉</div>',
+      '<div class="lem-av-mirror"></div>',
+      '<i class="lem-av-string" style="left:24%;transform:rotate(8deg)"></i><i class="lem-av-string" style="left:50%;transform:rotate(-4deg)"></i><i class="lem-av-string" style="left:76%;transform:rotate(7deg)"></i>',
+      '<div class="lem-av-mirror"></div>'
     ];
     visual.innerHTML=choices[Math.floor(Math.random()*choices.length)];
     root.appendChild(visual);
@@ -119,7 +119,7 @@
     const layer=document.createElement("div");
     layer.id="lemSpreadCarryover";
     layer.setAttribute("aria-hidden","true");
-    layer.innerHTML='<div class="lem-av-chess"></div><div class="lem-av-mirror"></div><div class="lem-av-spiral">◉</div><div class="lem-av-word">SPREAD // PERCEPTION FAILURE</div><i class="lem-av-string" style="left:18%;transform:rotate(8deg)"></i><i class="lem-av-string" style="left:50%;transform:rotate(-4deg)"></i><i class="lem-av-string" style="left:82%;transform:rotate(7deg)"></i>';
+    layer.innerHTML='<div class="lem-av-chess"></div><div class="lem-av-mirror"></div><div class="lem-av-spiral">◉</div><i class="lem-av-string" style="left:18%;transform:rotate(8deg)"></i><i class="lem-av-string" style="left:50%;transform:rotate(-4deg)"></i><i class="lem-av-string" style="left:82%;transform:rotate(7deg)"></i>';
     layer.style.cssText="position:fixed;inset:0;z-index:2147483644;overflow:hidden;pointer-events:none;opacity:.55";
     document.body.appendChild(layer);
     const burst=setInterval(()=>{
