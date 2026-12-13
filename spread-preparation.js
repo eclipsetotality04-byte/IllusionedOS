@@ -108,6 +108,29 @@
     bit.style.left=(Math.random()*88)+"vw";bit.style.top=(Math.random()*88)+"vh";
     root.appendChild(bit);window.setTimeout(()=>bit.remove(),2500);
   }
+
+  const SPREAD_LAUNCHER_SELECTORS = [
+    "#d2RecoveryLauncher img",
+    "#stage3Launcher img"
+  ];
+  function infectSpreadLaunchers() {
+    SPREAD_LAUNCHER_SELECTORS.forEach(selector => {
+      document.querySelectorAll(selector).forEach(image => {
+        if (!image.dataset.spreadOriginalSrc) image.dataset.spreadOriginalSrc = image.getAttribute("src") || "";
+        image.dataset.spreadConverted = "true";
+        image.src = "./illusionaryicon.png";
+        image.classList.add("spread-icon-infected","lem-spread-launcher-infected");
+        image.closest("button")?.classList.add("lem-spread-launcher-target");
+      });
+    });
+    document.body.classList.add("lem-spread-launchers-corrupt");
+  }
+  function syncSpreadLauncherInfection() {
+    infectSpreadLaunchers();
+  }
+  const launcherObserver = new MutationObserver(syncSpreadLauncherInfection);
+  launcherObserver.observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener("pagehide",()=>launcherObserver.disconnect(),{once:true});
   function stop() {
     active=false;
     if(typeof window.endSpreadPrepMusicCorruption==="function")window.endSpreadPrepMusicCorruption();
@@ -163,6 +186,7 @@
   }
   if(typeof originalStart==="function"){
     window.startSpreadCorruption=function(reason){
+      infectSpreadLaunchers();
       originalStart.call(window,reason);
       if(window.spreadCorruptionStarted) startSpreadCarryover();
     };
@@ -171,6 +195,7 @@
   if(typeof originalFinalScreen==="function"){
     window.showSpreadFinalScreen=function(){
       stopSpreadCarryover();
+      document.body.classList.remove("lem-spread-launchers-corrupt");
       return originalFinalScreen.apply(window,arguments);
     };
   }
@@ -180,6 +205,7 @@
     window.__lemSpreadReason=reason || "INSPECTION EVENT";
     window.__lemSpreadPreparationComplete=false;
     active=true;startedAt=Date.now();
+    infectSpreadLaunchers();
     if(typeof window.beginSpreadPrepMusicCorruption==="function")window.beginSpreadPrepMusicCorruption(PREP_MS);
     const root=document.createElement("div");root.id="lemniscateAvPrep";root.setAttribute("aria-hidden","true");
     const status=document.createElement("div");status.id="lemAvStatus";
