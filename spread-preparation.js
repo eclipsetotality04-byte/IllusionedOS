@@ -42,7 +42,8 @@
     panel.className="lem-av-panel";
     panel.style.left=(4+Math.random()*Math.max(1,Math.min(68,window.innerWidth/10)))+"vw";
     panel.style.top=(7+Math.random()*Math.max(1,Math.min(65,window.innerHeight/12)))+"vh";
-    panel.innerHTML='<div class="lem-av-bar"><span>'+data[0]+'</span><span>▰</span></div><div class="lem-av-body"><strong>'+data[1]+'</strong><p>'+data[2]+'</p><div class="lem-av-meter"><i></i></div></div>';
+    panel.innerHTML='<div class="lem-av-bar"><span>'+data[0]+'</span><button class="lem-av-close" type="button" aria-label="Close antivirus panel" title="Close">×</button></div><div class="lem-av-body"><strong>'+data[1]+'</strong><p>'+data[2]+'</p><div class="lem-av-meter"><i></i></div></div>';
+    panel.querySelector(".lem-av-close").addEventListener("click",()=>panel.remove());
     root.appendChild(panel);
     const meter=panel.querySelector(".lem-av-meter i");
     requestAnimationFrame(()=>meter.style.setProperty("--av-progress",(12+Math.random()*80)+"%"));
