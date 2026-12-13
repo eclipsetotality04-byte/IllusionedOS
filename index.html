@@ -3976,6 +3976,52 @@ body.spread-phase-three #testKeyWindow {
 
 /* Hidden maze controls must stay hidden despite their explicit button display style. */
 #puppetTerminalMinimize[hidden]{display:none!important}
+
+
+/* GLOBAL DESKTOP WINDOW CONTROLS // v1.95 */
+.illusion-window-controls{
+  display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;margin-left:auto;
+}
+.illusion-window-controls button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;min-height:28px;padding:2px 7px;
+  border:1px solid currentColor;border-radius:0;background:#050505;color:inherit;
+  font:600 13px/1 "Roboto Mono",monospace;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.illusion-window-controls button:hover,.illusion-window-controls button:focus-visible{
+  outline:2px solid #0000FF;outline-offset:1px;background:#0000FF;color:#fff;
+}
+.illusion-window-minimized{display:none!important}
+.illusion-window-maximized{
+  position:fixed!important;inset:8px!important;left:8px!important;top:8px!important;
+  right:8px!important;bottom:8px!important;width:auto!important;height:auto!important;
+  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
+  margin:0!important;transform:none!important;z-index:10020!important;
+  overflow:auto!important;box-sizing:border-box!important;
+}
+.illusion-window-restore{
+  position:fixed;z-index:11000;left:12px;bottom:62px;max-width:min(240px,calc(100vw - 24px));
+  min-height:38px;padding:7px 12px;border:1px solid #0000FF;border-radius:0;
+  background:#050505;color:#0000FF;font:600 10px/1.3 "Roboto Mono",monospace;
+  box-shadow:0 0 12px rgba(0,0,255,.35);cursor:pointer;
+}
+.illusion-window-restore:hover,.illusion-window-restore:focus-visible{
+  outline:2px solid #0000FF;outline-offset:2px;background:#0000FF;color:#fff;
+}
+@media(max-width:700px){
+  .illusion-window-controls{gap:3px}
+  .illusion-window-controls button{min-width:38px;min-height:38px;padding:4px 8px;font-size:15px}
+  .illusion-window-maximized{
+    inset:4px!important;left:4px!important;top:4px!important;right:4px!important;bottom:4px!important;
+    width:auto!important;height:auto!important;border-width:1px!important;
+  }
+  .illusion-window-restore{left:8px;bottom:calc(58px + env(safe-area-inset-bottom));min-height:44px;max-width:calc(100vw - 16px)}
+}
+@media(max-width:420px){
+  .illusion-window-controls button{min-width:40px;min-height:40px}
+  .illusion-window-controls{gap:2px}
+}
 </style>
   <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">
 </head>
@@ -11576,5 +11622,75 @@ preloadAllAudioAssets();
 <script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
 <script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
 <script src="./desktop2-recovery.js?v=20261212-recovery-answer-193c"></script>
+
+<script>
+/* GLOBAL WINDOW MANAGER // ordinary desktop panels only.
+   Minimize hides the overlay without destroying its contents; restore returns
+   the same live DOM state. Timed sequences and active minigames are untouched. */
+(function installGlobalWindowControls(){
+  const specs = [
+    ["spectrogramWindow","spectrogramOverlay","spectrogramTitlebar","SPECTROGRAM INSPECTOR"],
+    ["documentsWindow","documentsOverlay","documentsTitlebar","MY DOCUMENTS"],
+    ["recyclingBinWindow","recyclingBinOverlay","recyclingBinTitlebar","RECYCLE BIN"],
+    ["recyclingBinPropertiesWindow","recyclingBinPropertiesOverlay",null,"FILE PROPERTIES"],
+    ["recyclingBinImageWindow","recyclingBinImageOverlay",null,"IMAGE VIEWER"],
+    ["recyclingBinInspectOverlay section[role='dialog']","recyclingBinInspectOverlay",null,"IMAGE INSPECTOR"],
+    ["notepadWindow","notepadOverlay","notepadTitlebar","NOTEPAD"],
+    ["puppetProtocolWindow","puppetProtocolOverlay","puppetProtocolTitlebar","PUPPET-LINK MESSAGE"],
+    ["timeskipPlaceholderWindow","timeskipPlaceholderOverlay","timeskipPlaceholderTitlebar","PUZZLE 03"],
+    ["securePuzzleDocumentWindow","securePuzzleDocumentOverlay","securePuzzleDocumentTitlebar","REG-DOCUMENT"],
+    ["helpWindow","helpOverlay","helpWindowBar","HELP"],
+    [".illusioned-report-window","illusionedReportOverlay",null,"ILLUSIONED REPORT"]
+  ];
+  const $ = (selector) => document.querySelector(selector);
+  function addControls(spec){
+    const [windowSelector,overlayId,headerSelector,label]=spec;
+    const panel=$(windowSelector), overlay=document.getElementById(overlayId);
+    if(!panel||!overlay) return;
+    const header=headerSelector?document.getElementById(headerSelector):panel.querySelector("header");
+    if(!header||header.querySelector(".illusion-window-controls")) return;
+    const controls=document.createElement("div");
+    controls.className="illusion-window-controls";
+    controls.setAttribute("aria-label",label+" window controls");
+    const minimize=document.createElement("button");
+    minimize.type="button";minimize.textContent="_";minimize.title="Minimize";minimize.setAttribute("aria-label","Minimize "+label);
+    minimize.addEventListener("click",()=>{
+      overlay.classList.add("illusion-window-minimized");
+      overlay.setAttribute("aria-hidden","true");
+      panel.classList.remove("illusion-window-maximized");
+      let restore=overlay._illusionRestoreButton;
+      if(!restore){
+        restore=document.createElement("button");restore.type="button";
+        restore.className="illusion-window-restore";
+        restore.textContent=label+" // RESTORE";
+        restore.setAttribute("aria-label","Restore "+label);
+        restore.addEventListener("click",()=>{
+          overlay.classList.remove("illusion-window-minimized");
+          overlay.setAttribute("aria-hidden","false");
+          restore.remove();overlay._illusionRestoreButton=null;
+        });
+        document.body.appendChild(restore);overlay._illusionRestoreButton=restore;
+      }
+    });
+    const maximize=document.createElement("button");
+    maximize.type="button";maximize.textContent="□";maximize.title="Fullscreen / restore";
+    maximize.setAttribute("aria-label","Toggle fullscreen "+label);
+    maximize.addEventListener("click",()=>{
+      const full=panel.classList.toggle("illusion-window-maximized");
+      maximize.textContent=full?"❐":"□";
+      maximize.title=full?"Restore window":"Fullscreen";
+      maximize.setAttribute("aria-label",full?"Restore "+label:"Fullscreen "+label);
+    });
+    controls.append(minimize,maximize);
+    const close=header.querySelector("button[aria-label*='Close'],button.window-close,.recycling-bin-dialog-close");
+    if(close) header.insertBefore(controls,close);
+    else header.appendChild(controls);
+  }
+  function init(){specs.forEach(addControls)}
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
+})();
+</script>
+
 </body>
 </html>
