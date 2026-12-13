@@ -11651,6 +11651,7 @@ function setSpreadPhase(phase) {
     spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(2),850);
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
+    convertSpreadIcon("#d2RecoveryLauncher img, #stage3Launcher img");
     damageSpreadApp("#payloadScreen button.desktop-icon");
     damageSpreadApp("#loopedDesktop button.looped-desktop-icon");
     spreadImageInterval = window.setInterval(() => {
@@ -11691,6 +11692,7 @@ function setSpreadPhase(phase) {
   spreadImageInterval = window.setInterval(() => {
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
+    convertSpreadIcon("#d2RecoveryLauncher img, #stage3Launcher img");
   },650);
   spreadAppDamageInterval = window.setInterval(() => {
     if (document.querySelectorAll(".spread-app-disabled").length < 8) {
