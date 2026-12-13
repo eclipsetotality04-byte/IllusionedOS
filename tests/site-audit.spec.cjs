@@ -2481,7 +2481,7 @@ function formatDateForTest(iso) {
   return new Date(Date.UTC(year,month-1,day)).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).toUpperCase();
 }
 
-test("Puppet Terminal rejects TIMESKIP; Desktop 2 Command Terminal requires confirmed Test-Key checks", async ({ page }) => {
+test("Puppet Terminal rejects TIMESKIP; Desktop 2 Command Terminal opens its placeholder after confirmed Test-Key checks", async ({ page }) => {
   const errors = watchPageErrors(page);
   await enterHim(page);
   await page.locator("#loopedReturn").click();
@@ -2568,29 +2568,32 @@ test("Puppet Terminal rejects TIMESKIP; Desktop 2 Command Terminal requires conf
   await page.locator("#timeskipMonthSelect").selectOption(meetingDates.month);
   await page.locator("#timeskipDaySelect").selectOption(meetingDates.day);
   await page.locator("#timeskipDateSubmit").click();
-  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // PUZZLE 03 PANEL OPENED.");
-  await expect(page.locator("#secureBoardOverlay")).toHaveClass(/active/);
-  await expect(page.locator("#secureBoardAnswer3")).toBeEnabled();
+  await expect(page.locator("#timeskipDateStatus")).toContainText("DATE ACCEPTED // DESKTOP 2 PLACEHOLDER PANEL OPENED.");
+  await expect(page.locator("#timeskipPlaceholderOverlay")).toHaveClass(/active/);
+  await expect(page.locator("#timeskipPlaceholderWindow")).toBeVisible();
+  await expect(page.locator("#secureBoardOverlay")).not.toHaveClass(/active/);
+
   const pausedState = await page.evaluate(() => ({
     puzzleActive: timeskipPuzzleThreeActive,
     sessionPaused: sessionTimerPaused,
     terminationTimerCleared: terminationTimer === null,
     testKeyCountdownStopped: testKeyProceedInterval === null,
-    testKeyState: testKeyProceedState,
+    placeholderActive: document.querySelector("#timeskipPlaceholderOverlay").classList.contains("active"),
+    secureBoardActive: document.querySelector("#secureBoardOverlay").classList.contains("active"),
     remaining: sessionTimeRemaining
   }));
-  expect(pausedState.testKeyCountdownStopped).toBe(true);
-  expect(pausedState.testKeyState).toBe("puzzle-three-started");
-  expect(pausedState.puzzleActive).toBe(true);
+  expect(pausedState.puzzleActive).toBe(false);
   expect(pausedState.sessionPaused).toBe(true);
   expect(pausedState.terminationTimerCleared).toBe(true);
+  expect(pausedState.testKeyCountdownStopped).toBe(true);
+  expect(pausedState.placeholderActive).toBe(true);
+  expect(pausedState.secureBoardActive).toBe(false);
   expect(pausedState.remaining).toBeGreaterThan(0);
   await page.waitForTimeout(1100);
   expect(await page.evaluate(() => sessionTimeRemaining)).toBe(pausedState.remaining);
 
-  await page.locator("#secureBoardAnswer3").fill(testPuzzleThreeCode());
-  await page.locator("#secureBoardConfirm").click();
-  await expect(page.locator("#securePuzzleLockStatus3")).toHaveText("CODE ACCEPTED");
+  await page.locator("#timeskipPlaceholderMinimize").click();
+  await expect(page.locator("#timeskipPlaceholderOverlay")).not.toHaveClass(/active/);
   expect(await page.evaluate(() => timeskipPuzzleThreeActive)).toBe(false);
   expect(errors).toEqual([]);
 });
