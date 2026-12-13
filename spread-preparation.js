@@ -31,6 +31,21 @@
     @keyframes lemAvBinary{0%{opacity:0;transform:translateX(-8px)}18%{opacity:.8}72%{opacity:.5}100%{opacity:0;transform:translateX(14px)}}
     @keyframes lemAvScreen{0%{transform:translate(0)}25%{transform:translate(1px,0)}50%{transform:translate(-1px,1px)}75%{transform:translate(0,-1px)}100%{transform:none}}
     @keyframes lemAvControl{0%,100%{transform:none;filter:none}35%{transform:translateX(2px) skewX(3deg);filter:brightness(1.8)}70%{transform:translateX(-2px);filter:hue-rotate(35deg)}}\n    @keyframes lemAvFlash{0%{opacity:0;clip-path:inset(48% 0 48% 0)}12%{opacity:1;clip-path:inset(0)}78%{opacity:.8}100%{opacity:0;clip-path:inset(0 0 100% 0)}}\n    @keyframes lemAvSpin{to{transform:rotate(360deg) scale(1.12)}}\n    @keyframes lemAvBurst{0%{transform:translate(0)}25%{transform:translate(3px,-1px)}50%{transform:translate(-4px,2px)}75%{transform:translate(2px,1px)}100%{transform:none}}
+    /* SPREAD LAYER 02+: desktop notes inherit CLOCK_01's black-and-blue trace design. */
+    #payloadScreen .movable-sticky-note.spread-clock-note{border:1px solid #0000FF!important;background:rgba(0,0,0,.94)!important;color:#fff!important;box-shadow:0 0 12px rgba(0,0,255,.16)!important;font-family:"Roboto Mono",monospace!important;text-align:left!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note::after{border-top-color:rgba(0,0,255,.28)!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note::before{background:#c88d91!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note .sticky-note-controls button{color:#7777FF!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note .sticky-note-controls button:hover{background:rgba(0,0,255,.16)!important;color:#fff!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note p,
+    #payloadScreen .movable-sticky-note.spread-clock-note .spread-poem-sequence,
+    #payloadScreen .movable-sticky-note.spread-clock-note .spread-poem-sequence-line{color:#fff!important;font:10px/1.75 "Roboto Mono",monospace!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note strong,
+    #payloadScreen .movable-sticky-note.spread-clock-note em{color:#fff!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note .meeting-note-label,
+    #payloadScreen .movable-sticky-note.spread-clock-note .clock-one-trace-label{color:#fff!important;font:8px/1.8 "Roboto Mono",monospace!important;letter-spacing:.12em!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note .meeting-note-date{color:#7777FF!important;font:700 12px/1.8 "Roboto Mono",monospace!important;}
+    #payloadScreen .movable-sticky-note.spread-clock-note #stickyNoteKey{color:#7777FF!important;font:8px/1.9 "Roboto Mono",monospace!important;}
     `;
   document.head.appendChild(style);
 
@@ -173,5 +188,17 @@
     tick=setInterval(update,200);
     update();
   };
+  function syncSpreadStickyNoteTheme() {
+    const activeLayer = document.body.classList.contains("spread-phase-two") ||
+      document.body.classList.contains("spread-phase-three") ||
+      document.body.classList.contains("spread-phase-four");
+    document.querySelectorAll("#payloadScreen .movable-sticky-note").forEach(note => {
+      note.classList.toggle("spread-clock-note", activeLayer);
+    });
+  }
+  const spreadThemeObserver = new MutationObserver(syncSpreadStickyNoteTheme);
+  spreadThemeObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
+  syncSpreadStickyNoteTheme();
+  window.addEventListener("pagehide",()=>spreadThemeObserver.disconnect(),{once:true});
   window.addEventListener("pagehide",stop,{once:true});
 })();
