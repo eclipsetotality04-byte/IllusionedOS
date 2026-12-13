@@ -11635,6 +11635,8 @@ preloadAllAudioAssets();
     ["recyclingBinPropertiesWindow","recyclingBinPropertiesOverlay",null,"FILE PROPERTIES"],
     ["recyclingBinImageWindow","recyclingBinImageOverlay",null,"IMAGE VIEWER"],
     ["recyclingBinInspectOverlay section[role='dialog']","recyclingBinInspectOverlay",null,"IMAGE INSPECTOR"],
+    ["recyclingBinRestoreConfirmWindow","recyclingBinRestoreConfirmOverlay",null,"RESTORE CONFIRMATION"],
+    ["recyclingBinEmptyConfirmWindow","recyclingBinEmptyConfirmOverlay",null,"EMPTY BIN CONFIRMATION"],
     ["notepadWindow","notepadOverlay","notepadTitlebar","NOTEPAD"],
     ["puppetProtocolWindow","puppetProtocolOverlay","puppetProtocolTitlebar","PUPPET-LINK MESSAGE"],
     ["timeskipPlaceholderWindow","timeskipPlaceholderOverlay","timeskipPlaceholderTitlebar","PUZZLE 03"],
@@ -11682,9 +11684,20 @@ preloadAllAudioAssets();
       maximize.setAttribute("aria-label",full?"Restore "+label:"Fullscreen "+label);
     });
     controls.append(minimize,maximize);
-    const close=header.querySelector("button[aria-label*='Close'],button.window-close,.recycling-bin-dialog-close");
+    const close=header.querySelector("button[aria-label*=Close],button.window-close,.recycling-bin-dialog-close");
     if(close) header.insertBefore(controls,close);
-    else header.appendChild(controls);
+    else {
+      const closeButton=document.createElement("button");
+      closeButton.type="button";closeButton.textContent="×";closeButton.title="Close";
+      closeButton.setAttribute("aria-label","Close "+label);
+      closeButton.addEventListener("click",()=>{
+        overlay.classList.remove("illusion-window-minimized");
+        overlay.setAttribute("aria-hidden","true");
+        panel.classList.remove("illusion-window-maximized");
+        if(overlay._illusionRestoreButton){overlay._illusionRestoreButton.remove();overlay._illusionRestoreButton=null;}
+      });
+      controls.appendChild(closeButton);header.appendChild(controls);
+    }
   }
   function init(){specs.forEach(addControls)}
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
