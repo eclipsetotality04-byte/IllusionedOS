@@ -150,11 +150,11 @@
       if(window.spreadCorruptionStarted) startSpreadCarryover();
     };
   }
-  const originalFinish=window.finishSpreadCorruption;
-  if(typeof originalFinish==="function"){
-    window.finishSpreadCorruption=function(){
+  const originalFinalScreen=window.showSpreadFinalScreen;
+  if(typeof originalFinalScreen==="function"){
+    window.showSpreadFinalScreen=function(){
       stopSpreadCarryover();
-      return originalFinish.apply(window,arguments);
+      return originalFinalScreen.apply(window,arguments);
     };
   }
   window.showSpreadInspectionWarning = function(reason) {
