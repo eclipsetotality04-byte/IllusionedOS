@@ -3708,6 +3708,41 @@ body.spread-phase-three #testKeyWindow {
   filter: grayscale(1) contrast(1.2) !important;
   cursor: not-allowed !important;
 }
+/* Explicit coverage for folder launchers on both desktop surfaces. */
+body.lem-av-corrupt :is(.desktop-icon,.looped-desktop-icon),
+body.spread-phase-one :is(.desktop-icon,.looped-desktop-icon),
+body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon),
+body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon),
+body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon) {
+  animation:spreadFolderLauncherGlitch .34s steps(2,end) infinite!important;
+}
+body.lem-av-corrupt :is(.desktop-icon,.looped-desktop-icon) img,
+body.spread-phase-one :is(.desktop-icon,.looped-desktop-icon) img,
+body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon) img,
+body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon) img,
+body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon) img {
+  filter:drop-shadow(2px 0 #0000FF) drop-shadow(-2px 0 rgba(255,255,255,.7)) contrast(1.5) saturate(.35)!important;
+  animation:spreadFolderIconGlitch .26s steps(2,end) infinite!important;
+}
+body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon) img,
+body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon) img,
+body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon) img {
+  filter:drop-shadow(3px 0 #0000FF) drop-shadow(-3px 0 #fff) contrast(1.8) saturate(.2)!important;
+}
+@keyframes spreadFolderLauncherGlitch {
+  0%,100%{transform:none;filter:none}
+  18%{transform:translateX(2px);filter:brightness(1.45) contrast(1.4)}
+  21%{transform:translateX(-2px);filter:invert(.12) hue-rotate(35deg)}
+  58%{transform:translateY(1px);filter:contrast(1.8)}
+}
+@keyframes spreadFolderIconGlitch {
+  0%,100%{transform:none;opacity:1}
+  16%{transform:translate(2px,-1px) skewX(4deg);opacity:.72}
+  19%{transform:translate(-2px,1px);opacity:1}
+  62%{transform:scaleX(.94);opacity:.8}
+  66%{transform:none;opacity:1}
+}
+
 /* SPREAD coverage: detached application windows and desktop chrome are not
    always descendants of the desktop canvas, so infect those surfaces too. */
 body.spread-phase-one :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
@@ -11381,8 +11416,7 @@ function spawnSpreadStickyNoteBits(phase) {
 
 function convertSpreadIcon(selector) {
   const images = Array.from(document.querySelectorAll(selector)).filter(image =>
-    !image.dataset.spreadConverted &&
-    !image.getAttribute("src")?.includes("illusionaryicon.png")
+    !image.dataset.spreadConverted
   );
   if (!images.length) return;
   const image = images[Math.floor(Math.random() * images.length)];
