@@ -5426,6 +5426,112 @@ function activateDesktopAudio(audioElement,volume,label,otherTrack,preservePosit
 let loopedThemeAudioContext = null;
 let loopedThemeAudioSource = null;
 let loopedThemeAudioGraphReady = false;
+let loopedThemeLowPass = null;
+let spreadPrimaryAudioContext = null;
+let spreadPrimaryAudioSource = null;
+let spreadPrimaryLowPass = null;
+let spreadPrimaryShaper = null;
+let spreadPrepMusicTimer = null;
+let spreadPrepMusicStartedAt = 0;
+
+function makeSpreadCorruptionCurve(amount) {
+  const curve = new Float32Array(4096);
+  const drive = 1 + amount * 13;
+  const levels = Math.max(8,Math.round(256 - amount * 238));
+  const normalizer = Math.tanh(drive);
+  for(let i=0;i<curve.length;i++){
+    const sample=(i*2)/(curve.length-1)-1;
+    const shaped=Math.tanh(sample*drive)/normalizer;
+    curve[i]=Math.round(((shaped+1)*.5)*(levels-1))/(levels-1)*2-1;
+  }
+  return curve;
+}
+
+function preparePrimarySpreadAudioGraph() {
+  const audio=$("backgroundAudio");
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!audio||!AudioContextClass)return false;
+  if(spreadPrimaryAudioContext)return true;
+  try{
+    spreadPrimaryAudioContext=new AudioContextClass();
+    spreadPrimaryAudioSource=spreadPrimaryAudioContext.createMediaElementSource(audio);
+    spreadPrimaryShaper=spreadPrimaryAudioContext.createWaveShaper();
+    spreadPrimaryShaper.curve=makeSpreadCorruptionCurve(0);
+    spreadPrimaryShaper.oversample="2x";
+    spreadPrimaryLowPass=spreadPrimaryAudioContext.createBiquadFilter();
+    spreadPrimaryLowPass.type="lowpass";
+    spreadPrimaryLowPass.frequency.value=16000;
+    spreadPrimaryLowPass.Q.value=.72;
+    const output=spreadPrimaryAudioContext.createGain();
+    output.gain.value=.48;
+    spreadPrimaryAudioSource.connect(spreadPrimaryShaper);
+    spreadPrimaryShaper.connect(spreadPrimaryLowPass);
+    spreadPrimaryLowPass.connect(output);
+    output.connect(spreadPrimaryAudioContext.destination);
+    return true;
+  }catch(error){
+    console.warn("Desktop 1 SPREAD audio processing unavailable.",error);
+    spreadPrimaryAudioContext=null;
+    spreadPrimaryAudioSource=null;
+    spreadPrimaryLowPass=null;
+    spreadPrimaryShaper=null;
+    return false;
+  }
+}
+
+function beginSpreadPrepMusicCorruption(duration=120000) {
+  endSpreadPrepMusicCorruption();
+  const primary=$("backgroundAudio");
+  const secondary=$("loopedThemeAudio");
+  const primaryActive=Boolean(primary&&!primary.paused&&!primary.ended);
+  const secondaryActive=Boolean(secondary&&!secondary.paused&&!secondary.ended);
+  if(primaryActive)preparePrimarySpreadAudioGraph();
+  if(secondaryActive)prepareLoopedThemeAudio();
+  if(spreadPrimaryAudioContext&&spreadPrimaryAudioContext.state==="suspended")spreadPrimaryAudioContext.resume().catch(()=>{});
+  if(loopedThemeAudioContext&&loopedThemeAudioContext.state==="suspended")loopedThemeAudioContext.resume().catch(()=>{});
+  spreadPrepMusicStartedAt=Date.now();
+  const apply=()=>{
+    const progress=Math.min(1,(Date.now()-spreadPrepMusicStartedAt)/duration);
+    const eased=progress*progress*(3-2*progress);
+    const cutoff=16000-(eased*14500);
+    const resonance=.72+eased*13;
+    const nowPrimary=spreadPrimaryAudioContext?.currentTime;
+    const nowSecondary=loopedThemeAudioContext?.currentTime;
+    if(spreadPrimaryLowPass&&nowPrimary!==undefined){
+      spreadPrimaryLowPass.frequency.setTargetAtTime(Math.max(420,cutoff),nowPrimary,.22);
+      spreadPrimaryLowPass.Q.setTargetAtTime(resonance,nowPrimary,.22);
+      if(spreadPrimaryShaper)spreadPrimaryShaper.curve=makeSpreadCorruptionCurve(eased);
+    }
+    if(loopedThemeLowPass&&nowSecondary!==undefined){
+      loopedThemeLowPass.frequency.setTargetAtTime(Math.max(420,cutoff),nowSecondary,.22);
+      loopedThemeLowPass.Q.setTargetAtTime(resonance,nowSecondary,.22);
+      if(loopedThemeAudioSource) {
+        const saturator=loopedThemeAudioSource;
+        // The existing Desktop 2 filter supplies the same progressive muffling;
+        // its source remains connected through the established audio graph.
+      }
+    }
+    if(progress>=1){endSpreadPrepMusicCorruption();return;}
+  };
+  apply();
+  spreadPrepMusicTimer=window.setInterval(apply,250);
+  return true;
+}
+
+function endSpreadPrepMusicCorruption() {
+  if(spreadPrepMusicTimer!==null){clearInterval(spreadPrepMusicTimer);spreadPrepMusicTimer=null;}
+  if(spreadPrimaryLowPass&&spreadPrimaryAudioContext){
+    spreadPrimaryLowPass.frequency.setTargetAtTime(16000,spreadPrimaryAudioContext.currentTime,.18);
+    spreadPrimaryLowPass.Q.setTargetAtTime(.72,spreadPrimaryAudioContext.currentTime,.18);
+    if(spreadPrimaryShaper)spreadPrimaryShaper.curve=makeSpreadCorruptionCurve(0);
+  }
+  if(loopedThemeLowPass&&loopedThemeAudioContext){
+    loopedThemeLowPass.frequency.setTargetAtTime(14200,loopedThemeAudioContext.currentTime,.18);
+    loopedThemeLowPass.Q.setTargetAtTime(.72,loopedThemeAudioContext.currentTime,.18);
+  }
+}
+window.beginSpreadPrepMusicCorruption=beginSpreadPrepMusicCorruption;
+window.endSpreadPrepMusicCorruption=endSpreadPrepMusicCorruption;
 
 function prepareLoopedThemeAudio() {
   const audio = $("loopedThemeAudio");
@@ -5455,6 +5561,7 @@ function prepareLoopedThemeAudio() {
       saturator.oversample = "2x";
 
       const lowPass = loopedThemeAudioContext.createBiquadFilter();
+      loopedThemeLowPass = lowPass;
       lowPass.type = "lowpass";
       lowPass.frequency.value = 14200;
       lowPass.Q.value = 0.72;
