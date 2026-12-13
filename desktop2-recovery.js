@@ -102,7 +102,7 @@ const text=document.createElement("pre");text.className="d2-cipher-text";text.te
 card.append(heading,text);
 if(!progress.solved[i]){
 const form=document.createElement("form");form.className="d2-cipher-form";
-const input=document.createElement("input");input.type="text";input.autocomplete="off";input.spellcheck=false;input.maxLength=500;input.placeholder="";input.setAttribute("aria-label","Decoded text for fragment "+(i+1));
+const input=document.createElement("input");input.type="text";input.autocomplete="off";input.spellcheck=false;input.maxLength=500;input.placeholder="ENTER RECOVERED HEADING";input.setAttribute("aria-label","Recovery keyword for fragment "+(i+1));
 const submit=document.createElement("button");submit.type="submit";submit.textContent="RESTORE";
 const message=document.createElement("div");message.className="d2-cipher-status";
 form.addEventListener("submit",event=>{event.preventDefault();if(acceptsIdea(i,input.value)){progress.solved[i]=true;save();window.IllusionedSFX?.play("terminalAccept");render();}else{message.textContent="NO MATCH.";window.IllusionedSFX?.play("terminalReject");}});

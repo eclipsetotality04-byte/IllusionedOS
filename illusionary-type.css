@@ -1,0 +1,380 @@
+/*
+ * illusionedOS v1.94 // Illusionary-inspired visual layer
+ * Selective signal typography; original IllusionedOS styling.
+ * Palette: black, white, pure blue #0000FF.
+ */
+:root { --io-white:#fff; --io-blue:#0000FF; }
+@keyframes ioWhiteSignalFlicker {
+  0%,16%,18%,51%,53%,86%,88%,100% { opacity:1; filter:none; text-shadow:0 0 4px rgba(255,255,255,.24),0 0 13px rgba(255,255,255,.12); transform:translateX(0); }
+  17% { opacity:.76; filter:brightness(.86); text-shadow:0 0 2px rgba(255,255,255,.18); transform:translateX(-.3px); }
+  52% { opacity:.88; filter:brightness(1.08); text-shadow:0 0 7px rgba(255,255,255,.34),1px 0 0 rgba(0,0,255,.45); transform:translateX(.3px); }
+  87% { opacity:.68; filter:brightness(.76); text-shadow:0 0 2px rgba(255,255,255,.14); transform:translateX(-.2px); }
+}
+@keyframes ioWhiteSignalTear {
+  0%,90%,100% { clip-path:inset(0 0 0 0); transform:translateX(0); text-shadow:0 0 5px rgba(255,255,255,.22),0 0 14px rgba(255,255,255,.1); }
+  91% { clip-path:inset(42% 0 40% 0); transform:translateX(-1px); text-shadow:-1px 0 0 #0000FF,1px 0 0 rgba(255,255,255,.5); }
+  92% { clip-path:inset(8% 0 76% 0); transform:translateX(1px); text-shadow:1px 0 0 #0000FF,-1px 0 0 rgba(255,255,255,.45); }
+  93% { clip-path:inset(0 0 0 0); transform:translateX(0); }
+}
+/* Only the access identity flickers. Supporting text remains stable. */
+#gateScreen .access-title {
+  color:var(--io-white); font-family:"Roboto Mono",monospace;
+  font-size:clamp(23px,5vw,37px); font-weight:300; letter-spacing:.18em;
+  text-shadow:0 0 5px rgba(255,255,255,.32),0 0 18px rgba(255,255,255,.12);
+  animation:ioWhiteSignalFlicker 8.2s steps(1,end) infinite;
+}
+#gateScreen .access-subtitle { color:#fff; font-family:"Roboto Mono",monospace; font-size:10px; font-weight:300; letter-spacing:.16em; line-height:1.8; }
+#gateScreen .access-label { letter-spacing:.12em; }
+/* BIOS text is light and stable; only the firmware identity line flickers. */
+.boot { color:#fff; font-family:"Roboto Mono",monospace; font-size:clamp(9px,.92vw,12px); font-weight:300; line-height:1.62; letter-spacing:.025em; text-shadow:0 0 6px rgba(255,255,255,.13); }
+.boot .boot-line { color:#fff; line-height:1.62; }
+.boot .boot-head { font-weight:400; letter-spacing:.06em; }
+#firmware { color:#fff; text-shadow:0 0 5px rgba(255,255,255,.32),0 0 14px rgba(255,255,255,.16); animation:ioWhiteSignalFlicker 7.4s steps(1,end) infinite; }
+#loopedBootText { color:#fff; font-family:"Roboto Mono",monospace; font-size:clamp(9px,.92vw,12px); font-weight:300; line-height:1.68; letter-spacing:.025em; text-shadow:0 0 6px rgba(255,255,255,.13); animation:none; }
+/* Keep pixel typography in taskbar/start menu; refine desktop labels only. */
+.desktop-icon-label,#loopedDesktop .looped-desktop-icon { color:#fff; font-family:"Roboto Mono",monospace; font-weight:300; letter-spacing:.025em; line-height:1.5; }
+#imageLauncher span { color:#fff; font-weight:300; letter-spacing:.04em; line-height:1.5; }
+#loopedDesktopHeader { color:#fff; font-family:"Roboto Mono",monospace; font-size:9px; font-weight:400; letter-spacing:.09em; line-height:1.5; text-shadow:0 0 7px rgba(255,255,255,.12); }
+#loopedDesktopHeader #loopedDesktopProcessLabel { color:#fff; font-family:"Roboto Mono",monospace; font-weight:400; letter-spacing:.09em; }
+/* Window titles gain hierarchy; body copy and controls remain untouched. */
+.documents-title,.notepad-title,#spectrogramTitlebar strong,#loopedDesktop .looped-app-bar { font-family:"Roboto Mono",monospace; font-weight:400; letter-spacing:.055em; text-shadow:0 0 5px rgba(255,255,255,.12); }
+#loopedDesktop .looped-app-bar { color:#fff; line-height:1.5; }
+/* Residual Archive keeps blue accents; only its main title receives a signal tear. */
+#stage3Window .stage3-title-main { color:#fff; font-family:"Roboto Mono",monospace; font-size:11px; font-weight:400; letter-spacing:.1em; text-shadow:0 0 5px rgba(255,255,255,.28),0 0 13px rgba(255,255,255,.1); animation:ioWhiteSignalTear 9.4s steps(1,end) infinite; }
+#stage3Window .stage3-title-sub { color:var(--io-blue); font-family:"Roboto Mono",monospace; font-weight:300; letter-spacing:.1em; }
+#stage3Window .stage3-section-heading { color:#fff; font-family:"Roboto Mono",monospace; font-weight:400; letter-spacing:.1em; }
+#stage3Window .stage3-meta strong,#stage3Window .stage3-file-name { color:#fff; font-weight:400; letter-spacing:.025em; }
+#stage3Window .stage3-viewer,#stage3Window .stage3-terminal { line-height:1.78; letter-spacing:.01em; }
+#stage3Window .stage3-state-value { color:#fff; font-weight:300; letter-spacing:.02em; }
+/* Square separators, no rounded cards or extra palette colors. */
+#stage3Titlebar,#spectrogramTitlebar,.documents-titlebar,.notepad-titlebar { box-shadow:inset 0 -1px 0 rgba(0,0,255,.7); }
+@media (max-width:600px) {
+  #gateScreen .access-title { letter-spacing:.11em; }
+  #gateScreen .access-subtitle { font-size:9px; letter-spacing:.1em; }
+  .boot,#loopedBootText { font-size:9px; line-height:1.58; }
+  #loopedDesktopHeader { font-size:8px; letter-spacing:.06em; }
+  #stage3Window .stage3-title-main { letter-spacing:.05em; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #gateScreen .access-title,#firmware,#stage3Window .stage3-title-main { animation:none!important; opacity:1; transform:none; clip-path:none; filter:none; }
+}
+
+
+/* v1.94 // MOBILE OVERLAY + SAFE-AREA HARDENING */
+:root {
+  --io-primary-taskbar-clearance: calc(46px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width:650px) {
+  /* Full-screen dialogs must remain inside the usable iPhone/iPad viewport. */
+  #helpOverlay,
+  #spectrogramOverlay {
+    inset: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0 !important;
+    padding: 6px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #helpWindow,
+  #spectrogramWindow {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+  #helpWindow { overflow-y: auto; }
+  #spectrogramWindow { height: 100%; }
+  #spectrogramBody { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #spectrogramTitlebar { min-height: 44px; flex-basis: 44px; }
+  #spectrogramClose { width: 40px; height: 38px; flex-basis: 40px; font-size: 18px; }
+
+  .documents-overlay,
+  .notepad-overlay {
+    inset: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0;
+    padding: 6px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .documents-window,
+  .notepad-window {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  /* Desktop 1 overlays end above the fixed taskbar and its home-indicator inset. */
+  #payloadScreen #secureFolderOverlay,
+  #payloadScreen #secureBoardOverlay,
+  #payloadScreen #timeskipPlaceholderOverlay,
+  #payloadScreen #puppetProtocolOverlay {
+    top: env(safe-area-inset-top, 0px) !important;
+    right: 0 !important;
+    bottom: var(--io-primary-taskbar-clearance) !important;
+    left: 0 !important;
+    padding: 6px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #payloadScreen #secureFolderWindow,
+  #payloadScreen #secureBoardWindow,
+  #payloadScreen #timeskipPlaceholderWindow,
+  #payloadScreen #puppetProtocolWindow {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+  #payloadScreen #secureFolderWindow.is-minimized,
+  #payloadScreen #secureBoardWindow.is-minimized {
+    width: min(270px, calc(100vw - 14px));
+    height: 36px;
+    max-height: 36px;
+    left: 5px;
+    bottom: 5px;
+  }
+  #payloadScreen #timeskipPlaceholderWindow.is-minimized { display: none; }
+  #payloadScreen #secureFolderTitlebar,
+  #payloadScreen #secureBoardTitlebar,
+  #payloadScreen #timeskipPlaceholderTitlebar,
+  #payloadScreen #puppetProtocolTitlebar {
+    min-height: 42px;
+    flex-basis: 42px;
+  }
+  #payloadScreen .secure-board-controls button,
+  #payloadScreen .secure-folder-controls button,
+  #payloadScreen #puppetProtocolTitlebar button {
+    min-width: 40px;
+    min-height: 38px;
+    touch-action: manipulation;
+  }
+  #secureFolderBody,
+  #secureBoardBody,
+  #testKeyBody,
+  #securePuzzleDocumentBody,
+  #puppetProtocolBody {
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #securePuzzleDocumentOverlay {
+    inset: 30px 0 0;
+    padding: 6px;
+    overflow: auto;
+  }
+  #securePuzzleDocumentWindow {
+    width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  #testKeyOverlay {
+    inset: env(safe-area-inset-top, 0px) 0 var(--io-primary-taskbar-clearance) 0 !important;
+    padding: 6px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #testKeyWindow {
+    left: 6px;
+    top: 6px;
+    width: calc(100vw - 12px);
+    height: min(420px, calc(100% - 12px));
+    max-height: calc(100% - 12px);
+    min-height: 0;
+  }
+  #testKeyWindow.is-maximized {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+  #testKeyWindow.is-minimized {
+    left: 5px;
+    bottom: 5px;
+    width: min(270px, calc(100vw - 10px));
+    height: 36px;
+    max-height: 36px;
+  }
+  #testKeyTitlebar { min-height: 42px; flex-basis: 42px; }
+  #testKeyProceedButton { min-height: 34px; }
+
+  /* The dynamic Residual Archive stylesheet is injected after page load.
+     This higher-specificity override keeps it inside the mobile safe area. */
+  #payloadScreen #stage3Overlay {
+    position: fixed !important;
+    inset: env(safe-area-inset-top, 0px) 0 var(--io-primary-taskbar-clearance) 0 !important;
+    padding: 6px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: rgba(0,0,0,.34);
+  }
+  #payloadScreen #stage3Window {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+  }
+  #payloadScreen #stage3Titlebar {
+    min-height: 44px;
+    flex-basis: 44px;
+    gap: 5px;
+    padding: 4px 5px;
+  }
+  #payloadScreen #stage3Window .stage3-control {
+    min-width: 36px;
+    min-height: 40px;
+    padding: 5px 6px;
+    font-size: 7px;
+    touch-action: manipulation;
+  }
+  #payloadScreen #stage3Close { width: 40px; min-width: 40px; }
+  #payloadScreen #stage3Window .stage3-body {
+    min-height: 0;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+  }
+  #payloadScreen #stage3Window .stage3-sidebar {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    min-width: 0;
+  }
+  #payloadScreen #stage3Window .stage3-tab {
+    min-width: 0;
+    min-height: 42px;
+    padding: 5px 2px;
+    font-size: 7px;
+    overflow-wrap: anywhere;
+  }
+  #payloadScreen #stage3Window .stage3-main {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  #payloadScreen #stage3Window .stage3-terminal-form {
+    flex-wrap: wrap;
+    min-height: 52px;
+  }
+  #payloadScreen #stage3Window .stage3-terminal-form input {
+    min-width: 0;
+    min-height: 42px;
+    font-size: 16px;
+  }
+  #payloadScreen #stage3Window .stage3-action,
+  #payloadScreen #stage3Window .stage3-file-card {
+    min-height: 42px;
+  }
+
+  /* Restore controls sit above the taskbar instead of covering its buttons. */
+  #puppetMazeRestore {
+    right: 10px;
+    bottom: calc(var(--io-primary-taskbar-clearance) + 10px) !important;
+    min-height: 44px;
+    max-width: calc(100vw - 20px);
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  /* The Puppet overlays are full-screen processes, so only the safe areas apply. */
+  #puppetChoiceOverlay,
+  #puppetTerminalOverlay {
+    inset: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0 !important;
+    padding: 6px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #puppetChoiceWindow,
+  #puppetTerminalWindow {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+  #puppetTerminalWindow { height: 100%; }
+  #puppetTerminalTitlebar { min-height: 44px; flex-basis: 44px; }
+  #puppetTerminalMinimize,
+  #puppetMazeMinimize {
+    min-width: 40px;
+    min-height: 38px;
+  }
+  #puppetTerminalBody {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .puppet-choice-controls button,
+  .puppet-hex-answer-controls button {
+    width: 40px;
+    min-width: 40px;
+    height: 38px;
+    min-height: 38px;
+    touch-action: manipulation;
+  }
+  #puppetHexAnswerOverlay { padding: 6px; }
+  #puppetHexAnswerWindow {
+    width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+  #puppetHexAnswerTitlebar { min-height: 42px; flex-basis: 42px; }
+  #puppetMazeCanvas { max-height: 34dvh; }
+
+  /* Recycling Bin dialogs use their app window as a local viewport. */
+  .recycling-bin-dialog-overlay {
+    padding: 6px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .recycling-bin-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+  .recycling-bin-dialog-titlebar { min-height: 44px; flex-basis: 44px; }
+  .recycling-bin-dialog-close {
+    width: 40px;
+    min-width: 40px;
+    height: 38px;
+    min-height: 38px;
+  }
+  #recyclingBinImageOverlay .recycling-bin-image-dialog {
+    height: 100%;
+    max-height: 100%;
+  }
+  #recyclingBinImageOverlay .recycling-bin-image-viewport { min-height: 0; }
+
+  /* Prevent iOS focus zoom and provide usable controls in narrow overlays. */
+  #timeskipDateFields select,
+  #testKeyBody input,
+  #secureBoardBody input,
+  #securePuzzleDocumentBody input,
+  #puppetTerminalInput,
+  #puppetHexAnswerInput,
+  #spectrogramPuzzleRows input,
+  #recyclingBinInspectCode,
+  #stage3TerminalInput {
+    font-size: 16px !important;
+  }
+  #timeskipDateFields select,
+  #timeskipDateSubmit { min-height: 44px; }
+  #helpCloseButton {
+    width: 40px;
+    min-width: 40px;
+    height: 38px;
+    min-height: 38px;
+  }
+}
+@media (max-width:760px) and (max-height:560px) {
+  #payloadScreen #stage3Window { height: 100% !important; }
+  #payloadScreen #stage3Window .stage3-main { padding: 7px; }
+  #payloadScreen #stage3Window .stage3-viewer { max-height: 24dvh; min-height: 88px; }
+  #testKeyBody,
+  #secureBoardBody { padding: 8px; }
+  #puppetTerminalBody { gap: 7px; padding: 8px; }
+  #puppetMazeCanvas { max-height: 28dvh; }
+}
+
+/* DESKTOP TASKBAR CLEARANCE // keep the maze restore control above the fixed taskbar. */
+#puppetMazeRestore {
+  bottom:calc(48px + env(safe-area-inset-bottom, 0px) + 10px);
+}

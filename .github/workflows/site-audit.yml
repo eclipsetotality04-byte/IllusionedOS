@@ -2,6 +2,8 @@ name: IllusionedOS browser audit
 
 on:
   push:
+    branches: [main, design/v1.94-illusionary-style]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
