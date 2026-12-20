@@ -4148,7 +4148,7 @@ body.spread-phase-three #testKeyWindow {
 #puppetTerminalMinimize[hidden]{display:none!important}
 
 
-/* GLOBAL DESKTOP WINDOW CONTROLS // v1.96 */
+/* GLOBAL DESKTOP WINDOW CONTROLS // v2.00 */
 .illusion-window-controls{
   display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;margin-left:auto;
 }
@@ -4211,7 +4211,7 @@ body.spread-phase-three #testKeyWindow {
       <div class="access-error" id="accessError" aria-live="polite"></div>
     </form>
   </section>
-  <div class="access-version" aria-label="IllusionedOS version 1.96">ILLUSIONEDOS // VERSION 1.96</div>
+  <div class="access-version" aria-label="IllusionedOS version 2.00">ILLUSIONEDOS // VERSION 2.00</div>
 </main>
 
 <main class="screen" id="bootScreen" style="display:none">
@@ -6046,7 +6046,7 @@ async function runBootSequence() {
   };
 
   // Firmware lines arrive more slowly, spaced across the full boot sound.
-  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.96 // RECOVERY FRAGMENT UPDATE"; });
+  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 2.00 // FINAL RELEASE"; });
   await at(1500, () => { renderCopyrightLine(); });
   await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
 
@@ -8108,7 +8108,7 @@ async function runLoopedPrimaryBootSequence() {
   const target = $("loopedPrimaryBootText");
   target.textContent = "";
   const lines = [
-    [250, "illusionedOS Firmware Revision 1.96 // RECOVERY FRAGMENT UPDATE"],
+    [250, "illusionedOS Firmware Revision 2.00 // FINAL RELEASE"],
     [1050, "Copyright (C) ████-████, Lemniscate Directive"],
     [400, ""],
     [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"]
