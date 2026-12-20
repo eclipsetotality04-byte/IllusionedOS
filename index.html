@@ -5257,7 +5257,7 @@ function syncHimOnlyTestOptions(){
 document.getElementById("loopedMemoryAdminSkip")?.addEventListener("click", () => {
   if (!himAdminEntry) syncHimOnlyTestOptions();
 });
-const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
+const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T00:00:00+08:00").getTime();
 
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
 const VIGENERE_INTERVAL_MS = 5 * 60 * 60 * 1000;
@@ -10083,18 +10083,16 @@ let newYearCountdownInterval=null;
 function updateTimeskipNewYearCountdown(){
  const output=$("timeskipNewYearCountdown");
  if(!output)return;
- // New Year begins at midnight in the project's Asia/Manila timezone (UTC+8).
- const remaining=Math.max(0,Date.parse("2027-01-01T00:00:00+08:00")-Date.now());
- const totalSeconds=Math.floor(remaining/1000);
+ // Count down to midnight in Asia/Manila, then continue as elapsed time.
+ const difference=Date.parse("2027-01-01T00:00:00+08:00")-Date.now();
+ const elapsed=difference<0;
+ const totalSeconds=Math.floor(Math.abs(difference)/1000);
  const days=Math.floor(totalSeconds/86400);
  const hours=Math.floor((totalSeconds%86400)/3600);
  const minutes=Math.floor((totalSeconds%3600)/60);
  const seconds=totalSeconds%60;
- output.textContent=[days,hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(" : ");
- if(remaining===0&&newYearCountdownInterval!==null){
-  window.clearInterval(newYearCountdownInterval);
-  newYearCountdownInterval=null;
- }
+ const sign=elapsed?"-":"";
+ output.textContent=sign+[days,hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(" : ");
 }
 function openTimeskipPlaceholderPanel(){
  const overlay=$("timeskipPlaceholderOverlay");
