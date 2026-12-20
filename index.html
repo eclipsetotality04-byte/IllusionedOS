@@ -68,22 +68,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   background: repeating-linear-gradient(to bottom, transparent 0, transparent 3px, rgba(0,0,0,.75) 4px);
 }
 /* ACCESS GATE */
-/* ACCESS TERMINAL VERSION MARKER — gate screen only */
-.access-version {
-  position: absolute;
-  left: 18px;
-  bottom: 14px;
-  z-index: 41;
-  color: rgba(0, 0, 255, .72);
-  font: 300 9px/1.4 "Roboto Mono", monospace;
-  letter-spacing: .12em;
-  pointer-events: none;
-  user-select: none;
-}
-@media (max-width: 480px) {
-  .access-version { left: 12px; bottom: 10px; font-size: 8px; }
-}
-
 .access-panel {
   z-index: 1;
   width: min(520px, 100%);
@@ -621,14 +605,6 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .secure-puzzle-image-placeholder{display:none;width:100%;height:auto;max-height:min(62vh,620px);margin:0 auto 16px;object-fit:contain;background:#010101}
 .secure-puzzle-image-placeholder.active{display:block}
 #securePuzzleDocumentStatus{min-height:20px;margin-top:9px;color:#aaa;font-size:11px;overflow-wrap:anywhere}
-#timeskipPlaceholderOverlay{position:fixed;inset:0;z-index:2147482005;display:none;align-items:center;justify-content:center;padding:0;background:#000;pointer-events:none}
-#timeskipPlaceholderOverlay.active{display:flex}
-#timeskipPlaceholderWindow{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:100dvh;overflow:hidden;background:#000;color:#f1f1f1;pointer-events:auto;font-family:"Roboto Mono",monospace}
-#timeskipPlaceholderBody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);width:100%;min-width:0;min-height:100%;padding:24px 12px;background:#000;color:#f1f1f1;text-align:center}
-#timeskipNewYearCountdown{display:block;max-width:100%;margin:0;color:#f1f1f1;font:300 clamp(19px,5.2vw,58px)/1.25 "Roboto Mono",monospace;letter-spacing:clamp(.12em,1.15vw,.34em);font-variant-numeric:tabular-nums;white-space:nowrap;transform:scaleX(.84);text-shadow:0 0 1px rgba(255,255,255,.2)}
-#timeskipNewYearLabels{display:flex;justify-content:center;gap:clamp(12px,3.4vw,42px);width:100%;color:#777;font:300 clamp(7px,1vw,10px)/1.4 "Roboto Mono",monospace;letter-spacing:.2em;text-transform:uppercase}
-#timeskipNewYearLabels span{min-width:0}
-@media(max-width:420px){#timeskipNewYearCountdown{font-size:clamp(16px,5vw,22px);letter-spacing:.1em;transform:scaleX(.94)}#timeskipNewYearLabels{gap:10px;font-size:7px;letter-spacing:.12em}}
 @media(max-width:600px){
   #secureFolderOverlay{padding:6px}
   #secureFolderWindow{width:100%;height:min(560px,calc(100dvh - 60px));border-width:2px}
@@ -3251,32 +3227,6 @@ body.maze-failure-corrupted{animation:mazeSiteCorruption .11s steps(2,end) 6}
   57% { transform:translate3d(-5px,0,0) skewX(-1deg); clip-path:inset(0); filter:contrast(1.8) brightness(.9); }
   81% { transform:translate3d(15px,-3px,0) skewX(4deg); clip-path:inset(64% 0 8% 0); }
 }
-/* Strong arrival shock: SPREAD visibly takes over immediately, then phases escalate. */
-body.spread-phase-one #gateScreen,
-body.spread-phase-one #payloadScreen,
-body.spread-phase-one #loopedDesktop,
-body.spread-phase-one #testKeyWindow {
-  animation:spreadArrivalGlitch .42s steps(2,end) infinite;
-}
-body.spread-phase-two #gateScreen,
-body.spread-phase-two #payloadScreen,
-body.spread-phase-two #loopedDesktop,
-body.spread-phase-two #testKeyWindow {
-  animation:spreadArrivalGlitch .28s steps(2,end) infinite;
-}
-@keyframes spreadArrivalGlitch {
-  /* Keep the desktop viewport stationary: translating a clipped desktop
-     container was cutting off its edges and child effects. */
-  0%,100% { filter:contrast(1.18) brightness(.94) saturate(.85); transform:none; }
-  8% { filter:contrast(2.1) brightness(1.35) saturate(1.7); transform:none; }
-  10% { filter:contrast(.72) brightness(.76) saturate(.45); transform:none; }
-  24% { filter:contrast(1.85) brightness(1.2) hue-rotate(18deg); transform:none; }
-  27% { filter:contrast(.9) brightness(1.04); transform:none; }
-  49% { filter:invert(.08) contrast(1.65) brightness(.82); transform:none; }
-  52% { filter:contrast(1.2) brightness(1.08); transform:none; }
-  76% { filter:contrast(2.25) brightness(1.22) saturate(1.8); transform:none; }
-  79% { filter:contrast(.8) brightness(.88); transform:none; }
-}
 body.spread-phase-four #gateScreen,
 body.spread-phase-four #payloadScreen,
 body.spread-phase-four #loopedDesktop,
@@ -3300,78 +3250,10 @@ body.spread-phase-four #testKeyWindow {
   .spread-cipher-block { animation-duration:.5s !important; animation-iteration-count:1 !important; }
 }
 
-
-/* LEMNISCATE LAUNCHER INFECTION // PREPARATION -> SPREAD CONTINUITY */
-@keyframes lemLauncherPrepGlitch {
-  0%,100% { opacity:1; filter:brightness(1) contrast(1) saturate(1); transform:none; }
-  18% { opacity:.48; filter:brightness(2.2) contrast(2.4) saturate(.2); transform:translateX(2px); }
-  22% { opacity:1; filter:brightness(.7) contrast(2.8) hue-rotate(190deg); transform:translateX(-2px); }
-  48% { clip-path:inset(0 0 0 0); }
-  50% { clip-path:inset(18% 0 42% 0); }
-  53% { clip-path:inset(0 0 0 0); }
-  76% { filter:brightness(1.8) contrast(2.6); transform:translateY(1px); }
-}
-@keyframes lemLauncherSpreadGlitch {
-  0%,100% { opacity:1; filter:brightness(1.1) contrast(1.4) saturate(.8); transform:none; }
-  12% { opacity:.2; filter:brightness(2.8) contrast(3); transform:translate(-3px,1px); }
-  15% { opacity:1; filter:brightness(.55) contrast(2.6) hue-rotate(210deg); transform:translate(3px,-1px); }
-  34% { clip-path:inset(0 0 0 0); }
-  36% { clip-path:inset(35% 0 28% 0); }
-  39% { clip-path:inset(0 0 0 0); }
-  61% { opacity:.35; filter:brightness(2.5) contrast(3.2); }
-  64% { opacity:1; filter:brightness(.75) contrast(2); }
-  82% { transform:translateX(-2px) skewX(-2deg); }
-}
-#d2RecoveryLauncher.lem-spread-launcher-target,
-#stage3Launcher.lem-spread-launcher-target {
-  position:relative;
-  isolation:isolate;
-}
-#d2RecoveryLauncher.lem-spread-launcher-target::after,
-#stage3Launcher.lem-spread-launcher-target::after {
-  content:"";position:absolute;inset:-5px;pointer-events:none;z-index:5;
-  border:1px solid rgba(0,0,255,.8);
-  background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,255,.22) 6px,transparent 8px);
-  opacity:.0;mix-blend-mode:screen;
-}
-.lem-spread-launcher-infected {
-  animation:lemLauncherPrepGlitch 1.35s steps(2,end) infinite;
-  image-rendering:pixelated!important;
-  filter:drop-shadow(0 0 7px #0000ff) contrast(1.5)!important;
-}
-body.spread-phase-one .lem-spread-launcher-infected,
-body.spread-phase-two .lem-spread-launcher-infected,
-body.spread-phase-three .lem-spread-launcher-infected,
-body.spread-phase-four .lem-spread-launcher-infected {
-  animation:lemLauncherSpreadGlitch var(--lem-launcher-glitch-rate,.72s) steps(2,end) infinite;
-}
-body.spread-phase-two .lem-spread-launcher-infected { --lem-launcher-glitch-rate:.56s; }
-body.spread-phase-three .lem-spread-launcher-infected { --lem-launcher-glitch-rate:.38s; }
-body.spread-phase-four .lem-spread-launcher-infected { --lem-launcher-glitch-rate:.22s; }
-body.lem-spread-launchers-corrupt #d2RecoveryLauncher.lem-spread-launcher-target::after,
-body.lem-spread-launchers-corrupt #stage3Launcher.lem-spread-launcher-target::after {
-  opacity:.8;animation:lemLauncherPrepGlitch .9s steps(2,end) infinite;
-}
-body.spread-phase-four #d2RecoveryLauncher.lem-spread-launcher-target::after,
-body.spread-phase-four #stage3Launcher.lem-spread-launcher-target::after {
-  animation:lemLauncherSpreadGlitch .24s steps(2,end) infinite;opacity:1;
-}
-@media(prefers-reduced-motion:reduce) {
-  .lem-spread-launcher-infected { animation:none!important; }
-  #d2RecoveryLauncher.lem-spread-launcher-target::after,
-  #stage3Launcher.lem-spread-launcher-target::after { animation:none!important; }
-}
-
 /* DEVTOOLS DETECTION // SPREAD CORRUPTION */
 #spreadCorruptionOverlay {
   position: fixed;
   inset: 0;
-  width:100vw;
-  height:100vh;
-  max-width:none;
-  max-height:none;
-  contain:layout style;
-  isolation:isolate;
   /* Keep SPREAD's global effect layers above newer body-level app overlays
      (for example SEED.EXE) while remaining below the warning/final screens. */
   z-index: 2147483645;
@@ -3766,86 +3648,6 @@ body.spread-phase-three #testKeyWindow {
   filter: grayscale(1) contrast(1.2) !important;
   cursor: not-allowed !important;
 }
-/* Explicit coverage for folder launchers on both desktop surfaces. */
-body.lem-av-corrupt :is(.desktop-icon,.looped-desktop-icon),
-body.spread-phase-one :is(.desktop-icon,.looped-desktop-icon),
-body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon),
-body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon),
-body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon) {
-  animation:spreadFolderLauncherGlitch .34s steps(2,end) infinite!important;
-}
-body.lem-av-corrupt :is(.desktop-icon,.looped-desktop-icon) img,
-body.spread-phase-one :is(.desktop-icon,.looped-desktop-icon) img,
-body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon) img,
-body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon) img,
-body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon) img {
-  filter:drop-shadow(2px 0 #0000FF) drop-shadow(-2px 0 rgba(255,255,255,.7)) contrast(1.5) saturate(.35)!important;
-  animation:spreadFolderIconGlitch .26s steps(2,end) infinite!important;
-}
-body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon) img,
-body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon) img,
-body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon) img {
-  filter:drop-shadow(3px 0 #0000FF) drop-shadow(-3px 0 #fff) contrast(1.8) saturate(.2)!important;
-}
-@keyframes spreadFolderLauncherGlitch {
-  0%,100%{transform:none;filter:none}
-  18%{transform:translateX(2px);filter:brightness(1.45) contrast(1.4)}
-  21%{transform:translateX(-2px);filter:invert(.12) hue-rotate(35deg)}
-  58%{transform:translateY(1px);filter:contrast(1.8)}
-}
-@keyframes spreadFolderIconGlitch {
-  0%,100%{transform:none;opacity:1}
-  16%{transform:translate(2px,-1px) skewX(4deg);opacity:.72}
-  19%{transform:translate(-2px,1px);opacity:1}
-  62%{transform:scaleX(.94);opacity:.8}
-  66%{transform:none;opacity:1}
-}
-
-/* SPREAD coverage: detached application windows and desktop chrome are not
-   always descendants of the desktop canvas, so infect those surfaces too. */
-body.spread-phase-one :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
-  animation: spreadDetachedPhaseOne 3.8s steps(2,end) infinite;
-}
-body.spread-phase-two :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
-  animation: spreadDetachedPhaseTwo 1.65s steps(2,end) infinite;
-}
-body.spread-phase-three :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
-  animation: spreadDetachedPhaseThree .42s steps(2,end) infinite;
-}
-body.spread-phase-four :is([id$="Overlay"],[id$="Window"],[id$="Panel"],.looped-app-window):not(#spreadCorruptionOverlay):not(#spreadCipherLayer):not(#lemniscateAvPrep):not(#lemAvStatus) {
-  animation: spreadDetachedPhaseFour .18s steps(2,end) infinite;
-}
-body.spread-phase-one :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar),
-body.spread-phase-two :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar) {
-  filter: contrast(1.12) saturate(.72);
-}
-body.spread-phase-three :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar) {
-  filter: contrast(1.32) saturate(.48) brightness(.9);
-}
-body.spread-phase-four :is(.desktop-icon,.looped-desktop-icon,.movable-sticky-note,.looped-desktop-controls,#loopedDesktopHeader,#loopedTaskbar,#taskbar) {
-  filter: contrast(1.55) saturate(.25) brightness(.78);
-}
-@keyframes spreadDetachedPhaseOne {
-  0%,91%,100% { filter:none; }
-  92% { filter:contrast(1.07) brightness(.98); }
-  94% { filter:contrast(.96) brightness(1.02); }
-}
-@keyframes spreadDetachedPhaseTwo {
-  0%,80%,100% { filter:contrast(1.02) brightness(.98); }
-  82% { filter:contrast(1.22) brightness(.91); }
-  84% { filter:contrast(.88) brightness(1.04); }
-}
-@keyframes spreadDetachedPhaseThree {
-  0%,64%,100% { filter:contrast(1.08) brightness(.94) saturate(.8); }
-  66% { filter:contrast(1.45) brightness(.78) saturate(1.2); }
-  69% { filter:contrast(.82) brightness(1.08) saturate(.45); }
-}
-@keyframes spreadDetachedPhaseFour {
-  0%,52%,100% { filter:contrast(1.2) brightness(.84) saturate(.45); }
-  54% { filter:contrast(1.8) brightness(.65) saturate(.1); }
-  58% { filter:invert(.12) contrast(1.35) brightness(1.12); }
-}
-
 #spreadCorruptionOverlay.spread-lockdown {
   pointer-events: auto;
   cursor: progress;
@@ -4146,52 +3948,6 @@ body.spread-phase-three #testKeyWindow {
 
 /* Hidden maze controls must stay hidden despite their explicit button display style. */
 #puppetTerminalMinimize[hidden]{display:none!important}
-
-
-/* GLOBAL DESKTOP WINDOW CONTROLS // v2.00 */
-.illusion-window-controls{
-  display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;margin-left:auto;
-}
-.illusion-window-controls button{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:30px;min-height:28px;padding:2px 7px;
-  border:1px solid currentColor;border-radius:0;background:#050505;color:inherit;
-  font:600 13px/1 "Roboto Mono",monospace;cursor:pointer;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-}
-.illusion-window-controls button:hover,.illusion-window-controls button:focus-visible{
-  outline:2px solid #0000FF;outline-offset:1px;background:#0000FF;color:#fff;
-}
-.illusion-window-minimized{display:none!important}
-.illusion-window-maximized{
-  position:fixed!important;inset:8px!important;left:8px!important;top:8px!important;
-  right:8px!important;bottom:8px!important;width:auto!important;height:auto!important;
-  max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;
-  margin:0!important;transform:none!important;z-index:10020!important;
-  overflow:auto!important;box-sizing:border-box!important;
-}
-.illusion-window-restore{
-  position:fixed;z-index:11000;left:12px;bottom:62px;max-width:min(240px,calc(100vw - 24px));
-  min-height:38px;padding:7px 12px;border:1px solid #0000FF;border-radius:0;
-  background:#050505;color:#0000FF;font:600 10px/1.3 "Roboto Mono",monospace;
-  box-shadow:0 0 12px rgba(0,0,255,.35);cursor:pointer;
-}
-.illusion-window-restore:hover,.illusion-window-restore:focus-visible{
-  outline:2px solid #0000FF;outline-offset:2px;background:#0000FF;color:#fff;
-}
-@media(max-width:700px){
-  .illusion-window-controls{gap:3px}
-  .illusion-window-controls button{min-width:38px;min-height:38px;padding:4px 8px;font-size:15px}
-  .illusion-window-maximized{
-    inset:4px!important;left:4px!important;top:4px!important;right:4px!important;bottom:4px!important;
-    width:auto!important;height:auto!important;border-width:1px!important;
-  }
-  .illusion-window-restore{left:8px;bottom:calc(58px + env(safe-area-inset-bottom));min-height:44px;max-width:calc(100vw - 16px)}
-}
-@media(max-width:420px){
-  .illusion-window-controls button{min-width:40px;min-height:40px}
-  .illusion-window-controls{gap:2px}
-}
 </style>
   <link id="seedGameStyles" rel="stylesheet" href="./seed-game.css?v=20261211-novice-02">
 </head>
@@ -4211,7 +3967,6 @@ body.spread-phase-three #testKeyWindow {
       <div class="access-error" id="accessError" aria-live="polite"></div>
     </form>
   </section>
-  <div class="access-version" aria-label="IllusionedOS version 2:00">ILLUSIONEDOS // VERSION 2:00</div>
 </main>
 
 <main class="screen" id="bootScreen" style="display:none">
@@ -4639,14 +4394,6 @@ The silence between them is not empty.</div>
       </div>
     </section>
   </div>
-  <div id="timeskipPlaceholderOverlay" aria-hidden="true">
-    <section id="timeskipPlaceholderWindow" role="status" aria-label="New Year countdown">
-      <div id="timeskipPlaceholderBody">
-        <output id="timeskipNewYearCountdown" aria-live="off">00 : 00 : 00 : 00</output>
-        <div id="timeskipNewYearLabels" aria-hidden="true"><span>DAYS</span><span>HOURS</span><span>MINUTES</span><span>SECONDS</span></div>
-      </div>
-    </section>
-  </div>
   <div id="secureFolderOverlay" data-sfx="windowClose" aria-hidden="true">
     <section id="secureFolderWindow" role="dialog" aria-modal="false" aria-labelledby="secureFolderTitle">
       <header id="secureFolderTitlebar">
@@ -4846,14 +4593,17 @@ TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
           <button type="button" data-looped-close="loopedArchiveWindow" aria-label="Close My Documents" title="Close">×</button>
         </div>
       </header>
-      <div class="looped-app-body">/ARCHIVE/lemniscate_directive.txt  [TEXT]
-/ARCHIVE/index_fragment.txt       [TEXT]
-/ARCHIVE/watching.log             [LOG]
+      <div class="looped-app-body">/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]
+/ARCHIVE/index_fragment.bin       [UNREADABLE]
+/ARCHIVE/watching.log             [UNREADABLE]
 
-ARCHIVE CONTENT IS AVAILABLE AS REGULAR TEXT FILES.
-OPEN A FILE DIRECTLY OR USE THE COMMAND TERMINAL: READ filename
+NOTICE:
+ARCHIVE CONTENT PREVIEW IS DISABLED.
+RECORD CONTENT CAN ONLY BE ACCESSED THROUGH COMMAND TERMINAL.
 
-INDEX STATUS: 3 RECORDS // ACCESSIBLE</div>
+USE: READ filename
+
+INDEX STATUS: 3 RECORDS // TERMINAL ACCESS ONLY</div>
     </section>
     <section id="loopedLogsWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedLogsTitle">
       <header class="looped-app-bar">
@@ -5254,7 +5004,7 @@ function syncHimOnlyTestOptions(){
 document.getElementById("loopedMemoryAdminSkip")?.addEventListener("click", () => {
   if (!himAdminEntry) syncHimOnlyTestOptions();
 });
-const ACCESS_COUNTDOWN_DEADLINE = new Date("2026-12-15T00:00:00+08:00").getTime();
+const ACCESS_COUNTDOWN_DEADLINE = new Date("2027-01-01T15:17:00+08:00").getTime();
 
 const VIGENERE_KEYS = ["dissociation", "depicted voices", "disillusioned", "illusion", "lemniscate"];
 const VIGENERE_INTERVAL_MS = 5 * 60 * 60 * 1000;
@@ -5585,110 +5335,6 @@ function activateDesktopAudio(audioElement,volume,label,otherTrack,preservePosit
 let loopedThemeAudioContext = null;
 let loopedThemeAudioSource = null;
 let loopedThemeAudioGraphReady = false;
-let loopedThemeLowPass = null;
-let loopedThemeSaturator = null;
-let spreadPrimaryAudioContext = null;
-let spreadPrimaryAudioSource = null;
-let spreadPrimaryLowPass = null;
-let spreadPrimaryShaper = null;
-let spreadPrepMusicTimer = null;
-let spreadPrepMusicStartedAt = 0;
-
-function makeSpreadCorruptionCurve(amount) {
-  const curve = new Float32Array(4096);
-  const drive = 1 + amount * 13;
-  const levels = Math.max(8,Math.round(256 - amount * 238));
-  const normalizer = Math.tanh(drive);
-  for(let i=0;i<curve.length;i++){
-    const sample=(i*2)/(curve.length-1)-1;
-    const shaped=Math.tanh(sample*drive)/normalizer;
-    curve[i]=Math.round(((shaped+1)*.5)*(levels-1))/(levels-1)*2-1;
-  }
-  return curve;
-}
-
-function preparePrimarySpreadAudioGraph() {
-  const audio=$("backgroundAudio");
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!audio||!AudioContextClass)return false;
-  if(spreadPrimaryAudioContext)return true;
-  try{
-    spreadPrimaryAudioContext=new AudioContextClass();
-    spreadPrimaryAudioSource=spreadPrimaryAudioContext.createMediaElementSource(audio);
-    spreadPrimaryShaper=spreadPrimaryAudioContext.createWaveShaper();
-    spreadPrimaryShaper.curve=makeSpreadCorruptionCurve(0);
-    spreadPrimaryShaper.oversample="2x";
-    spreadPrimaryLowPass=spreadPrimaryAudioContext.createBiquadFilter();
-    spreadPrimaryLowPass.type="lowpass";
-    spreadPrimaryLowPass.frequency.value=16000;
-    spreadPrimaryLowPass.Q.value=.72;
-    const output=spreadPrimaryAudioContext.createGain();
-    output.gain.value=.48;
-    spreadPrimaryAudioSource.connect(spreadPrimaryShaper);
-    spreadPrimaryShaper.connect(spreadPrimaryLowPass);
-    spreadPrimaryLowPass.connect(output);
-    output.connect(spreadPrimaryAudioContext.destination);
-    return true;
-  }catch(error){
-    console.warn("Desktop 1 SPREAD audio processing unavailable.",error);
-    spreadPrimaryAudioContext=null;
-    spreadPrimaryAudioSource=null;
-    spreadPrimaryLowPass=null;
-    spreadPrimaryShaper=null;
-    return false;
-  }
-}
-
-function beginSpreadPrepMusicCorruption(duration=120000) {
-  endSpreadPrepMusicCorruption();
-  const primary=$("backgroundAudio");
-  const secondary=$("loopedThemeAudio");
-  // Prepare both desktop music paths so switching desktops mid-countdown
-  // carries the same corruption progression into the newly active soundtrack.
-  if(primary)preparePrimarySpreadAudioGraph();
-  if(secondary)prepareLoopedThemeAudio();
-  if(spreadPrimaryAudioContext&&spreadPrimaryAudioContext.state==="suspended")spreadPrimaryAudioContext.resume().catch(()=>{});
-  if(loopedThemeAudioContext&&loopedThemeAudioContext.state==="suspended")loopedThemeAudioContext.resume().catch(()=>{});
-  spreadPrepMusicStartedAt=Date.now();
-  const apply=()=>{
-    const progress=Math.min(1,(Date.now()-spreadPrepMusicStartedAt)/duration);
-    const eased=progress*progress*(3-2*progress);
-    const cutoff=16000-(eased*14500);
-    const resonance=.72+eased*13;
-    const nowPrimary=spreadPrimaryAudioContext?.currentTime;
-    const nowSecondary=loopedThemeAudioContext?.currentTime;
-    if(spreadPrimaryLowPass&&nowPrimary!==undefined){
-      spreadPrimaryLowPass.frequency.setTargetAtTime(Math.max(420,cutoff),nowPrimary,.22);
-      spreadPrimaryLowPass.Q.setTargetAtTime(resonance,nowPrimary,.22);
-      if(spreadPrimaryShaper)spreadPrimaryShaper.curve=makeSpreadCorruptionCurve(eased);
-    }
-    if(loopedThemeLowPass&&nowSecondary!==undefined){
-      loopedThemeLowPass.frequency.setTargetAtTime(Math.max(420,cutoff),nowSecondary,.22);
-      loopedThemeLowPass.Q.setTargetAtTime(resonance,nowSecondary,.22);
-      if(loopedThemeSaturator)loopedThemeSaturator.curve=makeSpreadCorruptionCurve(eased);
-    }
-    if(progress>=1){endSpreadPrepMusicCorruption();return;}
-  };
-  apply();
-  spreadPrepMusicTimer=window.setInterval(apply,250);
-  return true;
-}
-
-function endSpreadPrepMusicCorruption() {
-  if(spreadPrepMusicTimer!==null){clearInterval(spreadPrepMusicTimer);spreadPrepMusicTimer=null;}
-  if(spreadPrimaryLowPass&&spreadPrimaryAudioContext){
-    spreadPrimaryLowPass.frequency.setTargetAtTime(16000,spreadPrimaryAudioContext.currentTime,.18);
-    spreadPrimaryLowPass.Q.setTargetAtTime(.72,spreadPrimaryAudioContext.currentTime,.18);
-    if(spreadPrimaryShaper)spreadPrimaryShaper.curve=makeSpreadCorruptionCurve(0);
-  }
-  if(loopedThemeLowPass&&loopedThemeAudioContext){
-    loopedThemeLowPass.frequency.setTargetAtTime(14200,loopedThemeAudioContext.currentTime,.18);
-    loopedThemeLowPass.Q.setTargetAtTime(.72,loopedThemeAudioContext.currentTime,.18);
-    if(loopedThemeSaturator)loopedThemeSaturator.curve=makeSpreadCorruptionCurve(0);
-  }
-}
-window.beginSpreadPrepMusicCorruption=beginSpreadPrepMusicCorruption;
-window.endSpreadPrepMusicCorruption=endSpreadPrepMusicCorruption;
 
 function prepareLoopedThemeAudio() {
   const audio = $("loopedThemeAudio");
@@ -5715,11 +5361,9 @@ function prepareLoopedThemeAudio() {
         curve[index] = Math.tanh(sample * drive) / normalizer;
       }
       saturator.curve = curve;
-      loopedThemeSaturator = saturator;
       saturator.oversample = "2x";
 
       const lowPass = loopedThemeAudioContext.createBiquadFilter();
-      loopedThemeLowPass = lowPass;
       lowPass.type = "lowpass";
       lowPass.frequency.value = 14200;
       lowPass.Q.value = 0.72;
@@ -6043,7 +5687,7 @@ async function runBootSequence() {
   };
 
   // Firmware lines arrive more slowly, spaced across the full boot sound.
-  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 2.00 // FINAL RELEASE"; });
+  await at(250, () => { $("firmware").textContent = "illusionedOS Firmware Revision 1.91M"; });
   await at(1500, () => { renderCopyrightLine(); });
   await at(3200, () => { $("processor").textContent = "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"; });
 
@@ -6491,7 +6135,7 @@ const myDocumentFiles = {
   carlNote: {
     title: "carl_and_puppet_were_here.txt",
     type: "image",
-    image: "./carl_and_puppet_were_here.png",
+    image: "./Q0FSIFdBIFUyASBSVJFIC4.png",
     note: "perfect puppet."
   }
 };
@@ -7956,7 +7600,6 @@ $("securePuzzleDocumentOverlay").addEventListener("click", event => {
   if (event.target === $("securePuzzleDocumentOverlay")) closeSecurePuzzleDocument();
 });
 
-$("timeskipPlaceholderMinimize").addEventListener("click", minimizeTimeskipPlaceholderPanel);
 $("secureBoardMinimize").addEventListener("click", () => {
   closeSecurePuzzleDocument();
   $("secureBoardWindow").classList.add("is-minimized");
@@ -8105,7 +7748,7 @@ async function runLoopedPrimaryBootSequence() {
   const target = $("loopedPrimaryBootText");
   target.textContent = "";
   const lines = [
-    [250, "illusionedOS Firmware Revision 2.00 // FINAL RELEASE"],
+    [250, "illusionedOS Firmware Revision 1.91M"],
     [1050, "Copyright (C) ████-████, Lemniscate Directive"],
     [400, ""],
     [650, "Main Processor: DCDE Quad Core v4.7 @ 3.80GHz"]
@@ -10076,45 +9719,6 @@ function getTimeskipHelpLabel(){
  if(meetingDatePuzzleUnlocked)return "TIMESKIP [PUZZLE 03 UNLOCKED]";
  return isTestKeyFlowComplete()?"TIMESKIP":"TIMESKIP [LOCKED]";
 }
-let newYearCountdownInterval=null;
-function updateTimeskipNewYearCountdown(){
- const output=$("timeskipNewYearCountdown");
- if(!output)return;
- // Count down to midnight in Asia/Manila, then continue as elapsed time.
- const difference=Date.parse("2027-01-01T00:00:00+08:00")-Date.now();
- const elapsed=difference<0;
- const totalSeconds=Math.floor(Math.abs(difference)/1000);
- const days=Math.floor(totalSeconds/86400);
- const hours=Math.floor((totalSeconds%86400)/3600);
- const minutes=Math.floor((totalSeconds%3600)/60);
- const seconds=totalSeconds%60;
- const sign=elapsed?"-":"";
- output.textContent=sign+[days,hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(" : ");
-}
-function openTimeskipPlaceholderPanel(){
- const overlay=$("timeskipPlaceholderOverlay");
- const panel=$("timeskipPlaceholderWindow");
- if(!overlay||!panel)return false;
- updateTimeskipNewYearCountdown();
- if(newYearCountdownInterval===null){
-  newYearCountdownInterval=window.setInterval(updateTimeskipNewYearCountdown,250);
- }
- overlay.classList.add("active");
- overlay.setAttribute("aria-hidden","false");
- panel.classList.remove("is-minimized");
- return true;
-}
-function minimizeTimeskipPlaceholderPanel(){
- const overlay=$("timeskipPlaceholderOverlay");
- const panel=$("timeskipPlaceholderWindow");
- if(!overlay||!panel)return;
- panel.classList.add("is-minimized");
- overlay.classList.remove("active");
- overlay.setAttribute("aria-hidden","true");
- const resumeTimer=!timeskipPuzzleThreeTimerWasPaused;
- timeskipPuzzleThreeTimerWasPaused=true;
- if(resumeTimer)resumeSessionTimer();
-}
 function openTimeskipDatePrompt(output, options = {}){
  const himAdminOverride=options.himAdminOverride===true&&himAdminEntry===true;
  const hasAuthorization=()=>isTestKeyFlowComplete()||(himAdminOverride&&himAdminEntry===true);
@@ -10131,7 +9735,7 @@ function openTimeskipDatePrompt(output, options = {}){
  const copy=document.createElement("div");
  copy.className="timeskip-date-copy";
  copy.textContent=himAdminOverride
-  ?"HIM ADMIN OVERRIDE // SYNCHRONIZE THE CURRENT DATE TO OPEN THE DESKTOP 2 PLACEHOLDER PANEL."
+  ?"HIM ADMIN OVERRIDE // SYNCHRONIZE THE CURRENT ROLLING TEST-KEY DATE TO OPEN PUZZLE 03."
   :"SELECT THE YEAR, MONTH, AND DAY RECORDED ON THE TEST-KEY PANEL.";
  const fields=document.createElement("div");
  fields.id="timeskipDateFields";
@@ -10192,7 +9796,7 @@ function openTimeskipDatePrompt(output, options = {}){
  himAutoSync.type="button";
  himAutoSync.className="looped-him-override-button";
  himAutoSync.textContent=himAdminOverride
-  ?"HIM ADMIN OVERRIDE // AUTO-SYNC AND OPEN PLACEHOLDER PANEL"
+  ?"HIM ADMIN OVERRIDE // AUTO-SYNC AND OPEN PUZZLE 03"
   :"HIM ADMIN OVERRIDE // AUTO-SYNC MEETING DATE";
  himAutoSync.hidden=!himAdminEntry;
  himAutoSync.addEventListener("click",()=>{
@@ -10232,28 +9836,37 @@ const status=document.createElement("div");
    status.classList.remove("success");
    return;
   }
-  // Desktop 2 Timeskip is a separate placeholder flow. It must never unlock
-  // or open Desktop 1's real Secure Board Puzzle 03.
   timeskipPuzzleThreeTimerWasPaused=sessionTimerPaused||sessionTimerStartedAt===null||clockDriftEnabled;
+  timeskipPuzzleThreeActive=true;
   pauseSessionTimer();
+  // HIM can enter Desktop 2 without starting the primary five-minute timer.
+  // Preserve an explicit paused state for Puzzle 03 in that route as well.
   if(sessionTimerStartedAt===null)sessionTimerPaused=true;
+  meetingDatePuzzleUnlocked=true;
   window.IllusionedSFX?.play("ting");
   yearSelect.disabled=true;
   monthSelect.disabled=true;
   daySelect.disabled=true;
   submit.disabled=true;
-  status.textContent="DATE ACCEPTED // DESKTOP 2 PLACEHOLDER PANEL OPENED.";
+  status.textContent="DATE ACCEPTED // PUZZLE 03 PANEL OPENED.";
   status.classList.add("success");
+  updateSecurePuzzleBoardStatus();
   const puppetTerminalOverlay=$("puppetTerminalOverlay");
   puppetTerminalOverlay.hidden=true;
   puppetTerminalOverlay.setAttribute("aria-hidden","true");
   $("puppetMazeRestore").hidden=true;
-  shutdownTestKeyPanel("desktop2-timeskip-placeholder");
-  openTimeskipPlaceholderPanel();
+  shutdownTestKeyPanel("puzzle-three-started");
+  openSecureBoardWindow();
+  const puzzleThreeInput=$("secureBoardAnswer3");
+  if(puzzleThreeInput){
+   puzzleThreeInput.disabled=false;
+   puzzleThreeInput.focus({preventScroll:true});
+   puzzleThreeInput.scrollIntoView({block:"center",behavior:"smooth"});
+  }
   if(typeof recordLoopedLog==="function")recordLoopedLog(
    himAdminOverride
-    ?"HIM ADMIN OVERRIDE // DATE SYNCHRONIZED // DESKTOP 2 PLACEHOLDER PANEL OPENED"
-    :"TIMESKIP ACCEPTED // ROLLING TEST-KEY DATE MATCHED // DESKTOP 2 PLACEHOLDER PANEL OPENED",
+    ?"HIM ADMIN OVERRIDE // TIMESKIP DATE SYNCHRONIZED // PUZZLE 03 INITIALIZED"
+    :"TIMESKIP ACCEPTED // ROLLING TEST-KEY DATE MATCHED // PUZZLE 03 INITIALIZED // FIVE-MINUTE SESSION TIMER PAUSED",
    himAdminOverride?"ADMIN":"EVENT"
   );
  });
@@ -10456,7 +10069,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
     }
   }
   else if (normalized === "help mobile" || normalized === "mobile help") response.textContent = "MOBILE HELP // TAP THE HELP BUTTON BESIDE THE TERMINAL PROMPT TO OPEN THIS GUIDE. TAP APP ICONS OR TASKBAR BUTTONS TO SWITCH WINDOWS. DRAG TITLE TEXT TO MOVE WINDOWS. SCROLL INSIDE APP BODIES. USE THE START MENU OR RETURN BUTTON TO SWITCH DESKTOPS.";
-  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.txt  [UNREADABLE]\n/ARCHIVE/index_fragment.txt       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
+  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "verify worthiness") {
     if (himAdminEntry) {
       const hasMemoryRecord = loopedMemoryChallengeVerified && Boolean(loopedMemoryVerificationSequence);
@@ -10541,9 +10154,11 @@ loopedTerminalForm.addEventListener("submit", async event => {
     if (!$("loopedDesktop").classList.contains("active") || loopedSessionStartedAt === null) {
       response.textContent = "TIMESKIP DENIED // DESKTOP 2 ACCESS REQUIRED";
     } else if (meetingDatePuzzleUnlocked) {
-      response.textContent = "TIMESKIP ACCEPTED // DESKTOP 2 PLACEHOLDER PANEL IS ALREADY AVAILABLE.";
+      response.textContent = "TIMESKIP ACCEPTED // PUZZLE 03 IS ALREADY UNLOCKED.";
       output.appendChild(response);
-      openTimeskipPlaceholderPanel();
+      openSecureBoardWindow();
+      const puzzleThreeInput=$("secureBoardAnswer3");
+      if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
       input.value="";
       return;
     } else if (!isTestKeyFlowComplete()) {
@@ -10564,9 +10179,11 @@ loopedTerminalForm.addEventListener("submit", async event => {
       window.IllusionedSFX?.play("terminalReject");
       response.textContent = "ACCESS DENIED // HIM ADMIN CREDENTIAL REQUIRED.";
     } else if (meetingDatePuzzleUnlocked) {
-      response.textContent = "HIM ADMIN OVERRIDE // DESKTOP 2 PLACEHOLDER PANEL IS ALREADY AVAILABLE.";
+      response.textContent = "HIM ADMIN OVERRIDE // PUZZLE 03 IS ALREADY UNLOCKED.";
       output.appendChild(response);
-      openTimeskipPlaceholderPanel();
+      openSecureBoardWindow();
+      const puzzleThreeInput=$("secureBoardAnswer3");
+      if(puzzleThreeInput){puzzleThreeInput.disabled=false;puzzleThreeInput.focus({preventScroll:true});}
       input.value="";
       return;
     } else {
@@ -11482,7 +11099,8 @@ function spawnSpreadStickyNoteBits(phase) {
 
 function convertSpreadIcon(selector) {
   const images = Array.from(document.querySelectorAll(selector)).filter(image =>
-    !image.dataset.spreadConverted
+    !image.dataset.spreadConverted &&
+    !image.getAttribute("src")?.includes("illusionaryicon.png")
   );
   if (!images.length) return;
   const image = images[Math.floor(Math.random() * images.length)];
@@ -11628,7 +11246,7 @@ function setSpreadPhase(phase) {
   const cipherLayer = $("spreadCipherLayer");
   if (cipherLayer) cipherLayer.replaceChildren();
 
-  const pixelRates = {1:360,2:520,3:320,4:150};
+  const pixelRates = {1:1120,2:780,3:450,4:240};
   spawnSpreadGlobalPixelBits(phase);
   spreadPixelBitInterval = window.setInterval(
     () => spawnSpreadGlobalPixelBits(phase),
@@ -11636,13 +11254,10 @@ function setSpreadPhase(phase) {
   );
 
   if (phase === 1) {
-    // SPREAD's arrival should feel immediate: dense blue/white fragments,
-    // frequent word bursts, and rapid desktop-wide signal tearing from frame one.
-    spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(1),820);
-    spawnSpreadWord(1);
+    spreadSpawnInterval = window.setInterval(() => spawnSpreadWord(1),2050);
     spawnSpreadWord(1);
     spawnSpreadStickyNoteBits(1);
-    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(1),760);
+    spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(1),1800);
     spreadLog("SPREAD SEQUENCE // LAYER 01 // 00:00-00:20");
     return;
   }
@@ -11655,13 +11270,11 @@ function setSpreadPhase(phase) {
     spreadNoteBitInterval = window.setInterval(() => spawnSpreadStickyNoteBits(2),850);
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
-    convertSpreadIcon("#d2RecoveryLauncher img, #stage3Launcher img");
     damageSpreadApp("#payloadScreen button.desktop-icon");
     damageSpreadApp("#loopedDesktop button.looped-desktop-icon");
     spreadImageInterval = window.setInterval(() => {
       convertSpreadIcon("#payloadScreen .desktop-icon img");
       convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
-      convertSpreadIcon("#d2RecoveryLauncher img, #stage3Launcher img");
     },5100);
     spreadAppDamageInterval = window.setInterval(() => {
       if (document.querySelectorAll(".spread-app-disabled").length < 5) {
@@ -11696,7 +11309,6 @@ function setSpreadPhase(phase) {
   spreadImageInterval = window.setInterval(() => {
     convertSpreadIcon("#payloadScreen .desktop-icon img");
     convertSpreadIcon("#loopedDesktop .looped-desktop-icon img");
-    convertSpreadIcon("#d2RecoveryLauncher img, #stage3Launcher img");
   },650);
   spreadAppDamageInterval = window.setInterval(() => {
     if (document.querySelectorAll(".spread-app-disabled").length < 8) {
@@ -11909,128 +11521,7 @@ preloadAllAudioAssets();
 
 </script>
 <script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
-<script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
-<script src="./desktop2-recovery.js?v=20261212-recovery-answer-193c"></script>
-
-<script>
-/* GLOBAL WINDOW MANAGER // ordinary desktop panels only.
-   Minimize hides the overlay without destroying its contents; restore returns
-   the same live DOM state. Timed sequences and active minigames are untouched. */
-(function installGlobalWindowControls(){
-  const specs = [
-    ["spectrogramWindow","spectrogramOverlay","spectrogramTitlebar","SPECTROGRAM INSPECTOR"],
-    ["documentsWindow","documentsOverlay","documentsTitlebar","MY DOCUMENTS"],
-    ["recyclingBinWindow","recyclingBinOverlay","recyclingBinTitlebar","RECYCLE BIN"],
-    ["recyclingBinPropertiesWindow","recyclingBinPropertiesOverlay",null,"FILE PROPERTIES"],
-    ["recyclingBinImageWindow","recyclingBinImageOverlay",null,"IMAGE VIEWER"],
-    ["recyclingBinInspectOverlay section[role='dialog']","recyclingBinInspectOverlay",null,"IMAGE INSPECTOR"],
-    ["recyclingBinRestoreConfirmWindow","recyclingBinRestoreConfirmOverlay",null,"RESTORE CONFIRMATION"],
-    ["recyclingBinEmptyConfirmWindow","recyclingBinEmptyConfirmOverlay",null,"EMPTY BIN CONFIRMATION"],
-    ["notepadWindow","notepadOverlay","notepadTitlebar","NOTEPAD"],
-    ["puppetProtocolWindow","puppetProtocolOverlay","puppetProtocolTitlebar","PUPPET-LINK MESSAGE"],
-    ["timeskipPlaceholderWindow","timeskipPlaceholderOverlay","timeskipPlaceholderTitlebar","PUZZLE 03"],
-    ["securePuzzleDocumentWindow","securePuzzleDocumentOverlay","securePuzzleDocumentTitlebar","REG-DOCUMENT"],
-    ["helpWindow","helpOverlay","helpWindowBar","HELP"],
-    [".illusioned-report-window","illusionedReportOverlay",null,"ILLUSIONED REPORT"]
-  ];
-  const $ = (selector) => document.querySelector(selector);
-  function addControls(spec){
-    const [windowSelector,overlayId,headerSelector,label]=spec;
-    const panel=$(windowSelector), overlay=document.getElementById(overlayId);
-    if(!panel||!overlay) return;
-    const header=headerSelector?document.getElementById(headerSelector):panel.querySelector("header");
-    if(!header||header.querySelector(".illusion-window-controls")) return;
-    const controls=document.createElement("div");
-    controls.className="illusion-window-controls";
-    controls.setAttribute("aria-label",label+" window controls");
-    const minimize=document.createElement("button");
-    minimize.type="button";minimize.textContent="_";minimize.title="Minimize";minimize.setAttribute("aria-label","Minimize "+label);
-    minimize.addEventListener("click",()=>{
-      overlay.classList.add("illusion-window-minimized");
-      overlay.setAttribute("aria-hidden","true");
-      panel.classList.remove("illusion-window-maximized");
-      let restore=overlay._illusionRestoreButton;
-      if(!restore){
-        restore=document.createElement("button");restore.type="button";
-        restore.className="illusion-window-restore";
-        restore.textContent=label+" // RESTORE";
-        restore.setAttribute("aria-label","Restore "+label);
-        restore.addEventListener("click",()=>{
-          overlay.classList.remove("illusion-window-minimized");
-          overlay.setAttribute("aria-hidden","false");
-          restore.remove();overlay._illusionRestoreButton=null;
-        });
-        document.body.appendChild(restore);overlay._illusionRestoreButton=restore;
-      }
-    });
-    const maximize=document.createElement("button");
-    maximize.type="button";maximize.textContent="□";maximize.title="Fullscreen / restore";
-    maximize.setAttribute("aria-label","Toggle fullscreen "+label);
-    maximize.addEventListener("click",()=>{
-      const full=panel.classList.toggle("illusion-window-maximized");
-      maximize.textContent=full?"❐":"□";
-      maximize.title=full?"Restore window":"Fullscreen";
-      maximize.setAttribute("aria-label",full?"Restore "+label:"Fullscreen "+label);
-    });
-    controls.append(minimize,maximize);
-    const close=header.querySelector("button[aria-label*=Close],button.window-close,.recycling-bin-dialog-close");
-    if(close) header.insertBefore(controls,close);
-    else {
-      const closeButton=document.createElement("button");
-      closeButton.type="button";closeButton.textContent="×";closeButton.title="Close";
-      closeButton.setAttribute("aria-label","Close "+label);
-      closeButton.addEventListener("click",()=>{
-        overlay.classList.remove("illusion-window-minimized");
-        overlay.setAttribute("aria-hidden","true");
-        panel.classList.remove("illusion-window-maximized");
-        if(overlay._illusionRestoreButton){overlay._illusionRestoreButton.remove();overlay._illusionRestoreButton=null;}
-      });
-      controls.appendChild(closeButton);header.appendChild(controls);
-    }
-  }
-  function init(){specs.forEach(addControls)}
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
-  else init();
-})();
-</script>
-
-<script>
-/* ACCESS TERMINAL COUNTDOWN // independent startup safeguard */
-(() => {
-  const start = () => {
-    const display = document.getElementById("accessCountdown");
-    if (!display || display.dataset.liveCountdown === "true") return;
-    const deadline = Date.parse("2027-01-01T00:00:00+08:00");
-    const caption = document.querySelector(".access-countdown-caption");
-    const render = () => {
-      const difference = deadline - Date.now();
-      const overdue = difference <= 0;
-      const total = Math.floor(Math.abs(difference) / 1000);
-      const days = Math.floor(total / 86400);
-      const hours = Math.floor((total % 86400) / 3600);
-      const minutes = Math.floor((total % 3600) / 60);
-      const seconds = total % 60;
-      display.textContent = (overdue ? "-" : "") +
-        String(days).padStart(2, "0") + "d  " +
-        String(hours).padStart(2, "0") + "h  " +
-        String(minutes).padStart(2, "0") + "m  " +
-        String(seconds).padStart(2, "0") + "s";
-      if (caption) caption.textContent = overdue
-        ? "directive window // overdue"
-        : "directive window // time remaining";
-    };
-    display.dataset.liveCountdown = "true";
-    render();
-    window.setInterval(render, 1000);
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, { once: true });
-  } else {
-    start();
-  }
-})();
-</script>
-
-<script src="./spread-preparation.js?v=20261213-spread-prep-02"></script>
+<script src="./stage3.js?v=20261211-idle-clock-cleanup-02"></script>
+<script src="./desktop2-recovery.js?v=20261211-visibility-observer-01"></script>
 </body>
 </html>

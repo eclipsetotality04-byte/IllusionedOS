@@ -2979,24 +2979,6 @@ test("HIM TIMESKIP works only in Desktop 2 Command Terminal and keeps the sessio
   expect(errors).toEqual([]);
 });
 
-test("CLOCK_01 cipher note initializes, remains readable, and rotates its encoded trace", async ({ page }) => {
-  const errors = watchPageErrors(page);
-  await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
-  const trace = page.locator("#clockOneTraceCipher");
-  await expect(trace).toBeAttached();
-  await expect(trace).not.toBeEmpty();
-  const first = await trace.textContent();
-  await expect(trace).toHaveCSS("display", "block");
-  await expect(trace).toHaveCSS("visibility", "visible");
-  await expect(trace).toHaveCSS("color", "rgb(119, 119, 255)");
-  await page.waitForFunction(previous => {
-    const element = document.querySelector("#clockOneTraceCipher");
-    return element && element.textContent && element.textContent !== previous;
-  }, first, { timeout: 3500 });
-  await expect(trace).not.toBeEmpty();
-  expect(errors).toEqual([]);
-});
-
 test("Residual Archive uses a folder launcher and pure blue interface accents", async ({ page }) => {
   await page.goto(SITE_URL, { waitUntil: "domcontentloaded", timeout: 20000 });
   await page.evaluate(() => { document.querySelector("#payloadScreen").style.display = "block"; });
