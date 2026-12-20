@@ -11997,6 +11997,43 @@ preloadAllAudioAssets();
 })();
 </script>
 
+<script>
+/* ACCESS TERMINAL COUNTDOWN // independent startup safeguard */
+(() => {
+  const start = () => {
+    const display = document.getElementById("accessCountdown");
+    if (!display || display.dataset.liveCountdown === "true") return;
+    const deadline = Date.parse("2027-01-01T00:00:00+08:00");
+    const caption = document.querySelector(".access-countdown-caption");
+    const render = () => {
+      const difference = deadline - Date.now();
+      const overdue = difference <= 0;
+      const total = Math.floor(Math.abs(difference) / 1000);
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor((total % 86400) / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+      display.textContent = (overdue ? "-" : "") +
+        String(days).padStart(2, "0") + "d  " +
+        String(hours).padStart(2, "0") + "h  " +
+        String(minutes).padStart(2, "0") + "m  " +
+        String(seconds).padStart(2, "0") + "s";
+      if (caption) caption.textContent = overdue
+        ? "directive window // overdue"
+        : "directive window // time remaining";
+    };
+    display.dataset.liveCountdown = "true";
+    render();
+    window.setInterval(render, 1000);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
+
 <script src="./spread-preparation.js?v=20261213-spread-prep-02"></script>
 </body>
 </html>
