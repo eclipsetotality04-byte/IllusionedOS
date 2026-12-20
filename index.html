@@ -1913,7 +1913,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #25364a;
   font: 700 12px/1.8 "Roboto Mono", monospace;
 }
-.clock-one-trace{min-height:82px;padding:12px 10px;border:1px solid #0000ff;background:rgba(0,0,0,.94);color:#fff;box-shadow:0 0 12px rgba(0,0,255,.16);font-family:"Roboto Mono",monospace}.clock-one-trace-label{display:block;font:8px/1.8 "Roboto Mono",monospace;letter-spacing:.12em;color:#fff}.clock-one-trace-cipher{display:block!important;visibility:visible!important;min-height:34px;margin-top:7px;color:#7777ff!important;font:7px/1.7 "Roboto Mono",monospace;letter-spacing:.035em;overflow-wrap:anywhere;word-break:break-all;user-select:text}
+.clock-one-trace{min-height:82px;padding:12px 10px;border:1px solid #0000ff;background:rgba(0,0,0,.94);color:#fff;box-shadow:0 0 12px rgba(0,0,255,.16);font-family:"Roboto Mono",monospace}.clock-one-trace-label{display:block;font:8px/1.8 "Roboto Mono",monospace;letter-spacing:.12em;color:#fff}.clock-one-trace-cipher{display:block;min-height:34px;margin-top:7px;color:#7777ff;font:7px/1.7 "Roboto Mono",monospace;letter-spacing:.035em;overflow-wrap:anywhere;word-break:break-all;user-select:text}
 
 
 /* Keep all desktop notes together as one upper-right bundle. */
@@ -11889,8 +11889,8 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
     const base = char <= "Z" ? 65 : 97;
     return String.fromCharCode(base + (char.charCodeAt(0) - base + 13) % 26);
   });
-  const base64 = btoa(address);
-  const hexadecimal = Array.from(address, char => char.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+  const base64 = btoa(unescape(encodeURIComponent(address)));
+  const hexadecimal = Array.from(new TextEncoder().encode(address), byte => byte.toString(16).padStart(2, "0")).join("");
   const variants = [
     atbash(address),
     rot13(address),
@@ -11901,23 +11901,21 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
   let index = 0;
   const render = () => {
     target.textContent = variants[index];
-    target.style.display = "block";
-    target.style.visibility = "visible";
     index = (index + 1) % variants.length;
   };
   render();
   window.setInterval(render, 1350);
-  window.addEventListener("pageshow", render);
-  window.addEventListener("visibilitychange", () => {
-    if (!document.hidden) render();
-  });
 })();
 
 // Request all audio/effect files on initial page load; no audio-enable overlay is used.
 preloadAllAudioAssets();
 
+</script>
+<script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
+<script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
+<script src="./desktop2-recovery.js?v=20261212-recovery-answer-193c"></script>
 
-
+<script>
 /* GLOBAL WINDOW MANAGER // ordinary desktop panels only.
    Minimize hides the overlay without destroying its contents; restore returns
    the same live DOM state. Timed sequences and active minigames are untouched. */
@@ -11997,53 +11995,45 @@ preloadAllAudioAssets();
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init,{once:true});
   else init();
 })();
-
-
 </script>
 
-<script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
-<script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
-<script src="./desktop2-recovery.js?v=20261212-recovery-answer-193c"></script>
-
 <script>
-/* GLOBAL WINDOW MANAGER // ordinary desktop panels only.
-   Minimize hides the overlay without destroying its contents; restore returns
-   the same live DOM state. Timed sequences and active minigames are untouched. */
-(function installGlobalWindowControls(){
-  const specs = [
-    ["spectrogramWindow","spectrogramOverlay","spectrogramTitlebar","SPECTROGRAM INSPECTOR"],
-    ["documentsWindow","documentsOverlay","documentsTitlebar","MY DOCUMENTS"],
-    ["recyclingBinWindow","recyclingBinOverlay","recyclingBinTitlebar","RECYCLE BIN"],
-    ["recyclingBinPropertiesWindow","recyclingBinPropertiesOverlay",null,"FILE PROPERTIES"],
-    ["recyclingBinImageWindow","recyclingBinImageOverlay",null,"IMAGE VIEWER"],
-    ["recyclingBinInspectOverlay section[role='dialog']","recyclingBinInspectOverlay",null,"IMAGE INSPECTOR"],
-    ["recyclingBinRestoreConfirmWindow","recyclingBinRestoreConfirmOverlay",null,"RESTORE CONFIRMATION"],
-    ["recyclingBinEmptyConfirmWindow","recyclingBinEmptyConfirmOverlay",null,"EMPTY BIN CONFIRMATION"],
-    ["notepadWindow","notepadOverlay","notepadTitlebar","NOTEPAD"],
-    ["puppetProtocolWindow","puppetProtocolOverlay","puppetProtocolTitlebar","PUPPET-LINK MESSAGE"],
-    ["timeskipPlaceholderWindow","timeskipPlaceholderOverlay","timeskipPlaceholderTitlebar","PUZZLE 03"],
-    ["securePuzzleDocumentWindow","securePuzzleDocumentOverlay","securePuzzleDocumentTitlebar","REG-DOCUMENT"],
-    ["helpWindow","helpOverlay","helpWindowBar","HELP"],
-    [".illusioned-report-window","illusionedReportOverlay",null,"ILLUSIONED REPORT"]
-  ];
-  const $ = (selector) => document.querySelector(selector);
-  function addControls(spec){
-    const [windowSelector,overlayId,headerSelector,label]=spec;
-    const panel=$(windowSelector), overlay=document.getElementById(overlayId);
-    if(!panel||!overlay) return;
-    const header=headerSelector?document.getElementById(headerSelector):panel.querySelector("header");
-    if(!header||header.querySelector(".illusion-window-controls")) return;
-    const controls=document.createElement("div");
-    controls.className="illusion-window-controls";
-    controls.setAttribute("aria-label",label+" window controls");
-    const minimize=document.createElement("button");
-    minimize.type="button";minimize.textContent="_";minimize.title="Minimize";minimize.setAttribute("aria-label","Minimize "+label);
-    minimize.addEventListener("click",()=>{
-      overlay.classList.add("illusion-window-minimized");
-      overlay.setAttribute("aria-hidden","true");
-      panel.classList.remove("illusion-window-maximized");
-      let restore=overlay._illusionRestoreButton;
-      if(!restore){
-        restore=document.createElement("button");restore.type="button";
-        restore.className="illusion-window-restore";
-        restore.textContent=l
+/* ACCESS TERMINAL COUNTDOWN // independent startup safeguard */
+(() => {
+  const start = () => {
+    const display = document.getElementById("accessCountdown");
+    if (!display || display.dataset.liveCountdown === "true") return;
+    const deadline = Date.parse("2027-01-01T00:00:00+08:00");
+    const caption = document.querySelector(".access-countdown-caption");
+    const render = () => {
+      const difference = deadline - Date.now();
+      const overdue = difference <= 0;
+      const total = Math.floor(Math.abs(difference) / 1000);
+      const days = Math.floor(total / 86400);
+      const hours = Math.floor((total % 86400) / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const seconds = total % 60;
+      display.textContent = (overdue ? "-" : "") +
+        String(days).padStart(2, "0") + "d  " +
+        String(hours).padStart(2, "0") + "h  " +
+        String(minutes).padStart(2, "0") + "m  " +
+        String(seconds).padStart(2, "0") + "s";
+      if (caption) caption.textContent = overdue
+        ? "directive window // overdue"
+        : "directive window // time remaining";
+    };
+    display.dataset.liveCountdown = "true";
+    render();
+    window.setInterval(render, 1000);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+})();
+</script>
+
+<script src="./spread-preparation.js?v=20261213-spread-prep-02"></script>
+</body>
+</html>
