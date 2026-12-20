@@ -11911,6 +11911,56 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
 preloadAllAudioAssets();
 
 </script>
+<script>
+/* ACCESS TERMINAL SUBMIT RECOVERY // v2.00 */
+(() => {
+  const form = document.getElementById("accessForm");
+  if (!form) return;
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const input = document.getElementById("accessInput");
+    const error = document.getElementById("accessError");
+    if (!input || !error) return;
+    try {
+      if (sessionEnded || bootStarted) return;
+      const suppliedCode = input.value.trim().toUpperCase();
+      const fingerprint = fingerprintPuzzleValue(suppliedCode);
+      const primary = fingerprint === ARG_CHECKS.entry.primary;
+      const looped = fingerprint === ARG_CHECKS.entry.looped;
+      const personal = fingerprint === ARG_CHECKS.entry.personal;
+      const admin = fingerprint === ARG_CHECKS.entry.admin;
+      const secondary = looped || personal || admin;
+      loopedAdminEntry = personal || admin;
+      himAdminEntry = admin;
+      syncHimOnlyTestOptions();
+      if (primary || secondary) {
+        startupSecondaryEntry = secondary ? "desktop" : null;
+        error.textContent = admin
+          ? "HIM ADMIN CREDENTIAL ACCEPTED // DUAL ENVIRONMENT INITIALIZING"
+          : (secondary ? "SECONDARY DESKTOP CREDENTIAL ACCEPTED" : "ACCESS GRANTED");
+        stopAuthorizationHeartbeat();
+        const expiredAudio = document.getElementById("terminationAudio");
+        stopAudio(expiredAudio);
+        if (accessCountdownInterval !== null) {
+          window.clearInterval(accessCountdownInterval);
+          accessCountdownInterval = null;
+        }
+        window.IllusionedSFX?.play("logOn");
+        runBootSequence();
+      } else {
+        window.IllusionedSFX?.play("error");
+        input.value = "";
+        error.textContent = "ACCESS DENIED // INVALID AUTHORIZATION CODE";
+        input.focus();
+      }
+    } catch (failure) {
+      error.textContent = "AUTHORIZATION SYSTEM ERROR // RELOAD AND RETRY";
+      console.error("IllusionedOS authorization recovery failed:", failure);
+    }
+  }, true);
+})();
+</script>
 <script src="./seed-game.js?v=20261211-toggle-sfx-fix-01"></script>
 <script src="./stage3.js?v=20261212-recovery-fragment-193"></script>
 <script src="./desktop2-recovery.js?v=20261212-recovery-answer-193c"></script>
