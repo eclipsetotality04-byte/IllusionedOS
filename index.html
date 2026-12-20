@@ -1913,7 +1913,7 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
   color: #25364a;
   font: 700 12px/1.8 "Roboto Mono", monospace;
 }
-.clock-one-trace{min-height:82px;padding:12px 10px;border:1px solid #0000ff;background:rgba(0,0,0,.94);color:#fff;box-shadow:0 0 12px rgba(0,0,255,.16);font-family:"Roboto Mono",monospace}.clock-one-trace-label{display:block;font:8px/1.8 "Roboto Mono",monospace;letter-spacing:.12em;color:#fff}.clock-one-trace-cipher{display:block;min-height:34px;margin-top:7px;color:#7777ff;font:7px/1.7 "Roboto Mono",monospace;letter-spacing:.035em;overflow-wrap:anywhere;word-break:break-all;user-select:text}
+.clock-one-trace{min-height:82px;padding:12px 10px;border:1px solid #0000ff;background:rgba(0,0,0,.94);color:#fff;box-shadow:0 0 12px rgba(0,0,255,.16);font-family:"Roboto Mono",monospace}.clock-one-trace-label{display:block;font:8px/1.8 "Roboto Mono",monospace;letter-spacing:.12em;color:#fff}.clock-one-trace-cipher{display:block!important;visibility:visible!important;min-height:34px;margin-top:7px;color:#7777ff!important;font:7px/1.7 "Roboto Mono",monospace;letter-spacing:.035em;overflow-wrap:anywhere;word-break:break-all;user-select:text}
 
 
 /* Keep all desktop notes together as one upper-right bundle. */
@@ -11889,8 +11889,8 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
     const base = char <= "Z" ? 65 : 97;
     return String.fromCharCode(base + (char.charCodeAt(0) - base + 13) % 26);
   });
-  const base64 = btoa(unescape(encodeURIComponent(address)));
-  const hexadecimal = Array.from(new TextEncoder().encode(address), byte => byte.toString(16).padStart(2, "0")).join("");
+  const base64 = btoa(address);
+  const hexadecimal = Array.from(address, char => char.charCodeAt(0).toString(16).padStart(2, "0")).join("");
   const variants = [
     atbash(address),
     rot13(address),
@@ -11901,10 +11901,16 @@ window.setInterval(checkSpreadDevtoolsViewport, 900);
   let index = 0;
   const render = () => {
     target.textContent = variants[index];
+    target.style.display = "block";
+    target.style.visibility = "visible";
     index = (index + 1) % variants.length;
   };
   render();
   window.setInterval(render, 1350);
+  window.addEventListener("pageshow", render);
+  window.addEventListener("visibilitychange", () => {
+    if (!document.hidden) render();
+  });
 })();
 
 // Request all audio/effect files on initial page load; no audio-enable overlay is used.
@@ -11935,18 +11941,34 @@ preloadAllAudioAssets();
       himAdminEntry = admin;
       syncHimOnlyTestOptions();
       if (primary || secondary) {
-        startupSecondaryEntry = secondary ? "desktop" : null;
         error.textContent = admin
-          ? "HIM ADMIN CREDENTIAL ACCEPTED // DUAL ENVIRONMENT INITIALIZING"
+          ? "HIM ADMIN CREDENTIAL ACCEPTED // DIRECT DESKTOP 2 INITIALIZATION"
           : (secondary ? "SECONDARY DESKTOP CREDENTIAL ACCEPTED" : "ACCESS GRANTED");
         stopAuthorizationHeartbeat();
-        const expiredAudio = document.getElementById("terminationAudio");
-        stopAudio(expiredAudio);
+        stopAudio(document.getElementById("terminationAudio"));
         if (accessCountdownInterval !== null) {
           window.clearInterval(accessCountdownInterval);
           accessCountdownInterval = null;
         }
         window.IllusionedSFX?.play("logOn");
+        if (admin) {
+          // Route HIM directly into Desktop 2. Do not enter the Desktop 1 POST path.
+          bootStarted = true;
+          stopAuthorizationHeartbeat();
+          document.getElementById("gateScreen").style.display = "none";
+          document.getElementById("bootScreen").style.display = "none";
+          document.getElementById("bootText").style.display = "none";
+          document.getElementById("payloadScreen").style.display = "block";
+          startTaskbarClock();
+          updateVigenereKey();
+          startCodeStream();
+          startSessionTimer();
+          loopedReturnShortcutAvailable = true;
+          startupSecondaryEntry = null;
+          enterLoopedIllusion("HIM ADMIN // DIRECT DESKTOP 2 ENTRY", null, true);
+          return;
+        }
+        startupSecondaryEntry = secondary ? "desktop" : null;
         runBootSequence();
       } else {
         window.IllusionedSFX?.play("error");
