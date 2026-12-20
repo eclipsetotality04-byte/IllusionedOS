@@ -4846,17 +4846,14 @@ TYPE HELP TO VIEW AVAILABLE COMMANDS.</div>
           <button type="button" data-looped-close="loopedArchiveWindow" aria-label="Close My Documents" title="Close">×</button>
         </div>
       </header>
-      <div class="looped-app-body">/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]
-/ARCHIVE/index_fragment.bin       [UNREADABLE]
-/ARCHIVE/watching.log             [UNREADABLE]
+      <div class="looped-app-body">/ARCHIVE/lemniscate_directive.txt  [TEXT]
+/ARCHIVE/index_fragment.txt       [TEXT]
+/ARCHIVE/watching.log             [LOG]
 
-NOTICE:
-ARCHIVE CONTENT PREVIEW IS DISABLED.
-RECORD CONTENT CAN ONLY BE ACCESSED THROUGH COMMAND TERMINAL.
+ARCHIVE CONTENT IS AVAILABLE AS REGULAR TEXT FILES.
+OPEN A FILE DIRECTLY OR USE THE COMMAND TERMINAL: READ filename
 
-USE: READ filename
-
-INDEX STATUS: 3 RECORDS // TERMINAL ACCESS ONLY</div>
+INDEX STATUS: 3 RECORDS // ACCESSIBLE</div>
     </section>
     <section id="loopedLogsWindow" class="looped-app-window" role="dialog" aria-modal="false" aria-labelledby="loopedLogsTitle">
       <header class="looped-app-bar">
@@ -6494,7 +6491,7 @@ const myDocumentFiles = {
   carlNote: {
     title: "carl_and_puppet_were_here.txt",
     type: "image",
-    image: "./Q0FSIFdBIFUyASBSVJFIC4.png",
+    image: "./carl_and_puppet_were_here.png",
     note: "perfect puppet."
   }
 };
@@ -10459,7 +10456,7 @@ loopedTerminalForm.addEventListener("submit", async event => {
     }
   }
   else if (normalized === "help mobile" || normalized === "mobile help") response.textContent = "MOBILE HELP // TAP THE HELP BUTTON BESIDE THE TERMINAL PROMPT TO OPEN THIS GUIDE. TAP APP ICONS OR TASKBAR BUTTONS TO SWITCH WINDOWS. DRAG TITLE TEXT TO MOVE WINDOWS. SCROLL INSIDE APP BODIES. USE THE START MENU OR RETURN BUTTON TO SWITCH DESKTOPS.";
-  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.doc  [UNREADABLE]\n/ARCHIVE/index_fragment.bin       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
+  else if (normalized === "memory log") response.textContent = "MEMORY LOG // ARCHIVE INDEX\n/ARCHIVE/lemniscate_directive.txt  [UNREADABLE]\n/ARCHIVE/index_fragment.txt       [UNREADABLE]\n/ARCHIVE/watching.log             [UNREADABLE]\n\nACCESS THROUGH TERMINAL: READ filename";
   else if (normalized === "verify worthiness") {
     if (himAdminEntry) {
       const hasMemoryRecord = loopedMemoryChallengeVerified && Boolean(loopedMemoryVerificationSequence);
