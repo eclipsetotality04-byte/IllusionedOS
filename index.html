@@ -621,18 +621,14 @@ button, input, textarea, select { font-family: "Roboto Mono", monospace; }
 .secure-puzzle-image-placeholder{display:none;width:100%;height:auto;max-height:min(62vh,620px);margin:0 auto 16px;object-fit:contain;background:#010101}
 .secure-puzzle-image-placeholder.active{display:block}
 #securePuzzleDocumentStatus{min-height:20px;margin-top:9px;color:#aaa;font-size:11px;overflow-wrap:anywhere}
-#timeskipPlaceholderOverlay{position:absolute;inset:0 0 48px;z-index:410;display:none;align-items:center;justify-content:center;padding:0;background:transparent;pointer-events:none}
+#timeskipPlaceholderOverlay{position:fixed;inset:0;z-index:2147482005;display:none;align-items:center;justify-content:center;padding:0;background:#000;pointer-events:none}
 #timeskipPlaceholderOverlay.active{display:flex}
-#timeskipPlaceholderWindow{position:relative;display:flex;flex-direction:column;pointer-events:auto;width:min(1120px,calc(100vw - 24px));height:min(850px,calc(100dvh - 72px));max-height:100%;overflow:hidden;border:3px ridge #bdbdbd;background:#000;color:#ededed;box-shadow:8px 9px 30px rgba(0,0,0,.9);font:13px/1.5 "Roboto Mono",monospace}
-#timeskipPlaceholderTitlebar{display:flex;flex:0 0 29px;min-height:29px;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 7px;background:#000080;color:#fff}
-#timeskipPlaceholderTitle{min-width:0;overflow:hidden;white-space:nowrap;font:700 14px/1 "Roboto Mono",monospace}
-#timeskipPlaceholderBody{flex:1 1 auto;min-height:0;overflow:auto;padding:24px;background:#000;color:#eee;text-align:center}
-#timeskipPlaceholderBody p{margin:0 0 8px;color:#aaa;font-size:12px;letter-spacing:.12em}
-#timeskipPlaceholderBody h2{margin:0 0 24px;color:#bdbdbd;font-size:18px;font-weight:500;letter-spacing:.12em}
-.timeskip-placeholder-frame{width:min(780px,100%);height:min(390px,48vh);margin:0 auto 18px;border:1px solid #333;background:#000}
-.timeskip-placeholder-status{color:#666;font-size:10px;letter-spacing:.12em}
-#timeskipPlaceholderWindow.is-minimized{display:none}
-@media(max-width:600px){#timeskipPlaceholderOverlay{padding:0}#timeskipPlaceholderWindow{width:100%;height:100%;border-width:2px}#timeskipPlaceholderTitle{font-size:12px}#timeskipPlaceholderBody{padding:15px 10px 18px}#timeskipPlaceholderBody h2{font-size:15px}.timeskip-placeholder-frame{height:42vh}}
+#timeskipPlaceholderWindow{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:100dvh;overflow:hidden;background:#000;color:#f1f1f1;pointer-events:auto;font-family:"Roboto Mono",monospace}
+#timeskipPlaceholderBody{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.5vh,24px);width:100%;min-width:0;min-height:100%;padding:24px 12px;background:#000;color:#f1f1f1;text-align:center}
+#timeskipNewYearCountdown{display:block;max-width:100%;margin:0;color:#f1f1f1;font:300 clamp(19px,5.2vw,58px)/1.25 "Roboto Mono",monospace;letter-spacing:clamp(.12em,1.15vw,.34em);font-variant-numeric:tabular-nums;white-space:nowrap;transform:scaleX(.84);text-shadow:0 0 1px rgba(255,255,255,.2)}
+#timeskipNewYearLabels{display:flex;justify-content:center;gap:clamp(12px,3.4vw,42px);width:100%;color:#777;font:300 clamp(7px,1vw,10px)/1.4 "Roboto Mono",monospace;letter-spacing:.2em;text-transform:uppercase}
+#timeskipNewYearLabels span{min-width:0}
+@media(max-width:420px){#timeskipNewYearCountdown{font-size:clamp(16px,5vw,22px);letter-spacing:.1em;transform:scaleX(.94)}#timeskipNewYearLabels{gap:10px;font-size:7px;letter-spacing:.12em}}
 @media(max-width:600px){
   #secureFolderOverlay{padding:6px}
   #secureFolderWindow{width:100%;height:min(560px,calc(100dvh - 60px));border-width:2px}
@@ -4644,18 +4640,10 @@ The silence between them is not empty.</div>
     </section>
   </div>
   <div id="timeskipPlaceholderOverlay" aria-hidden="true">
-    <section id="timeskipPlaceholderWindow" role="dialog" aria-modal="false" aria-labelledby="timeskipPlaceholderTitle">
-      <header id="timeskipPlaceholderTitlebar">
-        <strong id="timeskipPlaceholderTitle">SECURE BOARD // DESKTOP 2</strong>
-        <div class="secure-board-controls">
-          <button id="timeskipPlaceholderMinimize" type="button" aria-label="Minimize placeholder panel" title="Minimize">_</button>
-        </div>
-      </header>
+    <section id="timeskipPlaceholderWindow" role="status" aria-label="New Year countdown">
       <div id="timeskipPlaceholderBody">
-        <p>ACCESS SYNCHRONIZED</p>
-        <h2>a \ a\ a\\ \a\ \a\ \a\  \a\\ aaa\ a\</h2>
-        <div class="timeskip-placeholder-frame" aria-hidden="true"></div>
-        <div class="timeskip-placeholder-status">CONTENT NOT CONFIGURED</div>
+        <output id="timeskipNewYearCountdown" aria-live="off">00 : 00 : 00 : 00</output>
+        <div id="timeskipNewYearLabels" aria-hidden="true"><span>DAYS</span><span>HOURS</span><span>MINUTES</span><span>SECONDS</span></div>
       </div>
     </section>
   </div>
@@ -10091,10 +10079,31 @@ function getTimeskipHelpLabel(){
  if(meetingDatePuzzleUnlocked)return "TIMESKIP [PUZZLE 03 UNLOCKED]";
  return isTestKeyFlowComplete()?"TIMESKIP":"TIMESKIP [LOCKED]";
 }
+let newYearCountdownInterval=null;
+function updateTimeskipNewYearCountdown(){
+ const output=$("timeskipNewYearCountdown");
+ if(!output)return;
+ // New Year begins at midnight in the project's Asia/Manila timezone (UTC+8).
+ const remaining=Math.max(0,Date.parse("2027-01-01T00:00:00+08:00")-Date.now());
+ const totalSeconds=Math.floor(remaining/1000);
+ const days=Math.floor(totalSeconds/86400);
+ const hours=Math.floor((totalSeconds%86400)/3600);
+ const minutes=Math.floor((totalSeconds%3600)/60);
+ const seconds=totalSeconds%60;
+ output.textContent=[days,hours,minutes,seconds].map(value=>String(value).padStart(2,"0")).join(" : ");
+ if(remaining===0&&newYearCountdownInterval!==null){
+  window.clearInterval(newYearCountdownInterval);
+  newYearCountdownInterval=null;
+ }
+}
 function openTimeskipPlaceholderPanel(){
  const overlay=$("timeskipPlaceholderOverlay");
  const panel=$("timeskipPlaceholderWindow");
  if(!overlay||!panel)return false;
+ updateTimeskipNewYearCountdown();
+ if(newYearCountdownInterval===null){
+  newYearCountdownInterval=window.setInterval(updateTimeskipNewYearCountdown,250);
+ }
  overlay.classList.add("active");
  overlay.setAttribute("aria-hidden","false");
  panel.classList.remove("is-minimized");
